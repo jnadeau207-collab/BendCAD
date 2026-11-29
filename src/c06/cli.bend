@@ -45,6 +45,8 @@ import ./vsrv.bend as VS
 import ./draw.bend as DW
 import ./make.bend as MK
 import ../k2/fasten.bend as FZ
+import ../k2/fan.bend as FN
+import ../k2/seal.bend as SL
 import ../k2/std.bend as SD
 
 
@@ -695,7 +697,7 @@ def cmd_code(+c: String) -> U64:
   Bool.pick(U64, String.eq(c, "surf"), 25u64,
   Bool.pick(U64, String.eq(c, "blade"), 26u64, Bool.pick(U64, String.eq(c, "diag"), 27u64,
   Bool.pick(U64, String.eq(c, "threads"), 28u64, Bool.pick(U64, String.eq(c, "balance"), 29u64, Bool.pick(U64, String.eq(c, "rotor"), 30u64,
-  Bool.pick(U64, String.eq(c, "modes"), 31u64, Bool.pick(U64, String.eq(c, "spin"), 32u64, Bool.pick(U64, String.eq(c, "machine"), 33u64, Bool.pick(U64, String.eq(c, "batch"), 34u64, Bool.pick(U64, String.eq(c, "scene"), 35u64, Bool.pick(U64, String.eq(c, "std"), 36u64, Bool.pick(U64, String.eq(c, "drawing"), 37u64, Bool.pick(U64, String.eq(c, "make"), 38u64, Bool.pick(U64, String.eq(c, "fasten"), 39u64, Bool.pick(U64, String.eq(c, "iface"), 40u64, 0u64))))))))))))))))))))))))))))))))))))))))
+  Bool.pick(U64, String.eq(c, "modes"), 31u64, Bool.pick(U64, String.eq(c, "spin"), 32u64, Bool.pick(U64, String.eq(c, "machine"), 33u64, Bool.pick(U64, String.eq(c, "batch"), 34u64, Bool.pick(U64, String.eq(c, "scene"), 35u64, Bool.pick(U64, String.eq(c, "std"), 36u64, Bool.pick(U64, String.eq(c, "drawing"), 37u64, Bool.pick(U64, String.eq(c, "make"), 38u64, Bool.pick(U64, String.eq(c, "fasten"), 39u64, Bool.pick(U64, String.eq(c, "iface"), 40u64, Bool.pick(U64, String.eq(c, "fan"), 41u64, Bool.pick(U64, String.eq(c, "seal"), 42u64, Bool.pick(U64, String.eq(c, "flange"), 43u64, 0u64)))))))))))))))))))))))))))))))))))))))))))
 
 def apply_parsed(r: S.PS, +path: String, +p: M.Part) -> IO(String):
   S.PS{+ok, +xs} = r
@@ -1525,6 +1527,23 @@ def pair_q(+rel: Bool, +p: M.Part, +a: U64, +b: U64, +old: List<&2, M.CE>, +tol:
 def tol_arg(+t: F64) -> F64:
   Bool.pick(F64, Bool.and(T.is_finite(t), F64.is_lt(0.0f64, t)), t, 0.0f64)
 
+def seal_cmd(+p: M.Part, +xs: List<&2, String>, +old: List<&2, M.CE>) -> String:
+  +a = S.u64_of(S.Sx_a{S.arg_at(xs, 0n)})
+  +b = S.u64_of(S.Sx_a{S.arg_at(xs, 1n)})
+  +cs = M.ev_for(p, [a, b], old)
+  q_say(node_res(cs, a), q_say(node_res(cs, b), SL.seal_s(node_res(cs, a), node_res(cs, b), S.arg_at(xs, 0n), S.arg_at(xs, 1n), KT.f_of(S.arg_at(xs, 2n)), S.arg_at(xs, 3n))))
+
+def flange_cmd(+p: M.Part, +xs: List<&2, String>, +old: List<&2, M.CE>) -> String:
+  +a = S.u64_of(S.Sx_a{S.arg_at(xs, 0n)})
+  +cs = M.ev_for(p, [a], old)
+  q_say(node_res(cs, a), SL.flange_s(node_res(cs, a), S.arg_at(xs, 0n), KT.f_of(S.arg_at(xs, 1n))))
+
+def fan_go(+p: M.Part, +xs: List<&2, String>, +old: List<&2, M.CE>) -> String:
+  +id = S.u64_of(S.Sx_a{S.arg_at(xs, 0n)})
+  +cs = M.ev_for(p, [id], old)
+  +rho = KT.f_of(S.arg_at(xs, 2n))
+  q_say(node_res(cs, id), FN.fan_s(node_res(cs, id), id, KT.f_of(S.arg_at(xs, 1n)), Bool.pick(F64, String.eq(S.arg_at(xs, 2n), ""), 1.2f64, rho)))
+
 def run_go(code: U64, +cmd: String, +path: String, +rest: List<&2, String>, +p: M.Part, +old: List<&2, M.CE>) -> IO(String):
   match code:
     case 1u64: IO.pure(String, S.part_show(p))
@@ -1568,6 +1587,9 @@ def run_go(code: U64, +cmd: String, +path: String, +rest: List<&2, String>, +p: 
     case 36u64: IO.pure(String, KSD.std_out(p, S.arg_at(rest, 0n), old))
     case 39u64: IO.pure(String, FZ.fasten_out(p, rest, old))
     case 40u64: IO.pure(String, FZ.iface_out(p, rest, old))
+    case 41u64: IO.pure(String, fan_go(p, rest, old))
+    case 42u64: IO.pure(String, seal_cmd(p, rest, old))
+    case 43u64: IO.pure(String, flange_cmd(p, rest, old))
     case 37u64: draw_out(node_raw(M.ev_for(p, [S.u64_of(S.Sx_a{S.arg_at(rest, 0n)})], old), S.u64_of(S.Sx_a{S.arg_at(rest, 0n)})), S.arg_at(rest, 1n), S.u64_of(S.Sx_a{S.arg_at(rest, 0n)}))
     case 38u64: IO.pure(String, make_out(node_raw(M.ev_for(p, [S.u64_of(S.Sx_a{S.arg_at(rest, 0n)})], old), S.u64_of(S.Sx_a{S.arg_at(rest, 0n)})), S.arg_at(rest, 1n), S.u64_of(S.Sx_a{S.arg_at(rest, 0n)})))
     case _: IO.pure(String, "error unknown command " ++ cmd ++ " | use new, show, eval, apply, measure, faces, sens, tess, zone, classify, check, dist, extrema, mass, section, interf, clearance, wall, step, archive, stl, 3mf, asm, pmi, flat, surf, blade, diag, threads, balance, rotor, modes, spin, machine, scene, std, drawing, make")

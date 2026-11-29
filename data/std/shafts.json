@@ -1,0 +1,53 @@
+{
+  "shaft_flat": {
+    "standard": "MISUMI rotary shafts E-SFHRT (one end tapped, D tolerance h8): set-screw flat alteration FC, flat depth H from the shaft surface by shaft diameter band (d_lo, d_hi] in mm; the catalog states no tolerance on H; FC is not offered on D2 and D2.5",
+    "source": "MISUMI Economy Series e-catalog 2025 (Thailand), Rotary Shafts pp. 06-041/06-042, th.c.misumi-ec.com/book/THA_EconomySeries_e-catalog2025/files/basic-html/page628.html and page629.html (read 2026-11-28): FC 'Add set screw flats' table D 3~5 H 0.5, 6~17 H 1, 18~40 H 2, 50 H 3; E-SFHRT D h8",
+    "columns": [
+      "d_lo",
+      "d_hi",
+      "h"
+    ],
+    "rows": [
+      [
+        2.5,
+        5,
+        0.5
+      ],
+      [
+        5,
+        17,
+        1
+      ],
+      [
+        17,
+        40,
+        2
+      ],
+      [
+        49,
+        50,
+        3
+      ]
+    ]
+  },
+  "heatset_insert": {
+    "standard": "Brass heat-set threaded insert for 3D-printed thermoplastics, non-flanged: thread d, insert outer diameter max, pilot hole diameter and its plus tolerance (minus 0), insert length; the hole depth must hold the insert length",
+    "source": "Accu, 'Threaded Heat-Set Insert Pilot Hole Size Charts for 3D Printing', Heat-Set Inserts Pilot Hole Chart (M3 non-flanged: outer diameter max 4.4, pilot hole 4.0 -0/+0.1), accu-components.com/p/488-threaded-insert-hole-size-charts-for-3d-printing-pla-petg-resin (read 2026-11-28); length 5.7 of the ruthex RX-M3x5.7 insert, 3djake.com/ruthex/threaded-insert-m3-100-pieces (listing title M3x5.7)",
+    "columns": [
+      "md",
+      "ins_od",
+      "pilot",
+      "pilot_tol",
+      "ins_len"
+    ],
+    "rows": [
+      [
+        3,
+        4.4,
+        4.0,
+        0.1,
+        5.7
+      ]
+    ]
+  }
+}

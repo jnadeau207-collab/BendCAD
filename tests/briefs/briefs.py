@@ -70,6 +70,21 @@ def fan_blade_arc():
     return cx, cy, R, math.atan2(p1[1] - cy, p1[0] - cx), math.atan2(p2[1] - cy, p2[0] - cx)
 
 
+def fan_betas():
+    cx, cy, R, a0, a1 = fan_blade_arc()
+    out = []
+    for t in (a0, a1):
+        px, py = cx + R * math.cos(t), cy + R * math.sin(t)
+        r = math.hypot(px, py)
+        tx, ty = -math.sin(t), math.cos(t)
+        if tx * px + ty * py < 0:
+            tx, ty = -tx, -ty
+        ex, ey = -py / r, px / r
+        out.append((r, math.degrees(math.atan2((tx * px + ty * py) / r, -(tx * ex + ty * ey)))))
+    out.sort()
+    return out[0][1], out[1][1]
+
+
 S45 = 17.67766952966369
 
 B1 = dict(
@@ -221,11 +236,11 @@ B6 = dict(
     probes=[])
 
 B7_BODY = ['(param H 30)',
-           f'(node 701 (prism 0 H (region {rrect(0, 0, 100, 60, 6)})) (intent create any 0 1 0))',
-           f'(node 702 (pocket 701 (face 701 0 top) (- H 2) (region {rrect(2, 2, 98, 58, 4)})) (intent remove any any 1 0))',
-           '(node 703 (pad 702 (face 702 n702.c0.top) 24 (region (circle 8 8 3.5)) (region (circle 92 8 3.5)) (region (circle 8 52 3.5)) (region (circle 92 52 3.5))) (intent add any any 1 0))',
-           '(node 704 (holes 703 (face 703 n703.c0.top) 6 (hole 8 8 2) (hole 92 8 2) (hole 8 52 2) (hole 92 52 2)) (intent remove any any 1 0))',
-           '(node 705 (holes 704 (face 701 n701.c0.wall.2.0) 3 (hole 30 15 4)) (intent remove any any 1 1))']
+           f'(node 701 (sweep (wall {rrect(0, 0, 100, 60, 6)}) (region (path -2 0 (arc -2 2 2 0 2 ccw) (line 0 (- H 1)) (arc -1 (- H 1) 1 -1 H ccw) (line -2 0)))) (intent create any 0 1 0))',
+           f'(node 7020 (prism 2 (+ H 1) (region {rrect(2, 2, 98, 58, 4)})) (intent create any 0 1 0))', '(node 702 (difference 701 7020) (intent remove any any 1 0))',
+           '(node 703 (pad 702 (face 702 n7020.c0.bottom) 24 (region (circle 8 8 3.5)) (region (circle 92 8 3.5)) (region (circle 8 52 3.5)) (region (circle 92 52 3.5))) (intent add any any 1 0))',
+           '(node 704 (holes 703 (face 703 n703.c0.top) 6 (insert M3 8 8) (insert M3 92 8) (insert M3 8 52) (insert M3 92 52)) (intent remove any any 1 0))',
+           '(node 705 (holes 704 (face 701 n701.c0.wall.9.0) 3 (hole 24 13 4)) (intent remove any any 1 1))']
 B7_LID = [f'(node 711 (prism 0 2 (region {rrect(0, 0, 100, 60, 6)})) (intent create any 0 1 0))',
           f'(node 712 (pad 711 (face 711 0 bottom) 3 (region {rrect(2.2, 2.2, 97.8, 57.8, 3.8)} {rrect(3.8, 3.8, 96.2, 56.2, 2.2)})) (intent add any any 1 any))',
           '(node 713 (holes 712 (face 711 0 top) through (hole 8 8 1.7) (hole 92 8 1.7) (hole 8 52 1.7) (hole 92 52 1.7)) (intent remove any any 1 any))',
@@ -234,18 +249,18 @@ ASM7 = '(assembly (inst body 705 0 0 0 0) (inst lid 713 0 0 30 0) (fix 1 body) (
 
 B7 = dict(
     id='B7', sentence='Electronics enclosure 100 x 60 x 30 with lid, four M3 insert bosses, rounded edges, cable port', process='print', parts=[705, 713],
-    notes='Body: rounded-rectangle prism (R6), 2 mm walls and floor, four 7 mm bosses with 4.0 x 6 heat-set insert holes, 8 mm cable port in the +x wall. Lid: 2 mm plate with a 1.6 mm locating lip (0.2 clearance to the wall) and four 3.4 holes; placed at z = 30.',
+    notes='Body: rounded rectangle 100 x 60 (R6 corners) built as a wall sweep of the wall section along the outline, so the outer bottom edge loop is rounded R2 and the top loop R1 (cylinders on the runs, tori on the corners); 2 mm walls and floor, four 7 mm bosses with M3 heat-set insert holes from the kernel record (Accu chart: pilot 4.0 -0/+0.1, insert OD 4.4 max; ruthex M3x5.7 length), 6 deep, 8 mm cable port in the +x wall at y 30, z 15. Lid: 2 mm plate with a 1.6 mm locating lip (0.2 clearance to the wall) and four 3.4 holes; placed at z = 30.',
     edits=B7_BODY + B7_LID,
     checks=[C('body valid', ['check', '705'], ('check_ok',)),
             C('lid valid', ['check', '713'], ('check_ok',)),
             C('lid does not interfere with body', ['interf', '705', '714'], ('relation', 'disjoint')),
-            C('lip-to-wall clearance 0.2 (z-extruded gap)', ['asm', 'gap', 'lid', 'body', *[f'n702.c0.wall.{i}.0' for i in range(8)], ASM7], ('gap_in', 0.1999, 0.2001)),
+            C('lip-to-wall clearance 0.2 (z-extruded gap)', ['asm', 'gap', 'lid', 'body', *[f'n7020.c0.wall.{i}.0' for i in range(8)], ASM7], ('gap_in', 0.1999, 0.2001)),
             C('printable wall >= 1.2 mm (body)', ['wall', '705'], ('wall_ge', 1.2)),
             C('four bosses with insert holes (pad + holes committed, faces present)', ['faces', '705'], ('contains', 'n704.c0.wall.0.0', 'n704.c3.wall.0.0')),
             C('cable port opening present', ['faces', '705'], ('contains', 'n705.c0.wall.0.0')),
-            C('vertical edges rounded (corner cylinders)', ['faces', '705'], ('contains', 'n701.c0.wall.1.0 cylinder')),
-            NA('outer top and bottom edges rounded', 'fillet takes only a box, a cylinder, a box vertical edge or a circular edge; a fillet along a rounded-rectangle edge loop is refused (probe)'),
-            NA('M3 heat-set insert hole to the insert maker', NO_STD.format('heat-set insert')),
+            C('vertical edges rounded (R6 corner cylinders)', ['faces', '705', '-f'], ('regex', r'n701\.c0\.wall\.5\.0 cylinder[^\n]*radius=\[6, 6\]')),
+            C('outer bottom edges rounded R2 and top edges R1 (cylinders along the runs, tori at the corners)', ['faces', '705', '-f'], ('regex', r'(?s)n701\.c0\.wall\.0\.0 cylinder[^\n]*radius=\[2, 2\].*n701\.c0\.wall\.2\.0 cylinder[^\n]*radius=\[1, 1\].*n701\.c0\.wall\.4\.0 torus[^\n]*minor-radius=\[2, 2\].*n701\.c0\.wall\.6\.0 torus[^\n]*minor-radius=\[1, 1\]')),
+            C('M3 heat-set insert holes to the insert maker (pilot diameter, depth for the insert length; boss wall reported)', ['std', '704'], ('std', 4, 'insert M3')),
             C('makeable by FDM/SLA (overhang, bridging, min feature)', ['make', 'fdm'], ('make_ok',)),
             DRAWING],
     edit=dict(label='enclosure height 30 -> 32 mm', edit='(param H 32)'),
@@ -256,25 +271,25 @@ B7 = dict(
                  then=[['faces', '752'], ['step', '752', '/var/tmp/briefs/B7/probe_cav.stp']]),
             dict(name='lip gap with the body first (all faces)', at='end', edits=[], then=[['asm', 'gap', 'body', 'lid', ASM7]])])
 
-FL = ['(param GD 2.65)',
-      '(node 801 (revolve (region (path 30.75 0 (line 82.5 0) (line 82.5 18) (line 51 18) (line 51 20) (line 42.8 20) (line 42.8 (- 20 GD)) (line 38 (- 20 GD)) (line 38 20) (line 30.75 20)))) (intent create any 0 1 1))',
-      f'(node 802 (holes 801 (face 801 n801.c0.wall.2.0) through (hole 44.19417382415922 44.19417382415922 9) (hole -44.19417382415922 44.19417382415922 9) (hole -44.19417382415922 -44.19417382415922 9) (hole 44.19417382415922 -44.19417382415922 9)) (intent remove any any 1 5))',
-      '(node 803 (torus 41.035 1.765) (intent create any 0 1 1))', '(node 804 (move 803 0 0 (+ (- 20 GD) 1.765) 0) (intent same any any 1 1))']
+FL = ['(param GD 2.6923828125)',
+      '(node 801 (revolve (region (path 30.75 0 (line 82.5 0) (line 82.5 20) (line 43.01490020751953 20) (line 43.01490020751953 (- 20 GD)) (line 38.950900077819824 (- 20 GD)) (line 38.950900077819824 20) (line 30.75 20)))) (intent create any 0 1 1))',
+      '(node 802 (holes 801 (face 801 n801.c0.wall.2.0) through (hole 44.19417382415922 44.19417382415922 9) (hole -44.19417382415922 44.19417382415922 9) (hole -44.19417382415922 -44.19417382415922 9) (hole 44.19417382415922 -44.19417382415922 9)) (intent remove any any 1 5))',
+      '(node 803 (torus 41.249600410461426 1.7652997970581055) (intent create any 0 1 1))', '(node 804 (move 803 0 0 (+ (- 20 GD) 1.7652997970581055) 0) (intent same any any 1 1))']
 
 B8 = dict(
     id='B8', sentence='Pipe flange with bolt circle, raised face and O-ring groove to the standard', process='lathe and mill', parts=[802, 803],
-    notes='EN 1092-1 type 01 DN50 PN16 as remembered by the agent: D 165, bore 61.5, thickness 18, K 125 with 4 x 18 holes, raised face d1 102 x 2. Face O-ring groove 4.8 x 2.65 at ID 76 for a 3.53 cord (Parker-style face-seal gland); O-ring seated against the outer groove wall.',
+    notes='EN 1092-1 type 01 plate flange PN 16 DN 50 from the kernel record (projectmaterials PN 16 table): D 165, bore 61.5 for 60.3 pipe, thickness 20, K 125 with 4 x 18 holes for M16, flat face (form A). Face O-ring gland for internal pressure to the maker default (Marco face-seal tables, AS568 -235): gland OD 86.03, width 4.064, depth 2.6924 (2.69238 modelled); the maker bottom corner radius R1 0.457 and edge break R2 0.127 are drawing callouts, not modelled (the lathe check does not yet handle radiused face grooves); AS568-235 O-ring 78.97 x 3.53 seated on the gland bottom against the outer wall.',
     edits=FL,
     checks=[C('flange valid', ['check', '802'], ('check_ok',)),
             C('O-ring valid', ['check', '803'], ('check_ok',)),
             C('O-ring seated in the groove without interference', ['interf', '802', '804'], ('relation', 'disjoint')),
             C('O-ring touches the groove (clearance 0)', ['clearance', '802', '804'], ('clear_in', 0.0, 1e-6)),
             C('five through openings (bore + 4 bolt holes)', ['measure', '802'], ('contains', 'through_holes=5')),
-            NA('flange dimensions to EN 1092-1 / ASME B16.5', NO_STD.format('EN 1092-1 / ASME B16.5 flange')),
-            NA('O-ring groove and squeeze to ISO 3601-2', NO_STD.format('ISO 3601 O-ring and gland') + '; no seal squeeze or gland-fill check'),
-            dict(C('makeable on the declared process with standard tools', ['make', 'lathe'], ('make_ok',)), bought={803: 'O-ring 3.53 cord, moulded elastomer, a catalog part'}),
+            C('flange dimensions to EN 1092-1 type 01 PN 16 DN 50 (kernel record): D, bore, thickness, K, bolt holes', ['flange', '802', '50'], ('regex', r'^flange .*status=pass')),
+            C('O-ring AS568-235 and its face-seal gland to the maker default (width, depth, OD; corner radii as callouts); squeeze and gland fill computed', ['seal', '802', '804', '235', 'internal'], ('regex', r'^seal .*status=pass')),
+            dict(C('makeable on the declared process with standard tools', ['make', 'lathe'], ('make_ok',)), bought={803: 'O-ring AS568-235 (78.97 x 3.53), moulded elastomer, a catalog part'}),
             DRAWING],
-    edit=dict(label='groove depth 2.65 -> 2.7 mm', edit='(param GD 2.7)'),
+    edit=dict(label='groove depth 2.6924 -> 2.7002 mm', edit='(param GD 2.7001953125)'),
     probes=[])
 
 def leaf(sign):
@@ -308,7 +323,7 @@ B9 = dict(
             C('leaves clear at 90 deg', ['clearance', '906', '932'], ('clear_ge', 0.3)),
             C('leaves clear at 120 deg', ['clearance', '906', '933'], ('clear_ge', 0.3)),
             C('closing limit: leaves meet before 175 deg (expected interference)', ['interf', '906', '934'], ('relation', 'interference'), info=True),
-            NA('clearance certified through the whole swing', 'no certified clearance over a motion range: assemblies fix orientations (quarter turns) and asm mesh rotates only z-extruded gear traces; the swing is sampled at 4 angles'),
+            C('clearance certified through the whole swing (leaf B turned 0 to 120 deg about the pin axis)', ['asm', 'swing', 'b', 'a', '0', '0', '0', '120', '(assembly (inst a 906 0 0 0 0) (inst b 915 0 0 0 0) (fix 1 a) (fix 2 b))'], ('clear_ge', 0.3)),
             C('3-axis mill reach leaf A (ball end mill D3)', ['machine', '906', '3', '20', '6', '40', '3', '3'], ('machinable',), info=True),
             C('makeable on the declared process with standard tools', ['make', 'mill'], ('make_ok',)),
             DRAWING],
@@ -345,19 +360,18 @@ B10 = dict(
 
 B11 = dict(
     id='B11', sentence='Handwheel: revolved rim and hub, three spokes, D-bore', process='print', parts=[1110],
-    notes='Rim: revolve of a 10 mm circle at R 50; hub: revolve 20 x 16; spokes: 7 mm cylinders from r 7 to 49 at 0/120/240 deg; D-bore 8 with a flat at 3.5.',
+    notes='Rim: revolve of a 10 mm circle at R 50; hub: revolve 20 x 16; spokes: 7 mm cylinders from r 7 to 49 at 0/120/240 deg; D-bore from the kernel record for a MISUMI E-SFHRT8 rotary shaft (h8) with the FC set-screw flat (H 1), bored through from the hub top with 0.1 mm radial allowance for printing (bore 8.2, flat 3.1 from the axis).',
     edits=['(node 1101 (revolve (region (circle 50 0 5))) (intent create any 0 1 1))',
            '(node 1102 (revolve (region (path 0 -8 (line 10 -8) (line 10 8) (line 0 8)))) (intent create any 0 1 0))',
            '(node 1103 (cylinder 3.5 42) (intent create any 0 1 0))', '(node 1104 (move 1103 7 0 0 5) (intent same any any 1 0))',
            '(node 1105 (rotate 1104 z 120) (intent same any any 1 0))', '(node 1106 (rotate 1104 z 240) (intent same any any 1 0))',
            '(node 1107 (union 1102 1104) (intent add any any 1 any))', '(node 1108 (union 1107 1105) (intent add any any 1 any))',
            '(node 1109 (union 1108 1106) (intent add any any 1 any))', '(node 1111 (union 1109 1101) (intent add any any 1 any))',
-           '(node 1112 (prism -10 10 (region (path 3.5 -1.9364916731037085 (line 3.5 1.9364916731037085) (arc 0 0 4 3.5 -1.9364916731037085 ccw)))) (intent create any 0 1 0))',
-           '(node 1110 (difference 1111 1112) (intent remove any any 1 any))'],
+           '(node 1110 (holes 1111 (face 1111 n1102.c0.wall.2.0) through (dbore D8 0 0 0.1)) (intent remove any any 1 any))'],
     checks=[C('valid solid', ['check', '1110'], ('check_ok',)),
             C('one solid with rim, hub and three spokes (genus 3 + bore = 4)', ['measure', '1110'], ('contains', 'solids=1', 'through_holes=4')),
             C('printable wall >= 1.2 mm', ['wall', '1110'], ('wall_ge', 1.2)),
-            NA('D-bore to the mating shaft standard', NO_STD.format('D-shaft')),
+            C('D-bore to the mating shaft: MISUMI rotary shaft D8 h8 with the FC set-screw flat (catalog record), 0.1 radial print allowance', ['std', '1110'], ('std', 1, 'dbore D8')),
             C('makeable by FDM/SLA (overhang, bridging, min feature)', ['make', 'fdm'], ('make_ok',)),
             DRAWING],
     edit=dict(label='spoke diameter 7 -> 8 mm', edit='(node 1103 (cylinder 4 42) (intent create any 0 1 0))'),
@@ -428,7 +442,7 @@ B14 = dict(
             C('one solid (blades fused to plate)', ['measure', '1403'], ('contains', 'solids=1')),
             C('balanced to G6.3 at 3000 rpm', ['balance', '1403', '0', '0', '0', '0', '0', '1', '3000', '6.3'], ('contains', 'within')),
             C('printable wall >= 1.0 mm', ['wall', '1403'], ('wall_ge', 1.0)),
-            NA('blade angles / fan performance', 'no fan or flow analysis'),
+            C('blade angles from the blade arcs and Euler fan performance at 3000 r/min (backward-curved)', ['fan', '1403', '3000'], ('fan', *fan_betas(), 1e-3, 'backward-curved')),
             C('makeable by FDM/SLA (overhang, bridging, min feature)', ['make', 'fdm'], ('make_ok',)),
             DRAWING],
     edit=dict(label='blade height 14 -> 16 mm', edit=f'(node 1402 (prism 1.5 16 {FAN_BLADES}) (intent create any 0 8 0))'),

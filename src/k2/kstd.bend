@@ -13,6 +13,7 @@ import ./std.bend as SD
 import ./thr.bend as KT
 import ../c06/iv.bend as I
 import ../c06/gear.bend as GR
+import ./fit.bend as KF
 
 type Ax is Data:
   Ax{ p: V.Point, n: V.Dir }
@@ -642,8 +643,61 @@ def v_screw(+b: M.Body, +a: Ax, +sz: String, +l: F64) -> Vr:
   v_sc2(cf_find(cfs(b, a), False{}, F64.mul(0.5f64, SD.fv(f, 6n))), pfa_go(Ty.brep_fas(M.bd_brep(b)), M.bd_pl(b), []), a, l,
     SD.fv(f, 6n), SD.fv(f, 7n), SD.fv(f, 14n), SD.fv(f, 15n), SD.fv(f, 16n))
 
+def pf_hit(+h: Pf, +a: Ax, +f: F64) -> Bool:
+  Pf{+o, +n, ls} = h
+  Bool.and(near(ddot(n, ax_n(a)), 0.0f64), near(F64.abs(ddot(dsub(o, ax_p(a)), n)), f))
+
+def pf_par_zz(xs: List<&2, Pf>, zz: Bool, +a: Ax, +f: F64) -> Bool:
+  match xs:
+    case []: zz
+    case +h <> +t:
+      match zz:
+        case True{}: True{}
+        case False{}: pf_par_zz(t, pf_hit(h, a, f), a, f)
+
+def v_dbore(+cs: List<&2, Cf>, +b: M.Body, +a: Ax, +rb: F64, +sz: String) -> Vr:
+  +d = M.db_d(sz)
+  +h = M.db_h(sz)
+  +f = F64.sub(rb, h)
+  +sf = F64.sub(F64.mul(0.5f64, d), h)
+  +lim = KF.shaft_lim("h", 8n, d)
+  +lo = F64.min(V.v2_x(lim), V.v2_y(lim))
+  +hi = F64.max(V.v2_x(lim), V.v2_y(lim))
+  +m = cf_find(cs, False{}, rb)
+  +fl = pf_par_zz(pfs_go(Ty.brep_fas(M.bd_brep(b)), M.bd_pl(b), []), False{}, a, f)
+  +cd0 = F64.sub(F64.mul(2.0f64, rb), hi)
+  +cd1 = F64.sub(F64.mul(2.0f64, rb), lo)
+  +cf = F64.sub(f, sf)
+  +ok = Bool.and(Bool.and(cf_some(m), fl), Bool.and(F64.is_le(0.0f64, cd0), Bool.and(F64.is_le(0.0f64, cf), F64.is_lt(f, rb))))
+  Vr{ok, " shaft MISUMI E-SFHRT" ++ S.f_show(d) ++ " h8 d=[" ++ S.f_show(r6(lo)) ++ ", " ++ S.f_show(r6(hi)) ++ "] FC flat depth H=" ++ S.f_show(h) ++ " (shaft flat " ++ S.f_show(r6(sf)) ++
+    " from the axis):" ++ found_s(m, rb, "bore") ++ Bool.pick(String, fl, " flat-from-axis=" ++ S.f_show(r6(f)), " flat=missing") ++ " diametral-clearance=[" ++ S.f_show(r6(cd0)) ++ ", " ++ S.f_show(r6(cd1)) ++
+    "] flat-clearance=" ++ S.f_show(r6(cf)) ++ " (no tolerance on H in the catalog: flat checked at nominal)"}
+
+def bos_go(cs: List<&2, Cf>, +r: F64, +acc: F64) -> F64:
+  match cs:
+    case []: acc
+    case +h <> +t:
+      Cf{+c, +rr, o, nm, lo, hi} = h
+      bos_go(t, r, Bool.pick(F64, Bool.and(Bool.not(c), Bool.and(F64.is_lt(F64.add(r, 1.0e-6f64), rr), F64.is_lt(rr, acc))), rr, acc))
+
+def v_insert(+cs: List<&2, Cf>, +b: M.Body, +a: Ax, +rb: F64, +sz: String) -> Vr:
+  +row = M.in_row(sz)
+  +od = SD.fv_go(row, 1n)
+  +pil = SD.fv_go(row, 2n)
+  +pt = SD.fv_go(row, 3n)
+  +len = SD.fv_go(row, 4n)
+  +m = cf_find(cs, False{}, rb)
+  +dep = F64.abs(F64.sub(cf_hi(cf_get(m)), cf_lo(cf_get(m))))
+  +bo = bos_go(cs, rb, 1.0e300f64)
+  +d = F64.mul(2.0f64, rb)
+  +ok = Bool.and(Bool.and(cf_some(m), F64.is_le(F64.sub(pil, 1.0e-9f64), d)), Bool.and(F64.is_le(d, F64.add(F64.add(pil, pt), 1.0e-9f64)), F64.is_le(F64.sub(len, 1.0e-9f64), dep)))
+  Vr{ok, found_s(m, rb, "pilot") ++ " want [" ++ S.f_show(pil) ++ ", " ++ S.f_show(F64.add(pil, pt)) ++ "] depth=" ++ S.f_show(r6(dep)) ++ " want >= insert length " ++ S.f_show(len) ++
+    " insert-od-max=" ++ S.f_show(od) ++ Bool.pick(String, F64.is_lt(bo, 1.0e299f64), " boss-wall-around-insert=" ++ S.f_show(r6(F64.sub(bo, F64.mul(0.5f64, od)))) ++ " (no wall minimum published: reported)", " boss=none")}
+
 def v_kind(k: U64, +cs: List<&2, Cf>, +b: M.Body, +a: Ax, +rb: F64, +sz: String, +cls: String) -> Vr:
   match k:
+    case 7u64: v_insert(cs, b, a, rb, sz)
+    case 6u64: v_dbore(cs, b, a, rb, sz)
     case 1u64: v_clear(cs, b, a, rb, cls)
     case 2u64: v_cbore(cs, b, a, rb, sz)
     case 3u64: v_csk(cs, b, a, rb, sz)
@@ -651,7 +705,7 @@ def v_kind(k: U64, +cs: List<&2, Cf>, +b: M.Body, +a: Ax, +rb: F64, +sz: String,
     case _: v_tap(cs, b, a, rb, sz, cls)
 
 def ent_tag(+k: U64, +cls: String) -> String:
-  Bool.pick(String, U64.is_eq(k, 1u64), M.hs_series(cls), Bool.pick(String, U64.is_lt(3u64, k), M.hs_cls(cls), "medium"))
+  Bool.pick(String, U64.is_eq(k, 1u64), M.hs_series(cls), Bool.pick(String, U64.is_eq(k, 7u64), "heat-set", Bool.pick(String, U64.is_eq(k, 6u64), "MISUMI-FC", Bool.pick(String, U64.is_lt(3u64, k), M.hs_cls(cls), "medium"))))
 
 def st_s(+v: Vr) -> String:
   vr_s(v) ++ Bool.pick(String, vr_ok(v), " status=pass\n", " status=fail\n")
@@ -705,7 +759,7 @@ def tl_go(es: List<&2, Ent>, +b: M.Body, +acc: Tl) -> Tl:
 def cites() -> String:
   "std data clear: " ++ SD.cite("clear") ++ "\nstd data tap: " ++ SD.cite("tap") ++ "\nstd data shcs: " ++ SD.cite("shcs") ++
     "\nstd data cbore: " ++ SD.cite("cbore") ++ "\nstd data cskh: " ++ SD.cite("cskh") ++ "\nstd data csk: " ++ SD.cite("csk") ++ "\nstd data hex: " ++ SD.cite("hex") ++
-    "\nstd data ring_shaft: " ++ SD.cite("ring_shaft") ++ "\nstd data ring_bore: " ++ SD.cite("ring_bore") ++ "\nstd data key: " ++ SD.cite("key") ++ "\n"
+    "\nstd data ring_shaft: " ++ SD.cite("ring_shaft") ++ "\nstd data ring_bore: " ++ SD.cite("ring_bore") ++ "\nstd data key: " ++ SD.cite("key") ++ "\nstd data shaft_flat: " ++ SD.cite("shaft_flat") ++ "\nstd data heatset_insert: " ++ SD.cite("heatset_insert") ++ "\n"
 
 def tl_out(+t: Tl, +nd: U64) -> String:
   Tl{+s, +n, +p} = t

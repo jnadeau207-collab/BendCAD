@@ -197,12 +197,23 @@ def mesh_go(ma: Maybe<&2, A4.IN>, mb: Maybe<&2, A4.IN>, +xs: List<&2, String>) -
           KG.mesh_s(A4.in_name(a), A4.in_name(b), KG.traces(ba, []), KG.traces(bb, []), KT.f_of(S.arg_at(xs, 2n)), KT.f_of(S.arg_at(xs, 4n)),
             place_pt(ba, KS.pt(0.0f64, 0.0f64, 0.0f64)), place_pt(bb, KS.pt(0.0f64, 0.0f64, 0.0f64)))
 
+def swing_go(ma: Maybe<&2, A4.IN>, mb: Maybe<&2, A4.IN>, +xs: List<&2, String>) -> String:
+  match ma:
+    case None{}: "error invalid-input | asm swing | why: unknown-instance " ++ S.arg_at(xs, 1n) ++ " | fix: asm swing MOVING FIXED PX PY DEG0 DEG1 (assembly ...)"
+    case Some{+a}:
+      match mb:
+        case None{}: "error invalid-input | asm swing | why: unknown-instance " ++ S.arg_at(xs, 2n) ++ " | fix: asm swing MOVING FIXED PX PY DEG0 DEG1 (assembly ...)"
+        case Some{+b}:
+          KG.swing_s(A4.in_name(a), A4.in_name(b), M.nr_body(A4.in_nr(a)), M.nr_body(A4.in_nr(b)),
+            KT.f_of(S.arg_at(xs, 3n)), KT.f_of(S.arg_at(xs, 4n)), KT.f_of(S.arg_at(xs, 5n)), KT.f_of(S.arg_at(xs, 6n)))
+
 def k2_solved(+code: U64, +p: M.Part, +a: A4.Asm, +ins: List<&2, A4.IN>, +xs: List<&2, String>) -> String:
   match code:
     case 1u64: mass_rep(ins, part_ms(p))
     case 2u64: eng_go(in_find(ins, S.arg_at(xs, 1n)), in_find(ins, S.arg_at(xs, 3n)), part_ts(p), xs)
     case 3u64: gap_go(in_find(ins, S.arg_at(xs, 1n)), in_find(ins, S.arg_at(xs, 2n)), xs)
     case 4u64: mesh_go(in_find(ins, S.arg_at(xs, 1n)), in_find(ins, S.arg_at(xs, 3n)), xs)
+    case 8u64: swing_go(in_find(ins, S.arg_at(xs, 1n)), in_find(ins, S.arg_at(xs, 2n)), xs)
     case _: "error invalid-input | asm | why: unknown verb"
 
 def k2_sol(+code: U64, +p: M.Part, +a: A4.Asm, +s: A4.AS, +cs: List<&2, M.CE>, +xs: List<&2, String>) -> String:
@@ -227,7 +238,7 @@ def k2_ar(+code: U64, +p: M.Part, +ar: A4.AR, +xs: List<&2, String>, +old: List<
 def k2_code(+v: String) -> U64:
   Bool.pick(U64, String.eq(v, "mass"), 1u64, Bool.pick(U64, String.eq(v, "engage"), 2u64,
     Bool.pick(U64, String.eq(v, "gap"), 3u64, Bool.pick(U64, String.eq(v, "mesh"), 4u64,
-      Bool.pick(U64, String.eq(v, "interf"), 6u64, Bool.pick(U64, String.eq(v, "clear"), 7u64, 0u64))))))
+      Bool.pick(U64, String.eq(v, "interf"), 6u64, Bool.pick(U64, String.eq(v, "clear"), 7u64, Bool.pick(U64, String.eq(v, "swing"), 8u64, 0u64)))))))
 
 def k2_skip(xs: List<&2, String>, +i: Nat) -> Nat:
   match xs:

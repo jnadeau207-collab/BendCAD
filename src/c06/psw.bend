@@ -504,8 +504,8 @@ def cap_pl(+z: F64) -> G.GVal:
 
 def caps(+rs: List<&2, List<&2, V.Point>>, +rs1: List<&2, List<&2, V.Point>>, +n: Nat, +z0: F64, +z1: F64, +nd: U64) -> List<&2, BD.FS>:
   +k1 = Nat.sub(n, 1n)
-  [BD.FS{0n, cap_pl(z0), False{}, [List.reverse(&2, BD.Use, cap_uses(rs, rs1, 0n, 0n, n, False{}, cap_pl(z0)))], BD.Fn{nd, 0n, 0u64, 0n, 0n}},
-   BD.FS{0n, cap_pl(z1), True{}, [cap_uses(rs, rs1, k1, 0n, n, True{}, cap_pl(z1))], BD.Fn{nd, 0n, 1u64, 0n, 0n}}]
+  [BD.FS{0n, cap_pl(z0), False{}, [List.reverse(&2, BD.Use, cap_uses(rs, rs1, 0n, 0n, n, False{}, cap_pl(z0)))], BD.Fn{nd, 0n, 1u64, 0n, 0n}},
+   BD.FS{0n, cap_pl(z1), True{}, [cap_uses(rs, rs1, k1, 0n, n, True{}, cap_pl(z1))], BD.Fn{nd, 0n, 0u64, 0n, 0n}}]
 
 def wall_caps(wall: Bool, +rs: List<&2, List<&2, V.Point>>, +rs1: List<&2, List<&2, V.Point>>, +n: Nat, +z0: F64, +z1: F64, +nd: U64) -> List<&2, BD.FS>:
   match wall:

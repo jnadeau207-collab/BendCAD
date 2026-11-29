@@ -11,6 +11,7 @@ import ../k1/fb.bend as FB
 import ../k1/ef.bend as EF
 import ../c07/sol.bend as SO
 import ../c11/qinterf.bend as QI
+import ../base/par.bend as B
 
 type TR is Data:
   TR{ k: U64, ax: F64, ay: F64, bx: F64, by: F64, r: F64, t0: F64, t1: F64, z0: F64, z1: F64, ex: Bool }
@@ -172,7 +173,10 @@ def seg_seg(+t: TR, +u: TR) -> DI:
   +tol = F64.mul(1.0e-12f64, F64.add(1.0f64, F64.mul(F64.add(F64.abs(ax), F64.abs(bx)), F64.add(F64.abs(cx), F64.abs(dx)))))
   +m = di_min(di_min(pt_seg(ax, ay, cx, cy, dx, dy), pt_seg(bx, by, cx, cy, dx, dy)),
     di_min(pt_seg(cx, cy, ax, ay, bx, by), pt_seg(dx, dy, ax, ay, bx, by)))
-  DI{Bool.pick(F64, cross_maybe(ax, ay, bx, by, cx, cy, dx, dy, tol), 0.0f64, di_lo(m)),
+  +gx = F64.max(F64.sub(F64.min(cx, dx), F64.max(ax, bx)), F64.sub(F64.min(ax, bx), F64.max(cx, dx)))
+  +gy = F64.max(F64.sub(F64.min(cy, dy), F64.max(ay, by)), F64.sub(F64.min(ay, by), F64.max(cy, dy)))
+  +sep = Bool.or(F64.is_lt(tol, gx), F64.is_lt(tol, gy))
+  DI{Bool.pick(F64, Bool.and(Bool.not(sep), cross_maybe(ax, ay, bx, by, cx, cy, dx, dy, tol)), 0.0f64, di_lo(m)),
     Bool.pick(F64, cross_sure(ax, ay, bx, by, cx, cy, dx, dy, tol), 0.0f64, di_hi(m))}
 
 def root_t(+ax: F64, +ay: F64, +ex: F64, +ey: F64, +cx: F64, +cy: F64, +r: F64, +plus: Bool) -> F64:
@@ -259,8 +263,8 @@ def aa_hit(+cx: F64, +cy: F64, +r: F64, +t0: F64, +t1: F64, +ex: F64, +ey: F64, 
 def aa_gen(+m: DI, +hit: Bool, +hsure: Bool) -> DI:
   DI{Bool.pick(F64, hit, 0.0f64, di_lo(m)), Bool.pick(F64, hsure, 0.0f64, di_hi(m))}
 
-def aa_same(+ends: DI, +dr: F64, +e: F64, +ov: Bool) -> DI:
-  DI{F64.min(F64.max(0.0f64, F64.sub(dr, e)), di_lo(ends)), F64.min(di_hi(ends), Bool.pick(F64, ov, F64.add(dr, e), inf()))}
+def aa_same(+ends: DI, +dr: F64, +e: F64, +ov: Bool, +ovm: Bool) -> DI:
+  DI{Bool.pick(F64, ovm, F64.min(F64.max(0.0f64, F64.sub(dr, e)), di_lo(ends)), di_lo(ends)), F64.min(di_hi(ends), Bool.pick(F64, ov, F64.add(dr, e), inf()))}
 
 def arc_arc(+a: TR, +b: TR) -> DI:
   TR{+k, +cx, +cy, +dx0, +dy0, +r, +t0, +t1, +z0, +z1, +xe} = a
@@ -269,7 +273,8 @@ def arc_arc(+a: TR, +b: TR) -> DI:
   +ends = aa_ends(cx, cy, r, t0, t1, ex, ey, q, s0, s1)
   +same = Bool.and(F64.is_eq(cx, ex), F64.is_eq(cy, ey))
   +ov = Bool.or(in_rng(t0, s0, s1, F64.neg(1.0e-9f64)), in_rng(s0, t0, t1, F64.neg(1.0e-9f64)))
-  Bool.pick(DI, same, aa_same(ends, F64.abs(F64.sub(r, q)), e, ov),
+  +ovm = Bool.or(in_rng(t0, s0, s1, 1.0e-9f64), in_rng(s0, t0, t1, 1.0e-9f64))
+  Bool.pick(DI, same, aa_same(ends, F64.abs(F64.sub(r, q)), e, ov, ovm),
     aa_gen(di_min(ends, aa_line(cx, cy, r, t0, t1, ex, ey, q, s0, s1, e)), aa_hit(cx, cy, r, t0, t1, ex, ey, q, s0, s1, 1.0e-9f64),
       aa_hit(cx, cy, r, t0, t1, ex, ey, q, s0, s1, F64.neg(1.0e-6f64))))
 
@@ -855,6 +860,17 @@ def xs_go(ts: List<&2, TR>, +px: F64, +py: F64, +acc: Nat) -> Nat:
 def out2(+ts: List<&2, TR>, +p: V.Point) -> Bool:
   Nat.is_eq(Nat.mod(xs_go(ts, V.pt_x(p), V.pt_y(p), 0n), 2n), 0n)
 
+def rot_all(ts: List<&2, TR>, +cx: F64, +cy: F64, +c: F64, +s: F64, +th: F64) -> List<&2, TR>:
+  match ts:
+    case []: []
+    case +h <> +t: rot_tr(h, cx, cy, c, s, th) <> rot_all(t, cx, cy, c, s, th)
+
+def ray_th() -> F64:
+  0.6180339887498949f64
+
+def out2r(+ts: List<&2, TR>, +p: V.Point) -> Bool:
+  out2(rot_all(ts, V.pt_x(p), V.pt_y(p), KS.fcos(ray_th()), KS.fsin(ray_th()), ray_th()), p)
+
 def tr_d2(+a: TR, +b: TR) -> DI:
   +ka = tr_k(a)
   +kb = tr_k(b)
@@ -878,7 +894,7 @@ def d_all2(as: List<&2, TR>, +bs: List<&2, TR>, +acc: DI) -> DI:
     case +h <> +t: d_all2(t, bs, d_one2(h, tr_box(h), bs, acc))
 
 def zx_v2(+d: DI, +ta: List<&2, TR>, +tb: List<&2, TR>, +a: M.Body, +b: M.Body) -> String:
-  Bool.pick(String, Bool.and(F64.is_lt(0.0f64, di_lo(d)), Bool.and(out2(tb, wvx(a)), out2(ta, wvx(b)))),
+  Bool.pick(String, Bool.and(F64.is_lt(0.0f64, di_lo(d)), Bool.and(out2r(tb, wvx(a)), out2r(ta, wvx(b)))),
     "relation disjoint status=certified method=z-prism-sections (plan sections apart by gap=[" ++ S.f_show(di_lo(d)) ++ ", " ++ S.f_show(di_hi(d)) ++ "])", "")
 
 def zr_tol(+z0: F64, +z1: F64) -> F64:
@@ -926,3 +942,296 @@ def rel_zx(ok: Bool, +a: M.NR, +b: M.NR) -> String:
 def rel_fast(+a: M.NR, +b: M.NR) -> String:
   +z = rel_zx(Bool.and(nr_okb(a), nr_okb(b)), a, b)
   rel_pick(String.is_empty(z), z, a, b)
+
+type Sl is Data:
+  Sl{ za: F64, zb: F64 }
+
+type Sb is Data:
+  Sb{ lo: F64, hi: F64, n: Nat, w: String }
+
+def ins_z(+z: F64, xs: List<&2, F64>) -> List<&2, F64>:
+  match xs:
+    case []: [z]
+    case +h <> +t:
+      Bool.pick(List<&2, F64>, F64.is_le(F64.abs(F64.sub(z, h)), 1.0e-7f64), h <> t,
+        Bool.pick(List<&2, F64>, F64.is_lt(z, h), z <> h <> t, h <> ins_z(z, t)))
+
+def zs_go(ts: List<&2, TR>, +acc: List<&2, F64>) -> List<&2, F64>:
+  match ts:
+    case []: acc
+    case +h <> +t: zs_go(t, ins_z(tr_z0(h), ins_z(tr_z1(h), acc)))
+
+def sl_go(zs: List<&2, F64>, +acc: List<&2, Sl>) -> List<&2, Sl>:
+  match zs:
+    case []: acc
+    case +a <> +t:
+      match t:
+        case []: acc
+        case +b <> +u: sl_go(b <> u, Bool.pick(List<&2, Sl>, F64.is_lt(1.0e-7f64, F64.sub(b, a)), Sl{a, b} <> acc, acc))
+
+def tr_zz(+t: TR) -> TR:
+  TR{+k, +ax, +ay, +bx, +by, +r, +t0, +t1, z0, z1, +xe} = t
+  TR{k, ax, ay, bx, by, r, t0, t1, 0.0f64, 1.0f64, xe}
+
+type VE is Data:
+  VE{ x: F64, y: F64, z0: F64, z1: F64 }
+
+type TV is Data:
+  TV{ t: TR, es: List<&2, VE> }
+
+type SP is Data:
+  SP{ s: F64, x: F64, y: F64 }
+
+def mid_or(cur: Bool, +k: Ty.EdgeKind, +x: BX, +p: V.Point) -> V.Point:
+  match cur:
+    case True{}: ek_mid(k, x)
+    case False{}: p
+
+def dxy(+p: V.Point, +q: V.Point) -> F64:
+  F64.add(F64.abs(F64.sub(V.pt_x(q), V.pt_x(p))), F64.abs(F64.sub(V.pt_y(q), V.pt_y(p))))
+
+def ve_of(+ed: Ty.Edge, +x: BX) -> List<&2, VE>:
+  +b = bx_b(x)
+  +p = bx_pt(x, FB.vpt(b, Ty.ed_v0(ed)))
+  +q = bx_pt(x, FB.vpt(b, Ty.ed_v1(ed)))
+  +dz = F64.abs(F64.sub(V.pt_z(q), V.pt_z(p)))
+  +k = Ty.ed_kind(ed)
+  +m = mid_or(EF.ek_is_curve(k), k, x, p)
+  +tl = F64.mul(1.0e-9f64, dz)
+  Bool.pick(List<&2, VE>, Bool.and(F64.is_lt(0.0f64, dz), Bool.and(F64.is_le(dxy(p, q), tl), F64.is_le(dxy(p, m), tl))),
+    [VE{V.pt_x(p), V.pt_y(p), F64.min(V.pt_z(p), V.pt_z(q)), F64.max(V.pt_z(p), V.pt_z(q))}], [])
+
+def ves_ce(cs: List<&2, FB.CE>, +x: BX, +acc: List<&2, VE>) -> List<&2, VE>:
+  match cs:
+    case []: acc
+    case +h <> +t: ves_ce(t, x, List.append(&2, VE, ve_of(FB.edge_at(bx_b(x), FB.ce_e(h)), x), acc))
+
+def ves_ls(ls: List<&2, List<&2, FB.CE>>, +x: BX, +acc: List<&2, VE>) -> List<&2, VE>:
+  match ls:
+    case []: acc
+    case +h <> +t: ves_ls(t, x, ves_ce(h, x, acc))
+
+def tv_add(+tf: TF, +es: List<&2, VE>, +acc: List<&2, TV>) -> List<&2, TV>:
+  TF{+code, +tr} = tf
+  Bool.pick(List<&2, TV>, U64.is_eq(code, 1u64), TV{tr, es} <> acc, acc)
+
+def tvs_go(fs: List<&2, BD.Fn>, +x: BX, +fi: Nat, +acc: List<&2, TV>) -> List<&2, TV>:
+  match fs:
+    case []: acc
+    case +f <> +t: tvs_go(t, x, Nat.add(fi, 1n), tv_add(face_trace(FB.face_surf(bx_b(x), fi), x, fi), ves_ls(FB.face_ce(bx_b(x), fi), x, []), acc))
+
+def tvs_of(+b: M.Body) -> List<&2, TV>:
+  tvs_go(M.bd_fns(b), bx_of(b), 0n, [])
+
+def tv_t(+v: TV) -> TR:
+  TV{+t, es} = v
+  t
+
+def ve_z0(+e: VE) -> F64:
+  VE{x, y, +z0, z1} = e
+  z0
+
+def ve_z1(+e: VE) -> F64:
+  VE{x, y, z0, +z1} = e
+  z1
+
+def vz_go(es: List<&2, VE>, +acc: List<&2, F64>) -> List<&2, F64>:
+  match es:
+    case []: acc
+    case +h <> +t: vz_go(t, ins_z(ve_z0(h), ins_z(ve_z1(h), acc)))
+
+def ves_z(vs: List<&2, TV>, +acc: List<&2, F64>) -> List<&2, F64>:
+  match vs:
+    case []: acc
+    case +h <> +t:
+      TV{+tr, +es} = h
+      ves_z(t, vz_go(es, ins_z(tr_z0(tr), ins_z(tr_z1(tr), acc))))
+
+def sp_of(+t: TR, +e: VE) -> SP:
+  TR{+k, +ax, +ay, +bx, +by, +r, +t0, +t1, z0, z1, xe} = t
+  VE{+x, +y, ez0, ez1} = e
+  +dx = F64.sub(bx, ax)
+  +dy = F64.sub(by, ay)
+  +sl = F64.div(F64.add(F64.mul(F64.sub(x, ax), dx), F64.mul(F64.sub(y, ay), dy)), F64.add(F64.mul(dx, dx), F64.mul(dy, dy)))
+  +sa = F64.sub(F64.add(t0, KS.wrap_to(F64.add(F64.sub(KS.fatan2(F64.sub(y, ay), F64.sub(x, ax)), t0), 1.0e-9f64), 0.0f64)), 1.0e-9f64)
+  SP{Bool.pick(F64, U64.is_eq(k, 1u64), sl, sa), x, y}
+
+def sp_s(+p: SP) -> F64:
+  SP{+s, x, y} = p
+  s
+
+def sp_cmp(a: SP, b: SP) -> B.Sgn:
+  +x = sp_s(a)
+  +y = sp_s(b)
+  B.sgn_pick(F64.is_lt(x, y), F64.is_lt(y, x))
+
+def span_go(es: List<&2, VE>, +t: TR, +zm: F64, +acc: List<&2, SP>) -> List<&2, SP>:
+  match es:
+    case []: acc
+    case +h <> +u: span_go(u, t, zm, Bool.pick(List<&2, SP>, Bool.and(F64.is_lt(ve_z0(h), zm), F64.is_lt(zm, ve_z1(h))), sp_of(t, h) <> acc, acc))
+
+def cc_go(xs: List<&2, SP>, +pend: SP, +has: Bool, +acc: List<&2, SP>) -> List<&2, SP>:
+  match xs:
+    case []: Bool.pick(List<&2, SP>, has, pend <> acc, acc)
+    case +x <> +t:
+      +eq = Bool.and(has, F64.is_le(F64.abs(F64.sub(sp_s(pend), sp_s(x))), 1.0e-12f64))
+      cc_go(t, x, Bool.not(eq), Bool.pick(List<&2, SP>, Bool.and(has, Bool.not(eq)), pend <> acc, acc))
+
+def sub_tr(+t: TR, +a: SP, +b: SP) -> TR:
+  TR{+k, +ax, +ay, bx, by, +r, t0, t1, z0, z1, +xe} = t
+  SP{+sa, +xa, +ya} = a
+  SP{+sb, +xb, +yb} = b
+  Bool.pick(TR, U64.is_eq(k, 1u64), TR{1u64, xa, ya, xb, yb, 0.0f64, 0.0f64, 0.0f64, 0.0f64, 1.0f64, xe},
+    TR{2u64, ax, ay, 0.0f64, 0.0f64, r, F64.sub(sa, 1.0e-12f64), F64.add(sb, 1.0e-12f64), 0.0f64, 1.0f64, xe})
+
+def sub_go(xs: List<&2, SP>, +t: TR, +acc: List<&2, TR>) -> List<&2, TR>:
+  match xs:
+    case []: acc
+    case +a <> +u:
+      match u:
+        case []: acc
+        case +b <> +w: sub_go(w, t, sub_tr(t, a, b) <> acc)
+
+def tr_nx(+t: TR) -> TR:
+  TR{+k, +ax, +ay, +bx, +by, +r, +t0, +t1, +z0, +z1, xe} = t
+  TR{k, ax, ay, bx, by, r, t0, t1, z0, z1, False{}}
+
+def so_xs(s: B.So<&2, SP>) -> List<&2, SP>:
+  B.So{ok, xs} = s
+  xs
+
+def tv_sec(+v: TV, +zm: F64, +acc: List<&2, TR>) -> List<&2, TR>:
+  TV{+t, +es} = v
+  +sp = List.reverse(&2, SP, cc_go(so_xs(B.msort(~SP, ~sp_cmp, span_go(es, t, zm, []))), SP{0.0f64, 0.0f64, 0.0f64}, False{}, []))
+  +n = List.length(&2, SP, sp)
+  Bool.pick(List<&2, TR>, Nat.is_eq(n, 0n), tr_zz(t) <> acc, Bool.pick(List<&2, TR>, Nat.is_eq(Nat.mod(n, 2n), 1n), tr_nx(tr_zz(t)) <> acc, sub_go(sp, t, acc)))
+
+def sec_k(cv: Bool, +v: TV, +zm: F64, +acc: List<&2, TR>) -> List<&2, TR>:
+  match cv:
+    case True{}: tv_sec(v, zm, acc)
+    case False{}: acc
+
+def sec(vs: List<&2, TV>, +s: Sl, +acc: List<&2, TR>) -> List<&2, TR>:
+  match vs:
+    case []: acc
+    case +h <> +t:
+      Sl{+za, +zb} = s
+      +tr = tv_t(h)
+      +cv = Bool.and(F64.is_le(tr_z0(tr), F64.add(za, 1.0e-7f64)), F64.is_le(F64.sub(zb, 1.0e-7f64), tr_z1(tr)))
+      sec(t, s, sec_k(cv, h, F64.mul(0.5f64, F64.add(za, zb)), acc))
+
+def tr_pt(+t: TR) -> V.Point:
+  TR{+k, +ax, +ay, +bx, +by, +r, +t0, +t1, +z0, +z1, +xe} = t
+  Bool.pick(V.Point, U64.is_eq(k, 1u64), V.Pt{ax, ay, 0.0f64}, V.Pt{F64.add(ax, F64.mul(r, KS.fcos(t0))), F64.add(ay, F64.mul(r, KS.fsin(t0))), 0.0f64})
+
+def ts_pt(ts: List<&2, TR>) -> V.Point:
+  match ts:
+    case []: V.Pt{F64.nan(), F64.nan(), 0.0f64}
+    case +h <> t: tr_pt(h)
+
+def rot_ts(ts: List<&2, TR>, +cx: F64, +cy: F64, +th: F64) -> List<&2, TR>:
+  match ts:
+    case []: []
+    case +h <> +t: rot_tr(h, cx, cy, KS.fcos(th), KS.fsin(th), th) <> rot_ts(t, cx, cy, th)
+
+def sw_d(+g: MG, +t0: F64, +t1: F64) -> DI:
+  +r = root_a(mg_a(g), mg_b(g), g, rt_of(g, t0), rt_of(g, t1), RB{[], inf()})
+  bb(24n, close_of(mg_l(g), rb_ps(r), F64.sub(t1, t0), rb_hi(r)), g, t0, t1, rb_ps(r), DI{inf(), rb_hi(r)})
+
+def sl_dz(+a: Sl, +b: Sl) -> F64:
+  Sl{+a0, +a1} = a
+  Sl{+b0, +b1} = b
+  F64.max(0.0f64, F64.max(F64.sub(b0, a1), F64.sub(a0, b1)))
+
+def pr_go(+same: Bool, +dz: F64, +d: DI, +nest: Bool) -> Sb:
+  +lo = F64.max(0.0f64, di_lo(d))
+  +hi = di_hi(d)
+  Bool.pick(Sb, same,
+    Bool.pick(Sb, nest, Sb{0.0f64, 0.0f64, 1n, "nested"}, Sb{lo, hi, 1n, "plan"}),
+    Bool.pick(Sb, Bool.or(nest, F64.is_le(lo, 0.0f64)), Sb{dz, Bool.pick(F64, nest, dz, inf()), 1n, Bool.pick(String, nest, "nested", "plan-overlap")},
+      Sb{F64.sqrt(F64.add(F64.mul(lo, lo), F64.mul(dz, dz))), inf(), 1n, "plan+axial"}))
+
+def pr_lb(+xa: List<&2, TR>, +xb: List<&2, TR>, +same: Bool, +dz: F64, +px: F64, +py: F64, +t0: F64, +t1: F64) -> Sb:
+  +b0 = rot_ts(xb, px, py, t0)
+  +nest = Bool.or(Bool.not(out2r(b0, ts_pt(xa))), Bool.not(out2r(xa, ts_pt(b0))))
+  pr_go(same, dz, sw_d(mg_of(xb, xa, 0.0f64, V.Pt{px, py, 0.0f64}, V.Pt{px, py, 0.0f64}), t0, t1), nest)
+
+def sb_min(+a: Sb, +b: Sb) -> Sb:
+  Sb{+al, +ah, +an, +aw} = a
+  Sb{+bl, +bh, +bn, +bw} = b
+  Sb{F64.min(al, bl), F64.min(ah, bh), Nat.add(an, bn), Bool.pick(String, F64.is_lt(bl, al), bw, aw)}
+
+type SJ is Data:
+  SJ{ xa: List<&2, TR>, xb: List<&2, TR>, same: Bool, dz: F64, sa: Sl, sb: Sl }
+
+type SC is Data:
+  SC{ px: F64, py: F64, t0: F64, t1: F64 }
+
+type SS is Data:
+  SS{ sl: Sl, xa: List<&2, TR>, xb: List<&2, TR> }
+
+def ss_go(sls: List<&2, Sl>, +ta: List<&2, TV>, +tb: List<&2, TV>) -> List<&2, SS>:
+  match sls:
+    case []: []
+    case +s <> +t: SS{s, sec(ta, s, []), sec(tb, s, [])} <> ss_go(t, ta, tb)
+
+def sj_add(+a: SS, +b: SS, +same: Bool, +acc: List<&2, SJ>) -> List<&2, SJ>:
+  SS{+sa, +xa, xb0} = a
+  SS{+sb, xa1, +xb} = b
+  +empty = Bool.or(Nat.is_eq(List.length(&2, TR, xa), 0n), Nat.is_eq(List.length(&2, TR, xb), 0n))
+  Bool.pick(List<&2, SJ>, empty, acc, SJ{xa, xb, same, sl_dz(sa, sb), sa, sb} <> acc)
+
+def sj_j(sj: List<&2, SS>, +si: SS, +i: Nat, +j: Nat, +acc: List<&2, SJ>) -> List<&2, SJ>:
+  match sj:
+    case []: acc
+    case +s <> +t: sj_j(t, si, i, Nat.add(j, 1n), sj_add(si, s, Nat.is_eq(i, j), acc))
+
+def sj_i(si: List<&2, SS>, +i: Nat, +all: List<&2, SS>, +acc: List<&2, SJ>) -> List<&2, SJ>:
+  match si:
+    case []: acc
+    case +s <> +t: sj_i(t, Nat.add(i, 1n), all, sj_j(all, s, i, 0n, acc))
+
+def sl_s(+s: Sl) -> String:
+  Sl{+a, +b} = s
+  "[" ++ S.f_show(a) ++ ", " ++ S.f_show(b) ++ "]"
+
+def sb_tag(+r: Sb, +d: String) -> Sb:
+  Sb{+lo, +hi, +n, +w} = r
+  Sb{lo, hi, n, w ++ " " ++ d}
+
+def sj_one2(+c: SC, +x: SJ) -> Sb:
+  SC{+px, +py, +t0, +t1} = c
+  SJ{+xa, +xb, +same, +dz, +sa, +sb} = x
+  sb_tag(pr_lb(xa, xb, same, dz, px, py, t0, t1), "fixed z" ++ sl_s(sa) ++ " " ++ Nat.show(List.length(&2, TR, xa)) ++ " traces, moving z" ++ sl_s(sb) ++ " " ++ Nat.show(List.length(&2, TR, xb)) ++ " traces")
+
+def sj_one(c: SC, x: SJ) -> Sb:
+  sj_one2(c, x)
+
+def sb_fold(xs: List<&2, Sb>, +acc: Sb) -> Sb:
+  match xs:
+    case []: acc
+    case +h <> +t: sb_fold(t, sb_min(acc, h))
+
+def sw_sb(+ta: List<&2, TV>, +tb: List<&2, TV>, +px: F64, +py: F64, +t0: F64, +t1: F64) -> Sb:
+  +sl = sl_go(ves_z(ta, ves_z(tb, [])), [])
+  +ss = ss_go(sl, ta, tb)
+  sb_fold(B.pmap_g(~SJ, ~SC, ~Sb, ~sj_one, 1, SC{px, py, t0, t1}, sj_i(ss, 0n, ss, [])), Sb{inf(), inf(), 0n, ""})
+
+def sw_line(+nb: String, +na: String, +px: F64, +py: F64, +d0: F64, +d1: F64, +s: Sb) -> String:
+  Sb{+lo, +hi, +n, +w} = s
+  "swing " ++ nb ++ " about (" ++ S.f_show(px) ++ "," ++ S.f_show(py) ++ ") axis z from " ++ S.f_show(d0) ++ " to " ++ S.f_show(d1) ++ " deg against " ++ na ++
+    ": clearance [" ++ S.f_show(lo) ++ ", " ++ S.f_show(hi) ++ "] over the whole range, " ++ Nat.show(n) ++ " z-slab section pairs, lowest bound from " ++ w ++ " " ++
+    Bool.pick(String, F64.is_lt(0.0f64, lo), "verdict=clearance status=certified", "verdict=contact status=uncertain")
+
+def sw_k(+code: U64, +nb: String, +na: String, +tb: TL, +ta: TL, +vb: List<&2, TV>, +va: List<&2, TV>, +px: F64, +py: F64, +d0: F64, +d1: F64) -> String:
+  match code:
+    case 1u64: "error invalid-input | asm swing | why: " ++ tl_why(tb) ++ " on " ++ nb ++ " | fix: swing measures parts extruded along z turning about a z axis"
+    case 2u64: "error invalid-input | asm swing | why: " ++ tl_why(ta) ++ " on " ++ na ++ " | fix: swing measures parts extruded along z turning about a z axis"
+    case 3u64: "error invalid-input | asm swing | why: empty-angle-range | fix: give the start angle below the end angle in degrees"
+    case _: sw_line(nb, na, px, py, d0, d1, sw_sb(va, vb, px, py, F64.mul(d0, 0.017453292519943295f64), F64.mul(d1, 0.017453292519943295f64)))
+
+def swing_s(+nb: String, +na: String, +bb: M.Body, +ba: M.Body, +px: F64, +py: F64, +d0: F64, +d1: F64) -> String:
+  +tb = traces(bb, [])
+  +ta = traces(ba, [])
+  sw_k(Bool.pick(U64, Bool.not(tl_ok(tb)), 1u64, Bool.pick(U64, Bool.not(tl_ok(ta)), 2u64, Bool.pick(U64, Bool.not(F64.is_lt(d0, d1)), 3u64, 0u64))),
+    nb, na, tb, ta, tvs_of(bb), tvs_of(ba), px, py, d0, d1)

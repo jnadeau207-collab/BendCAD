@@ -3861,7 +3861,7 @@ def hs_cls_ok(+c: String) -> Bool:
 
 def hs_kind(+k: U64) -> String:
   Bool.pick(String, U64.is_eq(k, 0u64), "hole", Bool.pick(String, U64.is_eq(k, 1u64), "clearance",
-    Bool.pick(String, U64.is_eq(k, 2u64), "counterbore", Bool.pick(String, U64.is_eq(k, 3u64), "countersink", "tapped"))))
+    Bool.pick(String, U64.is_eq(k, 2u64), "counterbore", Bool.pick(String, U64.is_eq(k, 3u64), "countersink", Bool.pick(String, U64.is_eq(k, 6u64), "dbore", Bool.pick(String, U64.is_eq(k, 7u64), "insert", "tapped"))))))
 
 def hs_col(+k: U64) -> Nat:
   Bool.pick(Nat, U64.is_eq(k, 2u64), 8n, Bool.pick(Nat, U64.is_eq(k, 3u64), 12n, 5n))
@@ -3870,14 +3870,41 @@ def hs_has(+k: U64, +sz: String) -> Bool:
   +v = SD.fv(SD.fa(sz), hs_col(k))
   Bool.or(U64.is_eq(k, 1u64), F64.is_eq(v, v))
 
+def db_d(+sz: String) -> F64:
+  +m = NU.dec(String.drop(sz, 1n))
+  Bool.pick(F64, Bool.and(String.starts_with(sz, "D"), NU.is_some(m)), NU.some_v(m), F64.nan())
+
+def db_row(+sz: String) -> List<&2, F64>:
+  SD.row("shaft_flat", db_d(sz))
+
+def db_ok(+sz: String) -> Bool:
+  +d = db_d(sz)
+  Bool.and(F64.is_eq(d, d), SD.row_ok(db_row(sz)))
+
+def db_h(+sz: String) -> F64:
+  SD.fv_go(db_row(sz), 2n)
+
+def in_d(+sz: String) -> F64:
+  +m = NU.dec(String.drop(sz, 1n))
+  Bool.pick(F64, Bool.and(String.starts_with(sz, "M"), NU.is_some(m)), NU.some_v(m), F64.nan())
+
+def in_row(+sz: String) -> List<&2, F64>:
+  SD.row("heatset_insert", in_d(sz))
+
+def in_ok(+sz: String) -> Bool:
+  +d = in_d(sz)
+  Bool.and(F64.is_eq(d, d), SD.row_ok(in_row(sz)))
+
 def hs_code(+h: Hs) -> U64:
   Hs{+k, +sz, +cls, x, y, r} = h
   Bool.pick(U64, U64.is_eq(k, 0u64), 0u64,
   Bool.pick(U64, U64.is_eq(k, 9u64), 1u64,
+  Bool.pick(U64, U64.is_eq(k, 6u64), Bool.pick(U64, db_ok(sz), 0u64, 6u64),
+  Bool.pick(U64, U64.is_eq(k, 7u64), Bool.pick(U64, in_ok(sz), 0u64, 7u64),
   Bool.pick(U64, Bool.not(SD.fa_ok(sz)), 2u64,
   Bool.pick(U64, Bool.and(U64.is_lt(k, 4u64), Nat.is_eq(hs_ser(cls), 99n)), 3u64,
   Bool.pick(U64, Bool.and(U64.is_lt(3u64, k), Bool.not(hs_cls_ok(cls))), 4u64,
-  Bool.pick(U64, Bool.not(hs_has(k, sz)), 5u64, 0u64))))))
+  Bool.pick(U64, Bool.not(hs_has(k, sz)), 5u64, 0u64))))))))
 
 type Hb is Data:
   Hb{ c: U64, h: Hs }
@@ -3891,25 +3918,51 @@ def hb_go(hs: List<&2, Hs>) -> Hb:
 
 def hs_bore(+h: Hs, +e: X.Env) -> F64:
   Hs{+k, +sz, +cls, x, y, +r} = h
-  Bool.pick(F64, U64.is_eq(k, 0u64), X.xp_ev(r, e),
-    F64.mul(0.5f64, SD.fv(SD.fa(sz), Bool.pick(Nat, U64.is_lt(3u64, k), 5n, hs_ser(cls)))))
+  Bool.pick(F64, U64.is_eq(k, 0u64), X.xp_ev(r, e), Bool.pick(F64, U64.is_eq(k, 6u64), F64.add(F64.mul(0.5f64, db_d(sz)), X.xp_ev(r, e)), Bool.pick(F64, U64.is_eq(k, 7u64), F64.mul(0.5f64, SD.fv_go(in_row(sz), 2n)),
+    F64.mul(0.5f64, SD.fv(SD.fa(sz), Bool.pick(Nat, U64.is_lt(3u64, k), 5n, hs_ser(cls)))))))
+
+def db_rg2(+sn: GR.Sn, +sx: F64, +sy: F64, +ex: F64, +ey: F64) -> F.Region:
+  GR.Sn{+ok, +cx, +cy, +r, +qx, +qy} = sn
+  F.Rg{F.L_path{xk(sx), xk(sy), [F.S_line{xk(ex), xk(ey)}, F.S_arc{xk(cx), xk(cy), xk(r), xk(sx), xk(sy), True{}}]}, []}
+
+def db_rg(+x: F64, +y: F64, +rb: F64, +f: F64) -> F.Region:
+  +s = F64.sqrt(F64.sub(F64.mul(rb, rb), F64.mul(f, f)))
+  +sx = F64.add(x, f)
+  +sy = F64.sub(y, s)
+  +ey = F64.add(y, s)
+  db_rg2(GR.snap_f(True{}, GR.Ar{sx, ey, sx, sy, x, y, rb, False{}}), sx, sy, sx, ey)
+
+def hs_rg1(db: Bool, +h: Hs, +e: X.Env) -> F.Region:
+  match db:
+    case True{}:
+      Hs{k, +sz, cls, +x, +y, +r} = h
+      db_rg(X.xp_ev(x, e), X.xp_ev(y, e), hs_bore(h, e), F64.add(F64.sub(F64.mul(0.5f64, db_d(sz)), db_h(sz)), X.xp_ev(r, e)))
+    case False{}:
+      Hs{k, sz, cls, +x, +y, r} = h
+      F.Rg{F.L_circ{x, y, xk(hs_bore(h, e))}, []}
+
+def hs_isdb(+h: Hs) -> Bool:
+  Hs{+k, sz, cls, x, y, r} = h
+  U64.is_eq(k, 6u64)
 
 def hs_rgs(hs: List<&2, Hs>, +e: X.Env) -> List<&2, F.Region>:
   match hs:
     case []: []
     case +h <> +t:
-      Hs{k, sz, cls, +x, +y, r} = h
-      F.Rg{F.L_circ{x, y, xk(hs_bore(h, e))}, []} <> hs_rgs(t, e)
+      hs_rg1(hs_isdb(h), h, e) <> hs_rgs(t, e)
 
 def hs_bad(+c: U64, +h: Hs, +nd: U64) -> NR:
   Hs{+k, +sz, +cls, x, y, r} = h
   +l = "node " ++ U64.show(nd)
+  Bool.pick(NR, U64.is_eq(c, 7u64), bad("holes", l, "std-insert-unknown: " ++ sz, "write (insert M3 X Y) for a heat-set insert with a kernel record: M3"),
+  Bool.pick(NR, U64.is_eq(c, 6u64), bad("holes", l, "std-dbore-shaft-unknown: " ++ sz,
+      "write (dbore Dd X Y [ALLOWANCE]) for a MISUMI rotary shaft of diameter d with the FC set-screw flat: d over 2.5 up to 40, or 50"),
   Bool.pick(NR, U64.is_eq(c, 1u64), bad("holes", l, "std-kind-unknown: " ++ sz,
       "kinds: hole, clearance, counterbore, countersink, tapped; write (KIND SIZE [SERIES|CLASS] X Y) or (hole X Y R)"),
   Bool.pick(NR, U64.is_eq(c, 2u64), bad("holes", l, "std-size-unknown: " ++ sz, "sizes with records: " ++ SD.sizes()),
   Bool.pick(NR, U64.is_eq(c, 3u64), bad("holes", l, "std-series-unknown: " ++ cls, "use fine, medium or coarse (ISO 273)"),
   Bool.pick(NR, U64.is_eq(c, 4u64), bad("holes", l, "std-class-unknown: " ++ cls, "use an internal class: 5H, 6H, 7H or 6G"),
-    bad("holes", l, "std-no-record: " ++ hs_kind(k) ++ " " ++ sz, "sizes with a " ++ hs_kind(k) ++ " record: " ++ SD.sizes_with(hs_col(k)))))))
+    bad("holes", l, "std-no-record: " ++ hs_kind(k) ++ " " ++ sz, "sizes with a " ++ hs_kind(k) ++ " record: " ++ SD.sizes_with(hs_col(k)))))))))
 
 def hs_cb(r: NR, +sz: String, +cd: F64, +ct: F64) -> NR:
   match r:
@@ -4868,9 +4921,14 @@ def kw_span(+b: Body, +fa: Ty.Face, +a: V.Dir, +thru: Bool) -> V.Vec2:
 type Pz is Data:
   Pz{ ok: Bool, rs: List<&2, F.Region>, z0: X.Xp, z1: X.Xp }
 
-def pz_of(o: Op) -> Pz:
+def pz_gr(r: GR.Gr, +b: X.Xp) -> Pz:
+  GR.Gr{+ok, +rg, nf, dev} = r
+  Pz{ok, [rg], xk(0.0f64), b}
+
+def pz_of(o: Op, +e: X.Env) -> Pz:
   match o:
     case O_prism{+rs, +z0, +z1}: Pz{True{}, rs, z0, z1}
+    case O_gear{+m, +z, +b, +ds, +bore}: pz_gr(GR.gear_rg(GR.gp_of(X.xp_ev(m, e), U64.to_f64(z), X.xp_ev(ds, e)), X.xp_ev(bore, e)), b)
     case _: Pz{False{}, [], xk(0.0f64), xk(0.0f64)}
 
 def lp_nth(ls: List<&2, F.Loop>, +i: Nat) -> F.Loop:
@@ -4976,7 +5034,7 @@ def op_keyway(+b: Body, +s: Sel, +side: U64, +ll: X.Xp, +zz: X.Xp, +thru: Bool, 
     Bool.pick(U64, Bool.not(cyf_ok(c)), 3u64, Bool.pick(U64, Bool.not(dir_ax(a)), 8u64, Bool.pick(U64, Bool.not(radial), 4u64,
       Bool.pick(U64, Bool.not(SD.row_ok(row)), 5u64, Bool.pick(U64, Bool.xor(thru, Bool.not(cyf_sh(c))), 6u64, Bool.pick(U64, Bool.not(inside), 7u64, 0u64)))))),
     Bool.pick(U64, Nat.is_lt(0n, np), 2u64, 1u64))
-  kw_go(code, b, nm, np, c, sd, l, z, row, sp, e, nd, fi, pz_of(po), base, thru)
+  kw_go(code, b, nm, np, c, sd, l, z, row, sp, e, nd, fi, pz_of(po, e), base, thru)
 
 type Fp is Data:
   Fp{ ok: Bool, r0: F64, r1: F64, z0: F64, z1: F64 }

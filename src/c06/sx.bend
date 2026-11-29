@@ -234,7 +234,7 @@ def hls_of(xs: List<&2, Sx>, +ns: List<&2, NI>) -> List<&2, M.Hl>:
 
 def hs_k(+s: String) -> U64:
   Bool.pick(U64, String.eq(s, "hole"), 0u64, Bool.pick(U64, String.eq(s, "clearance"), 1u64, Bool.pick(U64, String.eq(s, "counterbore"), 2u64,
-    Bool.pick(U64, String.eq(s, "countersink"), 3u64, Bool.pick(U64, String.eq(s, "tapped"), 4u64, 9u64)))))
+    Bool.pick(U64, String.eq(s, "countersink"), 3u64, Bool.pick(U64, String.eq(s, "tapped"), 4u64, Bool.pick(U64, String.eq(s, "dbore"), 6u64, Bool.pick(U64, String.eq(s, "insert"), 7u64, 9u64)))))))
 
 def hs_mod(+xs: List<&2, Sx>) -> Bool:
   String.eq(sx_s(sx_nth(xs, Nat.sub(List.length(&2, Sx, xs), 1n))), "modelled")
@@ -245,10 +245,12 @@ def hs_of(+x: Sx, +ns: List<&2, NI>) -> M.Hs:
   +m = Bool.and(String.eq(h, "tapped"), hs_mod(xs))
   +k = Bool.pick(U64, m, 5u64, hs_k(h))
   +five = Nat.is_eq(List.length(&2, Sx, xs), Bool.pick(Nat, m, 6n, 5n))
+  +al = Bool.pick(X.Xp, Nat.is_eq(List.length(&2, Sx, xs), 5n), to_xp(sx_nth(xs, 4n), ns), X.X_k{0.0f64})
   Bool.pick(M.Hs, U64.is_eq(k, 0u64),
-    M.Hs{0u64, "", "", to_xp(sx_nth(xs, 1n), ns), to_xp(sx_nth(xs, 2n), ns), to_xp(sx_nth(xs, 3n), ns)},
+    M.Hs{0u64, "", "", to_xp(sx_nth(xs, 1n), ns), to_xp(sx_nth(xs, 2n), ns), to_xp(sx_nth(xs, 3n), ns)}, Bool.pick(M.Hs, U64.is_eq(k, 6u64),
+    M.Hs{6u64, sx_s(sx_nth(xs, 1n)), "", to_xp(sx_nth(xs, 2n), ns), to_xp(sx_nth(xs, 3n), ns), al},
     M.Hs{k, Bool.pick(String, U64.is_eq(k, 9u64), h, sx_s(sx_nth(xs, 1n))), Bool.pick(String, five, sx_s(sx_nth(xs, 2n)), ""),
-      to_xp(sx_nth(xs, Bool.pick(Nat, five, 3n, 2n)), ns), to_xp(sx_nth(xs, Bool.pick(Nat, five, 4n, 3n)), ns), X.X_k{0.0f64}})
+      to_xp(sx_nth(xs, Bool.pick(Nat, five, 3n, 2n)), ns), to_xp(sx_nth(xs, Bool.pick(Nat, five, 4n, 3n)), ns), X.X_k{0.0f64}}))
 
 def hss_of(xs: List<&2, Sx>, +ns: List<&2, NI>) -> List<&2, M.Hs>:
   match xs:
@@ -1062,7 +1064,7 @@ def hls_sx(hs: List<&2, M.Hl>, +ns: List<&2, NI>) -> List<&2, Sx>:
 
 def hs_word(+k: U64) -> String:
   Bool.pick(String, U64.is_eq(k, 1u64), "clearance", Bool.pick(String, U64.is_eq(k, 2u64), "counterbore",
-    Bool.pick(String, U64.is_eq(k, 3u64), "countersink", "tapped")))
+    Bool.pick(String, U64.is_eq(k, 3u64), "countersink", Bool.pick(String, U64.is_eq(k, 7u64), "insert", "tapped"))))
 
 def hs_tail(+k: U64, +x: Sx, +y: Sx) -> List<&2, Sx>:
   Bool.pick(List<&2, Sx>, U64.is_eq(k, 5u64), [x, y, at("modelled")], [x, y])
@@ -1076,6 +1078,7 @@ def hs_sxk(+k: U64, +sz: String, +cls: String, +x: X.Xp, +y: X.Xp, +ns: List<&2,
 def hs_sx(k: U64, +sz: String, +cls: String, x: X.Xp, y: X.Xp, r: X.Xp, +ns: List<&2, NI>) -> Sx:
   match k:
     case 0u64: ls([at("hole"), xp_sx(x, ns), xp_sx(y, ns), xp_sx(r, ns)])
+    case 6u64: ls([at("dbore"), at(sz), xp_sx(x, ns), xp_sx(y, ns), xp_sx(r, ns)])
     case _: hs_sxk(k, sz, cls, x, y, ns)
 
 def hss_sx(hs: List<&2, M.Hs>, +ns: List<&2, NI>) -> List<&2, Sx>:

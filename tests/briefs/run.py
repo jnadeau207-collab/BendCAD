@@ -193,6 +193,16 @@ def judge(spec, out):
             return 'not-analyzed', '; '.join(unc)[:800]
         dec = sum(1 for a, b, r in blocks if 'declared press-fit' in r)
         return 'pass', f'{len(blocks)} pairs certified, {dec} declared press fits'
+    if k == 'fan':
+        m1 = re.search(r'beta1=(\S+) deg', out)
+        m2 = re.search(r'beta2=(\S+) deg', out)
+        sh = re.search(r'shape=(\S+)', out)
+        st = re.search(r'status=(\S+)', out)
+        if not (m1 and m2 and sh and st):
+            return 'not-analyzed', 'no fan blade-angle line'
+        b1, b2 = float(m1.group(1)), float(m2.group(1))
+        ok = abs(b1 - a[0]) <= a[2] and abs(b2 - a[1]) <= a[2] and sh.group(1) == a[3] and st.group(1) == 'analyzed'
+        return ('pass' if ok else 'fail'), f'beta1 {b1} (expected {a[0]:.4f}), beta2 {b2} (expected {a[1]:.4f}), shape {sh.group(1)}; ' + clip(out.strip(), 500)
     if k == 'mass_in':
         m = re.search(r'total=\[([^,\]]+), ([^\]]+)\] kg', out)
         if not m:
