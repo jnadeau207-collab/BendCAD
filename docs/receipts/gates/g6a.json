@@ -1,11 +1,11 @@
 {
  "gate": "G6a robustness",
- "binary": "/home/jesse/bc/bendcad-r58",
+ "binary": "/home/jesse/bc/bendcad-r91",
  "seeds": [
   1,
   150
  ],
- "seconds": 5541.6,
+ "seconds": 5529.4,
  "ready": false,
  "checks": [
   {
@@ -36,7 +36,7 @@
   {
    "check": "p95 operation time < 10.0 s",
    "status": "fail",
-   "evidence": "p95 11.71 s over 429 operations"
+   "evidence": "p95 10.18 s over 429 operations"
   }
  ],
  "summary": {
@@ -112,9 +112,9 @@
   "identity_violations": [],
   "occt_checked": 125,
   "occt_mismatch": [],
-  "seconds_median": 0.65,
-  "seconds_p95": 11.71,
-  "seconds_max": 1800.13,
+  "seconds_median": 0.57,
+  "seconds_p95": 10.18,
+  "seconds_max": 1800.11,
   "intent_mismatches": 38
  },
  "cases": [
@@ -136,7 +136,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 4.0,
+     "s": 3.5,
      "intent_mismatch": false,
      "v": [
       6638.408191353473,
@@ -145,7 +145,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 7.97,
+     "s": 5.8,
      "intent_mismatch": false,
      "v": [
       48.409967185723815,
@@ -154,7 +154,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 4.99,
+     "s": 5.39,
      "intent_mismatch": false,
      "v": [
       1450.2678571180002,
@@ -185,7 +185,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.65,
+     "s": 0.55,
      "intent_mismatch": false,
      "v": [
       10305.760592601195,
@@ -194,7 +194,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 1.19,
+     "s": 1.1,
      "intent_mismatch": false,
      "v": [
       496.2023806508409,
@@ -203,7 +203,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 1.66,
+     "s": 1.7,
      "intent_mismatch": false,
      "v": [
       250.22691389761502,
@@ -234,7 +234,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.18,
+     "s": 0.21,
      "intent_mismatch": false,
      "v": [
       5850.523369167036,
@@ -243,7 +243,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.16,
+     "s": 0.22,
      "intent_mismatch": false,
      "v": [
       0.0,
@@ -252,7 +252,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 0.52,
+     "s": 0.56,
      "intent_mismatch": true,
      "v": [
       1193.3496270806963,
@@ -283,7 +283,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.14,
+     "s": 0.12,
      "intent_mismatch": false,
      "v": [
       6735.662354417448,
@@ -292,7 +292,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.14,
+     "s": 0.09,
      "intent_mismatch": false,
      "v": [
       0.0,
@@ -332,7 +332,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 1.09,
+     "s": 0.97,
      "intent_mismatch": false,
      "v": [
       26975.621452960724,
@@ -341,7 +341,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 1.08,
+     "s": 1.51,
      "intent_mismatch": false,
      "v": [
       988.3929245672409,
@@ -350,7 +350,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 3.48,
+     "s": 2.49,
      "intent_mismatch": false,
      "v": [
       23020.161401673668,
@@ -381,7 +381,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 53.18,
+     "s": 47.1,
      "intent_mismatch": false,
      "v": [
       9933.246003625261,
@@ -390,7 +390,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 27.34,
+     "s": 45.24,
      "intent_mismatch": false,
      "v": [
       802.6836054232507,
@@ -399,7 +399,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 47.64,
+     "s": 49.11,
      "intent_mismatch": false,
      "v": [
       1873.8241914879702,
@@ -430,7 +430,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.3,
+     "s": 0.27,
      "intent_mismatch": false,
      "v": [
       3449.184619923818,
@@ -439,7 +439,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.36,
+     "s": 0.45,
      "intent_mismatch": false,
      "v": [
       636.9572030548622,
@@ -448,7 +448,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 0.35,
+     "s": 0.54,
      "intent_mismatch": false,
      "v": [
       37.40706579799805,
@@ -479,7 +479,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.6,
+     "s": 0.47,
      "intent_mismatch": true,
      "v": [
       930.460278574927,
@@ -488,7 +488,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.4,
+     "s": 0.37,
      "intent_mismatch": false,
      "v": [
       105.5003502018338,
@@ -497,7 +497,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 0.55,
+     "s": 0.65,
      "intent_mismatch": false,
      "v": [
       824.9599283730875,
@@ -528,7 +528,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.2,
+     "s": 0.19,
      "intent_mismatch": false,
      "v": [
       2871.066573938751,
@@ -537,7 +537,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.14,
+     "s": 0.15,
      "intent_mismatch": false,
      "v": [
       0.0,
@@ -546,7 +546,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 0.32,
+     "s": 0.41,
      "intent_mismatch": true,
      "v": [
       686.6016432841927,
@@ -577,7 +577,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.18,
+     "s": 0.19,
      "intent_mismatch": false,
      "v": [
       3291.6835180176668,
@@ -586,7 +586,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.14,
+     "s": 0.16,
      "intent_mismatch": false,
      "v": [
       0.0,
@@ -595,7 +595,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 0.44,
+     "s": 0.6,
      "intent_mismatch": true,
      "v": [
       276.5684152022392,
@@ -626,7 +626,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.29,
+     "s": 0.36,
      "intent_mismatch": false,
      "v": [
       12391.172504132166,
@@ -635,7 +635,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.43,
+     "s": 0.44,
      "intent_mismatch": false,
      "v": [
       48.196154233284346,
@@ -644,7 +644,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 0.74,
+     "s": 0.5,
      "intent_mismatch": false,
      "v": [
       9453.415401232356,
@@ -684,7 +684,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.07,
+     "s": 0.05,
      "intent_mismatch": false,
      "v": [
       0.0,
@@ -693,7 +693,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 0.16,
+     "s": 0.14,
      "intent_mismatch": true,
      "v": [
       5078.879470024292,
@@ -724,7 +724,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.79,
+     "s": 0.7,
      "intent_mismatch": false,
      "v": [
       5688.453142595585,
@@ -733,7 +733,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 1.49,
+     "s": 1.32,
      "intent_mismatch": false,
      "v": [
       589.8649387914468,
@@ -742,7 +742,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 1.51,
+     "s": 1.59,
      "intent_mismatch": false,
      "v": [
       1860.5138717044579,
@@ -782,7 +782,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 2.22,
+     "s": 2.17,
      "intent_mismatch": false,
      "v": [
       918.1168563456717,
@@ -791,7 +791,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 2.78,
+     "s": 2.69,
      "intent_mismatch": false,
      "v": [
       2429.589505954235,
@@ -822,7 +822,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.08,
+     "s": 0.17,
      "intent_mismatch": false,
      "v": [
       6944.114798139898,
@@ -840,7 +840,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 0.3,
+     "s": 0.36,
      "intent_mismatch": true,
      "v": [
       3408.7073214934635,
@@ -871,7 +871,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.1,
+     "s": 0.06,
      "intent_mismatch": false,
      "v": [
       374.5570912933659,
@@ -889,7 +889,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 0.12,
+     "s": 0.21,
      "intent_mismatch": true,
      "v": [
       337.0743525148911,
@@ -920,7 +920,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 1.45,
+     "s": 1.39,
      "intent_mismatch": false,
      "v": [
       11748.75448887479,
@@ -929,7 +929,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 2.3,
+     "s": 2.34,
      "intent_mismatch": false,
      "v": [
       296.5803533092459,
@@ -938,7 +938,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 3.6,
+     "s": 5.1,
      "intent_mismatch": false,
      "v": [
       4583.750946297805,
@@ -969,7 +969,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.13,
+     "s": 0.23,
      "intent_mismatch": false,
      "v": [
       5267.574160059646,
@@ -978,7 +978,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.17,
+     "s": 0.2,
      "intent_mismatch": false,
      "v": [
       532.7288757827439,
@@ -987,7 +987,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 0.23,
+     "s": 0.37,
      "intent_mismatch": false,
      "v": [
       625.6480691808001,
@@ -1018,7 +1018,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.42,
+     "s": 0.51,
      "intent_mismatch": false,
      "v": [
       6965.671388384641,
@@ -1027,7 +1027,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.65,
+     "s": 0.56,
      "intent_mismatch": false,
      "v": [
       0.0,
@@ -1036,7 +1036,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 2.05,
+     "s": 2.1,
      "intent_mismatch": true,
      "v": [
       4423.59526886348,
@@ -1067,7 +1067,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 4.96,
+     "s": 4.58,
      "intent_mismatch": false,
      "v": [
       26059.539826252283,
@@ -1076,7 +1076,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 10.43,
+     "s": 8.93,
      "intent_mismatch": false,
      "v": [
       4540.351719720235,
@@ -1085,7 +1085,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 19.39,
+     "s": 20.8,
      "intent_mismatch": false,
      "v": [
       18516.28937298398,
@@ -1116,7 +1116,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.2,
+     "s": 0.18,
      "intent_mismatch": false,
      "v": [
       5437.265965971471,
@@ -1125,7 +1125,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.34,
+     "s": 0.41,
      "intent_mismatch": false,
      "v": [
       465.38305197577426,
@@ -1134,7 +1134,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 0.74,
+     "s": 0.4,
      "intent_mismatch": false,
      "v": [
       4971.644997673078,
@@ -1165,7 +1165,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 1.59,
+     "s": 1.63,
      "intent_mismatch": false,
      "v": [
       9740.716203400565,
@@ -1174,7 +1174,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 2.0,
+     "s": 1.45,
      "intent_mismatch": false,
      "v": [
       4171.594892311131,
@@ -1183,7 +1183,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 2.06,
+     "s": 2.12,
      "intent_mismatch": false,
      "v": [
       707.9723620024237,
@@ -1214,7 +1214,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.11,
+     "s": 0.3,
      "intent_mismatch": false,
      "v": [
       2053.137120101353,
@@ -1223,7 +1223,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.1,
+     "s": 0.19,
      "intent_mismatch": false,
      "v": [
       0.0,
@@ -1232,7 +1232,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 0.26,
+     "s": 0.44,
      "intent_mismatch": true,
      "v": [
       2017.9617326668254,
@@ -1263,7 +1263,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 1.38,
+     "s": 1.42,
      "intent_mismatch": false,
      "v": [
       8060.381129726047,
@@ -1272,7 +1272,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 4.03,
+     "s": 3.54,
      "intent_mismatch": false,
      "v": [
       1137.7763744372864,
@@ -1281,7 +1281,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 2.09,
+     "s": 2.53,
      "intent_mismatch": false,
      "v": [
       2212.385213123942,
@@ -1312,19 +1312,19 @@
    "ops": {
     "union": {
      "ok": false,
-     "s": 12.56,
+     "s": 9.42,
      "intent_mismatch": false,
      "why": "validation-rejected: edge-face-uncertain 4 2"
     },
     "intersection": {
      "ok": false,
-     "s": 9.65,
+     "s": 10.18,
      "intent_mismatch": false,
      "why": "validation-rejected: edge-face-uncertain 1 1"
     },
     "difference": {
      "ok": false,
-     "s": 11.71,
+     "s": 10.76,
      "intent_mismatch": false,
      "why": "validation-rejected: edge-face-uncertain 4 1"
     }
@@ -1348,7 +1348,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 3.45,
+     "s": 3.34,
      "intent_mismatch": false,
      "v": [
       10695.500451390666,
@@ -1357,7 +1357,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 5.18,
+     "s": 4.89,
      "intent_mismatch": false,
      "v": [
       1173.744489916403,
@@ -1366,7 +1366,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 10.18,
+     "s": 8.73,
      "intent_mismatch": false,
      "v": [
       5835.1553018159875,
@@ -1397,7 +1397,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 1.44,
+     "s": 1.73,
      "intent_mismatch": false,
      "v": [
       3646.376535894583,
@@ -1406,7 +1406,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 1.81,
+     "s": 2.08,
      "intent_mismatch": false,
      "v": [
       361.83749444474984,
@@ -1415,7 +1415,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 3.13,
+     "s": 3.88,
      "intent_mismatch": false,
      "v": [
       2584.0149209849233,
@@ -1479,7 +1479,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.9,
+     "s": 0.86,
      "intent_mismatch": false,
      "v": [
       9218.419912890507,
@@ -1488,7 +1488,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.75,
+     "s": 0.81,
      "intent_mismatch": false,
      "v": [
       277.3934656281824,
@@ -1497,7 +1497,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 1.38,
+     "s": 1.68,
      "intent_mismatch": false,
      "v": [
       6718.979785773104,
@@ -1528,7 +1528,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 3.06,
+     "s": 2.61,
      "intent_mismatch": false,
      "v": [
       16959.833365799725,
@@ -1537,7 +1537,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 6.43,
+     "s": 6.26,
      "intent_mismatch": false,
      "v": [
       1117.6718454208574,
@@ -1546,7 +1546,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 7.31,
+     "s": 6.62,
      "intent_mismatch": false,
      "v": [
       6422.191917735313,
@@ -1586,7 +1586,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.23,
+     "s": 0.25,
      "intent_mismatch": false,
      "v": [
       177.04029175049905,
@@ -1595,7 +1595,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 0.13,
+     "s": 0.24,
      "intent_mismatch": false,
      "v": [
       760.0457199768077,
@@ -1626,7 +1626,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.35,
+     "s": 0.49,
      "intent_mismatch": false,
      "v": [
       8183.414686173359,
@@ -1635,7 +1635,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.49,
+     "s": 0.48,
      "intent_mismatch": false,
      "v": [
       0.044094829817244545,
@@ -1644,7 +1644,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 0.66,
+     "s": 0.79,
      "intent_mismatch": false,
      "v": [
       5503.678408237428,
@@ -1675,7 +1675,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.18,
+     "s": 0.21,
      "intent_mismatch": false,
      "v": [
       12866.672335238907,
@@ -1684,7 +1684,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.18,
+     "s": 0.23,
      "intent_mismatch": false,
      "v": [
       0.0,
@@ -1693,7 +1693,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 0.74,
+     "s": 0.67,
      "intent_mismatch": true,
      "v": [
       3505.3539441443145,
@@ -1724,7 +1724,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 1.78,
+     "s": 1.7,
      "intent_mismatch": false,
      "v": [
       26376.5280736701,
@@ -1733,7 +1733,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 2.16,
+     "s": 1.89,
      "intent_mismatch": false,
      "v": [
       786.1233191168275,
@@ -1742,7 +1742,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 5.62,
+     "s": 2.8,
      "intent_mismatch": false,
      "v": [
       23815.462454321078,
@@ -1773,19 +1773,19 @@
    "ops": {
     "union": {
      "ok": false,
-     "s": 2.59,
+     "s": 2.74,
      "intent_mismatch": false,
      "why": "boundaries-cross-or-overlap: edge-face-penetration 21 7 between nodes 1 and 13 [k1 reason  [k1 72]"
     },
     "intersection": {
      "ok": false,
-     "s": 2.14,
+     "s": 1.96,
      "intent_mismatch": false,
      "why": "boundaries-cross-or-overlap: edge-face-penetration 21 7 between nodes 1 and 13 [k1 reason  [k1 72]"
     },
     "difference": {
      "ok": false,
-     "s": 3.31,
+     "s": 2.08,
      "intent_mismatch": false,
      "why": "boundaries-cross-or-overlap: edge-face-penetration 21 7 between nodes 1 and 13 [k1 reason  [k1 72]"
     }
@@ -1809,7 +1809,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.61,
+     "s": 0.17,
      "intent_mismatch": false,
      "v": [
       8662.442595987422,
@@ -1818,7 +1818,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.42,
+     "s": 0.53,
      "intent_mismatch": false,
      "v": [
       82.5782068071871,
@@ -1827,7 +1827,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 0.7,
+     "s": 0.53,
      "intent_mismatch": false,
      "v": [
       6029.880922964684,
@@ -1858,13 +1858,13 @@
    "ops": {
     "union": {
      "ok": false,
-     "s": 16.94,
+     "s": 14.89,
      "intent_mismatch": false,
      "why": "validation-rejected: edge-face-uncertain 18 4"
     },
     "intersection": {
      "ok": true,
-     "s": 4.54,
+     "s": 4.79,
      "intent_mismatch": false,
      "v": [
       1563.4431893484089,
@@ -1873,7 +1873,7 @@
     },
     "difference": {
      "ok": false,
-     "s": 74.08,
+     "s": 35.75,
      "intent_mismatch": false,
      "why": "validation-rejected: edge-face-uncertain 18 7"
     }
@@ -1897,7 +1897,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.77,
+     "s": 1.19,
      "intent_mismatch": false,
      "v": [
       3681.154598376983,
@@ -1906,7 +1906,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 1.29,
+     "s": 1.33,
      "intent_mismatch": false,
      "v": [
       0.0,
@@ -1915,7 +1915,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 3.48,
+     "s": 2.56,
      "intent_mismatch": true,
      "v": [
       3610.2298412385203,
@@ -1946,7 +1946,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.24,
+     "s": 0.35,
      "intent_mismatch": false,
      "v": [
       676.3001202718234,
@@ -1955,7 +1955,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.41,
+     "s": 0.32,
      "intent_mismatch": false,
      "v": [
       61.376880546272695,
@@ -1964,7 +1964,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 0.69,
+     "s": 0.38,
      "intent_mismatch": false,
      "v": [
       105.67057747588336,
@@ -1995,7 +1995,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.16,
+     "s": 0.17,
      "intent_mismatch": false,
      "v": [
       5576.793778763814,
@@ -2013,7 +2013,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 0.25,
+     "s": 0.27,
      "intent_mismatch": true,
      "v": [
       58.925421513765535,
@@ -2044,7 +2044,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.63,
+     "s": 0.38,
      "intent_mismatch": false,
      "v": [
       13881.403402314185,
@@ -2053,7 +2053,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 1.47,
+     "s": 0.52,
      "intent_mismatch": false,
      "v": [
       2752.8948660185474,
@@ -2062,7 +2062,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 2.24,
+     "s": 1.95,
      "intent_mismatch": false,
      "v": [
       11114.037113870076,
@@ -2090,7 +2090,7 @@
    "ops": {
     "union": {
      "ok": false,
-     "s": 0.01,
+     "s": 0.02,
      "intent_mismatch": false,
      "why": "input-node-missing-or-failed"
     },
@@ -2126,7 +2126,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.25,
+     "s": 0.16,
      "intent_mismatch": false,
      "v": [
       8950.421751219765,
@@ -2135,7 +2135,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.32,
+     "s": 0.17,
      "intent_mismatch": false,
      "v": [
       0.0,
@@ -2144,7 +2144,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 0.86,
+     "s": 0.42,
      "intent_mismatch": true,
      "v": [
       8733.74234010429,
@@ -2175,7 +2175,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 1.19,
+     "s": 0.86,
      "intent_mismatch": false,
      "v": [
       6531.318610340145,
@@ -2184,7 +2184,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 1.29,
+     "s": 1.4,
      "intent_mismatch": false,
      "v": [
       6.474831527225148,
@@ -2193,7 +2193,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 1.85,
+     "s": 1.56,
      "intent_mismatch": false,
      "v": [
       5754.7955032272175,
@@ -2224,7 +2224,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.09,
+     "s": 0.04,
      "intent_mismatch": false,
      "v": [
       405.81253732065846,
@@ -2233,7 +2233,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.06,
+     "s": 0.05,
      "intent_mismatch": false,
      "v": [
       0.0,
@@ -2242,7 +2242,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 0.18,
+     "s": 0.14,
      "intent_mismatch": true,
      "v": [
       356.1190543089812,
@@ -2273,7 +2273,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.08,
+     "s": 0.07,
      "intent_mismatch": false,
      "v": [
       7820.445302328832,
@@ -2282,7 +2282,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.14,
+     "s": 0.08,
      "intent_mismatch": false,
      "v": [
       0.0,
@@ -2291,7 +2291,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 0.18,
+     "s": 0.12,
      "intent_mismatch": true,
      "v": [
       5057.998916028569,
@@ -2322,13 +2322,13 @@
    "ops": {
     "union": {
      "ok": false,
-     "s": 40.36,
+     "s": 41.15,
      "intent_mismatch": false,
      "why": "validation-rejected: face-face-uncertain 0 6"
     },
     "intersection": {
      "ok": true,
-     "s": 20.96,
+     "s": 23.16,
      "intent_mismatch": false,
      "v": [
       175.60509238637047,
@@ -2337,7 +2337,7 @@
     },
     "difference": {
      "ok": false,
-     "s": 61.32,
+     "s": 57.51,
      "intent_mismatch": false,
      "why": "validation-rejected: face-face-uncertain 0 3"
     }
@@ -2361,7 +2361,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 1.73,
+     "s": 1.86,
      "intent_mismatch": false,
      "v": [
       7388.029961351638,
@@ -2370,7 +2370,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 5.03,
+     "s": 3.51,
      "intent_mismatch": false,
      "v": [
       480.2816774997001,
@@ -2379,7 +2379,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 6.67,
+     "s": 6.04,
      "intent_mismatch": false,
      "v": [
       4667.918597150243,
@@ -2410,13 +2410,13 @@
    "ops": {
     "union": {
      "ok": false,
-     "s": 0.74,
+     "s": 0.76,
      "intent_mismatch": false,
      "why": "validation-rejected: edge-face-uncertain 11 1"
     },
     "intersection": {
      "ok": true,
-     "s": 0.19,
+     "s": 0.15,
      "intent_mismatch": false,
      "v": [
       851.5455267153374,
@@ -2425,7 +2425,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 0.25,
+     "s": 0.17,
      "intent_mismatch": false,
      "v": [
       5608.010456054711,
@@ -2453,7 +2453,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.13,
+     "s": 0.1,
      "intent_mismatch": false,
      "v": [
       3809.1294174090413,
@@ -2462,7 +2462,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.26,
+     "s": 0.37,
      "intent_mismatch": false,
      "v": [
       639.346735303794,
@@ -2471,7 +2471,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 0.29,
+     "s": 0.27,
      "intent_mismatch": false,
      "v": [
       639.3467353037942,
@@ -2502,7 +2502,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.43,
+     "s": 0.49,
      "intent_mismatch": false,
      "v": [
       6968.655838314599,
@@ -2511,7 +2511,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 1.27,
+     "s": 0.69,
      "intent_mismatch": false,
      "v": [
       60.59989605258656,
@@ -2520,7 +2520,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 2.12,
+     "s": 1.86,
      "intent_mismatch": false,
      "v": [
       2692.141533200781,
@@ -2551,7 +2551,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.08,
+     "s": 0.09,
      "intent_mismatch": false,
      "v": [
       5360.047124089325,
@@ -2560,7 +2560,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.04,
+     "s": 0.12,
      "intent_mismatch": false,
      "v": [
       0.0,
@@ -2569,7 +2569,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 0.17,
+     "s": 0.2,
      "intent_mismatch": true,
      "v": [
       2050.086350686778,
@@ -2600,7 +2600,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 2.26,
+     "s": 1.77,
      "intent_mismatch": false,
      "v": [
       9527.74639730628,
@@ -2609,7 +2609,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 3.16,
+     "s": 3.45,
      "intent_mismatch": false,
      "v": [
       489.03916348806655,
@@ -2618,7 +2618,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 7.08,
+     "s": 8.83,
      "intent_mismatch": false,
      "v": [
       5608.60126534003,
@@ -2649,7 +2649,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.09,
+     "s": 0.07,
      "intent_mismatch": false,
      "v": [
       5368.560521288986,
@@ -2667,7 +2667,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 0.45,
+     "s": 0.31,
      "intent_mismatch": true,
      "v": [
       2940.4725065901666,
@@ -2698,7 +2698,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.58,
+     "s": 0.44,
      "intent_mismatch": false,
      "v": [
       2541.1925475240278,
@@ -2707,7 +2707,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.65,
+     "s": 0.98,
      "intent_mismatch": false,
      "v": [
       0.014337999829976258,
@@ -2716,7 +2716,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 0.67,
+     "s": 0.69,
      "intent_mismatch": false,
      "v": [
       2159.8569564703566,
@@ -2747,7 +2747,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 2.18,
+     "s": 2.61,
      "intent_mismatch": false,
      "v": [
       7013.598336704629,
@@ -2756,7 +2756,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 3.07,
+     "s": 2.67,
      "intent_mismatch": false,
      "v": [
       53.296142452573605,
@@ -2765,7 +2765,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 8.88,
+     "s": 10.13,
      "intent_mismatch": false,
      "v": [
       5231.099010792278,
@@ -2796,7 +2796,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.77,
+     "s": 1.3,
      "intent_mismatch": false,
      "v": [
       4501.075053330717,
@@ -2805,7 +2805,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 1.78,
+     "s": 1.63,
      "intent_mismatch": false,
      "v": [
       1015.8027842696756,
@@ -2814,7 +2814,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 1.91,
+     "s": 2.09,
      "intent_mismatch": false,
      "v": [
       980.1136774153691,
@@ -2845,7 +2845,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 1.04,
+     "s": 0.93,
      "intent_mismatch": false,
      "v": [
       22826.700377961803,
@@ -2854,7 +2854,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 1.24,
+     "s": 1.37,
      "intent_mismatch": false,
      "v": [
       372.3678895694882,
@@ -2863,7 +2863,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 2.0,
+     "s": 2.13,
      "intent_mismatch": false,
      "v": [
       22224.274344955076,
@@ -2894,7 +2894,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.15,
+     "s": 0.32,
      "intent_mismatch": false,
      "v": [
       2518.3579564945344,
@@ -2903,7 +2903,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.2,
+     "s": 0.44,
      "intent_mismatch": false,
      "v": [
       4.39662116138034,
@@ -2912,7 +2912,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 0.22,
+     "s": 0.39,
      "intent_mismatch": false,
      "v": [
       426.47298731340965,
@@ -2943,7 +2943,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.47,
+     "s": 0.68,
      "intent_mismatch": false,
      "v": [
       1607.5358943175518,
@@ -2952,7 +2952,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.64,
+     "s": 0.78,
      "intent_mismatch": false,
      "v": [
       34.32637687126153,
@@ -2961,7 +2961,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 1.05,
+     "s": 1.74,
      "intent_mismatch": false,
      "v": [
       744.3113095368858,
@@ -2992,7 +2992,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.06,
+     "s": 0.11,
      "intent_mismatch": false,
      "v": [
       7415.8291541107355,
@@ -3001,7 +3001,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.11,
+     "s": 0.15,
      "intent_mismatch": false,
      "v": [
       0.0,
@@ -3010,7 +3010,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 0.26,
+     "s": 0.24,
      "intent_mismatch": true,
      "v": [
       468.4921931805104,
@@ -3041,7 +3041,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 2.9,
+     "s": 3.13,
      "intent_mismatch": false,
      "v": [
       8921.762215745575,
@@ -3050,7 +3050,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 3.67,
+     "s": 2.66,
      "intent_mismatch": false,
      "v": [
       387.98615316242086,
@@ -3059,7 +3059,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 5.13,
+     "s": 3.88,
      "intent_mismatch": false,
      "v": [
       3366.8013066132603,
@@ -3090,7 +3090,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.24,
+     "s": 0.26,
      "intent_mismatch": true,
      "v": [
       11733.146253492088,
@@ -3099,7 +3099,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.13,
+     "s": 0.23,
      "intent_mismatch": false,
      "v": [
       619.4266820957984,
@@ -3108,7 +3108,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 0.44,
+     "s": 0.56,
      "intent_mismatch": false,
      "v": [
       11113.719571394306,
@@ -3139,7 +3139,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.21,
+     "s": 0.2,
      "intent_mismatch": false,
      "v": [
       5218.183809150512,
@@ -3148,7 +3148,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.26,
+     "s": 0.42,
      "intent_mismatch": false,
      "v": [
       35.9996938526202,
@@ -3157,7 +3157,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 0.4,
+     "s": 0.29,
      "intent_mismatch": false,
      "v": [
       2987.242905309339,
@@ -3188,7 +3188,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.59,
+     "s": 0.4,
      "intent_mismatch": false,
      "v": [
       2888.3346343249887,
@@ -3197,7 +3197,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.92,
+     "s": 0.72,
      "intent_mismatch": false,
      "v": [
       249.51035008808407,
@@ -3206,7 +3206,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 0.94,
+     "s": 0.66,
      "intent_mismatch": false,
      "v": [
       2494.679218241954,
@@ -3237,7 +3237,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.2,
+     "s": 0.17,
      "intent_mismatch": false,
      "v": [
       12985.763069494009,
@@ -3246,7 +3246,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.39,
+     "s": 0.3,
      "intent_mismatch": false,
      "v": [
       523.6946889059811,
@@ -3255,7 +3255,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 0.32,
+     "s": 0.33,
      "intent_mismatch": false,
      "v": [
       7457.295129062436,
@@ -3286,7 +3286,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.1,
+     "s": 0.07,
      "intent_mismatch": false,
      "v": [
       15708.9621993559,
@@ -3295,7 +3295,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.12,
+     "s": 0.1,
      "intent_mismatch": false,
      "v": [
       5198.945808087768,
@@ -3304,7 +3304,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 0.12,
+     "s": 0.11,
      "intent_mismatch": false,
      "v": [
       7175.95591425166,
@@ -3332,19 +3332,19 @@
    "ops": {
     "union": {
      "ok": false,
-     "s": 0.01,
+     "s": 0.0,
      "intent_mismatch": false,
      "why": "input-node-missing-or-failed"
     },
     "intersection": {
      "ok": false,
-     "s": 0.01,
+     "s": 0.0,
      "intent_mismatch": false,
      "why": "input-node-missing-or-failed"
     },
     "difference": {
      "ok": false,
-     "s": 0.01,
+     "s": 0.0,
      "intent_mismatch": false,
      "why": "input-node-missing-or-failed"
     }
@@ -3368,7 +3368,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.35,
+     "s": 0.31,
      "intent_mismatch": false,
      "v": [
       17085.783167508474,
@@ -3377,7 +3377,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.61,
+     "s": 0.54,
      "intent_mismatch": false,
      "v": [
       0.0,
@@ -3386,7 +3386,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 2.01,
+     "s": 1.84,
      "intent_mismatch": true,
      "v": [
       5048.505114495246,
@@ -3417,7 +3417,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.21,
+     "s": 0.17,
      "intent_mismatch": false,
      "v": [
       4217.625430839901,
@@ -3435,7 +3435,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 0.32,
+     "s": 0.27,
      "intent_mismatch": false,
      "v": [
       600.7966277762158,
@@ -3466,7 +3466,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 5.21,
+     "s": 6.16,
      "intent_mismatch": false,
      "v": [
       2267.0217373535656,
@@ -3475,13 +3475,13 @@
     },
     "intersection": {
      "ok": false,
-     "s": 4.54,
+     "s": 4.09,
      "intent_mismatch": false,
      "why": "intersect-rejected: c04-embedding on the combined boundary [k1 reason 40] [k1 40]"
     },
     "difference": {
      "ok": true,
-     "s": 4.66,
+     "s": 5.33,
      "intent_mismatch": false,
      "v": [
       249.05482303003117,
@@ -3510,7 +3510,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.06,
+     "s": 0.05,
      "intent_mismatch": false,
      "v": [
       4273.911139388558,
@@ -3528,7 +3528,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 0.15,
+     "s": 0.14,
      "intent_mismatch": true,
      "v": [
       3225.020169393684,
@@ -3559,7 +3559,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.06,
+     "s": 0.11,
      "intent_mismatch": false,
      "v": [
       1630.9175548416506,
@@ -3568,7 +3568,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.06,
+     "s": 0.09,
      "intent_mismatch": false,
      "v": [
       0.0,
@@ -3577,7 +3577,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 0.2,
+     "s": 0.21,
      "intent_mismatch": true,
      "v": [
       623.4048170392432,
@@ -3608,7 +3608,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.14,
+     "s": 0.12,
      "intent_mismatch": false,
      "v": [
       2081.603337757744,
@@ -3617,7 +3617,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.22,
+     "s": 0.1,
      "intent_mismatch": false,
      "v": [
       0.0,
@@ -3626,7 +3626,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 0.36,
+     "s": 0.3,
      "intent_mismatch": true,
      "v": [
       1493.86497311635,
@@ -3657,7 +3657,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.25,
+     "s": 0.12,
      "intent_mismatch": false,
      "v": [
       9446.317173787837,
@@ -3666,7 +3666,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.34,
+     "s": 0.21,
      "intent_mismatch": false,
      "v": [
       0.0,
@@ -3675,7 +3675,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 1.04,
+     "s": 0.99,
      "intent_mismatch": true,
      "v": [
       2070.448855632806,
@@ -3706,7 +3706,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.49,
+     "s": 0.45,
      "intent_mismatch": false,
      "v": [
       1837.5170235044893,
@@ -3715,7 +3715,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.52,
+     "s": 0.38,
      "intent_mismatch": false,
      "v": [
       144.27866566257725,
@@ -3724,7 +3724,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 0.67,
+     "s": 0.42,
      "intent_mismatch": false,
      "v": [
       115.51892488005426,
@@ -3755,7 +3755,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.28,
+     "s": 0.15,
      "intent_mismatch": false,
      "v": [
       2382.1796418528975,
@@ -3764,7 +3764,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.37,
+     "s": 0.26,
      "intent_mismatch": false,
      "v": [
       167.27694411020948,
@@ -3773,7 +3773,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 0.5,
+     "s": 0.35,
      "intent_mismatch": false,
      "v": [
       2212.474222291578,
@@ -3804,7 +3804,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.74,
+     "s": 0.5,
      "intent_mismatch": false,
      "v": [
       11866.049339425697,
@@ -3813,7 +3813,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.8,
+     "s": 0.64,
      "intent_mismatch": false,
      "v": [
       102.75706542463355,
@@ -3822,7 +3822,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 0.77,
+     "s": 0.68,
      "intent_mismatch": false,
      "v": [
       6619.751889455825,
@@ -3853,7 +3853,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 1.35,
+     "s": 0.96,
      "intent_mismatch": false,
      "v": [
       6598.725603519202,
@@ -3862,7 +3862,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 2.05,
+     "s": 1.95,
      "intent_mismatch": false,
      "v": [
       2683.567659818108,
@@ -3871,7 +3871,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 2.92,
+     "s": 2.56,
      "intent_mismatch": false,
      "v": [
       379.2232739765546,
@@ -3902,7 +3902,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.44,
+     "s": 0.25,
      "intent_mismatch": false,
      "v": [
       6924.111995463342,
@@ -3911,7 +3911,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.48,
+     "s": 0.44,
      "intent_mismatch": false,
      "v": [
       3.948230133214292,
@@ -3920,7 +3920,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 0.86,
+     "s": 0.54,
      "intent_mismatch": false,
      "v": [
       5177.858021388949,
@@ -3951,7 +3951,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 1.46,
+     "s": 1.49,
      "intent_mismatch": false,
      "v": [
       10322.343649630904,
@@ -3960,7 +3960,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 2.27,
+     "s": 1.82,
      "intent_mismatch": false,
      "v": [
       25.261705932841302,
@@ -3969,7 +3969,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 5.06,
+     "s": 5.09,
      "intent_mismatch": false,
      "v": [
       2657.094323879606,
@@ -4000,7 +4000,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.58,
+     "s": 0.77,
      "intent_mismatch": true,
      "v": [
       7962.459626143254,
@@ -4009,7 +4009,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.44,
+     "s": 0.36,
      "intent_mismatch": false,
      "v": [
       2172.0852972425923,
@@ -4018,7 +4018,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 1.05,
+     "s": 0.92,
      "intent_mismatch": false,
      "v": [
       5790.374328896652,
@@ -4049,7 +4049,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.45,
+     "s": 0.56,
      "intent_mismatch": false,
      "v": [
       1712.2805023669223,
@@ -4058,7 +4058,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.81,
+     "s": 0.65,
      "intent_mismatch": false,
      "v": [
       40.14458367702958,
@@ -4067,7 +4067,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 0.97,
+     "s": 1.13,
      "intent_mismatch": false,
      "v": [
       91.15725613086006,
@@ -4098,7 +4098,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 1.57,
+     "s": 1.46,
      "intent_mismatch": false,
      "v": [
       15223.589564468855,
@@ -4107,7 +4107,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 2.42,
+     "s": 2.35,
      "intent_mismatch": false,
      "v": [
       1191.1735017118494,
@@ -4116,7 +4116,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 3.61,
+     "s": 4.27,
      "intent_mismatch": false,
      "v": [
       13474.109143195908,
@@ -4147,7 +4147,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 1.34,
+     "s": 1.46,
      "intent_mismatch": false,
      "v": [
       20055.21126221517,
@@ -4156,13 +4156,13 @@
     },
     "intersection": {
      "ok": false,
-     "s": 1.36,
+     "s": 2.25,
      "intent_mismatch": false,
      "why": "intersect-rejected: c04-embedding on the combined boundary [k1 reason 40] [k1 40]"
     },
     "difference": {
      "ok": true,
-     "s": 1.33,
+     "s": 1.58,
      "intent_mismatch": false,
      "v": [
       3420.032389509041,
@@ -4191,19 +4191,19 @@
    "ops": {
     "union": {
      "ok": false,
-     "s": 1.99,
+     "s": 2.45,
      "intent_mismatch": false,
      "why": "validation-rejected: edge-face-uncertain 25 1"
     },
     "intersection": {
      "ok": false,
-     "s": 1.51,
+     "s": 2.07,
      "intent_mismatch": false,
      "why": "validation-rejected: edge-face-uncertain 5 0"
     },
     "difference": {
      "ok": false,
-     "s": 1.27,
+     "s": 1.4,
      "intent_mismatch": false,
      "why": "validation-rejected: edge-face-uncertain 25 0"
     }
@@ -4227,13 +4227,13 @@
    "ops": {
     "union": {
      "ok": false,
-     "s": 8.89,
+     "s": 8.75,
      "intent_mismatch": false,
      "why": "validation-rejected: edge-face-uncertain 52 4"
     },
     "intersection": {
      "ok": true,
-     "s": 5.94,
+     "s": 5.53,
      "intent_mismatch": false,
      "v": [
       8067.851822236361,
@@ -4242,7 +4242,7 @@
     },
     "difference": {
      "ok": false,
-     "s": 18.75,
+     "s": 20.67,
      "intent_mismatch": false,
      "why": "validation-rejected: edge-face-uncertain 52 4"
     }
@@ -4266,7 +4266,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.69,
+     "s": 0.96,
      "intent_mismatch": false,
      "v": [
       12796.691381491484,
@@ -4275,7 +4275,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.86,
+     "s": 0.81,
      "intent_mismatch": false,
      "v": [
       3755.399323242144,
@@ -4284,7 +4284,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 2.04,
+     "s": 2.18,
      "intent_mismatch": false,
      "v": [
       7090.425566174892,
@@ -4315,7 +4315,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.09,
+     "s": 0.15,
      "intent_mismatch": false,
      "v": [
       2193.443473015372,
@@ -4324,7 +4324,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.11,
+     "s": 0.16,
      "intent_mismatch": false,
      "v": [
       285.283234767409,
@@ -4333,7 +4333,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 0.13,
+     "s": 0.12,
      "intent_mismatch": false,
      "v": [
       1294.5238219562357,
@@ -4364,7 +4364,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 3.83,
+     "s": 3.43,
      "intent_mismatch": false,
      "v": [
       20960.076693694416,
@@ -4373,7 +4373,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 4.79,
+     "s": 4.67,
      "intent_mismatch": false,
      "v": [
       3520.093563298319,
@@ -4382,7 +4382,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 10.2,
+     "s": 9.11,
      "intent_mismatch": false,
      "v": [
       532.9900839909924,
@@ -4413,7 +4413,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 4.54,
+     "s": 4.12,
      "intent_mismatch": false,
      "v": [
       14887.4944887593,
@@ -4422,13 +4422,13 @@
     },
     "intersection": {
      "ok": false,
-     "s": 20.51,
+     "s": 14.15,
      "intent_mismatch": false,
      "why": "validation-rejected: edge-crossing-uncertain 30 122"
     },
     "difference": {
      "ok": false,
-     "s": 20.87,
+     "s": 18.62,
      "intent_mismatch": false,
      "why": "validation-rejected: edge-crossing-uncertain 66 134"
     }
@@ -4454,7 +4454,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 1.39,
+     "s": 1.02,
      "intent_mismatch": false,
      "v": [
       13167.238628448169,
@@ -4463,7 +4463,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 1.31,
+     "s": 1.11,
      "intent_mismatch": false,
      "v": [
       974.6388916524406,
@@ -4472,7 +4472,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 2.17,
+     "s": 1.92,
      "intent_mismatch": false,
      "v": [
       2346.841705432847,
@@ -4503,7 +4503,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.23,
+     "s": 0.27,
      "intent_mismatch": true,
      "v": [
       8914.902647125302,
@@ -4512,7 +4512,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.16,
+     "s": 0.14,
      "intent_mismatch": false,
      "v": [
       865.0809120729111,
@@ -4521,7 +4521,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 0.31,
+     "s": 0.36,
      "intent_mismatch": true,
      "v": [
       0.0,
@@ -4552,13 +4552,13 @@
    "ops": {
     "union": {
      "ok": false,
-     "s": 12.56,
+     "s": 11.71,
      "intent_mismatch": false,
      "why": "validation-rejected: edge-face-uncertain 374 10"
     },
     "intersection": {
      "ok": true,
-     "s": 2.53,
+     "s": 2.44,
      "intent_mismatch": false,
      "v": [
       698.4046215706295,
@@ -4567,7 +4567,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 4.39,
+     "s": 5.98,
      "intent_mismatch": false,
      "v": [
       3321.6796816091783,
@@ -4595,7 +4595,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.87,
+     "s": 0.91,
      "intent_mismatch": false,
      "v": [
       6378.096355499022,
@@ -4604,7 +4604,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 1.37,
+     "s": 2.17,
      "intent_mismatch": false,
      "v": [
       31.530158847690924,
@@ -4613,7 +4613,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 2.74,
+     "s": 1.73,
      "intent_mismatch": false,
      "v": [
       5355.034002828691,
@@ -4644,7 +4644,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.12,
+     "s": 0.1,
      "intent_mismatch": false,
      "v": [
       1561.2965735192308,
@@ -4653,7 +4653,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.26,
+     "s": 0.31,
      "intent_mismatch": false,
      "v": [
       0.1443902052106631,
@@ -4662,7 +4662,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 0.28,
+     "s": 0.36,
      "intent_mismatch": false,
      "v": [
       1336.1159623299884,
@@ -4693,7 +4693,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.11,
+     "s": 0.12,
      "intent_mismatch": false,
      "v": [
       15401.24214052295,
@@ -4702,7 +4702,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.33,
+     "s": 0.29,
      "intent_mismatch": false,
      "v": [
       39.52063630424315,
@@ -4711,7 +4711,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 0.35,
+     "s": 0.57,
      "intent_mismatch": false,
      "v": [
       15322.200867913642,
@@ -4742,7 +4742,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 2.6,
+     "s": 2.62,
      "intent_mismatch": false,
      "v": [
       6802.689425778734,
@@ -4751,7 +4751,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 5.11,
+     "s": 2.64,
      "intent_mismatch": false,
      "v": [
       108.53839577188565,
@@ -4760,7 +4760,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 3.48,
+     "s": 7.21,
      "intent_mismatch": false,
      "v": [
       142.11495505708058,
@@ -4791,7 +4791,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.14,
+     "s": 0.13,
      "intent_mismatch": false,
      "v": [
       4252.072286092539,
@@ -4800,7 +4800,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.21,
+     "s": 0.33,
      "intent_mismatch": false,
      "v": [
       203.12284474158017,
@@ -4809,7 +4809,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 0.38,
+     "s": 0.71,
      "intent_mismatch": false,
      "v": [
       3730.5393789238465,
@@ -4840,7 +4840,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.35,
+     "s": 0.16,
      "intent_mismatch": false,
      "v": [
       5868.12633301745,
@@ -4849,7 +4849,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.34,
+     "s": 0.31,
      "intent_mismatch": false,
      "v": [
       1181.2469485211068,
@@ -4858,7 +4858,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 0.29,
+     "s": 0.7,
      "intent_mismatch": false,
      "v": [
       4362.925930914528,
@@ -4889,7 +4889,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 1.53,
+     "s": 1.39,
      "intent_mismatch": false,
      "v": [
       14995.519051188465,
@@ -4898,7 +4898,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 2.01,
+     "s": 2.48,
      "intent_mismatch": false,
      "v": [
       1065.0106655709742,
@@ -4907,7 +4907,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 2.89,
+     "s": 3.87,
      "intent_mismatch": false,
      "v": [
       10660.999897526724,
@@ -4938,19 +4938,19 @@
    "ops": {
     "union": {
      "ok": false,
-     "s": 0.95,
+     "s": 1.07,
      "intent_mismatch": false,
      "why": "boundaries-cross-or-overlap: face-penetration 2 10 between nodes 1 and 10 [k1 reason 93] [k1 93]"
     },
     "intersection": {
      "ok": false,
-     "s": 0.86,
+     "s": 1.52,
      "intent_mismatch": false,
      "why": "boundaries-cross-or-overlap: face-penetration 2 10 between nodes 1 and 10 [k1 reason 93] [k1 93]"
     },
     "difference": {
      "ok": false,
-     "s": 0.7,
+     "s": 1.09,
      "intent_mismatch": false,
      "why": "boundaries-cross-or-overlap: face-penetration 2 10 between nodes 1 and 10 [k1 reason 93] [k1 93]"
     }
@@ -4974,7 +4974,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 1.39,
+     "s": 1.59,
      "intent_mismatch": false,
      "v": [
       21897.05998254612,
@@ -4983,7 +4983,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 1.82,
+     "s": 1.97,
      "intent_mismatch": false,
      "v": [
       779.3760852886408,
@@ -4992,7 +4992,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 3.37,
+     "s": 4.05,
      "intent_mismatch": false,
      "v": [
       19756.27280909038,
@@ -5023,7 +5023,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.26,
+     "s": 0.4,
      "intent_mismatch": false,
      "v": [
       7352.47909108598,
@@ -5032,7 +5032,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.17,
+     "s": 0.29,
      "intent_mismatch": false,
      "v": [
       883.5699624051002,
@@ -5041,7 +5041,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 0.19,
+     "s": 0.18,
      "intent_mismatch": false,
      "v": [
       1993.6570117291378,
@@ -5072,7 +5072,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 1.3,
+     "s": 1.44,
      "intent_mismatch": false,
      "v": [
       7035.7379461806595,
@@ -5090,7 +5090,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 3.05,
+     "s": 2.96,
      "intent_mismatch": false,
      "v": [
       5124.066222509118,
@@ -5121,7 +5121,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.56,
+     "s": 0.68,
      "intent_mismatch": false,
      "v": [
       13570.07755220589,
@@ -5130,7 +5130,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.76,
+     "s": 0.92,
      "intent_mismatch": false,
      "v": [
       0.03359022538687056,
@@ -5139,7 +5139,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 1.54,
+     "s": 1.67,
      "intent_mismatch": false,
      "v": [
       12921.557783386908,
@@ -5170,7 +5170,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.77,
+     "s": 0.99,
      "intent_mismatch": false,
      "v": [
       4345.932766448347,
@@ -5179,7 +5179,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 2.1,
+     "s": 2.3,
      "intent_mismatch": false,
      "v": [
       1421.2122959267454,
@@ -5188,7 +5188,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 2.65,
+     "s": 3.15,
      "intent_mismatch": false,
      "v": [
       1166.082342496177,
@@ -5216,19 +5216,19 @@
    "ops": {
     "union": {
      "ok": false,
-     "s": 0.0,
+     "s": 0.01,
      "intent_mismatch": false,
      "why": "input-node-missing-or-failed"
     },
     "intersection": {
      "ok": false,
-     "s": 0.0,
+     "s": 0.01,
      "intent_mismatch": false,
      "why": "input-node-missing-or-failed"
     },
     "difference": {
      "ok": false,
-     "s": 0.0,
+     "s": 0.01,
      "intent_mismatch": false,
      "why": "input-node-missing-or-failed"
     }
@@ -5252,7 +5252,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.43,
+     "s": 0.63,
      "intent_mismatch": false,
      "v": [
       1439.3140806845818,
@@ -5261,7 +5261,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 1.15,
+     "s": 1.13,
      "intent_mismatch": false,
      "v": [
       225.50951855732595,
@@ -5270,7 +5270,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 1.29,
+     "s": 1.63,
      "intent_mismatch": false,
      "v": [
       129.58218707578928,
@@ -5301,7 +5301,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.37,
+     "s": 0.18,
      "intent_mismatch": false,
      "v": [
       8125.6830289890995,
@@ -5310,7 +5310,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.46,
+     "s": 0.47,
      "intent_mismatch": false,
      "v": [
       549.3270783777172,
@@ -5319,7 +5319,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 0.49,
+     "s": 0.4,
      "intent_mismatch": false,
      "v": [
       1113.1720563743024,
@@ -5350,7 +5350,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.39,
+     "s": 0.51,
      "intent_mismatch": false,
      "v": [
       3048.442918491738,
@@ -5359,7 +5359,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.54,
+     "s": 0.51,
      "intent_mismatch": false,
      "v": [
       615.5038178375272,
@@ -5368,7 +5368,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 0.65,
+     "s": 0.58,
      "intent_mismatch": false,
      "v": [
       1945.2990253416292,
@@ -5399,19 +5399,19 @@
    "ops": {
     "union": {
      "ok": false,
-     "s": 0.35,
+     "s": 0.37,
      "intent_mismatch": false,
      "why": "validation-rejected: c04-embedding"
     },
     "intersection": {
      "ok": false,
-     "s": 0.34,
+     "s": 0.41,
      "intent_mismatch": false,
      "why": "validation-rejected: c04-embedding"
     },
     "difference": {
      "ok": false,
-     "s": 0.35,
+     "s": 0.4,
      "intent_mismatch": false,
      "why": "validation-rejected: c04-embedding"
     }
@@ -5435,19 +5435,19 @@
    "ops": {
     "union": {
      "ok": false,
-     "s": 1.77,
+     "s": 1.62,
      "intent_mismatch": false,
      "why": "validation-rejected: c04-embedding"
     },
     "intersection": {
      "ok": false,
-     "s": 1.64,
+     "s": 1.53,
      "intent_mismatch": false,
      "why": "validation-rejected: c04-embedding"
     },
     "difference": {
      "ok": false,
-     "s": 2.0,
+     "s": 2.29,
      "intent_mismatch": false,
      "why": "validation-rejected: c04-embedding"
     }
@@ -5471,7 +5471,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 6.97,
+     "s": 7.01,
      "intent_mismatch": false,
      "v": [
       4159.065751995957,
@@ -5480,7 +5480,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 16.49,
+     "s": 15.18,
      "intent_mismatch": false,
      "v": [
       23.956383799943286,
@@ -5489,7 +5489,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 11.71,
+     "s": 10.14,
      "intent_mismatch": false,
      "v": [
       3680.5400835418745,
@@ -5520,13 +5520,13 @@
    "ops": {
     "union": {
      "ok": false,
-     "s": 1.07,
+     "s": 0.69,
      "intent_mismatch": false,
      "why": "boundaries-cross-or-overlap: edge-face-penetration 0 6 between nodes 1 and 13 [k1 reason 4 [k1 42]"
     },
     "intersection": {
      "ok": true,
-     "s": 0.18,
+     "s": 0.2,
      "intent_mismatch": false,
      "v": [
       33.48301925920296,
@@ -5535,7 +5535,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 0.28,
+     "s": 0.25,
      "intent_mismatch": false,
      "v": [
       1040.0605226954096,
@@ -5563,7 +5563,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.53,
+     "s": 0.36,
      "intent_mismatch": false,
      "v": [
       3338.8195663357747,
@@ -5581,7 +5581,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 0.7,
+     "s": 0.72,
      "intent_mismatch": true,
      "v": [
       660.2905137775571,
@@ -5612,13 +5612,13 @@
    "ops": {
     "union": {
      "ok": false,
-     "s": 0.66,
+     "s": 0.61,
      "intent_mismatch": false,
      "why": "boundaries-cross-or-overlap: edge-face-penetration 0 5 between nodes 1 and 13 [k1 reason 4 [k1 42]"
     },
     "intersection": {
      "ok": true,
-     "s": 0.27,
+     "s": 0.17,
      "intent_mismatch": false,
      "v": [
       102.72653013573873,
@@ -5627,7 +5627,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 0.36,
+     "s": 0.4,
      "intent_mismatch": false,
      "v": [
       1716.982370569865,
@@ -5688,7 +5688,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.34,
+     "s": 0.27,
      "intent_mismatch": false,
      "v": [
       5763.300645642437,
@@ -5697,7 +5697,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.42,
+     "s": 0.46,
      "intent_mismatch": false,
      "v": [
       36.89083627465399,
@@ -5706,7 +5706,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 0.49,
+     "s": 0.41,
      "intent_mismatch": false,
      "v": [
       2767.3358452104712,
@@ -5737,7 +5737,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.86,
+     "s": 0.84,
      "intent_mismatch": false,
      "v": [
       34255.62344202366,
@@ -5746,7 +5746,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 2.02,
+     "s": 1.57,
      "intent_mismatch": false,
      "v": [
       5096.344399565674,
@@ -5755,7 +5755,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 2.23,
+     "s": 2.18,
      "intent_mismatch": false,
      "v": [
       25283.542862030165,
@@ -5786,7 +5786,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.12,
+     "s": 0.15,
      "intent_mismatch": false,
      "v": [
       4935.794797562518,
@@ -5795,7 +5795,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.33,
+     "s": 0.16,
      "intent_mismatch": false,
      "v": [
       109.84600983032094,
@@ -5804,7 +5804,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 0.37,
+     "s": 0.2,
      "intent_mismatch": false,
      "v": [
       4202.636697401475,
@@ -5835,7 +5835,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.39,
+     "s": 0.16,
      "intent_mismatch": false,
      "v": [
       2306.6720346648117,
@@ -5844,7 +5844,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.5,
+     "s": 0.31,
      "intent_mismatch": false,
      "v": [
       0.0,
@@ -5853,7 +5853,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 1.13,
+     "s": 1.34,
      "intent_mismatch": true,
      "v": [
       908.3395430461952,
@@ -5884,7 +5884,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.15,
+     "s": 0.13,
      "intent_mismatch": false,
      "v": [
       9361.426704028374,
@@ -5893,7 +5893,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.28,
+     "s": 0.25,
      "intent_mismatch": false,
      "v": [
       0.0,
@@ -5902,7 +5902,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 0.55,
+     "s": 0.38,
      "intent_mismatch": true,
      "v": [
       6766.377577991465,
@@ -5933,7 +5933,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 3.28,
+     "s": 4.12,
      "intent_mismatch": false,
      "v": [
       6727.826567179364,
@@ -5942,7 +5942,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 5.48,
+     "s": 3.28,
      "intent_mismatch": false,
      "v": [
       182.0253442237781,
@@ -5951,7 +5951,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 5.25,
+     "s": 4.25,
      "intent_mismatch": false,
      "v": [
       382.0023132111848,
@@ -5982,7 +5982,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.22,
+     "s": 0.35,
      "intent_mismatch": false,
      "v": [
       2565.4082776826444,
@@ -5991,7 +5991,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.21,
+     "s": 0.42,
      "intent_mismatch": false,
      "v": [
       429.41368256855844,
@@ -6000,7 +6000,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 0.45,
+     "s": 0.39,
      "intent_mismatch": false,
      "v": [
       1976.2780491787776,
@@ -6031,7 +6031,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.14,
+     "s": 0.16,
      "intent_mismatch": false,
      "v": [
       6336.735244094476,
@@ -6040,7 +6040,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.13,
+     "s": 0.2,
      "intent_mismatch": false,
      "v": [
       0.0,
@@ -6049,7 +6049,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 0.41,
+     "s": 0.45,
      "intent_mismatch": true,
      "v": [
       553.4521494464482,
@@ -6080,7 +6080,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.43,
+     "s": 0.32,
      "intent_mismatch": false,
      "v": [
       3028.9296427722315,
@@ -6089,7 +6089,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.77,
+     "s": 0.6,
      "intent_mismatch": false,
      "v": [
       0.0,
@@ -6098,7 +6098,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 2.3,
+     "s": 1.92,
      "intent_mismatch": true,
      "v": [
       469.6679160800644,
@@ -6129,7 +6129,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.64,
+     "s": 0.51,
      "intent_mismatch": false,
      "v": [
       13364.633031420755,
@@ -6138,7 +6138,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 1.03,
+     "s": 0.65,
      "intent_mismatch": false,
      "v": [
       3066.9235279836166,
@@ -6147,7 +6147,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 0.83,
+     "s": 0.68,
      "intent_mismatch": false,
      "v": [
       1587.071399714743,
@@ -6178,7 +6178,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.96,
+     "s": 1.12,
      "intent_mismatch": false,
      "v": [
       6627.644037236488,
@@ -6187,7 +6187,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 1.65,
+     "s": 1.46,
      "intent_mismatch": false,
      "v": [
       143.08290651014377,
@@ -6196,7 +6196,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 3.4,
+     "s": 2.64,
      "intent_mismatch": false,
      "v": [
       4482.359335135028,
@@ -6227,7 +6227,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.68,
+     "s": 0.93,
      "intent_mismatch": false,
      "v": [
       14267.072177123155,
@@ -6236,7 +6236,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.94,
+     "s": 0.79,
      "intent_mismatch": false,
      "v": [
       302.7098011844213,
@@ -6245,7 +6245,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 2.65,
+     "s": 1.46,
      "intent_mismatch": false,
      "v": [
       12338.353246262408,
@@ -6285,7 +6285,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.08,
+     "s": 0.13,
      "intent_mismatch": false,
      "v": [
       0.0,
@@ -6294,7 +6294,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 0.26,
+     "s": 0.32,
      "intent_mismatch": true,
      "v": [
       118.19418826814956,
@@ -6325,7 +6325,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.26,
+     "s": 0.23,
      "intent_mismatch": false,
      "v": [
       353.8635232320941,
@@ -6343,7 +6343,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 0.69,
+     "s": 0.39,
      "intent_mismatch": false,
      "v": [
       69.32357626486551,
@@ -6374,7 +6374,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.33,
+     "s": 0.13,
      "intent_mismatch": false,
      "v": [
       3342.4511625415457,
@@ -6383,7 +6383,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.42,
+     "s": 0.21,
      "intent_mismatch": false,
      "v": [
       172.69979960394417,
@@ -6392,7 +6392,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 0.63,
+     "s": 0.33,
      "intent_mismatch": false,
      "v": [
       820.9136617165981,
@@ -6423,7 +6423,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 3.44,
+     "s": 2.63,
      "intent_mismatch": false,
      "v": [
       13631.856005995254,
@@ -6432,13 +6432,13 @@
     },
     "intersection": {
      "ok": false,
-     "s": 6.11,
+     "s": 4.45,
      "intent_mismatch": false,
      "why": "validation-rejected: inverted-shell 0 0"
     },
     "difference": {
      "ok": true,
-     "s": 4.34,
+     "s": 4.19,
      "intent_mismatch": false,
      "v": [
       5298.469999182671,
@@ -6464,19 +6464,19 @@
    "ops": {
     "union": {
      "ok": false,
-     "s": 0.01,
+     "s": 0.02,
      "intent_mismatch": false,
      "why": "input-node-missing-or-failed"
     },
     "intersection": {
      "ok": false,
-     "s": 0.01,
+     "s": 0.02,
      "intent_mismatch": false,
      "why": "input-node-missing-or-failed"
     },
     "difference": {
      "ok": false,
-     "s": 0.01,
+     "s": 0.02,
      "intent_mismatch": false,
      "why": "input-node-missing-or-failed"
     }
@@ -6500,7 +6500,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.23,
+     "s": 0.19,
      "intent_mismatch": false,
      "v": [
       1246.0765806148665,
@@ -6509,7 +6509,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.16,
+     "s": 0.13,
      "intent_mismatch": false,
      "v": [
       0.0,
@@ -6518,7 +6518,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 0.58,
+     "s": 0.37,
      "intent_mismatch": true,
      "v": [
       832.6311603936406,
@@ -6549,7 +6549,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.29,
+     "s": 0.27,
      "intent_mismatch": false,
      "v": [
       2042.8115956472363,
@@ -6558,7 +6558,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.29,
+     "s": 0.4,
      "intent_mismatch": false,
      "v": [
       38.644155420830586,
@@ -6567,7 +6567,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 0.27,
+     "s": 0.3,
      "intent_mismatch": false,
      "v": [
       1835.5201912528673,
@@ -6598,7 +6598,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.22,
+     "s": 0.17,
      "intent_mismatch": false,
      "v": [
       9988.661189964068,
@@ -6607,7 +6607,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.3,
+     "s": 0.27,
      "intent_mismatch": false,
      "v": [
       472.1464499723134,
@@ -6616,7 +6616,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 0.51,
+     "s": 0.28,
      "intent_mismatch": false,
      "v": [
       7143.76164204021,
@@ -6647,19 +6647,19 @@
    "ops": {
     "union": {
      "ok": false,
-     "s": 2.59,
+     "s": 2.91,
      "intent_mismatch": false,
      "why": "boundaries-cross-or-overlap: edge-face-penetration 16 2 between nodes 1 and 10 [k1 reason  [k1 42]"
     },
     "intersection": {
      "ok": false,
-     "s": 3.24,
+     "s": 2.82,
      "intent_mismatch": false,
      "why": "boundaries-cross-or-overlap: edge-face-penetration 16 2 between nodes 1 and 10 [k1 reason  [k1 42]"
     },
     "difference": {
      "ok": false,
-     "s": 2.84,
+     "s": 3.24,
      "intent_mismatch": false,
      "why": "boundaries-cross-or-overlap: edge-face-penetration 16 2 between nodes 1 and 10 [k1 reason  [k1 42]"
     }
@@ -6683,7 +6683,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.18,
+     "s": 0.17,
      "intent_mismatch": false,
      "v": [
       4460.4780271831305,
@@ -6692,7 +6692,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.3,
+     "s": 0.25,
      "intent_mismatch": false,
      "v": [
       0.0,
@@ -6701,7 +6701,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 0.6,
+     "s": 0.41,
      "intent_mismatch": true,
      "v": [
       1872.1401109816777,
@@ -6732,19 +6732,19 @@
    "ops": {
     "union": {
      "ok": false,
-     "s": 6.62,
+     "s": 5.23,
      "intent_mismatch": false,
      "why": "validation-rejected: edge-face-uncertain 6 1"
     },
     "intersection": {
      "ok": false,
-     "s": 7.34,
+     "s": 7.23,
      "intent_mismatch": false,
      "why": "validation-rejected: edge-face-uncertain 40 1"
     },
     "difference": {
      "ok": false,
-     "s": 5.51,
+     "s": 5.07,
      "intent_mismatch": false,
      "why": "validation-rejected: edge-face-uncertain 6 1"
     }
@@ -6765,19 +6765,19 @@
    "ops": {
     "union": {
      "ok": false,
-     "s": 0.0,
+     "s": 0.02,
      "intent_mismatch": false,
      "why": "input-node-missing-or-failed"
     },
     "intersection": {
      "ok": false,
-     "s": 0.01,
+     "s": 0.02,
      "intent_mismatch": false,
      "why": "input-node-missing-or-failed"
     },
     "difference": {
      "ok": false,
-     "s": 0.01,
+     "s": 0.02,
      "intent_mismatch": false,
      "why": "input-node-missing-or-failed"
     }
@@ -6810,7 +6810,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.11,
+     "s": 0.15,
      "intent_mismatch": false,
      "v": [
       0.0,
@@ -6819,7 +6819,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 0.67,
+     "s": 0.43,
      "intent_mismatch": true,
      "v": [
       117.5213268014924,
@@ -6850,7 +6850,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.13,
+     "s": 0.17,
      "intent_mismatch": false,
      "v": [
       3246.7334193198403,
@@ -6859,7 +6859,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.19,
+     "s": 0.14,
      "intent_mismatch": false,
      "v": [
       3.2721713585891217,
@@ -6868,7 +6868,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 0.41,
+     "s": 0.2,
      "intent_mismatch": false,
      "v": [
       116.70436727932515,
@@ -6899,7 +6899,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.2,
+     "s": 0.1,
      "intent_mismatch": false,
      "v": [
       10144.273381327932,
@@ -6908,7 +6908,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.28,
+     "s": 0.13,
      "intent_mismatch": false,
      "v": [
       498.09116253626263,
@@ -6948,7 +6948,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.1,
+     "s": 0.14,
      "intent_mismatch": false,
      "v": [
       10073.690833091367,
@@ -6957,7 +6957,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.17,
+     "s": 0.15,
      "intent_mismatch": false,
      "v": [
       0.0,
@@ -6966,7 +6966,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 0.34,
+     "s": 0.27,
      "intent_mismatch": true,
      "v": [
       2594.970796309244,
@@ -6997,13 +6997,13 @@
    "ops": {
     "union": {
      "ok": false,
-     "s": 12.92,
+     "s": 12.55,
      "intent_mismatch": false,
      "why": "validation-rejected: edge-face-uncertain 47 6"
     },
     "intersection": {
      "ok": true,
-     "s": 22.05,
+     "s": 22.36,
      "intent_mismatch": false,
      "v": [
       2044.3326120653621,
@@ -7012,7 +7012,7 @@
     },
     "difference": {
      "ok": false,
-     "s": 27.16,
+     "s": 26.11,
      "intent_mismatch": false,
      "why": "validation-rejected: edge-face-uncertain 47 13"
     }
@@ -7042,13 +7042,13 @@
     },
     "intersection": {
      "ok": false,
-     "s": 1800.13,
+     "s": 1800.11,
      "intent_mismatch": false,
      "why": "TIMEOUT"
     },
     "difference": {
      "ok": false,
-     "s": 1800.12,
+     "s": 1800.11,
      "intent_mismatch": false,
      "why": "TIMEOUT"
     }
@@ -7072,7 +7072,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.1,
+     "s": 0.11,
      "intent_mismatch": false,
      "v": [
       502.1144744948542,
@@ -7081,7 +7081,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.1,
+     "s": 0.13,
      "intent_mismatch": false,
      "v": [
       197.32256366449255,
@@ -7090,7 +7090,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 0.11,
+     "s": 0.23,
      "intent_mismatch": false,
      "v": [
       276.06896187350804,
@@ -7121,19 +7121,19 @@
    "ops": {
     "union": {
      "ok": false,
-     "s": 1.15,
+     "s": 1.59,
      "intent_mismatch": false,
      "why": "boundaries-cross-or-overlap: edge-face-penetration 12 3 between nodes 1 and 10 [k1 reason  [k1 82]"
     },
     "intersection": {
      "ok": false,
-     "s": 1.09,
+     "s": 1.33,
      "intent_mismatch": false,
      "why": "boundaries-cross-or-overlap: edge-face-penetration 12 3 between nodes 1 and 10 [k1 reason  [k1 82]"
     },
     "difference": {
      "ok": false,
-     "s": 1.36,
+     "s": 0.8,
      "intent_mismatch": false,
      "why": "boundaries-cross-or-overlap: edge-face-penetration 12 3 between nodes 1 and 10 [k1 reason  [k1 82]"
     }
