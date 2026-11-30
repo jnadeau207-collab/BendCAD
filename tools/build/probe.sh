@@ -1,7 +1,10 @@
 #!/bin/bash
 set -eo pipefail
 src=$1; shift
-out=/var/tmp/probe.$(basename $src .bend)
+tmp=$(mktemp -d /var/tmp/probe.XXXXXX)
+trap 'rm -rf "$tmp"' EXIT
+export ZIG_GLOBAL_CACHE_DIR=$tmp/zig ZIG_LOCAL_CACHE_DIR=$tmp/zig
+out=$tmp/$(basename $src .bend)
 Z=$HOME/.zig/zig/zig
 SR=/home/jesse/sysroot/usr
 ulimit -s unlimited; export BUN_JSC_maxPerThreadStackUsage=1073741824

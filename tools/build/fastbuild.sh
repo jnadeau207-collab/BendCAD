@@ -4,8 +4,11 @@ here=$(cd "$(dirname "$0")" && pwd)
 out=${1:-$HOME/bc/bendcad}
 src=${2:-src/c06/cli.bend}
 cin=${3:-}
+host=$(df -BG --output=avail /mnt/c 2>/dev/null | tail -1 | tr -dc 0-9)
+if [ -n "$host" ] && [ "$host" -lt "${MIN_HOST_GB:-30}" ]; then echo "refusing to build: C: has ${host} GB free" >&2; exit 3; fi
 tmp=$(mktemp -d /var/tmp/fastbuild.XXXXXX)
 trap 'rm -rf "$tmp"' EXIT
+export ZIG_GLOBAL_CACHE_DIR=$tmp/zig ZIG_LOCAL_CACHE_DIR=$tmp/zig
 Z=$HOME/.zig/zig/zig
 SR=/home/jesse/sysroot/usr
 if [ -z "$CC" ]; then
