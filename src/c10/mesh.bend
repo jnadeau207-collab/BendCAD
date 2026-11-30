@@ -224,21 +224,29 @@ def tri_est_add(+a: Nat, +b: Nat) -> Nat:
   Nat.add(a, b)
 
 type Tres is Data:
-  Tres{ ok: Bool, why: String, obj: String, nverts: Nat, ntris: Nat, est: Nat, chord: F64, ang: F64,
+  Tres{ ok: Bool, why: String, obj: List<&2, String>, nverts: Nat, ntris: Nat, est: Nat, chord: F64, ang: F64,
     nsamp: Nat }
 
 def tres_fail(+why: String) -> Tres:
-  Tres{False{}, why, "", 0n, 0n, 0n, 0.0f64, 0.0f64, 0n}
+  Tres{False{}, why, [], 0n, 0n, 0n, 0.0f64, 0.0f64, 0n}
 
 def tres_fail_est(+why: String, +est: Nat) -> Tres:
-  Tres{False{}, why, "", 0n, 0n, est, 0.0f64, 0.0f64, 0n}
+  Tres{False{}, why, [], 0n, 0n, est, 0.0f64, 0.0f64, 0n}
 
 def tres_ok(+obj: String, +nv: Nat, +nt: Nat, +est: Nat, +chord: F64, +ang: F64, +nsamp: Nat) -> Tres:
-  Tres{True{}, "", obj, nv, nt, est, chord, ang, nsamp}
+  Tres{True{}, "", [obj], nv, nt, est, chord, ang, nsamp}
+
+def s_join(xs: List<&2, String>) -> String:
+  match xs:
+    case []: ""
+    case +x <> t: x ++ s_join(t)
+
+def tres_objs(+r: Tres) -> List<&2, String>:
+  Tres{ok, why, +obj, nv, nt, est, chord, ang, nsamp} = r
+  obj
 
 def tres_obj(+r: Tres) -> String:
-  Tres{ok, why, obj, nv, nt, est, chord, ang, nsamp} = r
-  obj
+  s_join(tres_objs(r))
 
 def tres_ok_of(+r: Tres) -> Bool:
   Tres{ok, why, obj, nv, nt, est, chord, ang, nsamp} = r

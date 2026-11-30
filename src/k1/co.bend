@@ -35,24 +35,66 @@ def same_orient(+ba: FB.KB, +fa: Nat, +bb: FB.KB, +fb: Nat) -> Bool:
   +d = F64.is_lt(0.0f64, S.dot(na, nb))
   Bool.xor(d, Bool.xor(FB.face_same(ba, fa), FB.face_same(bb, fb)))
 
-def cps_b(fbs: List<&2, Nat>, +bxs: List<&2, FB.BB>, +ba: FB.KB, +fa: Nat, +bxa: FB.BB, +bb: FB.KB) -> List<&2, CP>:
+type CQ is Data:
+  CQ{ pl: Bool, sf: S.SF, bx: FB.BB }
+
+def cq_pl(+q: CQ) -> Bool:
+  CQ{+pl, sf, bx} = q
+  pl
+
+def cq_sf(+q: CQ) -> S.SF:
+  CQ{pl, +sf, bx} = q
+  sf
+
+def cq_bx(+q: CQ) -> FB.BB:
+  CQ{pl, sf, +bx} = q
+  bx
+
+def cq_of(+b: FB.KB, +i: Nat) -> CQ:
+  +s = S.sf_of(FB.face_surf(b, i))
+  CQ{U64.is_eq(S.sf_kind(s), S.k_plane()), s, FB.face_bb(b, i)}
+
+def cqs_of(fs: List<&2, Nat>, +b: FB.KB) -> List<&2, CQ>:
+  match fs:
+    case []: []
+    case +h <> t: cq_of(b, h) <> cqs_of(t, b)
+
+def cp_hit(ov: Bool, +sa: S.SF, +sb: S.SF) -> Bool:
+  match ov:
+    case False{}: False{}
+    case True{}: FB.cop_sf(sa, sb)
+
+def cp_push(hit: Bool, +fa: Nat, +h: Nat, +ba: FB.KB, +bb: FB.KB, +rest: List<&2, CP>) -> List<&2, CP>:
+  match hit:
+    case False{}: rest
+    case True{}: CP{fa, h, same_orient(ba, fa, bb, h)} <> rest
+
+def cps_b(fbs: List<&2, Nat>, +qs: List<&2, CQ>, +ba: FB.KB, +fa: Nat, +qa: CQ, +bb: FB.KB) -> List<&2, CP>:
   match fbs:
     case []: []
     case +h <> +t:
-      match bxs:
+      match qs:
         case []: []
-        case +x <> +xt:
-          +rest = cps_b(t, xt, ba, fa, bxa, bb)
-          Bool.pick(List<&2, CP>, Bool.and(Bool.not(FB.bb_dis(bxa, x)), FB.coplanar(FB.face_surf(ba, fa), FB.face_surf(bb, h))),
-            CP{fa, h, same_orient(ba, fa, bb, h)} <> rest, rest)
+        case +q <> +qt:
+          +rest = cps_b(t, qt, ba, fa, qa, bb)
+          cp_push(cp_hit(Bool.and(cq_pl(q), Bool.not(FB.bb_dis(cq_bx(qa), cq_bx(q)))), cq_sf(qa), cq_sf(q)), fa, h, ba, bb, rest)
 
-def cps_a(fas: List<&2, Nat>, +ba: FB.KB, +bb: FB.KB, +bxs: List<&2, FB.BB>) -> List<&2, CP>:
+def cps_go(pl: Bool, +qs: List<&2, CQ>, +ba: FB.KB, +fa: Nat, +qa: CQ, +bb: FB.KB) -> List<&2, CP>:
+  match pl:
+    case False{}: []
+    case True{}: cps_b(L.nat_range(FB.nfaces(bb)), qs, ba, fa, qa, bb)
+
+def cps_a(fas: List<&2, Nat>, +qas: List<&2, CQ>, +ba: FB.KB, +bb: FB.KB, +qs: List<&2, CQ>) -> List<&2, CP>:
   match fas:
     case []: []
-    case +h <> +t: List.append(&2, CP, cps_b(L.nat_range(FB.nfaces(bb)), bxs, ba, h, FB.face_bb(ba, h), bb), cps_a(t, ba, bb, bxs))
+    case +h <> +t:
+      match qas:
+        case []: []
+        case +qa <> +qt: List.append(&2, CP, cps_go(cq_pl(qa), qs, ba, h, qa, bb), cps_a(t, qt, ba, bb, qs))
 
 def coin_pairs(+ba: FB.KB, +bb: FB.KB) -> List<&2, CP>:
-  cps_a(L.nat_range(FB.nfaces(ba)), ba, bb, PX.faces_bb(L.nat_range(FB.nfaces(bb)), bb))
+  +na = L.nat_range(FB.nfaces(ba))
+  cps_a(na, cqs_of(na, ba), ba, bb, cqs_of(L.nat_range(FB.nfaces(bb)), bb))
 
 def ep_ea(+e: EP) -> Nat:
   EP{ea, eb, n} = e

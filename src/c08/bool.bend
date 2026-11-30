@@ -168,12 +168,24 @@ def okc(+c: Nat, +s: U64) -> U64:
 def pk0(+a: U64, +b: U64) -> U64:
   Bool.pick(U64, U64.is_eq(a, 0u64), b, a)
 
-def stage10_of(+b: Ty.Brep, +fuel: Nat) -> U64:
+def st_lo(+b: Ty.Brep, +fuel: Nat) -> U64:
   pk0(okc(B4.brep_incid_c(b, fuel), 2u64), pk0(okc(B4.brep_use_c(b, Ty.P_manifold_solid{}, fuel), 3u64),
-    pk0(okc(B4.brep_loop_c(b, fuel), 4u64), pk0(okc(B4.brep_facekind_c(b, fuel), 5u64),
-      pk0(okc(B4.brep_prof_c(b, Ty.P_manifold_solid{}, fuel), 6u64), pk0(okc(B4.brep_embed_c(b, fuel), 7u64),
-        pk0(okc(B4.brep_link_c(b, Ty.P_manifold_solid{}, fuel), 8u64), pk0(okc(B4.brep_conn_c(b, fuel), 9u64),
-          pk0(okc(B4.brep_xing_c(b, fuel), 11u64), okc(B4.brep_orient_c(b, fuel), 12u64))))))))))
+    pk0(okc(B4.brep_loop_c(b, fuel), 4u64), okc(B4.brep_facekind_c(b, fuel), 5u64))))
+
+def st_mid(+b: Ty.Brep, +fuel: Nat) -> U64:
+  pk0(okc(B4.brep_prof_c(b, Ty.P_manifold_solid{}, fuel), 6u64), pk0(okc(B4.brep_embed_c(b, fuel), 7u64),
+    okc(B4.brep_link_c(b, Ty.P_manifold_solid{}, fuel), 8u64)))
+
+def st_hi(+b: Ty.Brep, +fuel: Nat) -> U64:
+  pk0(okc(B4.brep_conn_c(b, fuel), 9u64), pk0(okc(B4.brep_xing_c(b, fuel), 11u64), okc(B4.brep_orient_c(b, fuel), 12u64)))
+
+def st_mh(+b: Ty.Brep, +fuel: Nat) -> U64:
+  m h = st_mid(b, fuel) st_hi(b, fuel)
+  pk0(m, h)
+
+def stage10_of(+b: Ty.Brep, +fuel: Nat) -> U64:
+  l r = st_lo(b, fuel) st_mh(b, fuel)
+  pk0(l, r)
 
 type BX is Data:
   BX{ x0: F64, x1: F64, y0: F64, y1: F64, z0: F64, z1: F64 }
@@ -1604,7 +1616,8 @@ def coin_contact(+b: Ty.Brep) -> CR:
   cr_go(ps, PV{V.Pt{0.0f64, 0.0f64, 0.0f64}, nso, 0n}, True{}, CR{True{}, 0n, 0n, 0n})
 
 def vcore_s(+b: Ty.Brep, +fds: List<&2, SO.Fd>, +tg: List<&2, U64>, +et: List<&2, U64>, +sk: List<&2, Bool>) -> VR:
-  vr_stage(stage10_of(b, fuel_of(b)), coin_contact(b), b, fds, tg, et, sk)
+  f10 cr = stage10_of(b, fuel_of(b)) coin_contact(b)
+  vr_stage(f10, cr, b, fds, tg, et, sk)
 
 def vcore_t(+b: Ty.Brep, +fds: List<&2, SO.Fd>, +tg: List<&2, U64>, +et: List<&2, U64>) -> VR:
   vcore_s(b, fds, tg, et, [])
@@ -2545,7 +2558,7 @@ def run_intersect_go(+ok: Bool, +op: U64, +a: In, +b: In, +ba: Ty.Brep, +bb: Ty.
   match ok:
     case True{}:
       +o = run_classify(op, a, b, ba, bb, bc, nd, an, bn, VR_nc(v), fda, fdb, pool)
-      cls_or_k1(Out_ok(o), o, op, a, b, ba, bb, nd, fda, fdb, apart)
+      cls_or_k1(Out_ok(o), o, op, a, b, ba, bb, nd, fda, fdb, Bool.or(apart, Nat.is_eq(VR_nc(v), 0n)))
     case False{}: run_k1v(op, a, b, ba, bb, nd, an, bn, v)
 
 def k1_first(ok: Bool, +kr: K1.KR, +op: U64, +a: In, +b: In, +ba: Ty.Brep, +bb: Ty.Brep, +nd: U64,
@@ -2562,9 +2575,10 @@ def run_intersect_cls(ok: Bool, +o: Out, +op: U64, +a: In, +b: In, +ba: Ty.Brep,
       +bc = brep_append(ba, bb)
       +pool = SO.pool_kf(List.append(&2, SO.KF, SO.kfs_of(ba, fda), SO.kfs_of(bb, fdb)))
       +fdc = SO.fds_re(bc, pool)
-      +rt = SO.rtags_of(bc, SO.vpool(ba, in_fk(a)), SO.vpool(bb, in_fk(b)))
-      +v = vcore_s(bc, fdc, SO.tags_or(rt, SO.ltags(bc, ba, bb)),
-        SO.etags_of(bc, SO.epool(ba, in_fk(a)), SO.epool(bb, in_fk(b))), SO.sk_of(bc, fdc, rt, nsolids(ba)))
+      r0 e0 = SO.rtags_of(bc, SO.vpool(ba, in_fk(a)), SO.vpool(bb, in_fk(b))) SO.etags_of(bc, SO.epool(ba, in_fk(a)), SO.epool(bb, in_fk(b)))
+      +rt = r0
+      l0 k0 = SO.ltags(bc, ba, bb) SO.sk_of(bc, fdc, rt, nsolids(ba))
+      +v = vcore_s(bc, fdc, SO.tags_or(rt, l0), e0, k0)
       run_intersect_go(VR_ok(v), op, a, b, ba, bb, bc, nd, an, bn, v, fda, fdb, pool, apart)
 
 def sos_clear(ss: List<&2, Ty.Solid>, +own: List<&2, SO.Fd>, +fds: List<&2, SO.Fd>, +eps: F64) -> Bool:

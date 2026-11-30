@@ -428,15 +428,16 @@ def pl_one(c: Bool, +b: KB, +fi: Nat) -> List<&2, List<&2, V.Vec2>>:
     case True{}: face_polys_c(b, fi)
     case False{}: []
 
-def kb_pls_go(n: Nat, +b: KB, +at: Nat) -> List<&2, List<&2, List<&2, V.Vec2>>>:
-  match n:
-    case 0n: []
-    case 1n+m: pl_one(face_an(b, at), b, at) <> kb_pls_go(m, b, Nat.add(at, 1n))
+def pl_job(c: KB, i: Nat) -> List<&2, List<&2, V.Vec2>>:
+  KB{+b, +x, +ef, +box, +pl, +np} = c
+  +at = i
+  +k = {KB{b, x, ef, box, pl, np} : KB}
+  pl_one(face_an(k, at), k, at)
 
 def kb_poly(+k: KB) -> KB:
   KB{+b, +x, +ef, +box, pl, np} = k
   +zp = {[] : List<&2, List<&2, V.Vec2>>}
-  KB{b, x, ef, box, B.tb_of(List<&2, List<&2, V.Vec2>>, kb_pls_go(Ty.ix_nf(x), KB{b, x, ef, box, B.tb_of(List<&2, List<&2, V.Vec2>>, [], zp), False{}}, 0n), zp), True{}}
+  KB{b, x, ef, box, B.tb_of(List<&2, List<&2, V.Vec2>>, B.pmap_g(~Nat, ~KB, ~List<&2, List<&2, V.Vec2>>, ~pl_job, 1, KB{b, x, ef, box, B.tb_of(List<&2, List<&2, V.Vec2>>, [], zp), False{}}, L.nat_range(Ty.ix_nf(x))), zp), True{}}
 
 def bnd_near(+b: KB, +fi: Nat, +p: V.Point) -> Bool:
   F64.is_lt(lps_dist(face_ce(b, fi), b, p, F64.div(1.0f64, 0.0f64)), 1.0e-7f64)
@@ -749,5 +750,10 @@ def cop_sf(+sa: S.SF, +sb: S.SF) -> Bool:
   +na = S.dunit(S.sf_a(sa))
   Bool.and(cop_par(na, S.dunit(S.sf_a(sb))), cop_on(S.sf_o(sa), S.sf_o(sb), na))
 
+def cop_go(both: Bool, +ga: G.GVal, +gb: G.GVal) -> Bool:
+  match both:
+    case False{}: False{}
+    case True{}: cop_sf(S.sf_of(ga), S.sf_of(gb))
+
 def coplanar(+ga: G.GVal, +gb: G.GVal) -> Bool:
-  Bool.and(Bool.and(is_plane(ga), is_plane(gb)), cop_sf(S.sf_of(ga), S.sf_of(gb)))
+  cop_go(Bool.and(is_plane(ga), is_plane(gb)), ga, gb)

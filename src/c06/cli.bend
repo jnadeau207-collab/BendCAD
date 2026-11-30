@@ -640,6 +640,31 @@ def write_file(path, data):
     w : File & Result<&1, &1, (U32 & String), Unit> <- File.write(f, data)
     write_go(w)
 
+def write_cs(xs: List<&2, String>, w: File & Result<&1, &1, (U32 & String), Unit>) -> IO(Unit):
+  match xs:
+    case []:
+      (f, r) = w
+      do IO<Unit>:
+        u : Unit <- IO.pass(Unit, r)
+        File.close(f)
+    case +x <> t:
+      (f, r) = w
+      do IO<Unit>:
+        u : Unit <- IO.pass(Unit, r)
+        w2 : File & Result<&1, &1, (U32 & String), Unit> <- File.write(f, x)
+        write_cs(t, w2)
+
+law write_chunks:
+  for path: String
+  for xs: List<&2, String>
+  IO(Unit)
+
+def write_chunks(path, xs):
+  do IO<Unit>:
+    f : File <- IO.try(File, File.open(path, "w"))
+    w : File & Result<&1, &1, (U32 & String), Unit> <- File.write(f, "")
+    write_cs(xs, w)
+
 law write_bytes:
   for path: String
   for data: List<&2, U32>
@@ -753,7 +778,7 @@ def prof_s(+p: U64) -> String:
 
 def tess_write_ok(+t: M10.Tres, +out: String, +q: M10.Q) -> IO(String):
   do IO<String>:
-    w : Unit <- write_file(out, M10.tres_obj(t))
+    w : Unit <- write_chunks(out, M10.tres_objs(t))
     IO.pure(String, "wrote " ++ out ++ " nverts " ++ Nat.show(M10.tres_nv(t)) ++ " ntris " ++ Nat.show(M10.tres_nt(t)) ++
       " est " ++ Nat.show(M10.tres_est(t)) ++ " chord " ++ S.f_show(M10.tres_chord(t)) ++
       " ang " ++ S.f_show(M10.tres_ang(t)) ++ " nsamp " ++ Nat.show(M10.tres_nsamp(t)) ++
@@ -959,7 +984,7 @@ def sc_open(show: Bool, +t: M10.Tres, +out: String, +sp: List<&2, String>) -> IO
     case False{}: IO.pure(String, "!" ++ S.arg_at(sp, 0n) ++ " refused " ++ M10.tres_why(t))
     case True{}:
       do IO<String>:
-        w : Unit <- write_file(out, M10.tres_obj(t))
+        w : Unit <- write_chunks(out, M10.tres_objs(t))
         IO.pure(String, String.take(sc_json(sp, M10.tres_nt(t)), Nat.sub(String.length(sc_json(sp, M10.tres_nt(t))), 1n)) ++ ",\"open\":true}")
 
 def sc_tw(ok: Bool, +t: M10.Tres, +out: String, +sp: List<&2, String>) -> IO(String):
@@ -967,7 +992,7 @@ def sc_tw(ok: Bool, +t: M10.Tres, +out: String, +sp: List<&2, String>) -> IO(Str
     case False{}: sc_open(Bool.and(String.starts_with(M10.tres_why(t), "tess-mesh-not-closed"), Bool.not(String.eq(M10.tres_obj(t), ""))), t, out, sp)
     case True{}:
       do IO<String>:
-        w : Unit <- write_file(out, M10.tres_obj(t))
+        w : Unit <- write_chunks(out, M10.tres_objs(t))
         IO.pure(String, sc_json(sp, M10.tres_nt(t)))
 
 def sc_one(r: M.NR, +dir: String, +sp: List<&2, String>, +q: M10.Q) -> IO(String):
