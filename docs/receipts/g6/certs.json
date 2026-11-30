@@ -1,6 +1,6 @@
 {
  "source": "bendcad clearance / wall on the built design (certified branch-and-bound lower bound, witness upper bound)",
- "binary": "/home/jesse/bc/bendcad-r71",
+ "binary": "/home/jesse/bc/bendcad-r104",
  "design": "/home/jesse/g6/g6v.bcd",
  "green": true,
  "rows": [
@@ -14,13 +14,13 @@
    "why": "one turbine blade against the CMC shroud revolve: the shroud is axisymmetric, so the gap of one blade is the gap of every blade at every angle",
    "design_mm": 0.6,
    "certified_mm": [
-    0.599996680428906,
+    0.5999996809825244,
     0.5999996809825244
    ],
    "status": "certified",
-   "seconds": 10.5,
+   "seconds": 5.9,
    "verdict": "pass",
-   "raw": "clearance [0.599996680428906, 0.5999996809825244] certified lo=branch-and-bound hi=witness samples=416x80"
+   "raw": "clearance [0.5999996809825244, 0.5999996809825244] certified lo=branch-and-bound hi=witness samples=416x80"
   },
   {
    "query": "compressor tip clearance",
@@ -36,7 +36,7 @@
     0.3977169496008284
    ],
    "status": "certified",
-   "seconds": 61.2,
+   "seconds": 63.5,
    "verdict": "pass",
    "raw": "clearance [0.30266874247052367, 0.3977169496008284] certified lo=branch-and-bound hi=witness samples=170x380"
   },
@@ -54,7 +54,7 @@
     0.4003952823149073
    ],
    "status": "certified",
-   "seconds": 58.5,
+   "seconds": 59.4,
    "verdict": "pass",
    "raw": "clearance [0.3545351623129851, 0.4003952823149073] certified lo=branch-and-bound hi=witness samples=110x380"
   },
@@ -72,7 +72,7 @@
     10.0
    ],
    "status": "certified",
-   "seconds": 13.2,
+   "seconds": 13.1,
    "verdict": "pass",
    "raw": "clearance [9.999992906032642, 10] certified lo=branch-and-bound hi=sampled samples=56x56"
   },
@@ -89,7 +89,7 @@
     2.5000000000012372
    ],
    "status": "certified",
-   "seconds": 339.0,
+   "seconds": 350.0,
    "verdict": "pass",
    "raw": "min-wall [1.199999982122629, 2.5000000000012372] certified lo=branch-and-bound hi=witness normals=opposed faces=132"
   },
@@ -106,7 +106,7 @@
     0.5000000000114665
    ],
    "status": "certified",
-   "seconds": 8.1,
+   "seconds": 8.3,
    "verdict": "pass",
    "raw": "min-wall [0.49999999999999994, 0.5000000000114665] certified lo=branch-and-bound hi=witness normals=opposed faces=8"
   }

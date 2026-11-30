@@ -1,6 +1,6 @@
 {
  "source": "tools/g6/grade.py: OCCT (OCP 7.x via build123d) reading the STEP AP242 exports, an independent code path from the kernel",
- "export": "/home/jesse/g6/export_r71",
+ "export": "/home/jesse/g6/export_r104",
  "ready": true,
  "checks": [
   {
@@ -88,12 +88,12 @@
   },
   {
    "part": "diffuser",
-   "step_volume_mm3": 306224.9705667309,
+   "step_volume_mm3": 306224.97056673054,
    "kernel_volume_mm3": [
     306224.97056642454,
     306224.970567037
    ],
-   "rel_diff": 4.440892098500626e-16
+   "rel_diff": 7.771561172376096e-16
   },
   {
    "part": "rdc",
@@ -106,12 +106,12 @@
   },
   {
    "part": "stator",
-   "step_volume_mm3": 485463.1624232113,
+   "step_volume_mm3": 485463.1624231169,
    "kernel_volume_mm3": [
     485463.0835331803,
     485463.23569933954
    ],
-   "rel_diff": 5.782007095334052e-09
+   "rel_diff": 5.7818125842601376e-09
   },
   {
    "part": "turbine",

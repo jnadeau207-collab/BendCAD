@@ -1,6 +1,6 @@
 {
  "source": "bendcad pmi check / stack / fits on the built HUMPHREY-1 parts (ISO GPS semantics; fits per ISO 286 with each part grown by its own material)",
- "binary": "/home/jesse/bc/bendcad-r71",
+ "binary": "/home/jesse/bc/bendcad-r104",
  "design": "/home/jesse/g6/g6v.bcd",
  "green": true,
  "rows": [
@@ -40,7 +40,7 @@
    "name": "RDC injector face and orifices",
    "verb": "check",
    "form": "(pmi (node 40) (datum A n4005.c0.wall.2.0) (tol fl flatness 0.01 n4005.c0.wall.2.0 rfs) (dim orifice 1.2 1.19 1.21) (dim pcd 228.0 227.99 228.01) (state cold 1))",
-   "seconds": 5.9,
+   "seconds": 6.1,
    "verdict": "pass",
    "out": "pmi node 40 items 5\ndatum A ok n4005.c0.wall.2.0 plane\ntol fl flatness conforms actual 0 certified\ndim orifice nominal 1.2 zone [1.19, 1.21]\ndim pcd nominal 228 zone [227.99, 228.01]\nstate cold grow 1\npmi ok 5 items"
   },

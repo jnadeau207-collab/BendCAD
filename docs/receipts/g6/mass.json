@@ -1,12 +1,12 @@
 {
  "source": "bendcad mass NODE 0 per part (certified divergence volume and moments; density from MIL-HDBK-5J, NASA TM-2009-215806 or the bearing catalog)",
- "binary": "/home/jesse/bc/bendcad-r71",
+ "binary": "/home/jesse/bc/bendcad-r104",
  "design": "/home/jesse/g6/g6v.bcd",
  "parts": [
   {
    "name": "shaft",
    "node": 10,
-   "seconds": 0.3,
+   "seconds": 0.2,
    "material": "17-4PH-H1075",
    "mass_kg": [
     0.7387247541799683,
@@ -22,7 +22,7 @@
   {
    "name": "impeller",
    "node": 19,
-   "seconds": 166.6,
+   "seconds": 100.6,
    "material": "TI-6AL-4V-ANN",
    "mass_kg": [
     2.31099368901295,
@@ -38,7 +38,7 @@
   {
    "name": "casing",
    "node": 20,
-   "seconds": 0.2,
+   "seconds": 0.1,
    "material": "TI-6AL-4V-ANN",
    "mass_kg": [
     1.2141143958936096,
@@ -54,7 +54,7 @@
   {
    "name": "shroud",
    "node": 23,
-   "seconds": 2.0,
+   "seconds": 1.3,
    "material": "AL-A356.0-T6",
    "mass_kg": [
     0.5378383546511404,
@@ -70,23 +70,23 @@
   {
    "name": "diffuser",
    "node": 24,
-   "seconds": 54.9,
+   "seconds": 37.5,
    "material": "AL-A356.0-T6",
    "mass_kg": [
-    0.8221989665008486,
-    0.8221989665024935
+    0.8221989665008484,
+    0.8221989665024934
    ],
    "status": "certified",
    "volume_mm3": [
-    306224.97056642454,
-    306224.970567037
+    306224.9705664245,
+    306224.97056703694
    ],
    "error": null
   },
   {
    "name": "rdc",
    "node": 40,
-   "seconds": 26.4,
+   "seconds": 10.4,
    "material": "INCONEL-625",
    "mass_kg": [
     2.082751504406857,
@@ -102,7 +102,7 @@
   {
    "name": "stator",
    "node": 42,
-   "seconds": 134.4,
+   "seconds": 109.9,
    "material": "SIC-SIC-N24A",
    "mass_kg": [
     1.3592966338929044,
@@ -118,7 +118,7 @@
   {
    "name": "turbine",
    "node": 27,
-   "seconds": 222.3,
+   "seconds": 206.0,
    "material": "WASPALOY-AMS5704",
    "mass_kg": [
     1.8252088767419632,
@@ -134,7 +134,7 @@
   {
    "name": "nozzle",
    "node": 28,
-   "seconds": 8.7,
+   "seconds": 4.5,
    "material": "INCONEL-625",
    "mass_kg": [
     0.8990704012452034,
@@ -150,7 +150,7 @@
   {
    "name": "reservoir",
    "node": 43,
-   "seconds": 15.0,
+   "seconds": 4.8,
    "material": "AISI304-ANN",
    "mass_kg": [
     0.15396355019696495,
@@ -166,7 +166,7 @@
   {
    "name": "tunnel",
    "node": 44,
-   "seconds": 0.6,
+   "seconds": 0.2,
    "material": "A286-AMS5732",
    "mass_kg": [
     1.6753371892052982,
@@ -182,7 +182,7 @@
   {
    "name": "vaporiser_1",
    "node": 461,
-   "seconds": 26.5,
+   "seconds": 15.7,
    "material": "INCONEL-625",
    "mass_kg": [
     0.040051416830125364,
@@ -198,7 +198,7 @@
   {
    "name": "vaporiser_2",
    "node": 462,
-   "seconds": 22.3,
+   "seconds": 9.2,
    "material": "INCONEL-625",
    "mass_kg": [
     0.03692977904968216,
@@ -214,7 +214,7 @@
   {
    "name": "vaporiser_3",
    "node": 463,
-   "seconds": 18.0,
+   "seconds": 7.6,
    "material": "INCONEL-625",
    "mass_kg": [
     0.03380814126924029,
@@ -230,7 +230,7 @@
   {
    "name": "vaporiser_4",
    "node": 464,
-   "seconds": 14.3,
+   "seconds": 7.0,
    "material": "INCONEL-625",
    "mass_kg": [
     0.03068650348879925,
@@ -246,7 +246,7 @@
   {
    "name": "bearing_front_inner",
    "node": 51,
-   "seconds": 0.4,
+   "seconds": 0.2,
    "material": "BEARING-STEEL",
    "mass_kg": [
     0.02031568648868352,
@@ -262,7 +262,7 @@
   {
    "name": "bearing_front_outer",
    "node": 52,
-   "seconds": 0.4,
+   "seconds": 0.2,
    "material": "BEARING-STEEL",
    "mass_kg": [
     0.03440082703050875,
@@ -278,7 +278,7 @@
   {
    "name": "bearing_front_balls",
    "node": 53,
-   "seconds": 1.1,
+   "seconds": 0.5,
    "material": "SI3N4",
    "mass_kg": [
     0.005148147987622332,
@@ -294,7 +294,7 @@
   {
    "name": "bearing_front_cage",
    "node": 54,
-   "seconds": 16.6,
+   "seconds": 9.1,
    "material": "PEEK-GF30",
    "mass_kg": [
     0.0013593458305441674,
@@ -310,7 +310,7 @@
   {
    "name": "bearing_rear_inner",
    "node": 61,
-   "seconds": 0.3,
+   "seconds": 0.2,
    "material": "BEARING-STEEL",
    "mass_kg": [
     0.020315686488678406,
@@ -326,7 +326,7 @@
   {
    "name": "bearing_rear_outer",
    "node": 62,
-   "seconds": 0.5,
+   "seconds": 0.3,
    "material": "BEARING-STEEL",
    "mass_kg": [
     0.034400827030500125,
@@ -342,7 +342,7 @@
   {
    "name": "bearing_rear_balls",
    "node": 63,
-   "seconds": 1.1,
+   "seconds": 0.6,
    "material": "SI3N4",
    "mass_kg": [
     0.005148147987622332,
@@ -358,7 +358,7 @@
   {
    "name": "bearing_rear_cage",
    "node": 64,
-   "seconds": 17.1,
+   "seconds": 9.5,
    "material": "PEEK-GF30",
    "mass_kg": [
     0.0013593478208394276,
@@ -390,7 +390,7 @@
   {
    "name": "bearing_front2_outer",
    "node": 72,
-   "seconds": 0.3,
+   "seconds": 0.2,
    "material": "BEARING-STEEL",
    "mass_kg": [
     0.03440082703050939,
@@ -406,7 +406,7 @@
   {
    "name": "bearing_front2_balls",
    "node": 73,
-   "seconds": 0.9,
+   "seconds": 0.5,
    "material": "SI3N4",
    "mass_kg": [
     0.005148147987622332,
@@ -422,7 +422,7 @@
   {
    "name": "bearing_front2_cage",
    "node": 74,
-   "seconds": 16.5,
+   "seconds": 9.2,
    "material": "PEEK-GF30",
    "mass_kg": [
     0.001359347820839554,
