@@ -2,7 +2,7 @@
  "id": "B11",
  "sentence": "Handwheel: revolved rim and hub, three spokes, D-bore",
  "process": "print",
- "binary": "/home/jesse/bc/bendcad-r91",
+ "binary": "/home/jesse/bc/bendcad-r103",
  "parts": [
   1110
  ],
@@ -11,35 +11,35 @@
   {
    "edit": "(node 1101 (revolve (region (circle 50 0 5))) (intent create any 0 1 1))",
    "status": "committed",
-   "s": 0.012,
+   "s": 0.013,
    "refusals": [],
    "out": "node 1101: ok material=create faces_created=8 faces_modified=0 solids=1 through_holes=1 | volume=[24674.011002691932, 24674.011002754858] area=[9869.604401087188, 9869.604401091528] bbox=[-55.000000000000114, 55.000000000000114]x[-55.000000000000114, 55.000000000000114]x[-5.0000000000000995, 5.0000000000000995] vertices=8 edges=16 faces=8 solids=1 genus=1 linear_uncertainty=9.769962616701378e-14\n\ncommitted\n"
   },
   {
    "edit": "(node 1102 (revolve (region (path 0 -8 (line 10 -8) (line 10 8) (line 0 8)))) (intent create any 0 1 0))",
    "status": "committed",
-   "s": 0.013,
+   "s": 0.012,
    "refusals": [],
    "out": "node 1101: ok material=create faces_created=8 faces_modified=0 solids=1 through_holes=1 | volume=[24674.011002691932, 24674.011002754858] area=[9869.604401087188, 9869.604401091528] bbox=[-55.000000000000114, 55.000000000000114]x[-55.000000000000114, 55.000000000000114]x[-5.0000000000000995, 5.0000000000000995] vertices=8 edges=16 faces=8 solids=1 genus=1 linear_uncertainty=9.769962616701378e-14\nnode 1102: ok material=create faces_created=6 faces_modified=0 solids=1 through_holes=0 | volume=[5026.548245743629, 5026.548245743708] area=[1633.6281798658754, 1633.6281798675097] bbox=[-10.000000000000021, 10.000000000000021]x[-10.000000000000021, 10.000000000000021]x[-8.000000000000021, 8.000000000000021] vertices=6 edges=10 faces=6 solids=1 genus=0 linear_uncertainty=1.7763568394002505e-14\n\ncommitted\n"
   },
   {
    "edit": "(node 1103 (cylinder 3.5 42) (intent create any 0 1 0))",
    "status": "committed",
-   "s": 0.016,
+   "s": 0.014,
    "refusals": [],
    "out": "node 1101: ok material=create faces_created=8 faces_modified=0 solids=1 through_holes=1 | volume=[24674.011002691932, 24674.011002754858] area=[9869.604401087188, 9869.604401091528] bbox=[-55.000000000000114, 55.000000000000114]x[-55.000000000000114, 55.000000000000114]x[-5.0000000000000995, 5.0000000000000995] vertices=8 edges=16 faces=8 solids=1 genus=1 linear_uncertainty=9.769962616701378e-14\nnode 1102: ok material=create faces_created=6 faces_modified=0 solids=1 through_holes=0 | volume=[5026.548245743629, 5026.548245743708] area=[1633.6281798658754, 1633.6281798675097] bbox=[-10.000000000000021, 10.000000000000021]x[-10.000000000000021, 10.000000000000021]x[-8.000000000000021, 8.000000000000021] vertices=6 edges=10 faces=6 solids=1 genus=0 linear_uncertainty=1.7763568394002505e-14\nnode 1103: ok material=create faces_created=3 faces_modified=0 solids=1 through_holes=0 | volume=[1616.349420271872, 1616.349420272025] area=[1000.5972601682756, 1000.5972601684225] bbox=[-3.500000000000076, 3.500000000000076]x[-3.500000000000076, 3.500000000000076]x[-7.460698725481054e-14, 42.000000000000085] vertices=2 edges=2 faces=3 solids=1 genus=0 linear_uncertainty=7.460698725481052e-14\n\ncommitted\n"
   },
   {
    "edit": "(node 1104 (move 1103 7 0 0 5) (intent same any any 1 0))",
    "status": "committed",
-   "s": 0.018,
+   "s": 0.014,
    "refusals": [],
    "out": "node 1101: ok material=create faces_created=8 faces_modified=0 solids=1 through_holes=1 | volume=[24674.011002691932, 24674.011002754858] area=[9869.604401087188, 9869.604401091528] bbox=[-55.000000000000114, 55.000000000000114]x[-55.000000000000114, 55.000000000000114]x[-5.0000000000000995, 5.0000000000000995] vertices=8 edges=16 faces=8 solids=1 genus=1 linear_uncertainty=9.769962616701378e-14\nnode 1102: ok material=create faces_created=6 faces_modified=0 solids=1 through_holes=0 | volume=[5026.548245743629, 5026.548245743708] area=[1633.6281798658754, 1633.6281798675097] bbox=[-10.000000000000021, 10.000000000000021]x[-10.000000000000021, 10.000000000000021]x[-8.000000000000021, 8.000000000000021] vertices=6 edges=10 faces=6 solids=1 genus=0 linear_uncertainty=1.7763568394002505e-14\nnode 1103: ok material=create faces_created=3 faces_modified=0 solids=1 through_holes=0 | volume=[1616.349420271872, 1616.349420272025] area=[1000.5972601682756, 1000.5972601684225] bbox=[-3.500000000000076, 3.500000000000076]x[-3.500000000000076, 3.500000000000076]x[-7.460698725481054e-14, 42.000000000000085] vertices=2 edges=2 faces=3 solids=1 genus=0 linear_uncertainty=7.460698725481052e-14\nnode 1104: ok material=same faces_created=0 faces_modified=0 solids=1 through_holes=0 | volume=[1616.349420271872, 1616.349420272025] area=[1000.5972601682756, 1000.5972601684225] bbox=[6.9999999999999245, 49.000000000000085]x[-3.500000000000076, 3.500000000000076]x[-3.500000000000076, 3.500000000000076] vertices=2 edges=2 faces=3 solids=1 genus=0 linear_uncertainty=7.460698725481052e-14\n\ncommitted\n"
   },
   {
    "edit": "(node 1105 (rotate 1104 z 120) (intent same any any 1 0))",
    "status": "committed",
-   "s": 0.018,
+   "s": 0.015,
    "refusals": [],
    "out": "node 1101: ok material=create faces_created=8 faces_modified=0 solids=1 through_holes=1 | volume=[24674.011002691932, 24674.011002754858] area=[9869.604401087188, 9869.604401091528] bbox=[-55.000000000000114, 55.000000000000114]x[-55.000000000000114, 55.000000000000114]x[-5.0000000000000995, 5.0000000000000995] vertices=8 edges=16 faces=8 solids=1 genus=1 linear_uncertainty=9.769962616701378e-14\nnode 1102: ok material=create faces_created=6 faces_modified=0 solids=1 through_holes=0 | volume=[5026.548245743629, 5026.548245743708] area=[1633.6281798658754, 1633.6281798675097] bbox=[-10.000000000000021, 10.000000000000021]x[-10.000000000000021, 10.000000000000021]x[-8.000000000000021, 8.000000000000021] vertices=6 edges=10 faces=6 solids=1 genus=0 linear_uncertainty=1.7763568394002505e-14\nnode 1103: ok material=create faces_created=3 faces_modified=0 solids=1 through_holes=0 | volume=[1616.349420271872, 1616.349420272025] area=[1000.5972601682756, 1000.5972601684225] bbox=[-3.500000000000076, 3.500000000000076]x[-3.500000000000076, 3.500000000000076]x[-7.460698725481054e-14, 42.000000000000085] vertices=2 edges=2 faces=3 solids=1 genus=0 linear_uncertainty=7.460698725481052e-14\nnode 1104: ok material=same faces_created=0 faces_modified=0 solids=1 through_holes=0 | volume=[1616.349420271872, 1616.349420272025] area=[1000.5972601682756, 1000.5972601684225] bbox=[6.9999999999999245, 49.000000000000085]x[-3.500000000000076, 3.500000000000076]x[-3.500000000000076, 3.500000000000076] vertices=2 edges=2 faces=3 solids=1 genus=0 linear_uncertainty=7.460698725481052e-14\nnode 1105: ok material=same faces_created=0 faces_modified=0 solids=1 through_holes=0 | volume=[1616.349420271872, 1616.349420272025] area=[1000.5972601682756, 1000.5972601684225] bbox=[-27.531088913245824, -0.46891108675429416]x[4.312177826490892, 44.185244785437796]x[-3.5000000000001528, 3.5000000000001528] vertices=2 edges=2 faces=3 solids=1 genus=0 linear_uncertainty=7.460698725481052e-14\n\ncommitted\n"
   },
@@ -53,49 +53,49 @@
   {
    "edit": "(node 1107 (union 1102 1104) (intent add any any 1 any))",
    "status": "committed",
-   "s": 0.411,
+   "s": 0.392,
    "refusals": [],
    "out": "node 1101: ok material=create faces_created=8 faces_modified=0 solids=1 through_holes=1 | volume=[24674.011002691932, 24674.011002754858] area=[9869.604401087188, 9869.604401091528] bbox=[-55.000000000000114, 55.000000000000114]x[-55.000000000000114, 55.000000000000114]x[-5.0000000000000995, 5.0000000000000995] vertices=8 edges=16 faces=8 solids=1 genus=1 linear_uncertainty=9.769962616701378e-14\nnode 1102: ok material=create faces_created=6 faces_modified=0 solids=1 through_holes=0 | volume=[5026.548245743629, 5026.548245743708] area=[1633.6281798658754, 1633.6281798675097] bbox=[-10.000000000000021, 10.000000000000021]x[-10.000000000000021, 10.000000000000021]x[-8.000000000000021, 8.000000000000021] vertices=6 edges=10 faces=6 solids=1 genus=0 linear_uncertainty=1.7763568394002505e-14\nnode 1103: ok material=create faces_created=3 faces_modified=0 solids=1 through_holes=0 | volume=[1616.349420271872, 1616.349420272025] area=[1000.5972601682756, 1000.5972601684225] bbox=[-3.500000000000076, 3.500000000000076]x[-3.500000000000076, 3.500000000000076]x[-7.460698725481054e-14, 42.000000000000085] vertices=2 edges=2 faces=3 solids=1 genus=0 linear_uncertainty=7.460698725481052e-14\nnode 1104: ok material=same faces_created=0 faces_modified=0 solids=1 through_holes=0 | volume=[1616.349420271872, 1616.349420272025] area=[1000.5972601682756, 1000.5972601684225] bbox=[6.9999999999999245, 49.000000000000085]x[-3.500000000000076, 3.500000000000076]x[-3.500000000000076, 3.500000000000076] vertices=2 edges=2 faces=3 solids=1 genus=0 linear_uncertainty=7.460698725481052e-14\nnode 1105: ok material=same faces_created=0 faces_modified=0 solids=1 through_holes=0 | volume=[1616.349420271872, 1616.349420272025] area=[1000.5972601682756, 1000.5972601684225] bbox=[-27.531088913245824, -0.46891108675429416]x[4.312177826490892, 44.185244785437796]x[-3.5000000000001528, 3.5000000000001528] vertices=2 edges=2 faces=3 solids=1 genus=0 linear_uncertainty=7.460698725481052e-14\nnode 1106: ok material=same faces_created=0 faces_modified=0 solids=1 through_holes=0 | volume=[1616.349420271872, 1616.349420272025] area=[1000.5972601682756, 1000.5972601684225] bbox=[-27.531088913245824, -0.46891108675429416]x[-44.185244785437796, -4.312177826490892]x[-3.5000000000001528, 3.5000000000001528] vertices=2 edges=2 faces=3 solids=1 genus=0 linear_uncertainty=7.460698725481052e-14\nnode 1107: ok material=add faces_created=0 faces_modified=0 solids=1 through_holes=0 | volume=[6533.430892978426, 6533.431038929311] area=[2497.5626679739985, 2497.56270995718] bbox=[-10.000000000000023, 49.00000000000009]x[-10.000000000000023, 10.000000000000023]x[-8.000000000000023, 8.000000000000023] vertices=87 edges=92 faces=8 solids=1 genus=0 linear_uncertainty=9.592326932761358e-14 | proof: k1-crossing-certified V87 E92 F8 S1\n\ncommitted\n"
   },
   {
    "edit": "(node 1108 (union 1107 1105) (intent add any any 1 any))",
    "status": "committed",
-   "s": 1.609,
+   "s": 1.332,
    "refusals": [],
    "out": "node 1101: ok material=create faces_created=8 faces_modified=0 solids=1 through_holes=1 | volume=[24674.011002691932, 24674.011002754858] area=[9869.604401087188, 9869.604401091528] bbox=[-55.000000000000114, 55.000000000000114]x[-55.000000000000114, 55.000000000000114]x[-5.0000000000000995, 5.0000000000000995] vertices=8 edges=16 faces=8 solids=1 genus=1 linear_uncertainty=9.769962616701378e-14\nnode 1102: ok material=create faces_created=6 faces_modified=0 solids=1 through_holes=0 | volume=[5026.548245743629, 5026.548245743708] area=[1633.6281798658754, 1633.6281798675097] bbox=[-10.000000000000021, 10.000000000000021]x[-10.000000000000021, 10.000000000000021]x[-8.000000000000021, 8.000000000000021] vertices=6 edges=10 faces=6 solids=1 genus=0 linear_uncertainty=1.7763568394002505e-14\nnode 1103: ok material=create faces_created=3 faces_modified=0 solids=1 through_holes=0 | volume=[1616.349420271872, 1616.349420272025] area=[1000.5972601682756, 1000.5972601684225] bbox=[-3.500000000000076, 3.500000000000076]x[-3.500000000000076, 3.500000000000076]x[-7.460698725481054e-14, 42.000000000000085] vertices=2 edges=2 faces=3 solids=1 genus=0 linear_uncertainty=7.460698725481052e-14\nnode 1104: ok material=same faces_created=0 faces_modified=0 solids=1 through_holes=0 | volume=[1616.349420271872, 1616.349420272025] area=[1000.5972601682756, 1000.5972601684225] bbox=[6.9999999999999245, 49.000000000000085]x[-3.500000000000076, 3.500000000000076]x[-3.500000000000076, 3.500000000000076] \n...[267 chars clipped]...\nox=[-27.531088913245824, -0.46891108675429416]x[4.312177826490892, 44.185244785437796]x[-3.5000000000001528, 3.5000000000001528] vertices=2 edges=2 faces=3 solids=1 genus=0 linear_uncertainty=7.460698725481052e-14\nnode 1106: ok material=same faces_created=0 faces_modified=0 solids=1 through_holes=0 | volume=[1616.349420271872, 1616.349420272025] area=[1000.5972601682756, 1000.5972601684225] bbox=[-27.531088913245824, -0.46891108675429416]x[-44.185244785437796, -4.312177826490892]x[-3.5000000000001528, 3.5000000000001528] vertices=2 edges=2 faces=3 solids=1 genus=0 linear_uncertainty=7.460698725481052e-14\nnode 1107: ok material=add faces_created=0 faces_modified=0 solids=1 through_holes=0 | volume=[6533.430892978426, 6533.431038929311] area=[2497.5626679739985, 2497.56270995718] bbox=[-10.000000000000023, 49.00000000000009]x[-10.000000000000023, 10.000000000000023]x[-8.000000000000023, 8.000000000000023] vertices=87 edges=92 faces=8 solids=1 genus=0 linear_uncertainty=9.592326932761358e-14 | proof: k1-crossing-certified V87 E92 F8 S1\nnode 1108: ok material=add faces_created=0 faces_modified=0 solids=1 through_holes=0 | volume=[8040.31340091392, 8040.313967470113] area=[3361.497156082939, 3361.497240046033] bbox=[-27.531088913245828, 49.0000000000001]x[-10.000000000000025, 44.1852447854378]x[-8.000000000000025, 8.000000000000025] vertices=168 edges=173 faces=10 solids=1 genus=0 linear_uncertainty=3.7514350268557954e-13 | proof: k1-crossing-certified V168 E173 F10 S1\n\ncommitted\n"
   },
   {
    "edit": "(node 1109 (union 1108 1106) (intent add any any 1 any))",
    "status": "committed",
-   "s": 3.044,
+   "s": 2.911,
    "refusals": [],
    "out": "node 1101: ok material=create faces_created=8 faces_modified=0 solids=1 through_holes=1 | volume=[24674.011002691932, 24674.011002754858] area=[9869.604401087188, 9869.604401091528] bbox=[-55.000000000000114, 55.000000000000114]x[-55.000000000000114, 55.000000000000114]x[-5.0000000000000995, 5.0000000000000995] vertices=8 edges=16 faces=8 solids=1 genus=1 linear_uncertainty=9.769962616701378e-14\nnode 1102: ok material=create faces_created=6 faces_modified=0 solids=1 through_holes=0 | volume=[5026.548245743629, 5026.548245743708] area=[1633.6281798658754, 1633.6281798675097] bbox=[-10.000000000000021, 10.000000000000021]x[-10.000000000000021, 10.000000000000021]x[-8.000000000000021, 8.000000000000021] vertices=6 edges=10 faces=6 solids=1 genus=0 linear_uncertainty=1.7763568394002505e-14\nnode 1103: ok material=create faces_created=3 faces_modified=0 solids=1 through_holes=0 | volume=[1616.349420271872, 1616.349420272025] area=[1000.5972601682756, 1000.5972601684225] bbox=[-3.500000000000076, 3.500000000000076]x[-3.500000000000076, 3.500000000000076]x[-7.460698725481054e-14, 42.000000000000085] vertices=2 edges=2 faces=3 solids=1 genus=0 linear_uncertainty=7.460698725481052e-14\nnode 1104: ok material=same faces_created=0 faces_modified=0 solids=1 through_holes=0 | volume=[1616.349420271872, 1616.349420272025] area=[1000.5972601682756, 1000.5972601684225] bbox=[6.9999999999999245, 49.000000000000085]x[-3.500000000000076, 3.500000000000076]x[-3.500000000000076, 3.500000000000076] \n...[707 chars clipped]...\n6]x[-44.185244785437796, -4.312177826490892]x[-3.5000000000001528, 3.5000000000001528] vertices=2 edges=2 faces=3 solids=1 genus=0 linear_uncertainty=7.460698725481052e-14\nnode 1107: ok material=add faces_created=0 faces_modified=0 solids=1 through_holes=0 | volume=[6533.430892978426, 6533.431038929311] area=[2497.5626679739985, 2497.56270995718] bbox=[-10.000000000000023, 49.00000000000009]x[-10.000000000000023, 10.000000000000023]x[-8.000000000000023, 8.000000000000023] vertices=87 edges=92 faces=8 solids=1 genus=0 linear_uncertainty=9.592326932761358e-14 | proof: k1-crossing-certified V87 E92 F8 S1\nnode 1108: ok material=add faces_created=0 faces_modified=0 solids=1 through_holes=0 | volume=[8040.31340091392, 8040.313967470113] area=[3361.497156082939, 3361.497240046033] bbox=[-27.531088913245828, 49.0000000000001]x[-10.000000000000025, 44.1852447854378]x[-8.000000000000025, 8.000000000000025] vertices=168 edges=173 faces=10 solids=1 genus=0 linear_uncertainty=3.7514350268557954e-13 | proof: k1-crossing-certified V168 E173 F10 S1\nnode 1109: ok material=add faces_created=0 faces_modified=0 solids=1 through_holes=0 | volume=[9547.196097837737, 9547.196700504179] area=[4225.431644191879, 4225.4317701348855] bbox=[-27.53108891324583, 49.00000000000011]x[-44.1852447854378, 44.18524478543781]x[-8.000000000000027, 8.000000000000027] vertices=249 edges=254 faces=12 solids=1 genus=0 linear_uncertainty=4.155337668153259e-13 | proof: k1-crossing-certified V249 E254 F12 S1\n\ncommitted\n"
   },
   {
    "edit": "(node 1111 (union 1109 1101) (intent add any any 1 any))",
    "status": "committed",
-   "s": 4.39,
+   "s": 4.546,
    "refusals": [],
    "out": "node 1101: ok material=create faces_created=8 faces_modified=0 solids=1 through_holes=1 | volume=[24674.011002691932, 24674.011002754858] area=[9869.604401087188, 9869.604401091528] bbox=[-55.000000000000114, 55.000000000000114]x[-55.000000000000114, 55.000000000000114]x[-5.0000000000000995, 5.0000000000000995] vertices=8 edges=16 faces=8 solids=1 genus=1 linear_uncertainty=9.769962616701378e-14\nnode 1102: ok material=create faces_created=6 faces_modified=0 solids=1 through_holes=0 | volume=[5026.548245743629, 5026.548245743708] area=[1633.6281798658754, 1633.6281798675097] bbox=[-10.000000000000021, 10.000000000000021]x[-10.000000000000021, 10.000000000000021]x[-8.000000000000021, 8.000000000000021] vertices=6 edges=10 faces=6 solids=1 genus=0 linear_uncertainty=1.7763568394002505e-14\nnode 1103: ok material=create faces_created=3 faces_modified=0 solids=1 through_holes=0 | volume=[1616.349420271872, 1616.349420272025] area=[1000.5972601682756, 1000.5972601684225] bbox=[-3.500000000000076, 3.500000000000076]x[-3.500000000000076, 3.500000000000076]x[-7.460698725481054e-14, 42.000000000000085] vertices=2 edges=2 faces=3 solids=1 genus=0 linear_uncertainty=7.460698725481052e-14\nnode 1104: ok material=same faces_created=0 faces_modified=0 solids=1 through_holes=0 | volume=[1616.349420271872, 1616.349420272025] area=[1000.5972601682756, 1000.5972601684225] bbox=[6.9999999999999245, 49.000000000000085]x[-3.500000000000076, 3.500000000000076]x[-3.500000000000076, 3.500000000000076] \n...[1148 chars clipped]...\n000000000000023, 8.000000000000023] vertices=87 edges=92 faces=8 solids=1 genus=0 linear_uncertainty=9.592326932761358e-14 | proof: k1-crossing-certified V87 E92 F8 S1\nnode 1108: ok material=add faces_created=0 faces_modified=0 solids=1 through_holes=0 | volume=[8040.31340091392, 8040.313967470113] area=[3361.497156082939, 3361.497240046033] bbox=[-27.531088913245828, 49.0000000000001]x[-10.000000000000025, 44.1852447854378]x[-8.000000000000025, 8.000000000000025] vertices=168 edges=173 faces=10 solids=1 genus=0 linear_uncertainty=3.7514350268557954e-13 | proof: k1-crossing-certified V168 E173 F10 S1\nnode 1109: ok material=add faces_created=0 faces_modified=0 solids=1 through_holes=0 | volume=[9547.196097837737, 9547.196700504179] area=[4225.431644191879, 4225.4317701348855] bbox=[-27.53108891324583, 49.00000000000011]x[-44.1852447854378, 44.18524478543781]x[-8.000000000000027, 8.000000000000027] vertices=249 edges=254 faces=12 solids=1 genus=0 linear_uncertainty=4.155337668153259e-13 | proof: k1-crossing-certified V249 E254 F12 S1\nnode 1111: ok material=add faces_created=0 faces_modified=0 solids=1 through_holes=3 | volume=[33793.4090216317, 33793.456543151144] area=[13632.00505610599, 13632.008268556478] bbox=[-55.00000000000012, 55.00000000000012]x[-55.00000000000012, 55.00000000000012]x[-8.000000000000028, 8.000000000000028] vertices=414 edges=430 faces=17 solids=1 genus=3 linear_uncertainty=4.681583381825584e-13 | proof: k1-crossing-certified V414 E430 F17 S1\n\ncommitted\n"
   },
   {
    "edit": "(node 1110 (holes 1111 (face 1111 n1102.c0.wall.2.0) through (dbore D8 0 0 0.1)) (intent remove any any 1 any))",
    "status": "committed",
-   "s": 5.649,
+   "s": 6.078,
    "refusals": [],
    "out": "node 1101: ok material=create faces_created=8 faces_modified=0 solids=1 through_holes=1 | volume=[24674.011002691932, 24674.011002754858] area=[9869.604401087188, 9869.604401091528] bbox=[-55.000000000000114, 55.000000000000114]x[-55.000000000000114, 55.000000000000114]x[-5.0000000000000995, 5.0000000000000995] vertices=8 edges=16 faces=8 solids=1 genus=1 linear_uncertainty=9.769962616701378e-14\nnode 1102: ok material=create faces_created=6 faces_modified=0 solids=1 through_holes=0 | volume=[5026.548245743629, 5026.548245743708] area=[1633.6281798658754, 1633.6281798675097] bbox=[-10.000000000000021, 10.000000000000021]x[-10.000000000000021, 10.000000000000021]x[-8.000000000000021, 8.000000000000021] vertices=6 edges=10 faces=6 solids=1 genus=0 linear_uncertainty=1.7763568394002505e-14\nnode 1103: ok material=create faces_created=3 faces_modified=0 solids=1 through_holes=0 | volume=[1616.349420271872, 1616.349420272025] area=[1000.5972601682756, 1000.5972601684225] bbox=[-3.500000000000076, 3.500000000000076]x[-3.500000000000076, 3.500000000000076]x[-7.460698725481054e-14, 42.000000000000085] vertices=2 edges=2 faces=3 solids=1 genus=0 linear_uncertainty=7.460698725481052e-14\nnode 1104: ok material=same faces_created=0 faces_modified=0 solids=1 through_holes=0 | volume=[1616.349420271872, 1616.349420272025] area=[1000.5972601682756, 1000.5972601684225] bbox=[6.9999999999999245, 49.000000000000085]x[-3.500000000000076, 3.500000000000076]x[-3.500000000000076, 3.500000000000076] \n...[1590 chars clipped]...\n000025, 8.000000000000025] vertices=168 edges=173 faces=10 solids=1 genus=0 linear_uncertainty=3.7514350268557954e-13 | proof: k1-crossing-certified V168 E173 F10 S1\nnode 1109: ok material=add faces_created=0 faces_modified=0 solids=1 through_holes=0 | volume=[9547.196097837737, 9547.196700504179] area=[4225.431644191879, 4225.4317701348855] bbox=[-27.53108891324583, 49.00000000000011]x[-44.1852447854378, 44.18524478543781]x[-8.000000000000027, 8.000000000000027] vertices=249 edges=254 faces=12 solids=1 genus=0 linear_uncertainty=4.155337668153259e-13 | proof: k1-crossing-certified V249 E254 F12 S1\nnode 1111: ok material=add faces_created=0 faces_modified=0 solids=1 through_holes=3 | volume=[33793.4090216317, 33793.456543151144] area=[13632.00505610599, 13632.008268556478] bbox=[-55.00000000000012, 55.00000000000012]x[-55.00000000000012, 55.00000000000012]x[-8.000000000000028, 8.000000000000028] vertices=414 edges=430 faces=17 solids=1 genus=3 linear_uncertainty=4.681583381825584e-13 | proof: k1-crossing-certified V414 E430 F17 S1\nnode 1110: ok material=remove faces_created=2 faces_modified=4 solids=1 through_holes=4 | volume=[33007.249519851684, 33007.29704136956] area=[13938.17024372396, 13938.173456175062] bbox=[-55.00000000000013, 55.00000000000013]x[-55.00000000000013, 55.00000000000013]x[-8.00000000000003, 8.00000000000003] vertices=424 edges=444 faces=19 solids=1 genus=4 linear_uncertainty=5.20782909549791e-13 | proof: k1-crossing-certified V424 E444 F19 S1\n\ncommitted\n"
   }
  ],
  "built": true,
- "build_incremental_s": 15.195,
+ "build_incremental_s": 15.342,
  "build_oneshot": {
-  "s": 5.963,
+  "s": 5.553,
   "timeout": false,
   "committed": true
  },
  "probes": [],
  "eval": {
-  "s": 5.544,
+  "s": 5.701,
   "out": "node 1101: ok material=create faces_created=8 faces_modified=0 solids=1 through_holes=1 | volume=[24674.011002691932, 24674.011002754858] area=[9869.604401087188, 9869.604401091528] bbox=[-55.000000000000114, 55.000000000000114]x[-55.000000000000114, 55.000000000000114]x[-5.0000000000000995, 5.0000000000000995] vertices=8 edges=16 faces=8 solids=1 genus=1 linear_uncertainty=9.769962616701378e-14\nnode 1102: ok material=create faces_created=6 faces_modified=0 solids=1 through_holes=0 | volume=[5026.548245743629, 5026.548245743708] area=[1633.6281798658754, 1633.6281798675097] bbox=[-10.000000000000021, 10.000000000000021]x[-10.000000000000021, 10.000000000000021]x[-8.000000000000021, 8.000000000000021] vertices=6 edges=10 faces=6 solids=1 genus=0 linear_uncertainty=1.7763568394002505e-14\nnode 1103: ok material=create faces_created=3 faces_modified=0 solids=1 through_holes=0 | volume=[1616.349420271872, 1616.349420272025] area=[1000.5972601682756, 1000.5972601684225] bbox=[-3.500000000000076, 3.500000000000076]x[-3.500000000000076, 3.500000000000076]x[-7.460698725481054e-14, 42.000000000000085] vertices=2 edges=2 faces=3 solids=1 genus=0 linear_uncertainty=7.460698725481052e-14\nnode 1104: ok material=same faces_created=0 faces_modified=0 solids=1 through_holes=0 | volume=[1616.349420271872, 1616.349420272025] area=[1000.5972601682756, 1000.5972601684225] bbox=[6.9999999999999245, 49.000000000000085]x[-3.500000000000076, 3.500000000000076]x[-3.500000000000076, 3.500000000000076] vertices=2 edges=2 faces=3 solids=1 genus=0 linear_uncertainty=7.460698725481052e-14\nnode 1105: ok material=same faces_created=0 faces_modified=0 solids=1 through_holes=0 | volume=[1616.349420271872, 1616.349420272025] area=[1000.5972601682756, 1000.5972601684225] bbox=[-27.531088913245824, -0.46891108675429416]x[4.312177826490892, 44.185244785437796]x[-3.5000000000001528, 3.5000000000001528] vertices=2 edges=2 faces=3 solids=1 genus=0 linear_uncertainty=7.460698725481052e-14\nnode 1106: ok material=same faces_created=0 faces_modified=0 solids=1 through_holes=0 | volume=[1616.349420271872, 1616.349420272025] area=[1000.5972601682756, 1000.5972601684225] bbox=[-27.531088913245824, -0.46891108675429416]x[-44.185244785437796, -4.312177826490892]x[-3.5000000000001528, 3.5000000000001528] vertices=2 edges=2 faces=3 solids=1 genus=0 linear_uncertainty=7.460698725481052e-14\nnode 1107: ok material=add faces_created=0 faces_modified=0 solids=1 through_holes=0 | volume=[6533.430892978426, 6533.431038929311] area=[2497.5626679739985, 2497.56270995718] bbox=[-10.000000000000023, 49.00000000000009]x[-10.000000000000023, 10.000000000000023]x[-8.000000000000023, 8.000000000000023] vertices=87 edges=92 faces=8 solids=1 genus=0 linear_uncertainty=9.592326932761358e-14 | proof: k1-crossing-certified V87 E92 F8 S1\nnode 1108: ok material=add faces_created=0 faces_modified=0 solids=1 through_holes=0 | volume=[8040.31340091392, 8040.313967470113] area=[3361.497156082939, 3361.497240046033] bbox=[-27.531088913245828, 49.0000000000001]x[-10.000000000000025, 44.1852447854378]x[-8.000000000000025, 8.000000000000025] vertices=168 edges=173 faces=10 solids=1 genus=0 linear_uncertainty=3.7514350268557954e-13 | proof: k1-crossing-certified V168 E173 F10 S1\nnode 1109: ok material=add faces_created=0 faces_modified=0 solids=1 through_holes=0 | volume=[9547.196097837737, 9547.196700504179] area=[4225.431644191879, 4225.4317701348855] bbox=[-27.53108891324583, 49.00000000000011]x[-44.1852447854378, 44.18524478543781]x[-8.000000000000027, 8.000000000000027] vertices=249 edges=254 faces=12 solids=1 genus=0 linear_uncertainty=4.155337668153259e-13 | proof: k1-crossing-certified V249 E254 F12 S1\nnode 1111: ok material=add faces_created=0 faces_modified=0 solids=1 through_holes=3 | volume=[33793.4090216317, 33793.456543151144] area=[13632.00505610599, 13632.008268556478] bbox=[-55.00000000000012, 55.00000000000012]x[-55.00000000000012, 55.00000000000012]x[-8.000000000000028, 8.000000000000028] vertices=414 edges=430 faces=17 solids=1 genus=3 linear_uncertainty=4.681583381825584e-13 | proof: k1-crossing-certified V414 E430 F17 S1\nnode 1110: ok material=remove faces_created=2 faces_modified=4 solids=1 through_holes=4 | volume=[33007.249519851684, 33007.29704136956] area=[13938.17024372396, 13938.173456175062] bbox=[-55.00000000000013, 55.00000000000013]x[-55.00000000000013, 55.00000000000013]x[-8.00000000000003, 8.00000000000003] vertices=424 edges=444 faces=19 solids=1 genus=4 linear_uncertainty=5.20782909549791e-13 | proof: k1-crossing-certified V424 E444 F19 S1\n\n"
  },
  "certified_volume": {
@@ -108,7 +108,7 @@
   {
    "node": 1110,
    "out": "ok: embedded, shells outward, cavities nested\n",
-   "s": 6.264,
+   "s": 5.965,
    "timeout": false
   }
  ],
@@ -116,15 +116,15 @@
   {
    "node": 1110,
    "out": "mass volume=[33007.249519851684, 33007.29704136956] certified octree=[0, 214964.0625009968] depth=4 cells=0/1064/3032\ncentroid incomplete status=incomplete incomplete-cells=3032\nmoments volume=[33007.24909270122, 33007.297468520024] centroid [0.006179374494946566, 0.006307332428893859]x[-0.00006397334985825332, 0.00006397338772728221]x[-0.00006447744976959799, 0.00006447899541077459] inertia-centroid [33229340.744129885, 33230090.06481568] [33229978.267563872, 33230727.643005647] [65945063.675588645, 65945813.636947684] [-187.0173163248271, 187.01741982727665] [-186.50635042188324, 186.50627812016248] [-186.4927770702021, 186.49277746551746] status=certified method=divergence\n\n",
-   "s": 9.817,
+   "s": 9.333,
    "timeout": false
   }
  ],
  "step": [
   {
    "node": 1110,
-   "s": 5.855,
-   "out": "wrote /var/tmp/ladder-r91/B11/n1110.stp entities 4552 products 1\n",
+   "s": 5.656,
+   "out": "wrote /var/tmp/briefs-r103/B11/n1110.stp entities 4552 products 1\n",
    "timeout": false,
    "occt_volume": 33007.27328061694,
    "occt_solids": 1,
@@ -140,10 +140,10 @@
  "tess": [
   {
    "node": 1110,
-   "s": 5.139,
-   "out": "wrote /var/tmp/ladder-r91/B11/n1110.obj nverts 2271 ntris 4554 est 6082 chord 0.3915553503850629 ang 0.19836681306214143 nsamp 839 profile display (sampled, not certified) faces direct=10 grid=9 refined=0 freeform=0 chord-bound=certified normal-dev=0.3284905333361112\n",
+   "s": 5.244,
+   "out": "wrote /var/tmp/briefs-r103/B11/n1110.obj nverts 2271 ntris 4554 est 6082 chord 0.3915553503850629 ang 0.19836681306214143 nsamp 839 profile display (sampled, not certified) faces direct=10 grid=9 refined=0 freeform=0 chord-bound=certified normal-dev=0.3284905333361112\n",
    "timeout": false,
-   "judge_s": 0.02,
+   "judge_s": 0.03,
    "triangles": 4554,
    "vertices": 2271,
    "zero_area": 0,
@@ -161,10 +161,10 @@
   {
    "node": 1110,
    "preset": 3,
-   "s": 134.132,
+   "s": 113.23,
    "ok": true,
    "timeout": false,
-   "out": "wrote /var/tmp/ladder-r91/B11/n1110.stl nverts 407084 ntris 814180 (sampled, not certified)\n"
+   "out": "wrote /var/tmp/briefs-r103/B11/n1110.stl nverts 407084 ntris 814180 (sampled, not certified)\n"
   }
  ],
  "checks": [
@@ -173,7 +173,7 @@
    "verdict": "pass",
    "detail": "ok: embedded, shells outward, cavities nested",
    "cmd": "check 1110",
-   "s": 7.44,
+   "s": 6.244,
    "info": false,
    "out": "ok: embedded, shells outward, cavities nested\n"
   },
@@ -182,7 +182,7 @@
    "verdict": "pass",
    "detail": "ok material=remove faces_created=2 faces_modified=4 solids=1 through_holes=4 | volume=[33007.249519851684, 33007.29704136956] area=[13938.17024372396, 13938.173456175062] bbox=[-55.00000000000013, 55.\n...[30 chars clipped]...\n00013, 55.00000000000013]x[-8.00000000000003, 8.00000000000003] vertices=424 edges=444 faces=19 solids=1 genus=4 linear_uncertainty=5.20782909549791e-13 | proof: k1-crossing-certified V424 E444 F19 S1",
    "cmd": "measure 1110",
-   "s": 6.379,
+   "s": 5.242,
    "info": false,
    "out": "ok material=remove faces_created=2 faces_modified=4 solids=1 through_holes=4 | volume=[33007.249519851684, 33007.29704136956] area=[13938.17024372396, 13938.173456175062] bbox=[-55.00000000000013, 55.00000000000013]x[-55.00000000000013, 55.00000000000013]x[-8.00000000000003, 8.00000000000003] vertices=424 edges=444 faces=19 solids=1 genus=4 linear_uncertainty=5.20782909549791e-13 | proof: k1-crossing-certified V424 E444 F19 S1\n"
   },
@@ -191,7 +191,7 @@
    "verdict": "pass",
    "detail": "min-wall [5.899999999999992, 5.900000000000057] >= 1.2",
    "cmd": "wall 1110",
-   "s": 37.235,
+   "s": 39.331,
    "info": false,
    "out": "min-wall [5.899999999999992, 5.900000000000057] certified lo=branch-and-bound hi=witness normals=opposed faces=19\n"
   },
@@ -200,7 +200,7 @@
    "verdict": "pass",
    "detail": "std hole 1110#1 dbore D8 MISUMI-FC at=(0,0,8) n=(0,0,1): shaft MISUMI E-SFHRT8 h8 d=[7.978, 8] FC flat depth H=1 (shaft flat 3 from the axis): bore=[8.2, 8.2] flat-from-axis=3.1 diametral-clearance=[0.2, 0.222] flat-clearance=0.1 (no tolerance on H in the catalog: flat checked at nominal) status=pass",
    "cmd": "std 1110",
-   "s": 5.834,
+   "s": 5.394,
    "info": false,
    "out": "std hole 1110#1 dbore D8 MISUMI-FC at=(0,0,8) n=(0,0,1): shaft MISUMI E-SFHRT8 h8 d=[7.978, 8] FC flat depth H=1 (shaft flat 3 from the axis): bore=[8.2, 8.2] flat-from-axis=3.1 diametral-clearance=[0.2, 0.222] flat-clearance=0.1 (no tolerance on H in the catalog: flat checked at nominal) status=pass\nstd node 1110: 1 features, 1 pass, 0 fail, 0 not-analyzed\nstd data clear: ISO 273:1979 clearance holes, fine H12 / medium H13 / coarse H14 | source: engineersbible.com/counterbore-socket-iso (ISO 273 series columns)\nstd data tap: HSS machine taps, DIN 371 / DIN 376 shank, metric coarse thread: nominal band [d_lo, d_hi], rated thread depth as a multiple of the nominal diameter for through holes (kt, 0 = no through-hole tap held) and blind holes (kb) | source: Hoffmann Group: HOLEX Clever Tap Form B 131265 (spiral point, M3 to M24, through holes to 3xD, blind holes to 2xD), hoffmann-group.com/US/en/hus/p/131265-M3; GARANT machine tap 134200 (M2 to M10, blind holes to 3xD), hoffmann-group.com/US/en/hus/p/134200-M3\nstd data shcs: ISO 4762 hexagon socket head cap screw: dk max (knurled head), k max, socket s nominal, socket depth t min and thread length b (reference) | source: westfieldfasteners.co.uk/Standards/ScrewBolt-SHCap-M.html\nstd d\n...[1200 chars clipped]...\n/norm/din_6885-1 (1968 table)\nstd data shaft_flat: MISUMI rotary shafts E-SFHRT (one end tapped, D tolerance h8): set-screw flat alteration FC, flat depth H from the shaft surface by shaft diameter band (d_lo, d_hi] in mm; the catalog states no tolerance on H; FC is not offered on D2 and D2.5 | source: MISUMI Economy Series e-catalog 2025 (Thailand), Rotary Shafts pp. 06-041/06-042, th.c.misumi-ec.com/book/THA_EconomySeries_e-catalog2025/files/basic-html/page628.html and page629.html (read 2026-11-28): FC 'Add set screw flats' table D 3~5 H 0.5, 6~17 H 1, 18~40 H 2, 50 H 3; E-SFHRT D h8\nstd data heatset_insert: Brass heat-set threaded insert for 3D-printed thermoplastics, non-flanged: thread d, insert outer diameter max, pilot hole diameter and its plus tolerance (minus 0), insert length; the hole depth must hold the insert length | source: Accu, 'Threaded Heat-Set Insert Pilot Hole Size Charts for 3D Printing', Heat-Set Inserts Pilot Hole Chart (M3 non-flanged: outer diameter max 4.4, pilot hole 4.0 -0/+0.1), accu-components.com/p/488-threaded-insert-hole-size-charts-for-3d-printing-pla-petg-resin (read 2026-11-28); length 5.7 of the ruthex RX-M3x5.7 insert, 3djake.com/ruthex/threaded-insert-m3-100-pieces (listing title M3x5.7)\n\n"
   },
@@ -209,15 +209,15 @@
    "verdict": "pass",
    "detail": "n1110 fdm: makeable",
    "cmd": "make 1110 fdm",
-   "s": 29.107,
+   "s": 34.108,
    "info": false
   },
   {
    "req": "drawing output valid for another tool",
    "verdict": "pass",
-   "detail": "n1110: pass: ezdxf audit clean, 3 views inside their boxes, extents equal the certified box; /var/tmp/ladder-r91/B11/n1110.dxf drawing node 1110 views FRONT TOP LEFT (ISO first-angle) segments visible=2209 hidden=3426 threads=0 (ISO 6410-1 conventional) format DXF R12 layers VISIBLE HID",
+   "detail": "n1110: pass: ezdxf audit clean, 3 views inside their boxes, extents equal the certified box; /var/tmp/briefs-r103/B11/n1110.dxf drawing node 1110 views FRONT TOP LEFT (ISO first-angle) segments visible=2209 hidden=3426 threads=0 (ISO 6410-1 conventional) format DXF R12 layers VISIBLE HI",
    "cmd": "drawing 1110",
-   "s": 7.433,
+   "s": 6.914,
    "info": false
   }
  ],
@@ -226,27 +226,27 @@
   "apply": {
    "edit": "(node 1103 (cylinder 4 42) (intent create any 0 1 0))",
    "status": "committed",
-   "s": 4.841,
+   "s": 4.636,
    "refusals": [],
    "out": "node 1101: ok material=create faces_created=8 faces_modified=0 solids=1 through_holes=1 | volume=[24674.011002691932, 24674.011002754858] area=[9869.604401087188, 9869.604401091528] bbox=[-55.000000000000114, 55.000000000000114]x[-55.000000000000114, 55.000000000000114]x[-5.0000000000000995, 5.0000000000000995] vertices=8 edges=16 faces=8 solids=1 genus=1 linear_uncertainty=9.769962616701378e-14\nnode 1102: ok material=create faces_created=6 faces_modified=0 solids=1 through_holes=0 | volume=[5026.548245743629, 5026.548245743708] area=[1633.6281798658754, 1633.6281798675097] bbox=[-10.000000000000021, 10.000000000000021]x[-10.000000000000021, 10.000000000000021]x[-8.000000000000021, 8.000000000000021] vertices=6 edges=10 faces=6 solids=1 genus=0 linear_uncertainty=1.7763568394002505e-14\nnode 1103: ok material=create faces_created=3 faces_modified=0 solids=1 through_holes=0 | volume=[2111.1502632122515, 2111.1502632124307] area=[1156.1060965209595, 1156.1060965211282] bbox=[-4.000000000000077, 4.000000000000077]x[-4.000000000000077, 4.000000000000077]x[-7.460698725481054e-14, 42.000000000000085] vertices=2 edges=2 faces=3 solids=1 genus=0 linear_uncertainty=7.460698725481052e-14\nnode 1104: ok material=same faces_created=0 faces_modified=0 solids=1 through_holes=0 | volume=[2111.1502632122515, 2111.1502632124307] area=[1156.1060965209595, 1156.1060965211282] bbox=[6.9999999999999245, 49.000000000000085]x[-4.000000000000077, 4.000000000000077]x[-4.000000000000077, 4.0000000000000\n...[1602 chars clipped]...\n5, 8.000000000000025] vertices=168 edges=173 faces=10 solids=1 genus=0 linear_uncertainty=3.7731796388726235e-13 | proof: k1-crossing-certified V168 E173 F10 S1\nnode 1109: ok material=add faces_created=0 faces_modified=0 solids=1 through_holes=0 | volume=[10938.40418399875, 10938.405076555739] area=[4602.0754510370925, 4602.075635457831] bbox=[-27.964101615138052, 49.00000000000011]x[-44.43524478543781, 44.43524478543782]x[-8.000000000000027, 8.000000000000027] vertices=249 edges=254 faces=12 solids=1 genus=0 linear_uncertainty=4.179153984537904e-13 | proof: k1-crossing-certified V249 E254 F12 S1\nnode 1111: ok material=add faces_created=0 faces_modified=0 solids=1 through_holes=3 | volume=[35069.05973922153, 35069.12742150242] area=[13915.73855662225, 13915.743085045857] bbox=[-55.00000000000012, 55.00000000000012]x[-55.00000000000012, 55.00000000000012]x[-8.000000000000028, 8.000000000000028] vertices=420 edges=436 faces=17 solids=1 genus=3 linear_uncertainty=4.705399698210229e-13 | proof: k1-crossing-certified V420 E436 F17 S1\nnode 1110: ok material=remove faces_created=2 faces_modified=4 solids=1 through_holes=4 | volume=[34282.900237441514, 34282.96791972083] area=[14221.903744240219, 14221.908272664441] bbox=[-55.00000000000013, 55.00000000000013]x[-55.00000000000013, 55.00000000000013]x[-8.00000000000003, 8.00000000000003] vertices=430 edges=450 faces=19 solids=1 genus=4 linear_uncertainty=5.231645411882554e-13 | proof: k1-crossing-certified V430 E450 F19 S1\n\ncommitted\n"
   },
   "check": {
-   "s": 5.15,
+   "s": 5.654,
    "out": "ok: embedded, shells outward, cavities nested\n"
   },
   "tess": {
-   "s": 5.335,
-   "out": "wrote /var/tmp/ladder-r91/B11/edit.obj nverts 4239 ntris 8490 est 6057 chord 0.7618726849333259 ang 0.1963495408493621 nsamp 820 profile display (sampled, not certified) faces direct=10 grid=9 refined=0 freeform=0 chord-bound=certified normal-dev=0.35037954576536295\n",
+   "s": 5.201,
+   "out": "wrote /var/tmp/briefs-r103/B11/edit.obj nverts 4239 ntris 8490 est 6057 chord 0.7618726849333259 ang 0.1963495408493621 nsamp 820 profile display (sampled, not certified) faces direct=10 grid=9 refined=0 freeform=0 chord-bound=certified normal-dev=0.35037954576536295\n",
    "timeout": false
   },
-  "visible_rechecked_s": 15.326,
+  "visible_rechecked_s": 15.491,
   "checks": [
    {
     "req": "valid solid",
     "verdict": "pass",
     "detail": "ok: embedded, shells outward, cavities nested",
     "cmd": "check 1110",
-    "s": 5.252,
+    "s": 4.86,
     "info": false,
     "out": "ok: embedded, shells outward, cavities nested\n"
    },
@@ -255,7 +255,7 @@
     "verdict": "pass",
     "detail": "ok material=remove faces_created=2 faces_modified=4 solids=1 through_holes=4 | volume=[34282.900237441514, 34282.96791972083] area=[14221.903744240219, 14221.908272664441] bbox=[-55.00000000000013, 55\n...[32 chars clipped]...\n0013, 55.00000000000013]x[-8.00000000000003, 8.00000000000003] vertices=430 edges=450 faces=19 solids=1 genus=4 linear_uncertainty=5.231645411882554e-13 | proof: k1-crossing-certified V430 E450 F19 S1",
     "cmd": "measure 1110",
-    "s": 4.622,
+    "s": 4.878,
     "info": false,
     "out": "ok material=remove faces_created=2 faces_modified=4 solids=1 through_holes=4 | volume=[34282.900237441514, 34282.96791972083] area=[14221.903744240219, 14221.908272664441] bbox=[-55.00000000000013, 55.00000000000013]x[-55.00000000000013, 55.00000000000013]x[-8.00000000000003, 8.00000000000003] vertices=430 edges=450 faces=19 solids=1 genus=4 linear_uncertainty=5.231645411882554e-13 | proof: k1-crossing-certified V430 E450 F19 S1\n"
    },
@@ -264,7 +264,7 @@
     "verdict": "pass",
     "detail": "min-wall [5.899999999999992, 5.900000000000057] >= 1.2",
     "cmd": "wall 1110",
-    "s": 30.308,
+    "s": 29.848,
     "info": false,
     "out": "min-wall [5.899999999999992, 5.900000000000057] certified lo=branch-and-bound hi=witness normals=opposed faces=19\n"
    },
@@ -273,7 +273,7 @@
     "verdict": "pass",
     "detail": "std hole 1110#1 dbore D8 MISUMI-FC at=(0,0,8) n=(0,0,1): shaft MISUMI E-SFHRT8 h8 d=[7.978, 8] FC flat depth H=1 (shaft flat 3 from the axis): bore=[8.2, 8.2] flat-from-axis=3.1 diametral-clearance=[0.2, 0.222] flat-clearance=0.1 (no tolerance on H in the catalog: flat checked at nominal) status=pass",
     "cmd": "std 1110",
-    "s": 4.499,
+    "s": 5.034,
     "info": false,
     "out": "std hole 1110#1 dbore D8 MISUMI-FC at=(0,0,8) n=(0,0,1): shaft MISUMI E-SFHRT8 h8 d=[7.978, 8] FC flat depth H=1 (shaft flat 3 from the axis): bore=[8.2, 8.2] flat-from-axis=3.1 diametral-clearance=[0.2, 0.222] flat-clearance=0.1 (no tolerance on H in the catalog: flat checked at nominal) status=pass\nstd node 1110: 1 features, 1 pass, 0 fail, 0 not-analyzed\nstd data clear: ISO 273:1979 clearance holes, fine H12 / medium H13 / coarse H14 | source: engineersbible.com/counterbore-socket-iso (ISO 273 series columns)\nstd data tap: HSS machine taps, DIN 371 / DIN 376 shank, metric coarse thread: nominal band [d_lo, d_hi], rated thread depth as a multiple of the nominal diameter for through holes (kt, 0 = no through-hole tap held) and blind holes (kb) | source: Hoffmann Group: HOLEX Clever Tap Form B 131265 (spiral point, M3 to M24, through holes to 3xD, blind holes to 2xD), hoffmann-group.com/US/en/hus/p/131265-M3; GARANT machine tap 134200 (M2 to M10, blind holes to 3xD), hoffmann-group.com/US/en/hus/p/134200-M3\nstd data shcs: ISO 4762 hexagon socket head cap screw: dk max (knurled head), k max, socket s nominal, socket depth t min and thread length b (reference) | source: westfieldfasteners.co.uk/Standards/ScrewBolt-SHCap-M.html\nstd d\n...[1200 chars clipped]...\n/norm/din_6885-1 (1968 table)\nstd data shaft_flat: MISUMI rotary shafts E-SFHRT (one end tapped, D tolerance h8): set-screw flat alteration FC, flat depth H from the shaft surface by shaft diameter band (d_lo, d_hi] in mm; the catalog states no tolerance on H; FC is not offered on D2 and D2.5 | source: MISUMI Economy Series e-catalog 2025 (Thailand), Rotary Shafts pp. 06-041/06-042, th.c.misumi-ec.com/book/THA_EconomySeries_e-catalog2025/files/basic-html/page628.html and page629.html (read 2026-11-28): FC 'Add set screw flats' table D 3~5 H 0.5, 6~17 H 1, 18~40 H 2, 50 H 3; E-SFHRT D h8\nstd data heatset_insert: Brass heat-set threaded insert for 3D-printed thermoplastics, non-flanged: thread d, insert outer diameter max, pilot hole diameter and its plus tolerance (minus 0), insert length; the hole depth must hold the insert length | source: Accu, 'Threaded Heat-Set Insert Pilot Hole Size Charts for 3D Printing', Heat-Set Inserts Pilot Hole Chart (M3 non-flanged: outer diameter max 4.4, pilot hole 4.0 -0/+0.1), accu-components.com/p/488-threaded-insert-hole-size-charts-for-3d-printing-pla-petg-resin (read 2026-11-28); length 5.7 of the ruthex RX-M3x5.7 insert, 3djake.com/ruthex/threaded-insert-m3-100-pieces (listing title M3x5.7)\n\n"
    },
@@ -282,15 +282,15 @@
     "verdict": "pass",
     "detail": "n1110 fdm: makeable",
     "cmd": "make 1110 fdm",
-    "s": 33.061,
+    "s": 31.938,
     "info": false
    },
    {
     "req": "drawing output valid for another tool",
     "verdict": "pass",
-    "detail": "n1110: pass: ezdxf audit clean, 3 views inside their boxes, extents equal the certified box; /var/tmp/ladder-r91/B11/n1110.dxf drawing node 1110 views FRONT TOP LEFT (ISO first-angle) segments visible=2080 hidden=3453 threads=0 (ISO 6410-1 conventional) format DXF R12 layers VISIBLE HID",
+    "detail": "n1110: pass: ezdxf audit clean, 3 views inside their boxes, extents equal the certified box; /var/tmp/briefs-r103/B11/n1110.dxf drawing node 1110 views FRONT TOP LEFT (ISO first-angle) segments visible=2080 hidden=3453 threads=0 (ISO 6410-1 conventional) format DXF R12 layers VISIBLE HI",
     "cmd": "drawing 1110",
-    "s": 6.859,
+    "s": 7.736,
     "info": false
    }
   ]
@@ -298,19 +298,19 @@
  "budgets": {
   "edit": {
    "verdict": "pass",
-   "measured_s": 4.575,
+   "measured_s": 4.613,
    "budget_s": 5.0,
-   "note": "apply, check and tess through a warm `bendcad serve`, the default path of the MCP server and the live viewer, with output identical to the cold CLI; cold one-shot CLI 11.903 s (timed_edit_serial)"
+   "note": "apply, check and tess through a warm `bendcad serve`, the default path of the MCP server and the live viewer, with output identical to the cold CLI; cold one-shot CLI 12.106 s (timed_edit_serial)"
   },
   "part": {
    "verdict": "pass",
-   "measured_s": 3.771,
+   "measured_s": 3.82,
    "budget_s": 60.0,
    "note": "serial re-time of the one-shot build"
   },
   "export": {
    "verdict": "pass",
-   "measured_s": 139.987,
+   "measured_s": 118.886,
    "budget_s": 300.0
   },
   "scene": {
@@ -325,25 +325,25 @@
   "not-analyzed": 0
  },
  "authoring_refusals": 0,
- "wall_s": 391.6,
+ "wall_s": 374.0,
  "pass": true,
  "timed_edit_serial": {
   "label": "spoke diameter 7 -> 8 mm",
-  "build_s": 3.771,
-  "apply_s": 3.761,
+  "build_s": 3.82,
+  "apply_s": 3.992,
   "apply_status": "committed",
-  "check_s": 4.176,
-  "tess_s": 3.966,
-  "tess_out": "wrote /var/tmp/ladder-r91/B11-retime/edit.obj nverts 4239 ntris 8490 est 6057 chord 0.7618726849333259 ang 0.1963495408493621 nsamp 820 profile display (sampled, not certified) faces direct=10 grid=9 refined=0 freeform=0 chord-bound=certified normal-dev=0.35037954576536295\n",
-  "visible_rechecked_s": 11.903,
+  "check_s": 4.18,
+  "tess_s": 3.934,
+  "tess_out": "wrote /var/tmp/briefs-r103/B11-retime/edit.obj nverts 4239 ntris 8490 est 6057 chord 0.7618726849333259 ang 0.1963495408493621 nsamp 820 profile display (sampled, not certified) faces direct=10 grid=9 refined=0 freeform=0 chord-bound=certified normal-dev=0.35037954576536295\n",
+  "visible_rechecked_s": 12.106,
   "warm": {
-   "apply_s": 4.023,
+   "apply_s": 4.085,
    "status": "committed",
-   "check_s": 0.378,
-   "tess_s": 0.174,
-   "visible_rechecked_s": 4.575,
+   "check_s": 0.36,
+   "tess_s": 0.168,
+   "visible_rechecked_s": 4.613,
    "same_as_cold": true
   }
  },
- "build_oneshot_serial_s": 3.771
+ "build_oneshot_serial_s": 3.82
 }

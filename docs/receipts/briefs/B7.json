@@ -2,7 +2,7 @@
  "id": "B7",
  "sentence": "Electronics enclosure 100 x 60 x 30 with lid, four M3 insert bosses, rounded edges, cable port",
  "process": "print",
- "binary": "/home/jesse/bc/bendcad-r91",
+ "binary": "/home/jesse/bc/bendcad-r103",
  "parts": [
   705,
   713
@@ -12,85 +12,85 @@
   {
    "edit": "(param H 30)",
    "status": "committed",
-   "s": 0.004,
+   "s": 0.003,
    "refusals": [],
    "out": "\ncommitted\n"
   },
   {
    "edit": "(node 701 (sweep (wall (path 6.0 0.0 (line 94.0 0.0) (arc 94.0 6.0 6.0 100.0 6.0 ccw) (line 100.0 54.0) (arc 94.0 54.0 6.0 94.0 60.0 ccw) (line 6.0 60.0) (arc 6.0 54.0 6.0 0.0 54.0 ccw) (line 0.0 6.0) (arc 6.0 6.0 6.0 6.0 0.0 ccw))) (region (path -2 0 (arc -2 2 2 0 2 ccw) (line 0 (- H 1)) (arc -1 (- H 1) 1 -1 H ccw) (line -2 0)))) (intent create any 0 1 0))",
    "status": "committed",
-   "s": 0.312,
+   "s": 0.333,
    "refusals": [],
    "out": "node 701: ok material=create faces_created=26 faces_modified=0 solids=1 through_holes=0 | volume=[178743.32073893596, 178743.32075085893] area=[20828.17190495396, 20828.171904995972] bbox=[-1.776356839400251e-13, 100.0000000000002]x[-1.776356839400251e-13, 60.00000000000019]x[-1.776356839400251e-13, 30.000000000000185] vertices=32 edges=56 faces=26 solids=1 genus=0 linear_uncertainty=1.7763568394002505e-13 | proof: wall-sweep\n\ncommitted\n"
   },
   {
    "edit": "(node 7020 (prism 2 (+ H 1) (region (path 6.0 2.0 (line 94.0 2.0) (arc 94.0 6.0 4.0 98.0 6.0 ccw) (line 98.0 54.0) (arc 94.0 54.0 4.0 94.0 58.0 ccw) (line 6.0 58.0) (arc 6.0 54.0 4.0 2.0 54.0 ccw) (line 2.0 6.0) (arc 6.0 6.0 4.0 6.0 2.0 ccw)))) (intent create any 0 1 0))",
    "status": "committed",
-   "s": 0.379,
+   "s": 0.388,
    "refusals": [],
    "out": "node 701: ok material=create faces_created=26 faces_modified=0 solids=1 through_holes=0 | volume=[178743.32073893596, 178743.32075085893] area=[20828.17190495396, 20828.171904995972] bbox=[-1.776356839400251e-13, 100.0000000000002]x[-1.776356839400251e-13, 60.00000000000019]x[-1.776356839400251e-13, 30.000000000000185] vertices=32 edges=56 faces=26 solids=1 genus=0 linear_uncertainty=1.7763568394002505e-13 | proof: wall-sweep\nnode 7020: ok material=create faces_created=10 faces_modified=0 solids=1 through_holes=0 | volume=[155505.6989911113, 155505.69899142] area=[19341.380460532087, 19341.380460563323] bbox=[1.9999999999998255, 98.0000000000002]x[1.9999999999998255, 58.000000000000185]x[1.9999999999998255, 31.00000000000018] vertices=16 edges=24 faces=10 solids=1 genus=0 linear_uncertainty=1.7408297026122455e-13\n\ncommitted\n"
   },
   {
    "edit": "(node 702 (difference 701 7020) (intent remove any any 1 0))",
    "status": "committed",
-   "s": 1.897,
+   "s": 1.753,
    "refusals": [],
    "out": "node 701: ok material=create faces_created=26 faces_modified=0 solids=1 through_holes=0 | volume=[178743.32073893596, 178743.32075085893] area=[20828.17190495396, 20828.171904995972] bbox=[-1.776356839400251e-13, 100.0000000000002]x[-1.776356839400251e-13, 60.00000000000019]x[-1.776356839400251e-13, 30.000000000000185] vertices=32 edges=56 faces=26 solids=1 genus=0 linear_uncertainty=1.7763568394002505e-13 | proof: wall-sweep\nnode 7020: ok material=create faces_created=10 faces_modified=0 solids=1 through_holes=0 | volume=[155505.6989911113, 155505.69899142] area=[19341.380460532087, 19341.380460563323] bbox=[1.9999999999998255, 98.0000000000002]x[1.9999999999998255, 58.000000000000185]x[1.9999999999998255, 31.00000000000018] vertices=16 edges=24 faces=10 solids=1 genus=0 linear_uncertainty=1.7408297026122455e-13\nnode 702: ok material=remove faces_created=0 faces_modified=0 solids=1 through_holes=0 | volume=[28599.887236057784, 28599.88723612056] area=[29147.88865934991, 29147.88865940826] bbox=[-1.7763568394002512e-13, 100.00000000000021]x[-1.7763568394002512e-13, 60.0000000000002]x[-1.7763568394002512e-13, 30.00000000000019] vertices=48 edges=80 faces=35 solids=1 genus=0 linear_uncertainty=2.2004620348070628e-13 | proof: k1-crossing-certified V48 E80 F35 S1\n\ncommitted\n"
   },
   {
    "edit": "(node 703 (pad 702 (face 702 n7020.c0.bottom) 24 (region (circle 8 8 3.5)) (region (circle 92 8 3.5)) (region (circle 8 52 3.5)) (region (circle 92 52 3.5))) (intent add any any 1 0))",
    "status": "committed",
-   "s": 2.101,
+   "s": 1.835,
    "refusals": [],
    "out": "node 701: ok material=create faces_created=26 faces_modified=0 solids=1 through_holes=0 | volume=[178743.32073893596, 178743.32075085893] area=[20828.17190495396, 20828.171904995972] bbox=[-1.776356839400251e-13, 100.0000000000002]x[-1.776356839400251e-13, 60.00000000000019]x[-1.776356839400251e-13, 30.000000000000185] vertices=32 edges=56 faces=26 solids=1 genus=0 linear_uncertainty=1.7763568394002505e-13 | proof: wall-sweep\nnode 7020: ok material=create faces_created=10 faces_modified=0 solids=1 through_holes=0 | volume=[155505.6989911113, 155505.69899142] area=[19341.380460532087, 19341.380460563323] bbox=[1.9999999999998255, 98.0000000000002]x[1.9999999999998255, 58.000000000000185]x[1.9999999999998255, 31.00000000000018] vertices=16 edges=24 faces=10 solids=1 genus=0 linear_uncertainty=1.7408297026122455e-13\nnode 702: ok material=remove faces_created=0 faces_modified=0 solids=1 through_holes=0 | volume=[28599.887236057784, 28599.88723612056] area=[29147.88865934991, 29147.88865940826] bbox=[-1.7763568394002512e-13, 100.00000000000021]x[-1.7763568394002512e-13, 60.0000000000002]x[-1.7763568394002512e-13, 30.00000000000019] vertices=48 edges=80 faces=35 solids=1 genus=0 linear_uncertainty=2.2004620348070628e-13 | proof: k1-crossing-certified V48 E80 F35 S1\nnode 703: ok material=add faces_created=8 faces_modified=1 solids=1 through_holes=0 | volume=[32294.400196675688, 32294.40019674585] area=[31259.03892256014, 31259.038922622713] bbox=[-1.7763568394002515e-13, 100.00000000000023]x[-1.7763568394002515e-13, 60.000000000000206]x[-1.7763568394002515e-13, 30.000000000000192] vertices=56 edges=88 faces=43 solids=1 genus=0 linear_uncertainty=2.624567230213875e-13 | proof: k1-crossing-certified V56 E88 F43 S1\n\ncommitted\n"
   },
   {
    "edit": "(node 704 (holes 703 (face 703 n703.c0.top) 6 (insert M3 8 8) (insert M3 92 8) (insert M3 8 52) (insert M3 92 52)) (intent remove any any 1 0))",
    "status": "committed",
-   "s": 3.053,
+   "s": 2.602,
    "refusals": [],
    "out": "node 701: ok material=create faces_created=26 faces_modified=0 solids=1 through_holes=0 | volume=[178743.32073893596, 178743.32075085893] area=[20828.17190495396, 20828.171904995972] bbox=[-1.776356839400251e-13, 100.0000000000002]x[-1.776356839400251e-13, 60.00000000000019]x[-1.776356839400251e-13, 30.000000000000185] vertices=32 edges=56 faces=26 solids=1 genus=0 linear_uncertainty=1.7763568394002505e-13 | proof: wall-sweep\nnode 7020: ok material=create faces_created=10 faces_modified=0 solids=1 through_holes=0 | volume=[155505.6989911113, 155505.69899142] area=[19341.380460532087, 19341.380460563323] bbox=[1.9999999999998255, 98.0000000000002]x[1.9999999999998255, 58.000000000000185]x[1.9999999999998255, 31.00000000000018] vertices=16 edges=24 faces=10 solids=1 genus=0 linear_uncertainty=1.7408297026122455e-13\nnode 702: ok material=remove faces_created=0 faces_modified=0 solids=1 through_holes=0 | volume=[28599.887236057784, 28599.88723612056] area=[29147.88865934991, 29147.88865940826] bbox=[-1.7763568394002512e-13, 100.00000000000021]x[-1.7763568394002512e-13, 60.0000000000002]x[-1.7763568394002512e-13, 30.00000000000019] vertices=48 edges=80 faces=35 solids=1 genus=0 linear_uncertainty=2.2004620348070628e-13 | proof: k1-crossing-certified V48 E80 F35 S1\nnode 703: ok material=add faces_created=8 faces_modified=1 solids=1 through_holes=0 | volume=[32294.400196675688, 32294.40019674585] area=[31259.03892256014, 31259.038922622713] bbox=[-1.7763568394002515e-13, 100.00000000000023]x[-1.7763568394002515e-13, 60.000000000000206]x[-1.7763568394002515e-13, 30.000000000000192] vertices=56 edges=88 faces=43 solids=1 genus=0 linear_uncertainty=2.624567230213875e-13 | proof: k1-crossing-certified V56 E88 F43 S1\nnode 704: ok material=remove faces_created=8 faces_modified=4 solids=1 through_holes=0 | volume=[31992.807301931367, 31992.807302000925] area=[31560.631817304475, 31560.631817367652] bbox=[-1.7763568394002517e-13, 100.00000000000024]x[-1.7763568394002517e-13, 60.00000000000021]x[-1.7763568394002517e-13, 30.000000000000195] vertices=64 edges=96 faces=51 solids=1 genus=0 linear_uncertainty=3.0486724256206874e-13 | proof: k1-crossing-certified V64 E96 F51 S1\n\ncommitted\n"
   },
   {
    "edit": "(node 705 (holes 704 (face 701 n701.c0.wall.9.0) 3 (hole 24 13 4)) (intent remove any any 1 1))",
    "status": "committed",
-   "s": 2.76,
+   "s": 2.87,
    "refusals": [],
    "out": "node 701: ok material=create faces_created=26 faces_modified=0 solids=1 through_holes=0 | volume=[178743.32073893596, 178743.32075085893] area=[20828.17190495396, 20828.171904995972] bbox=[-1.776356839400251e-13, 100.0000000000002]x[-1.776356839400251e-13, 60.00000000000019]x[-1.776356839400251e-13, 30.000000000000185] vertices=32 edges=56 faces=26 solids=1 genus=0 linear_uncertainty=1.7763568394002505e-13 | proof: wall-sweep\nnode 7020: ok material=create faces_created=10 faces_modified=0 solids=1 through_holes=0 | volume=[155505.6989911113, 155505.69899142] area=[19341.380460532087, 19341.380460563323] bbox=[1.9999999999998255, 98.0000000000002]x[1.9999999999998255, 58.000000000000185]x[1.9999999999998255, 31.00000000000018] vertices=16 edges=24 faces=10 solids=1 genus=0 linear_uncertainty=1.7408297026122455e-13\nnode 702: ok material=remove faces_created=0 faces_modified=0 solids=1 through_holes=0 | volume=[28599.887236057784, 28599.88723612056] area=[29147.88865934991, 29147.88865940826] bbox=[-1.7763568394002512e-13, 100.00000000000021]x[-1.7763568394002512e-13, 60.0000000000002]x[-1.7763568394002512e-13, 30.00000000000019] vertices=48 edges=80 faces=35 solids=1 genus=0 linear_uncertainty=2.2004620348070628e-13 | proof: k1-crossing-certified V48 E80 F35 S1\nnode 703: ok material=add faces_created=8 faces_modified=1 solids=1 through_holes=0 | volume=[32294.400196675688, 32294.40019674585] area=[31259.03892256014, 31259.038922622713] bbox=[-1.7763568394002515e-13, 100.00000000000023]x[-1.7763568394002515e-13, 60.000000000000206]x[-1.7763568394002515e-13, 30.000000000000192] vertices=56 edges=88 faces=43 solids=1 genus=0 linear_uncertainty=2.624567230213875e-13 | proof: k1-crossing-certified V56 E88 F43 S1\nnode 704: ok material=remove faces_created=8 faces_modified=4 solids=1 through_holes=0 | volume=[31992.807301931367, 31992.807302000925] area=[31560.631817304475, 31560.631817367652] bbox=[-1.7763568394002517e-13, 100.00000000000024]x[-1.7763568394002517e-13, 60.00000000000021]x[-1.7763568394002517e-13, 30.000000000000195] vertices=64 edges=96 faces=51 solids=1 genus=0 linear_uncertainty=3.0486724256206874e-13 | proof: k1-crossing-certified V64 E96 F51 S1\nnode 705: ok material=remove faces_created=1 faces_modified=2 solids=1 through_holes=1 | volume=[31892.276337016596, 31892.276337085957] area=[31510.366334847087, 31510.366334910163] bbox=[-1.776356839400252e-13, 100.00000000000026]x[-1.776356839400252e-13, 60.00000000000022]x[-1.776356839400252e-13, 30.0000000000002] vertices=66 edges=98 faces=52 solids=1 genus=1 linear_uncertainty=3.4727776210275e-13 | proof: k1-crossing-certified V66 E98 F52 S1\n\ncommitted\n"
   },
   {
    "edit": "(node 711 (prism 0 2 (region (path 6.0 0.0 (line 94.0 0.0) (arc 94.0 6.0 6.0 100.0 6.0 ccw) (line 100.0 54.0) (arc 94.0 54.0 6.0 94.0 60.0 ccw) (line 6.0 60.0) (arc 6.0 54.0 6.0 0.0 54.0 ccw) (line 0.0 6.0) (arc 6.0 6.0 6.0 6.0 0.0 ccw)))) (intent create any 0 1 0))",
    "status": "committed",
-   "s": 1.928,
+   "s": 1.976,
    "refusals": [],
    "out": "node 701: ok material=create faces_created=26 faces_modified=0 solids=1 through_holes=0 | volume=[178743.32073893596, 178743.32075085893] area=[20828.17190495396, 20828.171904995972] bbox=[-1.776356839400251e-13, 100.0000000000002]x[-1.776356839400251e-13, 60.00000000000019]x[-1.776356839400251e-13, 30.000000000000185] vertices=32 edges=56 faces=26 solids=1 genus=0 linear_uncertainty=1.7763568394002505e-13 | proof: wall-sweep\nnode 7020: ok material=create faces_created=10 faces_modified=0 solids=1 through_holes=0 | volume=[155505.6989911113, 155505.69899142] area=[19341.380460532087, 19341.380460563323] bbox=[1.9999999999998255, 98.0000000000002]x[1.9999999999998255, 58.000000000000185]x[1.9999999999998255, 31.00000000000018] vertices=16 edges=24 faces=10 solids=1 genus=0 linear_uncertainty=1.7408297026122455e-13\nnode 702: ok material=remove faces_created=0 faces_modified=0 solids=1 through_holes=0 | volume=[28599.887236057784, 28599.88723612056] area=[29147.88865934991, 29147.88865940826] bbox=[-1.7763568394002512e-13, 100.00000000000021]x[-1.7763568394002512e-13, 60.0000000000002]x[-1.7763568394002512e-13, 30.00000000000019] vertices=48 edges=80 faces=35 solids=1 genus=0 linear_uncertainty=2.2004620348070628e-13 | proof: k1-crossing-certified V48 E80 F35 S1\nnode 703: ok material=add faces_created=8 faces_modified=1 solids=1 through_holes=0 | volume=[32294.400196675688, 32294.40019674585] area=[31259.03892256014, 31259.038922622713] bbox=[-1.7763568394002515e-13, 100.0000000\n...[67 chars clipped]...\n94002515e-13, 30.000000000000192] vertices=56 edges=88 faces=43 solids=1 genus=0 linear_uncertainty=2.624567230213875e-13 | proof: k1-crossing-certified V56 E88 F43 S1\nnode 704: ok material=remove faces_created=8 faces_modified=4 solids=1 through_holes=0 | volume=[31992.807301931367, 31992.807302000925] area=[31560.631817304475, 31560.631817367652] bbox=[-1.7763568394002517e-13, 100.00000000000024]x[-1.7763568394002517e-13, 60.00000000000021]x[-1.7763568394002517e-13, 30.000000000000195] vertices=64 edges=96 faces=51 solids=1 genus=0 linear_uncertainty=3.0486724256206874e-13 | proof: k1-crossing-certified V64 E96 F51 S1\nnode 705: ok material=remove faces_created=1 faces_modified=2 solids=1 through_holes=1 | volume=[31892.276337016596, 31892.276337085957] area=[31510.366334847087, 31510.366334910163] bbox=[-1.776356839400252e-13, 100.00000000000026]x[-1.776356839400252e-13, 60.00000000000022]x[-1.776356839400252e-13, 30.0000000000002] vertices=66 edges=98 faces=52 solids=1 genus=1 linear_uncertainty=3.4727776210275e-13 | proof: k1-crossing-certified V66 E98 F52 S1\nnode 711: ok material=create faces_created=10 faces_modified=0 solids=1 through_holes=0 | volume=[11938.194671045103, 11938.19467107183] area=[12557.59289473302, 12557.592894756219] bbox=[-1.776356839400251e-13, 100.0000000000002]x[-1.776356839400251e-13, 60.00000000000019]x[-1.776356839400251e-13, 2.0000000000001785] vertices=16 edges=24 faces=10 solids=1 genus=0 linear_uncertainty=1.7763568394002505e-13\n\ncommitted\n"
   },
   {
    "edit": "(node 712 (pad 711 (face 711 0 bottom) 3 (region (path 6.0 2.2 (line 94.0 2.2) (arc 94.0 6.0 3.8 97.8 6.0 ccw) (line 97.8 54.0) (arc 94.0 54.0 3.8 94.0 57.8 ccw) (line 6.0 57.8) (arc 6.0 54.0 3.8 2.2 54.0 ccw) (line 2.2 6.0) (arc 6.0 6.0 3.8 6.0 2.2 ccw)) (path 6.0 3.8 (line 94.0 3.8) (arc 94.0 6.0 2.2 96.2 6.0 ccw) (line 96.2 54.0) (arc 94.0 54.0 2.2 94.0 56.2 ccw) (line 6.0 56.2) (arc 6.0 54.0 2.2 3.8 54.0 ccw) (line 3.8 6.0) (arc 6.0 6.0 2.2 6.0 3.8 ccw)))) (intent add any any 1 any))",
    "status": "committed",
-   "s": 2.526,
+   "s": 2.744,
    "refusals": [],
    "out": "node 701: ok material=create faces_created=26 faces_modified=0 solids=1 through_holes=0 | volume=[178743.32073893596, 178743.32075085893] area=[20828.17190495396, 20828.171904995972] bbox=[-1.776356839400251e-13, 100.0000000000002]x[-1.776356839400251e-13, 60.00000000000019]x[-1.776356839400251e-13, 30.000000000000185] vertices=32 edges=56 faces=26 solids=1 genus=0 linear_uncertainty=1.7763568394002505e-13 | proof: wall-sweep\nnode 7020: ok material=create faces_created=10 faces_modified=0 solids=1 through_holes=0 | volume=[155505.6989911113, 155505.69899142] area=[19341.380460532087, 19341.380460563323] bbox=[1.9999999999998255, 98.0000000000002]x[1.9999999999998255, 58.000000000000185]x[1.9999999999998255, 31.00000000000018] vertices=16 edges=24 faces=10 solids=1 genus=0 linear_uncertainty=1.7408297026122455e-13\nnode 702: ok material=remove faces_created=0 faces_modified=0 solids=1 through_holes=0 | volume=[28599.887236057784, 28599.88723612056] area=[29147.88865934991, 29147.88865940826] bbox=[-1.7763568394002512e-13, 100.00000000000021]x[-1.7763568394002512e-13, 60.0000000000002]x[-1.7763568394002512e-13, 30.00000000000019] vertices=48 edges=80 faces=35 solids=1 genus=0 linear_uncertainty=2.2004620348070628e-13 | proof: k1-crossing-certified V48 E80 F35 S1\nnode 703: ok material=add faces_created=8 faces_modified=1 solids=1 through_holes=0 | volume=[32294.400196675688, 32294.40019674585] area=[31259.03892256014, 31259.038922622713] bbox=[-1.7763568394002515e-13, 100.0000000\n...[471 chars clipped]...\n1.7763568394002517e-13, 60.00000000000021]x[-1.7763568394002517e-13, 30.000000000000195] vertices=64 edges=96 faces=51 solids=1 genus=0 linear_uncertainty=3.0486724256206874e-13 | proof: k1-crossing-certified V64 E96 F51 S1\nnode 705: ok material=remove faces_created=1 faces_modified=2 solids=1 through_holes=1 | volume=[31892.276337016596, 31892.276337085957] area=[31510.366334847087, 31510.366334910163] bbox=[-1.776356839400252e-13, 100.00000000000026]x[-1.776356839400252e-13, 60.00000000000022]x[-1.776356839400252e-13, 30.0000000000002] vertices=66 edges=98 faces=52 solids=1 genus=1 linear_uncertainty=3.4727776210275e-13 | proof: k1-crossing-certified V66 E98 F52 S1\nnode 711: ok material=create faces_created=10 faces_modified=0 solids=1 through_holes=0 | volume=[11938.194671045103, 11938.19467107183] area=[12557.59289473302, 12557.592894756219] bbox=[-1.776356839400251e-13, 100.0000000000002]x[-1.776356839400251e-13, 60.00000000000019]x[-1.776356839400251e-13, 2.0000000000001785] vertices=16 edges=24 faces=10 solids=1 genus=0 linear_uncertainty=1.7763568394002505e-13\nnode 712: ok material=add faces_created=18 faces_modified=1 solids=1 through_holes=0 | volume=[13334.272539437923, 13334.27253952577] area=[14302.690230260987, 14302.690230286717] bbox=[-1.776356839400251e-13, 100.0000000000002]x[-1.776356839400251e-13, 60.00000000000019]x[-3.0000000000001785, 2.0000000000001785] vertices=48 edges=72 faces=28 solids=1 genus=0 linear_uncertainty=1.7763568394002505e-13\n\ncommitted\n"
   },
   {
    "edit": "(node 713 (holes 712 (face 711 0 top) through (hole 8 8 1.7) (hole 92 8 1.7) (hole 8 52 1.7) (hole 92 52 1.7)) (intent remove any any 1 any))",
    "status": "committed",
-   "s": 3.913,
+   "s": 4.082,
    "refusals": [],
    "out": "node 701: ok material=create faces_created=26 faces_modified=0 solids=1 through_holes=0 | volume=[178743.32073893596, 178743.32075085893] area=[20828.17190495396, 20828.171904995972] bbox=[-1.776356839400251e-13, 100.0000000000002]x[-1.776356839400251e-13, 60.00000000000019]x[-1.776356839400251e-13, 30.000000000000185] vertices=32 edges=56 faces=26 solids=1 genus=0 linear_uncertainty=1.7763568394002505e-13 | proof: wall-sweep\nnode 7020: ok material=create faces_created=10 faces_modified=0 solids=1 through_holes=0 | volume=[155505.6989911113, 155505.69899142] area=[19341.380460532087, 19341.380460563323] bbox=[1.9999999999998255, 98.0000000000002]x[1.9999999999998255, 58.000000000000185]x[1.9999999999998255, 31.00000000000018] vertices=16 edges=24 faces=10 solids=1 genus=0 linear_uncertainty=1.7408297026122455e-13\nnode 702: ok material=remove faces_created=0 faces_modified=0 solids=1 through_holes=0 | volume=[28599.887236057784, 28599.88723612056] area=[29147.88865934991, 29147.88865940826] bbox=[-1.7763568394002512e-13, 100.00000000000021]x[-1.7763568394002512e-13, 60.0000000000002]x[-1.7763568394002512e-13, 30.00000000000019] vertices=48 edges=80 faces=35 solids=1 genus=0 linear_uncertainty=2.2004620348070628e-13 | proof: k1-crossing-certified V48 E80 F35 S1\nnode 703: ok material=add faces_created=8 faces_modified=1 solids=1 through_holes=0 | volume=[32294.400196675688, 32294.40019674585] area=[31259.03892256014, 31259.038922622713] bbox=[-1.7763568394002515e-13, 100.0000000\n...[922 chars clipped]...\n0026]x[-1.776356839400252e-13, 60.00000000000022]x[-1.776356839400252e-13, 30.0000000000002] vertices=66 edges=98 faces=52 solids=1 genus=1 linear_uncertainty=3.4727776210275e-13 | proof: k1-crossing-certified V66 E98 F52 S1\nnode 711: ok material=create faces_created=10 faces_modified=0 solids=1 through_holes=0 | volume=[11938.194671045103, 11938.19467107183] area=[12557.59289473302, 12557.592894756219] bbox=[-1.776356839400251e-13, 100.0000000000002]x[-1.776356839400251e-13, 60.00000000000019]x[-1.776356839400251e-13, 2.0000000000001785] vertices=16 edges=24 faces=10 solids=1 genus=0 linear_uncertainty=1.7763568394002505e-13\nnode 712: ok material=add faces_created=18 faces_modified=1 solids=1 through_holes=0 | volume=[13334.272539437923, 13334.27253952577] area=[14302.690230260987, 14302.690230286717] bbox=[-1.776356839400251e-13, 100.0000000000002]x[-1.776356839400251e-13, 60.00000000000019]x[-3.0000000000001785, 2.0000000000001785] vertices=48 edges=72 faces=28 solids=1 genus=0 linear_uncertainty=1.7763568394002505e-13\nnode 713: ok material=remove faces_created=4 faces_modified=2 solids=1 through_holes=4 | volume=[13261.63891731758, 13261.638917344104] area=[14315.507928286179, 14315.507928314813] bbox=[-1.7763568394002512e-13, 100.00000000000021]x[-1.7763568394002512e-13, 60.0000000000002]x[-3.000000000000179, 2.000000000000179] vertices=56 edges=80 faces=32 solids=1 genus=4 linear_uncertainty=2.144950883575805e-13 | proof: k1-crossing-certified V56 E80 F32 S1\n\ncommitted\n"
   },
   {
    "edit": "(node 714 (move 713 0 0 H 0) (intent same any any 1 any))",
    "status": "committed",
-   "s": 5.411,
+   "s": 5.431,
    "refusals": [],
    "out": "node 701: ok material=create faces_created=26 faces_modified=0 solids=1 through_holes=0 | volume=[178743.32073893596, 178743.32075085893] area=[20828.17190495396, 20828.171904995972] bbox=[-1.776356839400251e-13, 100.0000000000002]x[-1.776356839400251e-13, 60.00000000000019]x[-1.776356839400251e-13, 30.000000000000185] vertices=32 edges=56 faces=26 solids=1 genus=0 linear_uncertainty=1.7763568394002505e-13 | proof: wall-sweep\nnode 7020: ok material=create faces_created=10 faces_modified=0 solids=1 through_holes=0 | volume=[155505.6989911113, 155505.69899142] area=[19341.380460532087, 19341.380460563323] bbox=[1.9999999999998255, 98.0000000000002]x[1.9999999999998255, 58.000000000000185]x[1.9999999999998255, 31.00000000000018] vertices=16 edges=24 faces=10 solids=1 genus=0 linear_uncertainty=1.7408297026122455e-13\nnode 702: ok material=remove faces_created=0 faces_modified=0 solids=1 through_holes=0 | volume=[28599.887236057784, 28599.88723612056] area=[29147.88865934991, 29147.88865940826] bbox=[-1.7763568394002512e-13, 100.00000000000021]x[-1.7763568394002512e-13, 60.0000000000002]x[-1.7763568394002512e-13, 30.00000000000019] vertices=48 edges=80 faces=35 solids=1 genus=0 linear_uncertainty=2.2004620348070628e-13 | proof: k1-crossing-certified V48 E80 F35 S1\nnode 703: ok material=add faces_created=8 faces_modified=1 solids=1 through_holes=0 | volume=[32294.400196675688, 32294.40019674585] area=[31259.03892256014, 31259.038922622713] bbox=[-1.7763568394002515e-13, 100.0000000\n...[1371 chars clipped]...\n00002]x[-1.776356839400251e-13, 60.00000000000019]x[-1.776356839400251e-13, 2.0000000000001785] vertices=16 edges=24 faces=10 solids=1 genus=0 linear_uncertainty=1.7763568394002505e-13\nnode 712: ok material=add faces_created=18 faces_modified=1 solids=1 through_holes=0 | volume=[13334.272539437923, 13334.27253952577] area=[14302.690230260987, 14302.690230286717] bbox=[-1.776356839400251e-13, 100.0000000000002]x[-1.776356839400251e-13, 60.00000000000019]x[-3.0000000000001785, 2.0000000000001785] vertices=48 edges=72 faces=28 solids=1 genus=0 linear_uncertainty=1.7763568394002505e-13\nnode 713: ok material=remove faces_created=4 faces_modified=2 solids=1 through_holes=4 | volume=[13261.63891731758, 13261.638917344104] area=[14315.507928286179, 14315.507928314813] bbox=[-1.7763568394002512e-13, 100.00000000000021]x[-1.7763568394002512e-13, 60.0000000000002]x[-3.000000000000179, 2.000000000000179] vertices=56 edges=80 faces=32 solids=1 genus=4 linear_uncertainty=2.144950883575805e-13 | proof: k1-crossing-certified V56 E80 F32 S1\nnode 714: ok material=same faces_created=0 faces_modified=0 solids=1 through_holes=4 | volume=[13261.63891731758, 13261.638917344104] area=[14315.507928286179, 14315.507928314813] bbox=[-1.7763568394002512e-13, 100.00000000000021]x[-1.7763568394002512e-13, 60.0000000000002]x[26.99999999999982, 32.000000000000185] vertices=56 edges=80 faces=32 solids=1 genus=4 linear_uncertainty=2.144950883575805e-13 | proof: k1-crossing-certified V56 E80 F32 S1\n\ncommitted\n"
   }
  ],
  "built": true,
- "build_incremental_s": 24.284,
+ "build_incremental_s": 24.017,
  "build_oneshot": {
-  "s": 4.927,
+  "s": 6.595,
   "timeout": false,
   "committed": true
  },
@@ -102,7 +102,7 @@
     {
      "edit": "(node 750 (fillet 701 2) (intent remove any any 1 any))",
      "status": "rejected",
-     "s": 4.897,
+     "s": 4.928,
      "refusals": [
       {
        "line": "node 750: error unsupported-op | fillet @ node 750 | why: fillet-base-not-admitted | fix: stay inside the admitted feature",
@@ -122,7 +122,7 @@
     {
      "edit": "(node 751 (shell 701 2 open) (intent remove any any 1 any))",
      "status": "rejected",
-     "s": 4.57,
+     "s": 3.585,
      "refusals": [
       {
        "line": "node 751: error unsupported-op | shell @ node 751 | why: shell-base-not-admitted | fix: stay inside the admitted feature",
@@ -142,7 +142,7 @@
     {
      "edit": "(node 752 (holes 703 (face 703 0 top) 6 (hole 8 8 2) (hole 92 8 2) (hole 8 52 2) (hole 92 52 2)) (intent remove any any 1 0))",
      "status": "committed",
-     "s": 8.921,
+     "s": 6.154,
      "refusals": [],
      "out": "node 701: ok material=create faces_created=26 faces_modified=0 solids=1 through_holes=0 | volume=[178743.32073893596, 178743.32075085893] area=[20828.17190495396, 20828.171904995972] bbox=[-1.776356839400251e-13, 100.0000000000002]x[-1.776356839400251e-13, 60.00000000000019]x[-1.776356839400251e-13, 30.000000000000185] vertices=32 edges=56 faces=26 solids=1 genus=0 linear_uncertainty=1.7763568394002505e-13 | proof: wall-sweep\nnode 7020: ok material=create faces_created=10 faces_modified=0 solids=1 through_holes=0 | volume=[155505.6989911113, 155505.69899142] area=[19341.380460532087, 19341.380460563323] bbox=[1.9999999999998255, 98.0000000000002]x[1.9999999999998255, 58.000000000000185]x[1.9999999999998255, 31.00000000000018] vertices=16 edges=24 faces=10 solids=1 genus=0 linear_uncertainty=1.7408297026122455e-13\nnode 702: ok material=remove faces_created=0 faces_modified=0 solids=1 through_holes=0 | volume=[28599.887236057784, 28599.88723612056] area=[29147.88865934991, 29147.88865940826] bbox=[-1.7763568394002512e-13, 100.00000000000021]x[-1.7763568394002512e-13, 60.0000000000002]x[-1.7763568394002512e-13, 30.00000000000019] vertices=48 edges=80 faces=35 solids=1 genus=0 linear_uncertainty=2.2004620348070628e-13 | proof: k1-crossing-certified V48 E80 F35 S1\nnode 703: ok material=add faces_created=8 faces_modified=1 solids=1 through_holes=0 | volume=[32294.400196675688, 32294.40019674585] area=[31259.03892256014, 31259.038922622713] bbox=[-1.7763568394002515e-13, 100.0000000\n...[1831 chars clipped]...\n3.0000000000001785, 2.0000000000001785] vertices=48 edges=72 faces=28 solids=1 genus=0 linear_uncertainty=1.7763568394002505e-13\nnode 713: ok material=remove faces_created=4 faces_modified=2 solids=1 through_holes=4 | volume=[13261.63891731758, 13261.638917344104] area=[14315.507928286179, 14315.507928314813] bbox=[-1.7763568394002512e-13, 100.00000000000021]x[-1.7763568394002512e-13, 60.0000000000002]x[-3.000000000000179, 2.000000000000179] vertices=56 edges=80 faces=32 solids=1 genus=4 linear_uncertainty=2.144950883575805e-13 | proof: k1-crossing-certified V56 E80 F32 S1\nnode 714: ok material=same faces_created=0 faces_modified=0 solids=1 through_holes=4 | volume=[13261.63891731758, 13261.638917344104] area=[14315.507928286179, 14315.507928314813] bbox=[-1.7763568394002512e-13, 100.00000000000021]x[-1.7763568394002512e-13, 60.0000000000002]x[26.99999999999982, 32.000000000000185] vertices=56 edges=80 faces=32 solids=1 genus=4 linear_uncertainty=2.144950883575805e-13 | proof: k1-crossing-certified V56 E80 F32 S1\nnode 752: ok material=remove faces_created=8 faces_modified=4 solids=1 through_holes=0 | volume=[31992.807301931367, 31992.807302000925] area=[31560.631817304475, 31560.631817367652] bbox=[-1.7763568394002517e-13, 100.00000000000024]x[-1.7763568394002517e-13, 60.00000000000021]x[-1.7763568394002517e-13, 30.000000000000195] vertices=64 edges=96 faces=51 solids=1 genus=0 linear_uncertainty=3.0486724256206874e-13 | proof: k1-crossing-certified V64 E96 F51 S1\n\ncommitted\n"
     }
@@ -151,13 +151,13 @@
     {
      "cmd": "faces 752",
      "out": "n701.c0.wall.0.0 cylinder loops=1\nn701.c0.wall.1.0 plane loops=1\nn701.c0.wall.2.0 cylinder loops=1\nn701.c0.wall.4.0 torus loops=1\nn701.c0.wall.5.0 cylinder loops=1\nn701.c0.wall.6.0 torus loops=1\nn701.c0.wall.8.0 cylinder loops=1\nn701.c0.wall.9.0 plane loops=1\nn701.c0.wall.10.0 cylinder loops=1\nn701.c0.wall.12.0 torus loops=1\nn701.c0.wall.13.0 cylinder loops=1\nn701.c0.wall.14.0 torus loops=1\nn701.c0.wall.16.0 cylinder loops=1\nn701.c0.wall.17.0 plane loops=1\nn701.c0.wall.18.0 cylinder loops=1\nn701.c0.wall.20.0 torus loops=1\nn701.c0.wall.21.0 cylinder loops=1\nn701.c0.wall.22.0 torus loops=1\nn701.c0.wall.24.0 cylinder loops=1\nn701.c0.wall.25.0 plane loops=1\nn701.c0.wall.26.0 cylinder loops=1\nn701.c0.wall.28.0 torus loops=1\nn701.c0.wall.29.0 cyl\n...[142 chars clipped]...\nll.0.0 plane loops=1\nn7020.c0.wall.1.0 cylinder loops=1\nn7020.c0.wall.2.0 plane loops=1\nn7020.c0.wall.3.0 cylinder loops=1\nn7020.c0.wall.4.0 plane loops=1\nn7020.c0.wall.5.0 cylinder loops=1\nn7020.c0.wall.6.0 plane loops=1\nn7020.c0.wall.7.0 cylinder loops=1\nn703.c0.top plane loops=2\nn703.c0.wall.0.0 cylinder loops=2\nn703.c1.top plane loops=2\nn703.c1.wall.0.0 cylinder loops=2\nn703.c2.top plane loops=2\nn703.c2.wall.0.0 cylinder loops=2\nn703.c3.top plane loops=2\nn703.c3.wall.0.0 cylinder loops=2\nn752.c0.bottom plane loops=1\nn752.c0.wall.0.0 cylinder loops=2\nn752.c1.bottom plane loops=1\nn752.c1.wall.0.0 cylinder loops=2\nn752.c2.bottom plane loops=1\nn752.c2.wall.0.0 cylinder loops=2\nn752.c3.bottom plane loops=1\nn752.c3.wall.0.0 cylinder loops=2\n\n",
-     "s": 3.216,
+     "s": 2.62,
      "timeout": false
     },
     {
      "cmd": "step 752 /var/tmp/briefs/B7/probe_cav.stp",
-     "out": "wrote /var/tmp/briefs/B7/probe_cav.stp entities 1240 products 1\n",
-     "s": 2.261,
+     "out": "No such file or directory\n",
+     "s": 2.967,
      "timeout": false
     }
    ]
@@ -170,14 +170,14 @@
     {
      "cmd": "asm gap body lid (assembly (inst body 705 0 0 0 0) (inst lid 713 0 0 30 0) (fix 1 body) (fix 2 lid))",
      "out": "error invalid-input | asm gap | why: gap-axes-not-parallel: face n701.c0.wall.0.0 is not parallel to z on body | fix: gap measures parts extruded along z\n",
-     "s": 4.478,
+     "s": 4.601,
      "timeout": false
     }
    ]
   }
  ],
  "eval": {
-  "s": 5.726,
+  "s": 5.791,
   "out": "node 701: ok material=create faces_created=26 faces_modified=0 solids=1 through_holes=0 | volume=[178743.32073893596, 178743.32075085893] area=[20828.17190495396, 20828.171904995972] bbox=[-1.776356839400251e-13, 100.0000000000002]x[-1.776356839400251e-13, 60.00000000000019]x[-1.776356839400251e-13, 30.000000000000185] vertices=32 edges=56 faces=26 solids=1 genus=0 linear_uncertainty=1.7763568394002505e-13 | proof: wall-sweep\nnode 7020: ok material=create faces_created=10 faces_modified=0 solids=1 through_holes=0 | volume=[155505.6989911113, 155505.69899142] area=[19341.380460532087, 19341.380460563323] bbox=[1.9999999999998255, 98.0000000000002]x[1.9999999999998255, 58.000000000000185]x[1.9999999999998255, 31.00000000000018] vertices=16 edges=24 faces=10 solids=1 genus=0 linear_uncertainty=1.7408297026122455e-13\nnode 702: ok material=remove faces_created=0 faces_modified=0 solids=1 through_holes=0 | volume=[28599.887236057784, 28599.88723612056] area=[29147.88865934991, 29147.88865940826] bbox=[-1.7763568394002512e-13, 100.00000000000021]x[-1.7763568394002512e-13, 60.0000000000002]x[-1.7763568394002512e-13, 30.00000000000019] vertices=48 edges=80 faces=35 solids=1 genus=0 linear_uncertainty=2.2004620348070628e-13 | proof: k1-crossing-certified V48 E80 F35 S1\nnode 703: ok material=add faces_created=8 faces_modified=1 solids=1 through_holes=0 | volume=[32294.400196675688, 32294.40019674585] area=[31259.03892256014, 31259.038922622713] bbox=[-1.7763568394002515e-13, 100.00000000000023]x[-1.7763568394002515e-13, 60.000000000000206]x[-1.7763568394002515e-13, 30.000000000000192] vertices=56 edges=88 faces=43 solids=1 genus=0 linear_uncertainty=2.624567230213875e-13 | proof: k1-crossing-certified V56 E88 F43 S1\nnode 704: ok material=remove faces_created=8 faces_modified=4 solids=1 through_holes=0 | volume=[31992.807301931367, 31992.807302000925] area=[31560.631817304475, 31560.631817367652] bbox=[-1.7763568394002517e-13, 100.00000000000024]x[-1.7763568394002517e-13, 60.00000000000021]x[-1.7763568394002517e-13, 30.000000000000195] vertices=64 edges=96 faces=51 solids=1 genus=0 linear_uncertainty=3.0486724256206874e-13 | proof: k1-crossing-certified V64 E96 F51 S1\nnode 705: ok material=remove faces_created=1 faces_modified=2 solids=1 through_holes=1 | volume=[31892.276337016596, 31892.276337085957] area=[31510.366334847087, 31510.366334910163] bbox=[-1.776356839400252e-13, 100.00000000000026]x[-1.776356839400252e-13, 60.00000000000022]x[-1.776356839400252e-13, 30.0000000000002] vertices=66 edges=98 faces=52 solids=1 genus=1 linear_uncertainty=3.4727776210275e-13 | proof: k1-crossing-certified V66 E98 F52 S1\nnode 711: ok material=create faces_created=10 faces_modified=0 solids=1 through_holes=0 | volume=[11938.194671045103, 11938.19467107183] area=[12557.59289473302, 12557.592894756219] bbox=[-1.776356839400251e-13, 100.0000000000002]x[-1.776356839400251e-13, 60.00000000000019]x[-1.776356839400251e-13, 2.0000000000001785] vertices=16 edges=24 faces=10 solids=1 genus=0 linear_uncertainty=1.7763568394002505e-13\nnode 712: ok material=add faces_created=18 faces_modified=1 solids=1 through_holes=0 | volume=[13334.272539437923, 13334.27253952577] area=[14302.690230260987, 14302.690230286717] bbox=[-1.776356839400251e-13, 100.0000000000002]x[-1.776356839400251e-13, 60.00000000000019]x[-3.0000000000001785, 2.0000000000001785] vertices=48 edges=72 faces=28 solids=1 genus=0 linear_uncertainty=1.7763568394002505e-13\nnode 713: ok material=remove faces_created=4 faces_modified=2 solids=1 through_holes=4 | volume=[13261.63891731758, 13261.638917344104] area=[14315.507928286179, 14315.507928314813] bbox=[-1.7763568394002512e-13, 100.00000000000021]x[-1.7763568394002512e-13, 60.0000000000002]x[-3.000000000000179, 2.000000000000179] vertices=56 edges=80 faces=32 solids=1 genus=4 linear_uncertainty=2.144950883575805e-13 | proof: k1-crossing-certified V56 E80 F32 S1\nnode 714: ok material=same faces_created=0 faces_modified=0 solids=1 through_holes=4 | volume=[13261.63891731758, 13261.638917344104] area=[14315.507928286179, 14315.507928314813] bbox=[-1.7763568394002512e-13, 100.00000000000021]x[-1.7763568394002512e-13, 60.0000000000002]x[26.99999999999982, 32.000000000000185] vertices=56 edges=80 faces=32 solids=1 genus=4 linear_uncertainty=2.144950883575805e-13 | proof: k1-crossing-certified V56 E80 F32 S1\n\n"
  },
  "certified_volume": {
@@ -194,13 +194,13 @@
   {
    "node": 705,
    "out": "ok: embedded, shells outward, cavities nested\n",
-   "s": 4.143,
+   "s": 3.96,
    "timeout": false
   },
   {
    "node": 713,
    "out": "ok: embedded, shells outward, cavities nested\n",
-   "s": 1.103,
+   "s": 0.991,
    "timeout": false
   }
  ],
@@ -208,21 +208,21 @@
   {
    "node": 705,
    "out": "mass volume=[31892.276337016596, 31892.276337085957] certified octree=[0, 74355.46875092182] depth=4 cells=0/2404/1692\ncentroid incomplete status=incomplete incomplete-cells=1692\nmoments volume=[31892.27556307787, 31892.277111024698] centroid [49.845541045908874, 49.84554295018037]x[29.99999920413596, 30.000000795864043]x[10.190219068361408, 10.190219747913064] inertia-centroid [18444172.663370777, 18444174.358261675] [41168221.20987314, 41168224.73274486] [53965766.503432795, 53965770.995082214] [-1.0393113557177327, 1.0393113513867909] [23692.62367619392, 23693.50094886077] [-0.2238412536673765, 0.22384125036778163] status=certified method=divergence\n\n",
-   "s": 5.662,
+   "s": 5.232,
    "timeout": false
   },
   {
    "node": 713,
    "out": "mass volume=[13261.63891731758, 13261.638917344104] certified octree=[6884.765625280893, 20156.25000082685] depth=4 cells=940/1344/1812\ncentroid [17.078488372090636, 152.40691489370596]x[10.247093023245169, 91.44414893619859]x[-1.1554521276580787, 1.869281914998458] status=certified incomplete-cells=1812\ninertia-centroid [-160915354.02916452, 42685478.43444376] [-446943092.09556663, 115160357.30465561] [-607731695.7711844, 157680954.45245978] [-31595673.48762161, 270584876.6601122] [-4213691.255838514, 6184452.244452104] [-2528214.753502519, 3710671.346670335] status=certified\nmoments volume=[13261.63889261293, 13261.638942048765] centroid [49.999999939659475, 50.00000006034052]x[29.999999971618912, 30.00000002838108]x[0.7368202558927073, 0.7368202657931411] inertia-centroid [4292313.290766805, 4292313.314765027] [11492562.807011815, 11492562.873204103] [15759257.73115794, 15759257.82030129] [-0.014907858034605535, 0.014907857592227312] [-0.0022026153577903865, 0.0022026152975308314] [-0.0009744684165447221, 0.0009744682214599951] status=certified method=divergence\n\n",
-   "s": 5.735,
+   "s": 2.984,
    "timeout": false
   }
  ],
  "step": [
   {
    "node": 705,
-   "s": 4.286,
-   "out": "wrote /var/tmp/ladder-r91/B7/n705.stp entities 1274 products 1\n",
+   "s": 2.296,
+   "out": "wrote /var/tmp/briefs-r103/B7/n705.stp entities 1274 products 1\n",
    "timeout": false,
    "occt_volume": 31892.276341075765,
    "occt_solids": 1,
@@ -236,8 +236,8 @@
   },
   {
    "node": 713,
-   "s": 1.001,
-   "out": "wrote /var/tmp/ladder-r91/B7/n713.stp entities 938 products 1\n",
+   "s": 1.315,
+   "out": "wrote /var/tmp/briefs-r103/B7/n713.stp entities 938 products 1\n",
    "timeout": false,
    "occt_volume": 13261.638917405777,
    "occt_solids": 1,
@@ -253,10 +253,10 @@
  "tess": [
   {
    "node": 705,
-   "s": 2.884,
-   "out": "wrote /var/tmp/ladder-r91/B7/n705.obj nverts 1472 ntris 2944 est 4380 chord 0.13229949622932086 ang 0.1963495408493621 nsamp 1216 profile display (sampled, not certified) faces direct=44 grid=8 refined=0 freeform=0 chord-bound=certified normal-dev=0.3365640634465046\n",
+   "s": 3.357,
+   "out": "wrote /var/tmp/briefs-r103/B7/n705.obj nverts 1472 ntris 2944 est 4380 chord 0.13229949622932086 ang 0.1963495408493621 nsamp 1216 profile display (sampled, not certified) faces direct=44 grid=8 refined=0 freeform=0 chord-bound=certified normal-dev=0.3365640634465046\n",
    "timeout": false,
-   "judge_s": 0.03,
+   "judge_s": 0.02,
    "triangles": 2944,
    "vertices": 1472,
    "zero_area": 0,
@@ -271,8 +271,8 @@
   },
   {
    "node": 713,
-   "s": 0.767,
-   "out": "wrote /var/tmp/ladder-r91/B7/n713.obj nverts 640 ntris 1292 est 2020 chord 0.009145904252143311 ang 0.1963495408493621 nsamp 664 profile display (sampled, not certified) faces direct=32 grid=0 refined=0 freeform=0 chord-bound=certified normal-dev=0.09817477042470102\n",
+   "s": 0.928,
+   "out": "wrote /var/tmp/briefs-r103/B7/n713.obj nverts 640 ntris 1292 est 2020 chord 0.009145904252143311 ang 0.1963495408493621 nsamp 664 profile display (sampled, not certified) faces direct=32 grid=0 refined=0 freeform=0 chord-bound=certified normal-dev=0.09817477042470102\n",
    "timeout": false,
    "judge_s": 0.01,
    "triangles": 1292,
@@ -292,10 +292,10 @@
   {
    "node": 705,
    "preset": 3,
-   "s": 65.238,
+   "s": 63.896,
    "ok": true,
    "timeout": false,
-   "out": "wrote /var/tmp/ladder-r91/B7/n705.stl nverts 217356 ntris 434712 (sampled, not certified)\n"
+   "out": "wrote /var/tmp/briefs-r103/B7/n705.stl nverts 217356 ntris 434712 (sampled, not certified)\n"
   }
  ],
  "checks": [
@@ -304,7 +304,7 @@
    "verdict": "pass",
    "detail": "ok: embedded, shells outward, cavities nested",
    "cmd": "check 705",
-   "s": 3.368,
+   "s": 2.703,
    "info": false,
    "out": "ok: embedded, shells outward, cavities nested\n"
   },
@@ -313,7 +313,7 @@
    "verdict": "pass",
    "detail": "ok: embedded, shells outward, cavities nested",
    "cmd": "check 713",
-   "s": 0.758,
+   "s": 0.803,
    "info": false,
    "out": "ok: embedded, shells outward, cavities nested\n"
   },
@@ -322,7 +322,7 @@
    "verdict": "pass",
    "detail": "relation disjoint status=certified",
    "cmd": "interf 705 714",
-   "s": 4.769,
+   "s": 3.878,
    "info": false,
    "out": "relation disjoint status=certified method=exact-intersection\n"
   },
@@ -331,7 +331,7 @@
    "verdict": "pass",
    "detail": "gap= [0.19999999756160017, 0.20000000000700024] within [0.1999, 0.2001]",
    "cmd": "asm gap lid body n7020.c0.wall.0.0 n7020.c0.wall.1.0 n7020.c0.wall.2.0 n7020.c0.wall.3.0 n7020.c0.wall.4.0 n7020.c0.wall.5.0 n7020.c0.wall.6.0 n7020.c0.wall.7.0 (assembly (inst body 705 0 0 0 0) (inst lid 713 0 0 30 0) (fix 1 body) (fix 2 lid))",
-   "s": 3.653,
+   "s": 3.564,
    "info": false,
    "out": "gap lid body gap=[0.19999999756160017, 0.20000000000700024] traces=28/8 verdict=clearance status=certified\n"
   },
@@ -340,7 +340,7 @@
    "verdict": "pass",
    "detail": "min-wall [1.499999997235602, 1.500000000000241] >= 1.2",
    "cmd": "wall 705",
-   "s": 14.854,
+   "s": 15.1,
    "info": false,
    "out": "min-wall [1.499999997235602, 1.500000000000241] certified lo=branch-and-bound hi=witness normals=opposed faces=52\n"
   },
@@ -349,7 +349,7 @@
    "verdict": "pass",
    "detail": "n701.c0.wall.0.0 cylinder loops=1\nn701.c0.wall.1.0 plane loops=1\nn701.c0.wall.2.0 cylinder loops=1\nn701.c0.wall.4.0 torus loops=1\nn701.c0.wall.5.0 cylinder loops=1\nn701.c0.wall.6.0 torus loops=1\nn701.\n...[1274 chars clipped]...\noops=1\nn704.c1.wall.0.0 cylinder loops=2\nn704.c2.bottom plane loops=1\nn704.c2.wall.0.0 cylinder loops=2\nn704.c3.bottom plane loops=1\nn704.c3.wall.0.0 cylinder loops=2\nn705.c0.wall.0.0 cylinder loops=2",
    "cmd": "faces 705",
-   "s": 2.002,
+   "s": 1.947,
    "info": false,
    "out": "n701.c0.wall.0.0 cylinder loops=1\nn701.c0.wall.1.0 plane loops=1\nn701.c0.wall.2.0 cylinder loops=1\nn701.c0.wall.4.0 torus loops=1\nn701.c0.wall.5.0 cylinder loops=1\nn701.c0.wall.6.0 torus loops=1\nn701.c0.wall.8.0 cylinder loops=1\nn701.c0.wall.9.0 plane loops=2\nn701.c0.wall.10.0 cylinder loops=1\nn701.c0.wall.12.0 torus loops=1\nn701.c0.wall.13.0 cylinder loops=1\nn701.c0.wall.14.0 torus loops=1\nn701.c0.wall.16.0 cylinder loops=1\nn701.c0.wall.17.0 plane loops=1\nn701.c0.wall.18.0 cylinder loops=1\nn701.c0.wall.20.0 torus loops=1\nn701.c0.wall.21.0 cylinder loops=1\nn701.c0.wall.22.0 torus loops=1\nn701.c0.wall.24.0 cylinder loops=1\nn701.c0.wall.25.0 plane loops=1\nn701.c0.wall.26.0 cylinder loops=1\nn701.c0.wall.28.0 torus loops=1\nn701.c0.wall.29.0 cylinder loops=1\nn701.c0.wall.30.0 torus loops=1\nn701.c0.bottom plane loops=1\nn701.c0.top plane loops=2\nn7020.c0.bottom plane loops=5\nn7020.c0.wall.0.0 plane loops=1\nn7020.c0.wall.1.0 cylinder loops=1\nn7020.c0.wall.2.0 plane loops=2\nn7020.c0.wall.3.0 cylinder loops=1\nn7020.c0.wall.4.0 plane loops=1\nn7020.c0.wall.5.0 cylinder loops=1\nn7020.c0.wall.6.0 plane loops=1\nn7020.c0.wall.7.0 cylinder loops=1\nn703.c0.top plane loops=2\nn703.c0.wall.0.0 cylinder loops=2\nn703.c1.top plane loops=2\nn703.c1.wall.0.0 cylinder loops=2\nn703.c2.top plane loops=2\nn703.c2.wall.0.0 cylinder loops=2\nn703.c3.top plane loops=2\nn703.c3.wall.0.0 cylinder loops=2\nn704.c0.bottom plane loops=1\nn704.c0.wall.0.0 cylinder loops=2\nn704.c1.bottom plane loops=1\nn704.c1.wall.0.0 cylinder loops=2\nn704.c2.bottom plane loops=1\nn704.c2.wall.0.0 cylinder loops=2\nn704.c3.bottom plane loops=1\nn704.c3.wall.0.0 cylinder loops=2\nn705.c0.wall.0.0 cylinder loops=2\n\n"
   },
@@ -358,7 +358,7 @@
    "verdict": "pass",
    "detail": "n701.c0.wall.0.0 cylinder loops=1\nn701.c0.wall.1.0 plane loops=1\nn701.c0.wall.2.0 cylinder loops=1\nn701.c0.wall.4.0 torus loops=1\nn701.c0.wall.5.0 cylinder loops=1\nn701.c0.wall.6.0 torus loops=1\nn701.\n...[1274 chars clipped]...\noops=1\nn704.c1.wall.0.0 cylinder loops=2\nn704.c2.bottom plane loops=1\nn704.c2.wall.0.0 cylinder loops=2\nn704.c3.bottom plane loops=1\nn704.c3.wall.0.0 cylinder loops=2\nn705.c0.wall.0.0 cylinder loops=2",
    "cmd": "faces 705",
-   "s": 1.971,
+   "s": 1.986,
    "info": false,
    "out": "n701.c0.wall.0.0 cylinder loops=1\nn701.c0.wall.1.0 plane loops=1\nn701.c0.wall.2.0 cylinder loops=1\nn701.c0.wall.4.0 torus loops=1\nn701.c0.wall.5.0 cylinder loops=1\nn701.c0.wall.6.0 torus loops=1\nn701.c0.wall.8.0 cylinder loops=1\nn701.c0.wall.9.0 plane loops=2\nn701.c0.wall.10.0 cylinder loops=1\nn701.c0.wall.12.0 torus loops=1\nn701.c0.wall.13.0 cylinder loops=1\nn701.c0.wall.14.0 torus loops=1\nn701.c0.wall.16.0 cylinder loops=1\nn701.c0.wall.17.0 plane loops=1\nn701.c0.wall.18.0 cylinder loops=1\nn701.c0.wall.20.0 torus loops=1\nn701.c0.wall.21.0 cylinder loops=1\nn701.c0.wall.22.0 torus loops=1\nn701.c0.wall.24.0 cylinder loops=1\nn701.c0.wall.25.0 plane loops=1\nn701.c0.wall.26.0 cylinder loops=1\nn701.c0.wall.28.0 torus loops=1\nn701.c0.wall.29.0 cylinder loops=1\nn701.c0.wall.30.0 torus loops=1\nn701.c0.bottom plane loops=1\nn701.c0.top plane loops=2\nn7020.c0.bottom plane loops=5\nn7020.c0.wall.0.0 plane loops=1\nn7020.c0.wall.1.0 cylinder loops=1\nn7020.c0.wall.2.0 plane loops=2\nn7020.c0.wall.3.0 cylinder loops=1\nn7020.c0.wall.4.0 plane loops=1\nn7020.c0.wall.5.0 cylinder loops=1\nn7020.c0.wall.6.0 plane loops=1\nn7020.c0.wall.7.0 cylinder loops=1\nn703.c0.top plane loops=2\nn703.c0.wall.0.0 cylinder loops=2\nn703.c1.top plane loops=2\nn703.c1.wall.0.0 cylinder loops=2\nn703.c2.top plane loops=2\nn703.c2.wall.0.0 cylinder loops=2\nn703.c3.top plane loops=2\nn703.c3.wall.0.0 cylinder loops=2\nn704.c0.bottom plane loops=1\nn704.c0.wall.0.0 cylinder loops=2\nn704.c1.bottom plane loops=1\nn704.c1.wall.0.0 cylinder loops=2\nn704.c2.bottom plane loops=1\nn704.c2.wall.0.0 cylinder loops=2\nn704.c3.bottom plane loops=1\nn704.c3.wall.0.0 cylinder loops=2\nn705.c0.wall.0.0 cylinder loops=2\n\n"
   },
@@ -367,7 +367,7 @@
    "verdict": "pass",
    "detail": "n701.c0.wall.0.0 cylinder loops=1 axis o=(6,2,2) d=(1,0,0) radius=[2, 2] diameter=[4, 4] convex\nn701.c0.wall.1.0 plane loops=1 frame o=(6,0,2) x=(1,0,0) y=(0,0,1) n=(0,-1,0)\nn701.c0.wall.2.0 cylinder \n...[4409 chars clipped]...\nn704.c3.wall.0.0 cylinder loops=2 axis o=(92,52,26) d=(0,0,1) radius=[2, 2] diameter=[4, 4] concave\nn705.c0.wall.0.0 cylinder loops=2 axis o=(100,30,15) d=(1,0,0) radius=[4, 4] diameter=[8, 8] concave",
    "cmd": "faces 705 -f",
-   "s": 1.922,
+   "s": 2.021,
    "info": false,
    "out": "n701.c0.wall.0.0 cylinder loops=1 axis o=(6,2,2) d=(1,0,0) radius=[2, 2] diameter=[4, 4] convex\nn701.c0.wall.1.0 plane loops=1 frame o=(6,0,2) x=(1,0,0) y=(0,0,1) n=(0,-1,0)\nn701.c0.wall.2.0 cylinder loops=1 axis o=(6,1,29) d=(1,0,0) radius=[1, 1] diameter=[2, 2] convex\nn701.c0.wall.4.0 torus loops=1 center=(94,6,2) axis=(0,0,1) major-radius=[4, 4] minor-radius=[2, 2] convex\nn701.c0.wall.5.0 cylinder loops=1 axis o=(94,6,0) d=(0,0,1) radius=[6, 6] diameter=[12, 12] convex\nn701.c0.wall.6.0 torus loops=1 center=(94,6,29) axis=(0,0,1) major-radius=[5, 5] minor-radius=[1, 1] convex\nn701.c0.wall.8.0 cylinder loops=1 axis o=(98,6,2) d=(0,1,0) radius=[2, 2] diameter=[4, 4] convex\nn701.c0.wall.9.0 plane loops=2 frame o=(100,6,2) x=(0,1,0) y=(0,0,1) n=(1,0,0)\nn701.c0.wall.10.0 cylinder loops=1 axis o=(99,6,29) d=(0,1,0) radius=[1, 1] diameter=[2, 2] convex\nn701.c0.wall.12.0 torus loops=1 center=(94,54,2) axis=(0,0,1) major-radius=[4, 4] minor-radius=[2, 2] convex\nn701.c0.wall.13.0 cylinder loops=1 axis o=(94,54,0) d=(0,0,1) radius=[6, 6] diameter=[12, 12] convex\nn701.c0.wall.14.0 torus loops=1 center=(94,54,29) axis=(0,0,1) major-radius=[5, 5] minor-radius=[1, 1] convex\nn701.c0.wall.16.0 cylinder loops=1 axis o=(94,58,2) d=(-1,0,0) radius=\n...[2311 chars clipped]...\n03.c1.wall.0.0 cylinder loops=2 axis o=(92,8,2) d=(0,0,1) radius=[3.5, 3.5] diameter=[7, 7] convex\nn703.c2.top plane loops=2 frame o=(0,0,26) x=(1,0,0) y=(0,1,0) n=(0,0,1)\nn703.c2.wall.0.0 cylinder loops=2 axis o=(8,52,2) d=(0,0,1) radius=[3.5, 3.5] diameter=[7, 7] convex\nn703.c3.top plane loops=2 frame o=(0,0,26) x=(1,0,0) y=(0,1,0) n=(0,0,1)\nn703.c3.wall.0.0 cylinder loops=2 axis o=(92,52,2) d=(0,0,1) radius=[3.5, 3.5] diameter=[7, 7] convex\nn704.c0.bottom plane loops=1 frame o=(0,0,20) x=(1,0,0) y=(0,1,0) n=(0,0,1)\nn704.c0.wall.0.0 cylinder loops=2 axis o=(8,8,26) d=(0,0,1) radius=[2, 2] diameter=[4, 4] concave\nn704.c1.bottom plane loops=1 frame o=(0,0,20) x=(1,0,0) y=(0,1,0) n=(0,0,1)\nn704.c1.wall.0.0 cylinder loops=2 axis o=(92,8,26) d=(0,0,1) radius=[2, 2] diameter=[4, 4] concave\nn704.c2.bottom plane loops=1 frame o=(0,0,20) x=(1,0,0) y=(0,1,0) n=(0,0,1)\nn704.c2.wall.0.0 cylinder loops=2 axis o=(8,52,26) d=(0,0,1) radius=[2, 2] diameter=[4, 4] concave\nn704.c3.bottom plane loops=1 frame o=(0,0,20) x=(1,0,0) y=(0,1,0) n=(0,0,1)\nn704.c3.wall.0.0 cylinder loops=2 axis o=(92,52,26) d=(0,0,1) radius=[2, 2] diameter=[4, 4] concave\nn705.c0.wall.0.0 cylinder loops=2 axis o=(100,30,15) d=(1,0,0) radius=[4, 4] diameter=[8, 8] concave\n\n"
   },
@@ -376,7 +376,7 @@
    "verdict": "pass",
    "detail": "n701.c0.wall.0.0 cylinder loops=1 axis o=(6,2,2) d=(1,0,0) radius=[2, 2] diameter=[4, 4] convex\nn701.c0.wall.1.0 plane loops=1 frame o=(6,0,2) x=(1,0,0) y=(0,0,1) n=(0,-1,0)\nn701.c0.wall.2.0 cylinder \n...[4409 chars clipped]...\nn704.c3.wall.0.0 cylinder loops=2 axis o=(92,52,26) d=(0,0,1) radius=[2, 2] diameter=[4, 4] concave\nn705.c0.wall.0.0 cylinder loops=2 axis o=(100,30,15) d=(1,0,0) radius=[4, 4] diameter=[8, 8] concave",
    "cmd": "faces 705 -f",
-   "s": 1.953,
+   "s": 1.934,
    "info": false,
    "out": "n701.c0.wall.0.0 cylinder loops=1 axis o=(6,2,2) d=(1,0,0) radius=[2, 2] diameter=[4, 4] convex\nn701.c0.wall.1.0 plane loops=1 frame o=(6,0,2) x=(1,0,0) y=(0,0,1) n=(0,-1,0)\nn701.c0.wall.2.0 cylinder loops=1 axis o=(6,1,29) d=(1,0,0) radius=[1, 1] diameter=[2, 2] convex\nn701.c0.wall.4.0 torus loops=1 center=(94,6,2) axis=(0,0,1) major-radius=[4, 4] minor-radius=[2, 2] convex\nn701.c0.wall.5.0 cylinder loops=1 axis o=(94,6,0) d=(0,0,1) radius=[6, 6] diameter=[12, 12] convex\nn701.c0.wall.6.0 torus loops=1 center=(94,6,29) axis=(0,0,1) major-radius=[5, 5] minor-radius=[1, 1] convex\nn701.c0.wall.8.0 cylinder loops=1 axis o=(98,6,2) d=(0,1,0) radius=[2, 2] diameter=[4, 4] convex\nn701.c0.wall.9.0 plane loops=2 frame o=(100,6,2) x=(0,1,0) y=(0,0,1) n=(1,0,0)\nn701.c0.wall.10.0 cylinder loops=1 axis o=(99,6,29) d=(0,1,0) radius=[1, 1] diameter=[2, 2] convex\nn701.c0.wall.12.0 torus loops=1 center=(94,54,2) axis=(0,0,1) major-radius=[4, 4] minor-radius=[2, 2] convex\nn701.c0.wall.13.0 cylinder loops=1 axis o=(94,54,0) d=(0,0,1) radius=[6, 6] diameter=[12, 12] convex\nn701.c0.wall.14.0 torus loops=1 center=(94,54,29) axis=(0,0,1) major-radius=[5, 5] minor-radius=[1, 1] convex\nn701.c0.wall.16.0 cylinder loops=1 axis o=(94,58,2) d=(-1,0,0) radius=\n...[2311 chars clipped]...\n03.c1.wall.0.0 cylinder loops=2 axis o=(92,8,2) d=(0,0,1) radius=[3.5, 3.5] diameter=[7, 7] convex\nn703.c2.top plane loops=2 frame o=(0,0,26) x=(1,0,0) y=(0,1,0) n=(0,0,1)\nn703.c2.wall.0.0 cylinder loops=2 axis o=(8,52,2) d=(0,0,1) radius=[3.5, 3.5] diameter=[7, 7] convex\nn703.c3.top plane loops=2 frame o=(0,0,26) x=(1,0,0) y=(0,1,0) n=(0,0,1)\nn703.c3.wall.0.0 cylinder loops=2 axis o=(92,52,2) d=(0,0,1) radius=[3.5, 3.5] diameter=[7, 7] convex\nn704.c0.bottom plane loops=1 frame o=(0,0,20) x=(1,0,0) y=(0,1,0) n=(0,0,1)\nn704.c0.wall.0.0 cylinder loops=2 axis o=(8,8,26) d=(0,0,1) radius=[2, 2] diameter=[4, 4] concave\nn704.c1.bottom plane loops=1 frame o=(0,0,20) x=(1,0,0) y=(0,1,0) n=(0,0,1)\nn704.c1.wall.0.0 cylinder loops=2 axis o=(92,8,26) d=(0,0,1) radius=[2, 2] diameter=[4, 4] concave\nn704.c2.bottom plane loops=1 frame o=(0,0,20) x=(1,0,0) y=(0,1,0) n=(0,0,1)\nn704.c2.wall.0.0 cylinder loops=2 axis o=(8,52,26) d=(0,0,1) radius=[2, 2] diameter=[4, 4] concave\nn704.c3.bottom plane loops=1 frame o=(0,0,20) x=(1,0,0) y=(0,1,0) n=(0,0,1)\nn704.c3.wall.0.0 cylinder loops=2 axis o=(92,52,26) d=(0,0,1) radius=[2, 2] diameter=[4, 4] concave\nn705.c0.wall.0.0 cylinder loops=2 axis o=(100,30,15) d=(1,0,0) radius=[4, 4] diameter=[8, 8] concave\n\n"
   },
@@ -385,7 +385,7 @@
    "verdict": "pass",
    "detail": "std hole 704#1 insert M3 heat-set at=(8,8,26) n=(0,0,1): pilot=[4, 4] want [4, 4.1] depth=6 want >= insert length 5.7 insert-od-max=4.4 boss-wall-around-insert=1.3 (no wall minimum published: reported) status=pass; std hole 704#2 insert M3 heat-set at=(92,8,26) n=(0,0,1): pilot=[4, 4] want [4, 4.1] depth=6 want >= insert length 5.7 insert-od-max=4.4 boss-wall-around-insert=1.3 (no wall minimum pub\n...[62 chars clipped]...\net at=(8,52,26) n=(0,0,1): pilot=[4, 4] want [4, 4.1] depth=6 want >= insert length 5.7 insert-od-max=4.4 boss-wall-around-insert=1.3 (no wall minimum published: reported) status=pass; std hole 704#4 insert M3 heat-set at=(92,52,26) n=(0,0,1): pilot=[4, 4] want [4, 4.1] depth=6 want >= insert length 5.7 insert-od-max=4.4 boss-wall-around-insert=1.3 (no wall minimum published: reported) status=pass",
    "cmd": "std 704",
-   "s": 1.782,
+   "s": 1.709,
    "info": false,
    "out": "std hole 704#1 insert M3 heat-set at=(8,8,26) n=(0,0,1): pilot=[4, 4] want [4, 4.1] depth=6 want >= insert length 5.7 insert-od-max=4.4 boss-wall-around-insert=1.3 (no wall minimum published: reported) status=pass\nstd hole 704#2 insert M3 heat-set at=(92,8,26) n=(0,0,1): pilot=[4, 4] want [4, 4.1] depth=6 want >= insert length 5.7 insert-od-max=4.4 boss-wall-around-insert=1.3 (no wall minimum published: reported) status=pass\nstd hole 704#3 insert M3 heat-set at=(8,52,26) n=(0,0,1): pilot=[4, 4] want [4, 4.1] depth=6 want >= insert length 5.7 insert-od-max=4.4 boss-wall-around-insert=1.3 (no wall minimum published: reported) status=pass\nstd hole 704#4 insert M3 heat-set at=(92,52,26) n=(0,0,1): pilot=[4, 4] want [4, 4.1] depth=6 want >= insert length 5.7 insert-od-max=4.4 boss-wall-around-insert=1.3 (no wall minimum published: reported) status=pass\nstd node 704: 4 features, 4 pass, 0 fail, 0 not-analyzed\nstd data clear: ISO 273:1979 clearance holes, fine H12 / medium H13 / coarse H14 | source: engineersbible.com/counterbore-socket-iso (ISO 273 series columns)\nstd data tap: HSS machine taps, DIN 371 / DIN 376 shank, metric coarse thread: nominal band [d_lo, d_hi], rated thread depth as a multiple of the nominal diameter for through \n...[1757 chars clipped]...\n/norm/din_6885-1 (1968 table)\nstd data shaft_flat: MISUMI rotary shafts E-SFHRT (one end tapped, D tolerance h8): set-screw flat alteration FC, flat depth H from the shaft surface by shaft diameter band (d_lo, d_hi] in mm; the catalog states no tolerance on H; FC is not offered on D2 and D2.5 | source: MISUMI Economy Series e-catalog 2025 (Thailand), Rotary Shafts pp. 06-041/06-042, th.c.misumi-ec.com/book/THA_EconomySeries_e-catalog2025/files/basic-html/page628.html and page629.html (read 2026-11-28): FC 'Add set screw flats' table D 3~5 H 0.5, 6~17 H 1, 18~40 H 2, 50 H 3; E-SFHRT D h8\nstd data heatset_insert: Brass heat-set threaded insert for 3D-printed thermoplastics, non-flanged: thread d, insert outer diameter max, pilot hole diameter and its plus tolerance (minus 0), insert length; the hole depth must hold the insert length | source: Accu, 'Threaded Heat-Set Insert Pilot Hole Size Charts for 3D Printing', Heat-Set Inserts Pilot Hole Chart (M3 non-flanged: outer diameter max 4.4, pilot hole 4.0 -0/+0.1), accu-components.com/p/488-threaded-insert-hole-size-charts-for-3d-printing-pla-petg-resin (read 2026-11-28); length 5.7 of the ruthex RX-M3x5.7 insert, 3djake.com/ruthex/threaded-insert-m3-100-pieces (listing title M3x5.7)\n\n"
   },
@@ -394,15 +394,15 @@
    "verdict": "pass",
    "detail": "n705 fdm: makeable | n713 fdm: makeable",
    "cmd": "make 705 713 fdm",
-   "s": 40.523,
+   "s": 40.878,
    "info": false
   },
   {
    "req": "drawing output valid for another tool",
    "verdict": "pass",
-   "detail": "n705: pass: ezdxf audit clean, 3 views inside their boxes, extents equal the certified box; /var/tmp/ladder-r91/B7/n705.dxf drawing node 705 views FRONT TOP LEFT (ISO first-angle) segments visible=2191 hidden=154 threads=0 (ISO 6410-1 conventional) format DXF R12 layers VISIBLE HIDDEN  | n713: pass: ezdxf audit clean, 3 views inside their boxes, extents equal the certified box; /var/tmp/ladder-r91/B7/n713.dxf drawing node 713 views FRONT TOP LEFT (ISO first-angle) segments visible=754 hidden=476 threads=0 (ISO 6410-1 conventional) format DXF R12 layers VISIBLE HIDDEN T",
+   "detail": "n705: pass: ezdxf audit clean, 3 views inside their boxes, extents equal the certified box; /var/tmp/briefs-r103/B7/n705.dxf drawing node 705 views FRONT TOP LEFT (ISO first-angle) segments visible=2191 hidden=154 threads=0 (ISO 6410-1 conventional) format DXF R12 layers VISIBLE HIDDEN | n713: pass: ezdxf audit clean, 3 views inside their boxes, extents equal the certified box; /var/tmp/briefs-r103/B7/n713.dxf drawing node 713 views FRONT TOP LEFT (ISO first-angle) segments visible=754 hidden=476 threads=0 (ISO 6410-1 conventional) format DXF R12 layers VISIBLE HIDDEN ",
    "cmd": "drawing 705 713",
-   "s": 6.312,
+   "s": 5.56,
    "info": false
   }
  ],
@@ -411,27 +411,27 @@
   "apply": {
    "edit": "(param H 32)",
    "status": "committed",
-   "s": 3.619,
+   "s": 3.091,
    "refusals": [],
    "out": "node 701: ok material=create faces_created=26 faces_modified=0 solids=1 through_holes=0 | volume=[190681.5154099801, 190681.51542193175] area=[21447.570128639498, 21447.570128682746] bbox=[-1.776356839400251e-13, 100.0000000000002]x[-1.776356839400251e-13, 60.00000000000019]x[-1.776356839400251e-13, 32.00000000000019] vertices=32 edges=56 faces=26 solids=1 genus=0 linear_uncertainty=1.7763568394002505e-13 | proof: wall-sweep\nnode 7020: ok material=create faces_created=10 faces_modified=0 solids=1 through_holes=0 | volume=[166230.2299560157, 166230.22995634537] area=[19935.645942989173, 19935.64594302111] bbox=[1.9999999999998255, 98.0000000000002]x[1.9999999999998255, 58.000000000000185]x[1.9999999999998255, 33.000000000000185] vertices=16 edges=24 faces=10 solids=1 genus=0 linear_uncertainty=1.7408297026122455e-13\nnode 702: ok material=remove faces_created=0 faces_modified=0 solids=1 through_holes=0 | volume=[29813.550942200163, 29813.550942265378] area=[30361.55236549229, 30361.552365553067] bbox=[-1.7763568394002512e-13, 100.00000000000021]x[-1.7763568394002512e-13, 60.0000000000002]x[-1.7763568394002512e-13, 32.0000000000002] vertices=48 edges=80 faces=35 solids=1 genus=0 linear_uncertainty=2.2049029269055634e-13 | proof: k1-crossing-certified V48 E80 F35 S1\nnode 703: ok material=add faces_created=8 faces_modified=1 solids=1 through_holes=0 | volume=[33508.063902818045, 33508.063902890644] area=[32472.70262870252, 32472.70262876752] bbox=[-1.7763568394002515e-13, 100.0000\n...[1372 chars clipped]...\n00002]x[-1.776356839400251e-13, 60.00000000000019]x[-1.776356839400251e-13, 2.0000000000001785] vertices=16 edges=24 faces=10 solids=1 genus=0 linear_uncertainty=1.7763568394002505e-13\nnode 712: ok material=add faces_created=18 faces_modified=1 solids=1 through_holes=0 | volume=[13334.272539437923, 13334.27253952577] area=[14302.690230260987, 14302.690230286717] bbox=[-1.776356839400251e-13, 100.0000000000002]x[-1.776356839400251e-13, 60.00000000000019]x[-3.0000000000001785, 2.0000000000001785] vertices=48 edges=72 faces=28 solids=1 genus=0 linear_uncertainty=1.7763568394002505e-13\nnode 713: ok material=remove faces_created=4 faces_modified=2 solids=1 through_holes=4 | volume=[13261.63891731758, 13261.638917344104] area=[14315.507928286179, 14315.507928314813] bbox=[-1.7763568394002512e-13, 100.00000000000021]x[-1.7763568394002512e-13, 60.0000000000002]x[-3.000000000000179, 2.000000000000179] vertices=56 edges=80 faces=32 solids=1 genus=4 linear_uncertainty=2.144950883575805e-13 | proof: k1-crossing-certified V56 E80 F32 S1\nnode 714: ok material=same faces_created=0 faces_modified=0 solids=1 through_holes=4 | volume=[13261.63891731758, 13261.638917344104] area=[14315.507928286179, 14315.507928314813] bbox=[-1.7763568394002512e-13, 100.00000000000021]x[-1.7763568394002512e-13, 60.0000000000002]x[28.99999999999982, 34.000000000000185] vertices=56 edges=80 faces=32 solids=1 genus=4 linear_uncertainty=2.144950883575805e-13 | proof: k1-crossing-certified V56 E80 F32 S1\n\ncommitted\n"
   },
   "check": {
-   "s": 2.984,
+   "s": 2.097,
    "out": "ok: embedded, shells outward, cavities nested\n"
   },
   "tess": {
-   "s": 2.21,
-   "out": "wrote /var/tmp/ladder-r91/B7/edit.obj nverts 1472 ntris 2944 est 4380 chord 0.13229949622932086 ang 0.1963495408493621 nsamp 1216 profile display (sampled, not certified) faces direct=44 grid=8 refined=0 freeform=0 chord-bound=certified normal-dev=0.3365640634465026\n",
+   "s": 1.829,
+   "out": "wrote /var/tmp/briefs-r103/B7/edit.obj nverts 1472 ntris 2944 est 4380 chord 0.13229949622932086 ang 0.1963495408493621 nsamp 1216 profile display (sampled, not certified) faces direct=44 grid=8 refined=0 freeform=0 chord-bound=certified normal-dev=0.3365640634465026\n",
    "timeout": false
   },
-  "visible_rechecked_s": 8.813,
+  "visible_rechecked_s": 7.017,
   "checks": [
    {
     "req": "body valid",
     "verdict": "pass",
     "detail": "ok: embedded, shells outward, cavities nested",
     "cmd": "check 705",
-    "s": 2.837,
+    "s": 2.327,
     "info": false,
     "out": "ok: embedded, shells outward, cavities nested\n"
    },
@@ -440,7 +440,7 @@
     "verdict": "pass",
     "detail": "ok: embedded, shells outward, cavities nested",
     "cmd": "check 713",
-    "s": 0.814,
+    "s": 0.867,
     "info": false,
     "out": "ok: embedded, shells outward, cavities nested\n"
    },
@@ -449,7 +449,7 @@
     "verdict": "pass",
     "detail": "relation disjoint status=certified",
     "cmd": "interf 705 714",
-    "s": 4.527,
+    "s": 4.189,
     "info": false,
     "out": "relation disjoint status=certified method=exact-intersection\n"
    },
@@ -458,7 +458,7 @@
     "verdict": "pass",
     "detail": "gap= [0.19999999756160017, 0.20000000000700024] within [0.1999, 0.2001]",
     "cmd": "asm gap lid body n7020.c0.wall.0.0 n7020.c0.wall.1.0 n7020.c0.wall.2.0 n7020.c0.wall.3.0 n7020.c0.wall.4.0 n7020.c0.wall.5.0 n7020.c0.wall.6.0 n7020.c0.wall.7.0 (assembly (inst body 705 0 0 0 0) (inst lid 713 0 0 30 0) (fix 1 body) (fix 2 lid))",
-    "s": 3.267,
+    "s": 3.582,
     "info": false,
     "out": "gap lid body gap=[0.19999999756160017, 0.20000000000700024] traces=28/8 verdict=clearance status=certified\n"
    },
@@ -467,7 +467,7 @@
     "verdict": "pass",
     "detail": "min-wall [1.499999997235602, 1.500000000000241] >= 1.2",
     "cmd": "wall 705",
-    "s": 16.064,
+    "s": 15.563,
     "info": false,
     "out": "min-wall [1.499999997235602, 1.500000000000241] certified lo=branch-and-bound hi=witness normals=opposed faces=52\n"
    },
@@ -476,7 +476,7 @@
     "verdict": "pass",
     "detail": "n701.c0.wall.0.0 cylinder loops=1\nn701.c0.wall.1.0 plane loops=1\nn701.c0.wall.2.0 cylinder loops=1\nn701.c0.wall.4.0 torus loops=1\nn701.c0.wall.5.0 cylinder loops=1\nn701.c0.wall.6.0 torus loops=1\nn701.\n...[1274 chars clipped]...\noops=1\nn704.c1.wall.0.0 cylinder loops=2\nn704.c2.bottom plane loops=1\nn704.c2.wall.0.0 cylinder loops=2\nn704.c3.bottom plane loops=1\nn704.c3.wall.0.0 cylinder loops=2\nn705.c0.wall.0.0 cylinder loops=2",
     "cmd": "faces 705",
-    "s": 2.057,
+    "s": 1.847,
     "info": false,
     "out": "n701.c0.wall.0.0 cylinder loops=1\nn701.c0.wall.1.0 plane loops=1\nn701.c0.wall.2.0 cylinder loops=1\nn701.c0.wall.4.0 torus loops=1\nn701.c0.wall.5.0 cylinder loops=1\nn701.c0.wall.6.0 torus loops=1\nn701.c0.wall.8.0 cylinder loops=1\nn701.c0.wall.9.0 plane loops=2\nn701.c0.wall.10.0 cylinder loops=1\nn701.c0.wall.12.0 torus loops=1\nn701.c0.wall.13.0 cylinder loops=1\nn701.c0.wall.14.0 torus loops=1\nn701.c0.wall.16.0 cylinder loops=1\nn701.c0.wall.17.0 plane loops=1\nn701.c0.wall.18.0 cylinder loops=1\nn701.c0.wall.20.0 torus loops=1\nn701.c0.wall.21.0 cylinder loops=1\nn701.c0.wall.22.0 torus loops=1\nn701.c0.wall.24.0 cylinder loops=1\nn701.c0.wall.25.0 plane loops=1\nn701.c0.wall.26.0 cylinder loops=1\nn701.c0.wall.28.0 torus loops=1\nn701.c0.wall.29.0 cylinder loops=1\nn701.c0.wall.30.0 torus loops=1\nn701.c0.bottom plane loops=1\nn701.c0.top plane loops=2\nn7020.c0.bottom plane loops=5\nn7020.c0.wall.0.0 plane loops=1\nn7020.c0.wall.1.0 cylinder loops=1\nn7020.c0.wall.2.0 plane loops=2\nn7020.c0.wall.3.0 cylinder loops=1\nn7020.c0.wall.4.0 plane loops=1\nn7020.c0.wall.5.0 cylinder loops=1\nn7020.c0.wall.6.0 plane loops=1\nn7020.c0.wall.7.0 cylinder loops=1\nn703.c0.top plane loops=2\nn703.c0.wall.0.0 cylinder loops=2\nn703.c1.top plane loops=2\nn703.c1.wall.0.0 cylinder loops=2\nn703.c2.top plane loops=2\nn703.c2.wall.0.0 cylinder loops=2\nn703.c3.top plane loops=2\nn703.c3.wall.0.0 cylinder loops=2\nn704.c0.bottom plane loops=1\nn704.c0.wall.0.0 cylinder loops=2\nn704.c1.bottom plane loops=1\nn704.c1.wall.0.0 cylinder loops=2\nn704.c2.bottom plane loops=1\nn704.c2.wall.0.0 cylinder loops=2\nn704.c3.bottom plane loops=1\nn704.c3.wall.0.0 cylinder loops=2\nn705.c0.wall.0.0 cylinder loops=2\n\n"
    },
@@ -485,7 +485,7 @@
     "verdict": "pass",
     "detail": "n701.c0.wall.0.0 cylinder loops=1\nn701.c0.wall.1.0 plane loops=1\nn701.c0.wall.2.0 cylinder loops=1\nn701.c0.wall.4.0 torus loops=1\nn701.c0.wall.5.0 cylinder loops=1\nn701.c0.wall.6.0 torus loops=1\nn701.\n...[1274 chars clipped]...\noops=1\nn704.c1.wall.0.0 cylinder loops=2\nn704.c2.bottom plane loops=1\nn704.c2.wall.0.0 cylinder loops=2\nn704.c3.bottom plane loops=1\nn704.c3.wall.0.0 cylinder loops=2\nn705.c0.wall.0.0 cylinder loops=2",
     "cmd": "faces 705",
-    "s": 2.416,
+    "s": 1.827,
     "info": false,
     "out": "n701.c0.wall.0.0 cylinder loops=1\nn701.c0.wall.1.0 plane loops=1\nn701.c0.wall.2.0 cylinder loops=1\nn701.c0.wall.4.0 torus loops=1\nn701.c0.wall.5.0 cylinder loops=1\nn701.c0.wall.6.0 torus loops=1\nn701.c0.wall.8.0 cylinder loops=1\nn701.c0.wall.9.0 plane loops=2\nn701.c0.wall.10.0 cylinder loops=1\nn701.c0.wall.12.0 torus loops=1\nn701.c0.wall.13.0 cylinder loops=1\nn701.c0.wall.14.0 torus loops=1\nn701.c0.wall.16.0 cylinder loops=1\nn701.c0.wall.17.0 plane loops=1\nn701.c0.wall.18.0 cylinder loops=1\nn701.c0.wall.20.0 torus loops=1\nn701.c0.wall.21.0 cylinder loops=1\nn701.c0.wall.22.0 torus loops=1\nn701.c0.wall.24.0 cylinder loops=1\nn701.c0.wall.25.0 plane loops=1\nn701.c0.wall.26.0 cylinder loops=1\nn701.c0.wall.28.0 torus loops=1\nn701.c0.wall.29.0 cylinder loops=1\nn701.c0.wall.30.0 torus loops=1\nn701.c0.bottom plane loops=1\nn701.c0.top plane loops=2\nn7020.c0.bottom plane loops=5\nn7020.c0.wall.0.0 plane loops=1\nn7020.c0.wall.1.0 cylinder loops=1\nn7020.c0.wall.2.0 plane loops=2\nn7020.c0.wall.3.0 cylinder loops=1\nn7020.c0.wall.4.0 plane loops=1\nn7020.c0.wall.5.0 cylinder loops=1\nn7020.c0.wall.6.0 plane loops=1\nn7020.c0.wall.7.0 cylinder loops=1\nn703.c0.top plane loops=2\nn703.c0.wall.0.0 cylinder loops=2\nn703.c1.top plane loops=2\nn703.c1.wall.0.0 cylinder loops=2\nn703.c2.top plane loops=2\nn703.c2.wall.0.0 cylinder loops=2\nn703.c3.top plane loops=2\nn703.c3.wall.0.0 cylinder loops=2\nn704.c0.bottom plane loops=1\nn704.c0.wall.0.0 cylinder loops=2\nn704.c1.bottom plane loops=1\nn704.c1.wall.0.0 cylinder loops=2\nn704.c2.bottom plane loops=1\nn704.c2.wall.0.0 cylinder loops=2\nn704.c3.bottom plane loops=1\nn704.c3.wall.0.0 cylinder loops=2\nn705.c0.wall.0.0 cylinder loops=2\n\n"
    },
@@ -494,7 +494,7 @@
     "verdict": "pass",
     "detail": "n701.c0.wall.0.0 cylinder loops=1 axis o=(6,2,2) d=(1,0,0) radius=[2, 2] diameter=[4, 4] convex\nn701.c0.wall.1.0 plane loops=1 frame o=(6,0,2) x=(1,0,0) y=(0,0,1) n=(0,-1,0)\nn701.c0.wall.2.0 cylinder \n...[4409 chars clipped]...\nn704.c3.wall.0.0 cylinder loops=2 axis o=(92,52,26) d=(0,0,1) radius=[2, 2] diameter=[4, 4] concave\nn705.c0.wall.0.0 cylinder loops=2 axis o=(100,30,15) d=(1,0,0) radius=[4, 4] diameter=[8, 8] concave",
     "cmd": "faces 705 -f",
-    "s": 2.189,
+    "s": 1.942,
     "info": false,
     "out": "n701.c0.wall.0.0 cylinder loops=1 axis o=(6,2,2) d=(1,0,0) radius=[2, 2] diameter=[4, 4] convex\nn701.c0.wall.1.0 plane loops=1 frame o=(6,0,2) x=(1,0,0) y=(0,0,1) n=(0,-1,0)\nn701.c0.wall.2.0 cylinder loops=1 axis o=(6,1,31) d=(1,0,0) radius=[1, 1] diameter=[2, 2] convex\nn701.c0.wall.4.0 torus loops=1 center=(94,6,2) axis=(0,0,1) major-radius=[4, 4] minor-radius=[2, 2] convex\nn701.c0.wall.5.0 cylinder loops=1 axis o=(94,6,0) d=(0,0,1) radius=[6, 6] diameter=[12, 12] convex\nn701.c0.wall.6.0 torus loops=1 center=(94,6,31) axis=(0,0,1) major-radius=[5, 5] minor-radius=[1, 1] convex\nn701.c0.wall.8.0 cylinder loops=1 axis o=(98,6,2) d=(0,1,0) radius=[2, 2] diameter=[4, 4] convex\nn701.c0.wall.9.0 plane loops=2 frame o=(100,6,2) x=(0,1,0) y=(0,0,1) n=(1,0,0)\nn701.c0.wall.10.0 cylinder loops=1 axis o=(99,6,31) d=(0,1,0) radius=[1, 1] diameter=[2, 2] convex\nn701.c0.wall.12.0 torus loops=1 center=(94,54,2) axis=(0,0,1) major-radius=[4, 4] minor-radius=[2, 2] convex\nn701.c0.wall.13.0 cylinder loops=1 axis o=(94,54,0) d=(0,0,1) radius=[6, 6] diameter=[12, 12] convex\nn701.c0.wall.14.0 torus loops=1 center=(94,54,31) axis=(0,0,1) major-radius=[5, 5] minor-radius=[1, 1] convex\nn701.c0.wall.16.0 cylinder loops=1 axis o=(94,58,2) d=(-1,0,0) radius=\n...[2311 chars clipped]...\n03.c1.wall.0.0 cylinder loops=2 axis o=(92,8,2) d=(0,0,1) radius=[3.5, 3.5] diameter=[7, 7] convex\nn703.c2.top plane loops=2 frame o=(0,0,26) x=(1,0,0) y=(0,1,0) n=(0,0,1)\nn703.c2.wall.0.0 cylinder loops=2 axis o=(8,52,2) d=(0,0,1) radius=[3.5, 3.5] diameter=[7, 7] convex\nn703.c3.top plane loops=2 frame o=(0,0,26) x=(1,0,0) y=(0,1,0) n=(0,0,1)\nn703.c3.wall.0.0 cylinder loops=2 axis o=(92,52,2) d=(0,0,1) radius=[3.5, 3.5] diameter=[7, 7] convex\nn704.c0.bottom plane loops=1 frame o=(0,0,20) x=(1,0,0) y=(0,1,0) n=(0,0,1)\nn704.c0.wall.0.0 cylinder loops=2 axis o=(8,8,26) d=(0,0,1) radius=[2, 2] diameter=[4, 4] concave\nn704.c1.bottom plane loops=1 frame o=(0,0,20) x=(1,0,0) y=(0,1,0) n=(0,0,1)\nn704.c1.wall.0.0 cylinder loops=2 axis o=(92,8,26) d=(0,0,1) radius=[2, 2] diameter=[4, 4] concave\nn704.c2.bottom plane loops=1 frame o=(0,0,20) x=(1,0,0) y=(0,1,0) n=(0,0,1)\nn704.c2.wall.0.0 cylinder loops=2 axis o=(8,52,26) d=(0,0,1) radius=[2, 2] diameter=[4, 4] concave\nn704.c3.bottom plane loops=1 frame o=(0,0,20) x=(1,0,0) y=(0,1,0) n=(0,0,1)\nn704.c3.wall.0.0 cylinder loops=2 axis o=(92,52,26) d=(0,0,1) radius=[2, 2] diameter=[4, 4] concave\nn705.c0.wall.0.0 cylinder loops=2 axis o=(100,30,15) d=(1,0,0) radius=[4, 4] diameter=[8, 8] concave\n\n"
    },
@@ -503,7 +503,7 @@
     "verdict": "pass",
     "detail": "n701.c0.wall.0.0 cylinder loops=1 axis o=(6,2,2) d=(1,0,0) radius=[2, 2] diameter=[4, 4] convex\nn701.c0.wall.1.0 plane loops=1 frame o=(6,0,2) x=(1,0,0) y=(0,0,1) n=(0,-1,0)\nn701.c0.wall.2.0 cylinder \n...[4409 chars clipped]...\nn704.c3.wall.0.0 cylinder loops=2 axis o=(92,52,26) d=(0,0,1) radius=[2, 2] diameter=[4, 4] concave\nn705.c0.wall.0.0 cylinder loops=2 axis o=(100,30,15) d=(1,0,0) radius=[4, 4] diameter=[8, 8] concave",
     "cmd": "faces 705 -f",
-    "s": 2.466,
+    "s": 1.907,
     "info": false,
     "out": "n701.c0.wall.0.0 cylinder loops=1 axis o=(6,2,2) d=(1,0,0) radius=[2, 2] diameter=[4, 4] convex\nn701.c0.wall.1.0 plane loops=1 frame o=(6,0,2) x=(1,0,0) y=(0,0,1) n=(0,-1,0)\nn701.c0.wall.2.0 cylinder loops=1 axis o=(6,1,31) d=(1,0,0) radius=[1, 1] diameter=[2, 2] convex\nn701.c0.wall.4.0 torus loops=1 center=(94,6,2) axis=(0,0,1) major-radius=[4, 4] minor-radius=[2, 2] convex\nn701.c0.wall.5.0 cylinder loops=1 axis o=(94,6,0) d=(0,0,1) radius=[6, 6] diameter=[12, 12] convex\nn701.c0.wall.6.0 torus loops=1 center=(94,6,31) axis=(0,0,1) major-radius=[5, 5] minor-radius=[1, 1] convex\nn701.c0.wall.8.0 cylinder loops=1 axis o=(98,6,2) d=(0,1,0) radius=[2, 2] diameter=[4, 4] convex\nn701.c0.wall.9.0 plane loops=2 frame o=(100,6,2) x=(0,1,0) y=(0,0,1) n=(1,0,0)\nn701.c0.wall.10.0 cylinder loops=1 axis o=(99,6,31) d=(0,1,0) radius=[1, 1] diameter=[2, 2] convex\nn701.c0.wall.12.0 torus loops=1 center=(94,54,2) axis=(0,0,1) major-radius=[4, 4] minor-radius=[2, 2] convex\nn701.c0.wall.13.0 cylinder loops=1 axis o=(94,54,0) d=(0,0,1) radius=[6, 6] diameter=[12, 12] convex\nn701.c0.wall.14.0 torus loops=1 center=(94,54,31) axis=(0,0,1) major-radius=[5, 5] minor-radius=[1, 1] convex\nn701.c0.wall.16.0 cylinder loops=1 axis o=(94,58,2) d=(-1,0,0) radius=\n...[2311 chars clipped]...\n03.c1.wall.0.0 cylinder loops=2 axis o=(92,8,2) d=(0,0,1) radius=[3.5, 3.5] diameter=[7, 7] convex\nn703.c2.top plane loops=2 frame o=(0,0,26) x=(1,0,0) y=(0,1,0) n=(0,0,1)\nn703.c2.wall.0.0 cylinder loops=2 axis o=(8,52,2) d=(0,0,1) radius=[3.5, 3.5] diameter=[7, 7] convex\nn703.c3.top plane loops=2 frame o=(0,0,26) x=(1,0,0) y=(0,1,0) n=(0,0,1)\nn703.c3.wall.0.0 cylinder loops=2 axis o=(92,52,2) d=(0,0,1) radius=[3.5, 3.5] diameter=[7, 7] convex\nn704.c0.bottom plane loops=1 frame o=(0,0,20) x=(1,0,0) y=(0,1,0) n=(0,0,1)\nn704.c0.wall.0.0 cylinder loops=2 axis o=(8,8,26) d=(0,0,1) radius=[2, 2] diameter=[4, 4] concave\nn704.c1.bottom plane loops=1 frame o=(0,0,20) x=(1,0,0) y=(0,1,0) n=(0,0,1)\nn704.c1.wall.0.0 cylinder loops=2 axis o=(92,8,26) d=(0,0,1) radius=[2, 2] diameter=[4, 4] concave\nn704.c2.bottom plane loops=1 frame o=(0,0,20) x=(1,0,0) y=(0,1,0) n=(0,0,1)\nn704.c2.wall.0.0 cylinder loops=2 axis o=(8,52,26) d=(0,0,1) radius=[2, 2] diameter=[4, 4] concave\nn704.c3.bottom plane loops=1 frame o=(0,0,20) x=(1,0,0) y=(0,1,0) n=(0,0,1)\nn704.c3.wall.0.0 cylinder loops=2 axis o=(92,52,26) d=(0,0,1) radius=[2, 2] diameter=[4, 4] concave\nn705.c0.wall.0.0 cylinder loops=2 axis o=(100,30,15) d=(1,0,0) radius=[4, 4] diameter=[8, 8] concave\n\n"
    },
@@ -512,7 +512,7 @@
     "verdict": "pass",
     "detail": "std hole 704#1 insert M3 heat-set at=(8,8,26) n=(0,0,1): pilot=[4, 4] want [4, 4.1] depth=6 want >= insert length 5.7 insert-od-max=4.4 boss-wall-around-insert=1.3 (no wall minimum published: reported) status=pass; std hole 704#2 insert M3 heat-set at=(92,8,26) n=(0,0,1): pilot=[4, 4] want [4, 4.1] depth=6 want >= insert length 5.7 insert-od-max=4.4 boss-wall-around-insert=1.3 (no wall minimum pub\n...[62 chars clipped]...\net at=(8,52,26) n=(0,0,1): pilot=[4, 4] want [4, 4.1] depth=6 want >= insert length 5.7 insert-od-max=4.4 boss-wall-around-insert=1.3 (no wall minimum published: reported) status=pass; std hole 704#4 insert M3 heat-set at=(92,52,26) n=(0,0,1): pilot=[4, 4] want [4, 4.1] depth=6 want >= insert length 5.7 insert-od-max=4.4 boss-wall-around-insert=1.3 (no wall minimum published: reported) status=pass",
     "cmd": "std 704",
-    "s": 2.203,
+    "s": 1.573,
     "info": false,
     "out": "std hole 704#1 insert M3 heat-set at=(8,8,26) n=(0,0,1): pilot=[4, 4] want [4, 4.1] depth=6 want >= insert length 5.7 insert-od-max=4.4 boss-wall-around-insert=1.3 (no wall minimum published: reported) status=pass\nstd hole 704#2 insert M3 heat-set at=(92,8,26) n=(0,0,1): pilot=[4, 4] want [4, 4.1] depth=6 want >= insert length 5.7 insert-od-max=4.4 boss-wall-around-insert=1.3 (no wall minimum published: reported) status=pass\nstd hole 704#3 insert M3 heat-set at=(8,52,26) n=(0,0,1): pilot=[4, 4] want [4, 4.1] depth=6 want >= insert length 5.7 insert-od-max=4.4 boss-wall-around-insert=1.3 (no wall minimum published: reported) status=pass\nstd hole 704#4 insert M3 heat-set at=(92,52,26) n=(0,0,1): pilot=[4, 4] want [4, 4.1] depth=6 want >= insert length 5.7 insert-od-max=4.4 boss-wall-around-insert=1.3 (no wall minimum published: reported) status=pass\nstd node 704: 4 features, 4 pass, 0 fail, 0 not-analyzed\nstd data clear: ISO 273:1979 clearance holes, fine H12 / medium H13 / coarse H14 | source: engineersbible.com/counterbore-socket-iso (ISO 273 series columns)\nstd data tap: HSS machine taps, DIN 371 / DIN 376 shank, metric coarse thread: nominal band [d_lo, d_hi], rated thread depth as a multiple of the nominal diameter for through \n...[1757 chars clipped]...\n/norm/din_6885-1 (1968 table)\nstd data shaft_flat: MISUMI rotary shafts E-SFHRT (one end tapped, D tolerance h8): set-screw flat alteration FC, flat depth H from the shaft surface by shaft diameter band (d_lo, d_hi] in mm; the catalog states no tolerance on H; FC is not offered on D2 and D2.5 | source: MISUMI Economy Series e-catalog 2025 (Thailand), Rotary Shafts pp. 06-041/06-042, th.c.misumi-ec.com/book/THA_EconomySeries_e-catalog2025/files/basic-html/page628.html and page629.html (read 2026-11-28): FC 'Add set screw flats' table D 3~5 H 0.5, 6~17 H 1, 18~40 H 2, 50 H 3; E-SFHRT D h8\nstd data heatset_insert: Brass heat-set threaded insert for 3D-printed thermoplastics, non-flanged: thread d, insert outer diameter max, pilot hole diameter and its plus tolerance (minus 0), insert length; the hole depth must hold the insert length | source: Accu, 'Threaded Heat-Set Insert Pilot Hole Size Charts for 3D Printing', Heat-Set Inserts Pilot Hole Chart (M3 non-flanged: outer diameter max 4.4, pilot hole 4.0 -0/+0.1), accu-components.com/p/488-threaded-insert-hole-size-charts-for-3d-printing-pla-petg-resin (read 2026-11-28); length 5.7 of the ruthex RX-M3x5.7 insert, 3djake.com/ruthex/threaded-insert-m3-100-pieces (listing title M3x5.7)\n\n"
    },
@@ -521,15 +521,15 @@
     "verdict": "pass",
     "detail": "n705 fdm: makeable | n713 fdm: makeable",
     "cmd": "make 705 713 fdm",
-    "s": 42.933,
+    "s": 41.33,
     "info": false
    },
    {
     "req": "drawing output valid for another tool",
     "verdict": "pass",
-    "detail": "n705: pass: ezdxf audit clean, 3 views inside their boxes, extents equal the certified box; /var/tmp/ladder-r91/B7/n705.dxf drawing node 705 views FRONT TOP LEFT (ISO first-angle) segments visible=2191 hidden=154 threads=0 (ISO 6410-1 conventional) format DXF R12 layers VISIBLE HIDDEN  | n713: pass: ezdxf audit clean, 3 views inside their boxes, extents equal the certified box; /var/tmp/ladder-r91/B7/n713.dxf drawing node 713 views FRONT TOP LEFT (ISO first-angle) segments visible=754 hidden=476 threads=0 (ISO 6410-1 conventional) format DXF R12 layers VISIBLE HIDDEN T",
+    "detail": "n705: pass: ezdxf audit clean, 3 views inside their boxes, extents equal the certified box; /var/tmp/briefs-r103/B7/n705.dxf drawing node 705 views FRONT TOP LEFT (ISO first-angle) segments visible=2191 hidden=154 threads=0 (ISO 6410-1 conventional) format DXF R12 layers VISIBLE HIDDEN | n713: pass: ezdxf audit clean, 3 views inside their boxes, extents equal the certified box; /var/tmp/briefs-r103/B7/n713.dxf drawing node 713 views FRONT TOP LEFT (ISO first-angle) segments visible=754 hidden=476 threads=0 (ISO 6410-1 conventional) format DXF R12 layers VISIBLE HIDDEN ",
     "cmd": "drawing 705 713",
-    "s": 5.757,
+    "s": 6.46,
     "info": false
    }
   ]
@@ -537,19 +537,19 @@
  "budgets": {
   "edit": {
    "verdict": "pass",
-   "measured_s": 1.854,
+   "measured_s": 1.721,
    "budget_s": 5.0,
-   "note": "apply, check and tess through a warm `bendcad serve`, the default path of the MCP server and the live viewer, with output identical to the cold CLI; cold one-shot CLI 6.47 s (timed_edit_serial)"
+   "note": "apply, check and tess through a warm `bendcad serve`, the default path of the MCP server and the live viewer, with output identical to the cold CLI; cold one-shot CLI 5.341 s (timed_edit_serial)"
   },
   "part": {
    "verdict": "pass",
-   "measured_s": 2.418,
+   "measured_s": 2.351,
    "budget_s": 60.0,
    "note": "serial re-time of the one-shot build"
   },
   "export": {
    "verdict": "pass",
-   "measured_s": 69.524,
+   "measured_s": 66.192,
    "budget_s": 300.0
   },
   "scene": {
@@ -564,25 +564,25 @@
   "not-analyzed": 0
  },
  "authoring_refusals": 3,
- "wall_s": 345.5,
+ "wall_s": 329.2,
  "pass": true,
  "timed_edit_serial": {
   "label": "enclosure height 30 -> 32 mm",
-  "build_s": 2.418,
-  "apply_s": 3.267,
+  "build_s": 2.351,
+  "apply_s": 2.394,
   "apply_status": "committed",
-  "check_s": 1.743,
-  "tess_s": 1.46,
-  "tess_out": "wrote /var/tmp/ladder-r91/B7-retime/edit.obj nverts 1472 ntris 2944 est 4380 chord 0.13229949622932086 ang 0.1963495408493621 nsamp 1216 profile display (sampled, not certified) faces direct=44 grid=8 refined=0 freeform=0 chord-bound=certified normal-dev=0.3365640634465026\n",
-  "visible_rechecked_s": 6.47,
+  "check_s": 1.563,
+  "tess_s": 1.384,
+  "tess_out": "wrote /var/tmp/briefs-r103/B7-retime/edit.obj nverts 1472 ntris 2944 est 4380 chord 0.13229949622932086 ang 0.1963495408493621 nsamp 1216 profile display (sampled, not certified) faces direct=44 grid=8 refined=0 freeform=0 chord-bound=certified normal-dev=0.3365640634465026\n",
+  "visible_rechecked_s": 5.341,
   "warm": {
-   "apply_s": 1.486,
+   "apply_s": 1.432,
    "status": "committed",
-   "check_s": 0.303,
-   "tess_s": 0.065,
-   "visible_rechecked_s": 1.854,
+   "check_s": 0.22,
+   "tess_s": 0.069,
+   "visible_rechecked_s": 1.721,
    "same_as_cold": true
   }
  },
- "build_oneshot_serial_s": 2.418
+ "build_oneshot_serial_s": 2.351
 }

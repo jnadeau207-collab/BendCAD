@@ -2,7 +2,7 @@
  "id": "B6",
  "sentence": "Spur gear pair, module 1, 20 and 40 teeth, bores with keyways, centre distance certified",
  "process": "mill or print",
- "binary": "/home/jesse/bc/bendcad-r91",
+ "binary": "/home/jesse/bc/bendcad-r103",
  "parts": [
   4,
   5
@@ -12,56 +12,56 @@
   {
    "edit": "(node 1 (gear 1 20 8 0.025 4) (intent create any any 1 1))",
    "status": "committed",
-   "s": 0.727,
+   "s": 0.86,
    "refusals": [],
    "out": "node 1: ok material=create faces_created=603 faces_modified=0 solids=1 through_holes=1 | volume=[2050.508432170708, 2050.50843218972] area=[1716.2308488413967, 1716.230848849466] bbox=[-11.000000000000023, 11.000000000000023]x[-11.000000000000023, 11.000000000000023]x[-1.953992523340276e-14, 8.000000000000023] vertices=1322 edges=1922 faces=603 solids=1 genus=1 linear_uncertainty=1.9539925233402755e-14\n\ncommitted\n"
   },
   {
    "edit": "(node 2 (gear 1 40 8 0.025 5) (intent create any any 1 1))",
    "status": "committed",
-   "s": 2.694,
+   "s": 3.013,
    "refusals": [],
    "out": "node 1: ok material=create faces_created=603 faces_modified=0 solids=1 through_holes=1 | volume=[2050.508432170708, 2050.50843218972] area=[1716.2308488413967, 1716.230848849466] bbox=[-11.000000000000023, 11.000000000000023]x[-11.000000000000023, 11.000000000000023]x[-1.953992523340276e-14, 8.000000000000023] vertices=1322 edges=1922 faces=603 solids=1 genus=1 linear_uncertainty=1.9539925233402755e-14\nnode 2: ok material=create faces_created=1123 faces_modified=0 solids=1 through_holes=1 | volume=[9333.497453189137, 9333.49745326629] area=[4561.666370021222, 4561.666370047811] bbox=[-21.000000000000043, 21.000000000000043]x[-21.000000000000043, 21.000000000000043]x[-3.730349362740527e-14, 8.00000000000004] vertices=2426 edges=3546 faces=1123 solids=1 genus=1 linear_uncertainty=3.730349362740526e-14\n\ncommitted\n"
   },
   {
    "edit": "(node 4 (keyway 1 (face 1 n1.c1.wall.0.0) +y through) (intent remove any any 1 1))",
    "status": "committed",
-   "s": 3.182,
+   "s": 3.748,
    "refusals": [],
    "out": "node 1: ok material=create faces_created=603 faces_modified=0 solids=1 through_holes=1 | volume=[2050.508432170708, 2050.50843218972] area=[1716.2308488413967, 1716.230848849466] bbox=[-11.000000000000023, 11.000000000000023]x[-11.000000000000023, 11.000000000000023]x[-1.953992523340276e-14, 8.000000000000023] vertices=1322 edges=1922 faces=603 solids=1 genus=1 linear_uncertainty=1.9539925233402755e-14\nnode 2: ok material=create faces_created=1123 faces_modified=0 solids=1 through_holes=1 | volume=[9333.497453189137, 9333.49745326629] area=[4561.666370021222, 4561.666370047811] bbox=[-21.000000000000043, 21.000000000000043]x[-21.000000000000043, 21.000000000000043]x[-3.730349362740527e-14, 8.00000000000004] vertices=2426 edges=3546 faces=1123 solids=1 genus=1 linear_uncertainty=3.730349362740526e-14\nnode 4: ok material=remove faces_created=3 faces_modified=3 solids=1 through_holes=1 | volume=[2033.8353715977594, 2033.8353716183597] area=[1729.9233138297009, 1729.923313838261] bbox=[-11.000000000000023, 11.000000000000023]x[-11.000000000000023, 11.000000000000023]x[-1.953992523340276e-14, 8.000000000000023] vertices=1334 edges=1938 faces=606 solids=1 genus=1 linear_uncertainty=1.9539925233402755e-14\n\ncommitted\n"
   },
   {
    "edit": "(node 5 (keyway 2 (face 2 n2.c1.wall.0.0) +y through) (intent remove any any 1 1))",
    "status": "committed",
-   "s": 5.009,
+   "s": 4.939,
    "refusals": [],
    "out": "node 1: ok material=create faces_created=603 faces_modified=0 solids=1 through_holes=1 | volume=[2050.508432170708, 2050.50843218972] area=[1716.2308488413967, 1716.230848849466] bbox=[-11.000000000000023, 11.000000000000023]x[-11.000000000000023, 11.000000000000023]x[-1.953992523340276e-14, 8.000000000000023] vertices=1322 edges=1922 faces=603 solids=1 genus=1 linear_uncertainty=1.9539925233402755e-14\nnode 2: ok material=create faces_created=1123 faces_modified=0 solids=1 through_holes=1 | volume=[9333.497453189137, 9333.49745326629] area=[4561.666370021222, 4561.666370047811] bbox=[-21.000000000000043, 21.000000000000043]x[-21.000000000000043, 21.000000000000043]x[-3.730349362740527e-14, 8.00000000000004] vertices=2426 edges=3546 faces=1123 solids=1 genus=1 linear_uncertainty=3.730349362740526e-14\nnode 4: ok material=remove faces_created=3 faces_modified=3 solids=1 through_holes=1 | volume=[2033.8353715977594, 2033.8353716183597] area=[1729.9233138297009, 1729.923313838261] bbox=[-11.000000000000023, 11.000000000000023]x[-11.000000000000023, 11.000000000000023]x[-1.953992523340276e-14, 8.000000000000023] vertices=1334 edges=1938 faces=606 solids=1 genus=1 linear_uncertainty=1.9539925233402755e-14\nnode 5: ok material=remove faces_created=3 faces_modified=3 solids=1 through_holes=1 | volume=[9298.072336075958, 9298.07233615566] area=[4578.519542308268, 4578.519542335639] bbox=[-21.000000000000043, 21.000000000000043]x[-21.000000000000043, 21.000000000000043]x[-3.730349362740527e-14, 8.00000000000004] vertices=2438 edges=3562 faces=1126 solids=1 genus=1 linear_uncertainty=3.730349362740526e-14\n\ncommitted\n"
   },
   {
    "edit": "(node 6 (rotate 5 z 4.5) (intent same any any 1 1))",
    "status": "committed",
-   "s": 4.343,
+   "s": 4.505,
    "refusals": [],
    "out": "node 1: ok material=create faces_created=603 faces_modified=0 solids=1 through_holes=1 | volume=[2050.508432170708, 2050.50843218972] area=[1716.2308488413967, 1716.230848849466] bbox=[-11.000000000000023, 11.000000000000023]x[-11.000000000000023, 11.000000000000023]x[-1.953992523340276e-14, 8.000000000000023] vertices=1322 edges=1922 faces=603 solids=1 genus=1 linear_uncertainty=1.9539925233402755e-14\nnode 2: ok material=create faces_created=1123 faces_modified=0 solids=1 through_holes=1 | volume=[9333.497453189137, 9333.49745326629] area=[4561.666370021222, 4561.666370047811] bbox=[-21.000000000000043, 21.000000000000043]x[-21.000000000000043, 21.000000000000043]x[-3.730349362740527e-14, 8.00000000000004] vertices=2426 edges=3546 faces=1123 solids=1 genus=1 linear_uncertainty=3.730349362740526e-14\nnode 4: ok material=remove faces_created=3 faces_modified=3 solids=1 through_holes=1 | volume=[2033.8353715977594, 2033.8353716183597] area=[1729.9233138297009, 1729.923313838261] bbox=[-11.000000000000023, 11.000000000000023]x[-11.000000000000023, 11.000000000000023]x[-1.953992523340276e-14, 8.000000000000023] vertices=1334 edges=1938 faces=606 solids=1 genus=1 linear_uncertainty=1.9539925233402755e-14\nnode 5: ok material=remove faces_created=3 faces_modified=3 solids=1 through_holes=1 | volume=[9298.072336075958, 9298.07233615566] area=[4578.519542308268, 4578.519542335639] bbox=[-21.000000000000043, 21.000000000000043]x[-21.000000000000043, 21.000000000000043]x[-3.730349362740527e-14, 8.00000000000004] vertices=2438 edges=3562 faces=1126 solids=1 genus=1 linear_uncertainty=3.730349362740526e-14\nnode 6: ok material=same faces_created=0 faces_modified=0 solids=1 through_holes=1 | volume=[9298.072336075958, 9298.07233615566] area=[4578.519542308268, 4578.519542335639] bbox=[-27.970619588248493, 27.970619588248585]x[-27.970619588248585, 27.970619588248585]x[-7.460698725481053e-14, 8.00000000000008] vertices=2438 edges=3562 faces=1126 solids=1 genus=1 linear_uncertainty=3.730349362740526e-14\n\ncommitted\n"
   },
   {
    "edit": "(node 3 (move 6 30 0 0 0) (intent same any any 1 1))",
    "status": "committed",
-   "s": 4.617,
+   "s": 6.179,
    "refusals": [],
    "out": "node 1: ok material=create faces_created=603 faces_modified=0 solids=1 through_holes=1 | volume=[2050.508432170708, 2050.50843218972] area=[1716.2308488413967, 1716.230848849466] bbox=[-11.000000000000023, 11.000000000000023]x[-11.000000000000023, 11.000000000000023]x[-1.953992523340276e-14, 8.000000000000023] vertices=1322 edges=1922 faces=603 solids=1 genus=1 linear_uncertainty=1.9539925233402755e-14\nnode 2: ok material=create faces_created=1123 faces_modified=0 solids=1 through_holes=1 | volume=[9333.497453189137, 9333.49745326629] area=[4561.666370021222, 4561.666370047811] bbox=[-21.000000000000043, 21.000000000000043]x[-21.000000000000043, 21.000000000000043]x[-3.730349362740527e-14, 8.00000000000004] vertices=2426 edges=3546 faces=1123 solids=1 genus=1 linear_uncertainty=3.730349362740526e-14\nnode 4: ok material=remove faces_created=3 faces_modified=3 solids=1 through_holes=1 | volume=[2033.8353715977594, 2033.8353716183597] area=[1729.9233138297009, 1729.923313838261] bbox=[-11.000000000000023, 11.000000000000023]x[-11.000000000000023, 11.000000000000023]x[-1.953992523340276e-14, 8.000000000000023] vertices=1334 edges=1938 faces=606 solids=1 genus=1 linear_uncertainty=1.9539925233402755e-14\nnode 5: ok material=remove faces_created=3 faces_modified=3 solids=1 through_holes=1 | volume=[9298.072336075958, 9298.07233615566] area=[4578.519542308268, 4578.519542335639] bbox=[-21.000000000000043, 21.000000000000043]x[-21.000000000000043, 21.000000000000043]x[-3.730349362740527e-14, 8.00000000000004] vertices=2438 edges=3562 faces=1126 solids=1 genus=1 linear_uncertainty=3.730349362740526e-14\nnode 6: ok material=same faces_created=0 faces_modified=0 solids=1 through_holes=1 | volume=[9298.072336075958, 9298.07233615566] area=[4578.519542308268, 4578.519542335639] bbox=[-27.970619588248493, 27.970619588248585]x[-27.970619588248585, 27.970619588248585]x[-7.460698725481053e-14, 8.00000000000008] vertices=2438 edges=3562 faces=1126 solids=1 genus=1 linear_uncertainty=3.730349362740526e-14\nnode 3: ok material=same faces_created=0 faces_modified=0 solids=1 through_holes=1 | volume=[9298.072336075958, 9298.07233615566] area=[4578.519542308268, 4578.519542335639] bbox=[2.0293804117514975, 57.9706195882486]x[-27.9706195882486, 27.9706195882486]x[-7.460698725481053e-14, 8.000000000000085] vertices=2438 edges=3562 faces=1126 solids=1 genus=1 linear_uncertainty=3.730349362740526e-14\n\ncommitted\n"
   }
  ],
  "built": true,
- "build_incremental_s": 20.572,
+ "build_incremental_s": 23.244,
  "build_oneshot": {
-  "s": 6.24,
+  "s": 5.956,
   "timeout": false,
   "committed": true
  },
  "probes": [],
  "eval": {
-  "s": 4.54,
+  "s": 4.815,
   "out": "node 1: ok material=create faces_created=603 faces_modified=0 solids=1 through_holes=1 | volume=[2050.508432170708, 2050.50843218972] area=[1716.2308488413967, 1716.230848849466] bbox=[-11.000000000000023, 11.000000000000023]x[-11.000000000000023, 11.000000000000023]x[-1.953992523340276e-14, 8.000000000000023] vertices=1322 edges=1922 faces=603 solids=1 genus=1 linear_uncertainty=1.9539925233402755e-14\nnode 2: ok material=create faces_created=1123 faces_modified=0 solids=1 through_holes=1 | volume=[9333.497453189137, 9333.49745326629] area=[4561.666370021222, 4561.666370047811] bbox=[-21.000000000000043, 21.000000000000043]x[-21.000000000000043, 21.000000000000043]x[-3.730349362740527e-14, 8.00000000000004] vertices=2426 edges=3546 faces=1123 solids=1 genus=1 linear_uncertainty=3.730349362740526e-14\nnode 4: ok material=remove faces_created=3 faces_modified=3 solids=1 through_holes=1 | volume=[2033.8353715977594, 2033.8353716183597] area=[1729.9233138297009, 1729.923313838261] bbox=[-11.000000000000023, 11.000000000000023]x[-11.000000000000023, 11.000000000000023]x[-1.953992523340276e-14, 8.000000000000023] vertices=1334 edges=1938 faces=606 solids=1 genus=1 linear_uncertainty=1.9539925233402755e-14\nnode 5: ok material=remove faces_created=3 faces_modified=3 solids=1 through_holes=1 | volume=[9298.072336075958, 9298.07233615566] area=[4578.519542308268, 4578.519542335639] bbox=[-21.000000000000043, 21.000000000000043]x[-21.000000000000043, 21.000000000000043]x[-3.730349362740527e-14, 8.00000000000004] vertices=2438 edges=3562 faces=1126 solids=1 genus=1 linear_uncertainty=3.730349362740526e-14\nnode 6: ok material=same faces_created=0 faces_modified=0 solids=1 through_holes=1 | volume=[9298.072336075958, 9298.07233615566] area=[4578.519542308268, 4578.519542335639] bbox=[-27.970619588248493, 27.970619588248585]x[-27.970619588248585, 27.970619588248585]x[-7.460698725481053e-14, 8.00000000000008] vertices=2438 edges=3562 faces=1126 solids=1 genus=1 linear_uncertainty=3.730349362740526e-14\nnode 3: ok material=same faces_created=0 faces_modified=0 solids=1 through_holes=1 | volume=[9298.072336075958, 9298.07233615566] area=[4578.519542308268, 4578.519542335639] bbox=[2.0293804117514975, 57.9706195882486]x[-27.9706195882486, 27.9706195882486]x[-7.460698725481053e-14, 8.000000000000085] vertices=2438 edges=3562 faces=1126 solids=1 genus=1 linear_uncertainty=3.730349362740526e-14\n\n"
  },
  "certified_volume": {
@@ -78,35 +78,35 @@
   {
    "node": 4,
    "out": "ok: embedded, shells outward, cavities nested\n",
-   "s": 2.277,
+   "s": 3.48,
    "timeout": false
   },
   {
    "node": 5,
    "out": "ok: embedded, shells outward, cavities nested\n",
-   "s": 8.644,
+   "s": 7.232,
    "timeout": false
   }
  ],
  "mass": [
   {
    "node": 4,
-   "out": "mass volume=[2033.8353715977594, 2033.8353716183597] certified octree=[0, 3872.000000018259] depth=0 cells=0/0/1\ncentroid incomplete status=incomplete incomplete-cells=1\nmoments volume=[2033.8353716048114, 2033.8353716112874] centroid [-4.9361591254406834e-12, 4.9370565464797536e-12]x[-0.036712247075136255, -0.0367122470692746]x[3.999999999998442, 4.00000000000156] inertia-centroid [70873.73746493117, 70873.73746516269] [71206.63997830803, 71206.639978622] [120386.13347946304, 120386.13347992243] [-4.528745074937414e-8, 4.5269233638294295e-8] [-2.847211948977367e-8, 2.8472143497561792e-8] [-1.4913682689746683e-8, 1.4913886129011883e-8] status=certified method=divergence\n\n",
-   "s": 10.006,
+   "out": "mass volume=[2033.8353715977594, 2033.8353716183597] certified octree=[979.3437500045246, 3036.343750014808] depth=4 cells=1036/884/2176\ncentroid [-6.352075289583996, 6.352075289582932]x[-6.463561776070264, 6.35207528958315]x[1.2901618929004497, 12.985521235525962] status=certified incomplete-cells=2176\ninertia-centroid [-597347.2640986036, 296225.05232327315] [-592408.516415, 295624.542557643] [-205093.34423458774, 368774.95345305535] [-159364.1453363186, 159364.14533633954] [-276955.2078947729, 276955.207894735] [-281382.79873818246, 277387.39295333845] status=certified\nmoments volume=[2033.8353716048114, 2033.8353716112874] centroid [-4.936158911879371e-12, 4.937056332918441e-12]x[-0.036712247075136255, -0.0367122470692746]x[3.999999999998442, 4.00000000000156] inertia-centroid [70873.73746493117, 70873.73746516269] [71206.63997830803, 71206.639978622] [120386.13347946304, 120386.13347992243] [-4.528744738033725e-8, 4.52692302692574e-8] [-2.847211948977367e-8, 2.8472143497561792e-8] [-1.4913682689746683e-8, 1.4913886129011883e-8] status=certified method=divergence\n\n",
+   "s": 13.773,
    "timeout": false
   },
   {
    "node": 5,
    "out": "mass volume=[9298.072336075958, 9298.07233615566] certified octree=[5884.593750039673, 11989.687500084265] depth=4 cells=1708/616/1772\ncentroid [-6.35348360656679, 6.353483606565591]x[-6.439549180336759, 6.353483606565605]x[1.9632183908026384, 8.409250585483974] status=certified incomplete-cells=1772\ninertia-centroid [-714796.6590672506, 2874313.760530278] [-697607.1571715353, 2870325.3806474307] [46945.05088035351, 4991615.69242752] [-920383.8144252663, 920383.8144253587] [-799483.0494159597, 799483.0494158677] [-808318.8185376779, 801477.2393572762] status=certified\nmoments volume=[9298.072336104535, 9298.072336127087] centroid [-2.2079506106232993e-12, 2.2090206576500197e-12]x[-0.021565760381789704, -0.02156576037894934]x[3.9999999999994706, 4.000000000000532] inertia-centroid [1039902.8414669547, 1039902.841469288] [1041021.0331598431, 1041021.033162362] [1981744.436375029, 1981744.4363796145] [-1.1315934792890862e-7, 1.1333410877501616e-7] [-5.422837766269359e-8, 5.423077748224769e-8] [-2.9464164598895798e-8, 2.9455263878042518e-8] status=certified method=divergence\n\n",
-   "s": 25.895,
+   "s": 25.891,
    "timeout": false
   }
  ],
  "step": [
   {
    "node": 4,
-   "s": 3.077,
-   "out": "wrote /var/tmp/ladder-r91/B6/n4.stp entities 20578 products 1\n",
+   "s": 1.908,
+   "out": "wrote /var/tmp/briefs-r103/B6/n4.stp entities 20578 products 1\n",
    "timeout": false,
    "occt_volume": 2033.8353716080549,
    "occt_solids": 1,
@@ -120,8 +120,8 @@
   },
   {
    "node": 5,
-   "s": 4.386,
-   "out": "wrote /var/tmp/ladder-r91/B6/n5.stp entities 37714 products 1\n",
+   "s": 6.451,
+   "out": "wrote /var/tmp/briefs-r103/B6/n5.stp entities 37714 products 1\n",
    "timeout": false,
    "occt_volume": 9298.072336115805,
    "occt_solids": 1,
@@ -137,10 +137,10 @@
  "tess": [
   {
    "node": 4,
-   "s": 2.045,
-   "out": "wrote /var/tmp/ladder-r91/B6/n4.obj nverts 2162 ntris 4324 est 8824 chord 0.009329782886282 ang 0.1959591794226546 nsamp 2766 profile display (sampled, not certified) faces direct=606 grid=0 refined=0 freeform=0 chord-bound=certified normal-dev=0.09016600472343804\n",
+   "s": 1.497,
+   "out": "wrote /var/tmp/briefs-r103/B6/n4.obj nverts 2162 ntris 4324 est 8824 chord 0.009329782886282 ang 0.1959591794226546 nsamp 2766 profile display (sampled, not certified) faces direct=606 grid=0 refined=0 freeform=0 chord-bound=certified normal-dev=0.09016600472343804\n",
    "timeout": false,
-   "judge_s": 0.04,
+   "judge_s": 0.02,
    "triangles": 4324,
    "vertices": 2162,
    "zero_area": 0,
@@ -155,10 +155,10 @@
   },
   {
    "node": 5,
-   "s": 3.401,
-   "out": "wrote /var/tmp/ladder-r91/B6/n5.obj nverts 3794 ntris 7588 est 15880 chord 0.01069944622623028 ang 0.19957464089299243 nsamp 4918 profile display (sampled, not certified) faces direct=1126 grid=0 refined=0 freeform=0 chord-bound=certified normal-dev=0.09897450871241921\n",
+   "s": 3.191,
+   "out": "wrote /var/tmp/briefs-r103/B6/n5.obj nverts 3794 ntris 7588 est 15880 chord 0.01069944622623028 ang 0.19957464089299243 nsamp 4918 profile display (sampled, not certified) faces direct=1126 grid=0 refined=0 freeform=0 chord-bound=certified normal-dev=0.09897450871241921\n",
    "timeout": false,
-   "judge_s": 0.03,
+   "judge_s": 0.04,
    "triangles": 7588,
    "vertices": 3794,
    "zero_area": 0,
@@ -176,10 +176,10 @@
   {
    "node": 4,
    "preset": 3,
-   "s": 10.61,
+   "s": 10.924,
    "ok": true,
    "timeout": false,
-   "out": "wrote /var/tmp/ladder-r91/B6/n4.stl nverts 24170 ntris 48340 (sampled, not certified)\n"
+   "out": "wrote /var/tmp/briefs-r103/B6/n4.stl nverts 24170 ntris 48340 (sampled, not certified)\n"
   }
  ],
  "checks": [
@@ -188,7 +188,7 @@
    "verdict": "pass",
    "detail": "ok: embedded, shells outward, cavities nested",
    "cmd": "check 4",
-   "s": 1.847,
+   "s": 1.787,
    "info": false,
    "out": "ok: embedded, shells outward, cavities nested\n"
   },
@@ -197,7 +197,7 @@
    "verdict": "pass",
    "detail": "ok: embedded, shells outward, cavities nested",
    "cmd": "check 5",
-   "s": 4.522,
+   "s": 4.831,
    "info": false,
    "out": "ok: embedded, shells outward, cavities nested\n"
   },
@@ -206,7 +206,7 @@
    "verdict": "pass",
    "detail": "asm solved ninst 2 nmates 2 dof 0 max-residual 0\ninst p node 4 t=0 0 0 q=0\ninst w node 6 t=30 0 0 q=0\nredundant []\nlineage asm(p=n4,w=n6) mates[1,2]",
    "cmd": "asm solve (assembly (inst p 4 0 0 0 0) (inst w 6 30 0 0 0) (fix 1 p) (fix 2 w))",
-   "s": 3.7,
+   "s": 4.011,
    "info": false,
    "out": "asm solved ninst 2 nmates 2 dof 0 max-residual 0\ninst p node 4 t=0 0 0 q=0\ninst w node 6 t=30 0 0 q=0\nredundant []\nlineage asm(p=n4,w=n6) mates[1,2]\n\n"
   },
@@ -215,7 +215,7 @@
    "verdict": "pass",
    "detail": "gap= [0.022627113117045232, 0.02272711237852342] within [1e-06, 0.2]",
    "cmd": "asm mesh p 20 w 40 (assembly (inst p 4 0 0 0 0) (inst w 6 30 0 0 0) (fix 1 p) (fix 2 w))",
-   "s": 9.886,
+   "s": 9.974,
    "info": false,
    "out": "mesh p w gap=[0.022627113117045232, 0.02272711237852342] over=pitch ratio=0.5 lipschitz=28.987639653771218 verdict=clearance status=certified\n"
   },
@@ -224,7 +224,7 @@
    "verdict": "pass",
    "detail": "relation disjoint status=certified",
    "cmd": "interf 4 3",
-   "s": 4.657,
+   "s": 4.928,
    "info": false,
    "out": "relation disjoint status=certified method=z-prism-sections (plan sections apart by gap=[0.022758593251247565, 0.022758593920216792])\n"
   },
@@ -233,7 +233,7 @@
    "verdict": "pass",
    "detail": "std gear 1: m=1 z=20 alpha=20 deg, ISO 53 basic rack profile A (ha=1 m, hf=1.25 m, rho_f=0.38 m; rho_f used 0.38) d=20 db=18.793852 da=22 df=17.5 s=1.545796 (thickness reduction 0.025) pb=2.952131 | involute flanks as 12 circular arcs each, certified deviation from the true involute <= 0.77244 um (limit 1 um) | tip-d=22 found length=8 root-d=17.5 found length=8 bore-d=8 found length=8 | root: radial line and fillet arc of radius 0.38, not the generated trochoid status=pass",
    "cmd": "std 1",
-   "s": 0.548,
+   "s": 0.56,
    "info": false,
    "out": "std gear 1: m=1 z=20 alpha=20 deg, ISO 53 basic rack profile A (ha=1 m, hf=1.25 m, rho_f=0.38 m; rho_f used 0.38) d=20 db=18.793852 da=22 df=17.5 s=1.545796 (thickness reduction 0.025) pb=2.952131 | involute flanks as 12 circular arcs each, certified deviation from the true involute <= 0.77244 um (limit 1 um) | tip-d=22 found length=8 root-d=17.5 found length=8 bore-d=8 found length=8 | root: radial line and fillet arc of radius 0.38, not the generated trochoid status=pass\nstd node 1: 1 features, 1 pass, 0 fail, 0 not-analyzed\nstd data clear: ISO 273:1979 clearance holes, fine H12 / medium H13 / coarse H14 | source: engineersbible.com/counterbore-socket-iso (ISO 273 series columns)\nstd data tap: HSS machine taps, DIN 371 / DIN 376 shank, metric coarse thread: nominal band [d_lo, d_hi], rated thread depth as a multiple of the nominal diameter for through holes (kt, 0 = no through-hole tap held) and blind holes (kb) | source: Hoffmann Group: HOLEX Clever Tap Form B 131265 (spiral point, M3 to M24, through holes to 3xD, blind holes to 2xD), hoffmann-group.com/US/en/hus/p/131265-M3; GARANT machine tap 134200 (M2 to M10, blind holes to 3xD), hoffmann-group.com/US/en/hus/p/134200-M3\nstd data shcs: ISO 4762 hexagon socket head cap screw:\n...[1373 chars clipped]...\n/norm/din_6885-1 (1968 table)\nstd data shaft_flat: MISUMI rotary shafts E-SFHRT (one end tapped, D tolerance h8): set-screw flat alteration FC, flat depth H from the shaft surface by shaft diameter band (d_lo, d_hi] in mm; the catalog states no tolerance on H; FC is not offered on D2 and D2.5 | source: MISUMI Economy Series e-catalog 2025 (Thailand), Rotary Shafts pp. 06-041/06-042, th.c.misumi-ec.com/book/THA_EconomySeries_e-catalog2025/files/basic-html/page628.html and page629.html (read 2026-11-28): FC 'Add set screw flats' table D 3~5 H 0.5, 6~17 H 1, 18~40 H 2, 50 H 3; E-SFHRT D h8\nstd data heatset_insert: Brass heat-set threaded insert for 3D-printed thermoplastics, non-flanged: thread d, insert outer diameter max, pilot hole diameter and its plus tolerance (minus 0), insert length; the hole depth must hold the insert length | source: Accu, 'Threaded Heat-Set Insert Pilot Hole Size Charts for 3D Printing', Heat-Set Inserts Pilot Hole Chart (M3 non-flanged: outer diameter max 4.4, pilot hole 4.0 -0/+0.1), accu-components.com/p/488-threaded-insert-hole-size-charts-for-3d-printing-pla-petg-resin (read 2026-11-28); length 5.7 of the ruthex RX-M3x5.7 insert, 3djake.com/ruthex/threaded-insert-m3-100-pieces (listing title M3x5.7)\n\n"
   },
@@ -242,7 +242,7 @@
    "verdict": "pass",
    "detail": "std gear 2: m=1 z=40 alpha=20 deg, ISO 53 basic rack profile A (ha=1 m, hf=1.25 m, rho_f=0.38 m; rho_f used 0.38) d=40 db=37.587705 da=42 df=37.5 s=1.545796 (thickness reduction 0.025) pb=2.952131 | involute flanks as 12 circular arcs each, certified deviation from the true involute <= 0.023776 um (limit 1 um) | tip-d=42 found length=8 root-d=37.5 found length=8 bore-d=10 found length=8 | root: fillet arc of radius 0.38 m tangent to the involute at d=38.12546491977818 (below the form circle of the ISO 53 rack) and to the root circle, not the generated trochoid status=pass",
    "cmd": "std 2",
-   "s": 1.312,
+   "s": 1.202,
    "info": false,
    "out": "std gear 2: m=1 z=40 alpha=20 deg, ISO 53 basic rack profile A (ha=1 m, hf=1.25 m, rho_f=0.38 m; rho_f used 0.38) d=40 db=37.587705 da=42 df=37.5 s=1.545796 (thickness reduction 0.025) pb=2.952131 | involute flanks as 12 circular arcs each, certified deviation from the true involute <= 0.023776 um (limit 1 um) | tip-d=42 found length=8 root-d=37.5 found length=8 bore-d=10 found length=8 | root: fillet arc of radius 0.38 m tangent to the involute at d=38.12546491977818 (below the form circle of the ISO 53 rack) and to the root circle, not the generated trochoid status=pass\nstd node 2: 1 features, 1 pass, 0 fail, 0 not-analyzed\nstd data clear: ISO 273:1979 clearance holes, fine H12 / medium H13 / coarse H14 | source: engineersbible.com/counterbore-socket-iso (ISO 273 series columns)\nstd data tap: HSS machine taps, DIN 371 / DIN 376 shank, metric coarse thread: nominal band [d_lo, d_hi], rated thread depth as a multiple of the nominal diameter for through holes (kt, 0 = no through-hole tap held) and blind holes (kb) | source: Hoffmann Group: HOLEX Clever Tap Form B 131265 (spiral point, M3 to M24, through holes to 3xD, blind holes to 2xD), hoffmann-group.com/US/en/hus/p/131265-M3; GARANT machine tap 134200 (M2 to M10, blind holes to \n...[1474 chars clipped]...\n/norm/din_6885-1 (1968 table)\nstd data shaft_flat: MISUMI rotary shafts E-SFHRT (one end tapped, D tolerance h8): set-screw flat alteration FC, flat depth H from the shaft surface by shaft diameter band (d_lo, d_hi] in mm; the catalog states no tolerance on H; FC is not offered on D2 and D2.5 | source: MISUMI Economy Series e-catalog 2025 (Thailand), Rotary Shafts pp. 06-041/06-042, th.c.misumi-ec.com/book/THA_EconomySeries_e-catalog2025/files/basic-html/page628.html and page629.html (read 2026-11-28): FC 'Add set screw flats' table D 3~5 H 0.5, 6~17 H 1, 18~40 H 2, 50 H 3; E-SFHRT D h8\nstd data heatset_insert: Brass heat-set threaded insert for 3D-printed thermoplastics, non-flanged: thread d, insert outer diameter max, pilot hole diameter and its plus tolerance (minus 0), insert length; the hole depth must hold the insert length | source: Accu, 'Threaded Heat-Set Insert Pilot Hole Size Charts for 3D Printing', Heat-Set Inserts Pilot Hole Chart (M3 non-flanged: outer diameter max 4.4, pilot hole 4.0 -0/+0.1), accu-components.com/p/488-threaded-insert-hole-size-charts-for-3d-printing-pla-petg-resin (read 2026-11-28); length 5.7 of the ruthex RX-M3x5.7 insert, 3djake.com/ruthex/threaded-insert-m3-100-pieces (listing title M3x5.7)\n\n"
   },
@@ -251,7 +251,7 @@
    "verdict": "pass",
    "detail": "std keyway 4 DIN 6885-1 hub d1=8 face-d=8 side=(0,1,0): b=2 t2=1 bottom-from-axis=5 width=2 status=pass",
    "cmd": "std 4",
-   "s": 0.961,
+   "s": 1.262,
    "info": false,
    "out": "std gear 1: m=1 z=20 alpha=20 deg, ISO 53 basic rack profile A (ha=1 m, hf=1.25 m, rho_f=0.38 m; rho_f used 0.38) d=20 db=18.793852 da=22 df=17.5 s=1.545796 (thickness reduction 0.025) pb=2.952131 | involute flanks as 12 circular arcs each, certified deviation from the true involute <= 0.77244 um (limit 1 um) | tip-d=22 found length=8 root-d=17.5 found length=8 bore-d=8 found length=8 | root: radial line and fillet arc of radius 0.38, not the generated trochoid status=pass\nstd keyway 4 DIN 6885-1 hub d1=8 face-d=8 side=(0,1,0): b=2 t2=1 bottom-from-axis=5 width=2 status=pass\nstd node 4: 2 features, 2 pass, 0 fail, 0 not-analyzed\nstd data clear: ISO 273:1979 clearance holes, fine H12 / medium H13 / coarse H14 | source: engineersbible.com/counterbore-socket-iso (ISO 273 series columns)\nstd data tap: HSS machine taps, DIN 371 / DIN 376 shank, metric coarse thread: nominal band [d_lo, d_hi], rated thread depth as a multiple of the nominal diameter for through holes (kt, 0 = no through-hole tap held) and blind holes (kb) | source: Hoffmann Group: HOLEX Clever Tap Form B 131265 (spiral point, M3 to M24, through holes to 3xD, blind holes to 2xD), hoffmann-group.com/US/en/hus/p/131265-M3; GARANT machine tap 134200 (M2 to M10, blind holes \n...[1477 chars clipped]...\n/norm/din_6885-1 (1968 table)\nstd data shaft_flat: MISUMI rotary shafts E-SFHRT (one end tapped, D tolerance h8): set-screw flat alteration FC, flat depth H from the shaft surface by shaft diameter band (d_lo, d_hi] in mm; the catalog states no tolerance on H; FC is not offered on D2 and D2.5 | source: MISUMI Economy Series e-catalog 2025 (Thailand), Rotary Shafts pp. 06-041/06-042, th.c.misumi-ec.com/book/THA_EconomySeries_e-catalog2025/files/basic-html/page628.html and page629.html (read 2026-11-28): FC 'Add set screw flats' table D 3~5 H 0.5, 6~17 H 1, 18~40 H 2, 50 H 3; E-SFHRT D h8\nstd data heatset_insert: Brass heat-set threaded insert for 3D-printed thermoplastics, non-flanged: thread d, insert outer diameter max, pilot hole diameter and its plus tolerance (minus 0), insert length; the hole depth must hold the insert length | source: Accu, 'Threaded Heat-Set Insert Pilot Hole Size Charts for 3D Printing', Heat-Set Inserts Pilot Hole Chart (M3 non-flanged: outer diameter max 4.4, pilot hole 4.0 -0/+0.1), accu-components.com/p/488-threaded-insert-hole-size-charts-for-3d-printing-pla-petg-resin (read 2026-11-28); length 5.7 of the ruthex RX-M3x5.7 insert, 3djake.com/ruthex/threaded-insert-m3-100-pieces (listing title M3x5.7)\n\n"
   },
@@ -260,7 +260,7 @@
    "verdict": "pass",
    "detail": "std keyway 5 DIN 6885-1 hub d1=10 face-d=10 side=(0,1,0): b=3 t2=1.4 bottom-from-axis=6.4 width=3 status=pass",
    "cmd": "std 5",
-   "s": 2.963,
+   "s": 3.011,
    "info": false,
    "out": "std gear 2: m=1 z=40 alpha=20 deg, ISO 53 basic rack profile A (ha=1 m, hf=1.25 m, rho_f=0.38 m; rho_f used 0.38) d=40 db=37.587705 da=42 df=37.5 s=1.545796 (thickness reduction 0.025) pb=2.952131 | involute flanks as 12 circular arcs each, certified deviation from the true involute <= 0.023776 um (limit 1 um) | tip-d=42 found length=8 root-d=37.5 found length=8 bore-d=10 found length=8 | root: fillet arc of radius 0.38 m tangent to the involute at d=38.12546491977818 (below the form circle of the ISO 53 rack) and to the root circle, not the generated trochoid status=pass\nstd keyway 5 DIN 6885-1 hub d1=10 face-d=10 side=(0,1,0): b=3 t2=1.4 bottom-from-axis=6.4 width=3 status=pass\nstd node 5: 2 features, 2 pass, 0 fail, 0 not-analyzed\nstd data clear: ISO 273:1979 clearance holes, fine H12 / medium H13 / coarse H14 | source: engineersbible.com/counterbore-socket-iso (ISO 273 series columns)\nstd data tap: HSS machine taps, DIN 371 / DIN 376 shank, metric coarse thread: nominal band [d_lo, d_hi], rated thread depth as a multiple of the nominal diameter for through holes (kt, 0 = no through-hole tap held) and blind holes (kb) | source: Hoffmann Group: HOLEX Clever Tap Form B 131265 (spiral point, M3 to M24, through holes to 3xD, blind \n...[1584 chars clipped]...\n/norm/din_6885-1 (1968 table)\nstd data shaft_flat: MISUMI rotary shafts E-SFHRT (one end tapped, D tolerance h8): set-screw flat alteration FC, flat depth H from the shaft surface by shaft diameter band (d_lo, d_hi] in mm; the catalog states no tolerance on H; FC is not offered on D2 and D2.5 | source: MISUMI Economy Series e-catalog 2025 (Thailand), Rotary Shafts pp. 06-041/06-042, th.c.misumi-ec.com/book/THA_EconomySeries_e-catalog2025/files/basic-html/page628.html and page629.html (read 2026-11-28): FC 'Add set screw flats' table D 3~5 H 0.5, 6~17 H 1, 18~40 H 2, 50 H 3; E-SFHRT D h8\nstd data heatset_insert: Brass heat-set threaded insert for 3D-printed thermoplastics, non-flanged: thread d, insert outer diameter max, pilot hole diameter and its plus tolerance (minus 0), insert length; the hole depth must hold the insert length | source: Accu, 'Threaded Heat-Set Insert Pilot Hole Size Charts for 3D Printing', Heat-Set Inserts Pilot Hole Chart (M3 non-flanged: outer diameter max 4.4, pilot hole 4.0 -0/+0.1), accu-components.com/p/488-threaded-insert-hole-size-charts-for-3d-printing-pla-petg-resin (read 2026-11-28); length 5.7 of the ruthex RX-M3x5.7 insert, 3djake.com/ruthex/threaded-insert-m3-100-pieces (listing title M3x5.7)\n\n"
   },
@@ -269,15 +269,15 @@
    "verdict": "pass",
    "detail": "n4 fdm: makeable | n5 fdm: makeable",
    "cmd": "make 4 5 mill|fdm",
-   "s": 136.069,
+   "s": 136.522,
    "info": false
   },
   {
    "req": "drawing output valid for another tool",
    "verdict": "pass",
-   "detail": "n4: pass: ezdxf audit clean, 3 views inside their boxes, extents equal the certified box; /var/tmp/ladder-r91/B6/n4.dxf drawing node 4 views FRONT TOP LEFT (ISO first-angle) segments visible=2989 hidden=179 threads=0 (ISO 6410-1 conventional) format DXF R12 layers VISIBLE HIDDEN THIN | n5: pass: ezdxf audit clean, 3 views inside their boxes, extents equal the certified box; /var/tmp/ladder-r91/B6/n5.dxf drawing node 5 views FRONT TOP LEFT (ISO first-angle) segments visible=4731 hidden=295 threads=0 (ISO 6410-1 conventional) format DXF R12 layers VISIBLE HIDDEN THIN",
+   "detail": "n4: pass: ezdxf audit clean, 3 views inside their boxes, extents equal the certified box; /var/tmp/briefs-r103/B6/n4.dxf drawing node 4 views FRONT TOP LEFT (ISO first-angle) segments visible=2989 hidden=179 threads=0 (ISO 6410-1 conventional) format DXF R12 layers VISIBLE HIDDEN THI | n5: pass: ezdxf audit clean, 3 views inside their boxes, extents equal the certified box; /var/tmp/briefs-r103/B6/n5.dxf drawing node 5 views FRONT TOP LEFT (ISO first-angle) segments visible=4731 hidden=295 threads=0 (ISO 6410-1 conventional) format DXF R12 layers VISIBLE HIDDEN THI",
    "cmd": "drawing 4 5",
-   "s": 10.026,
+   "s": 9.649,
    "info": false
   }
  ],
@@ -286,27 +286,27 @@
   "apply": {
    "edit": "(node 1 (gear 1 20 10 0.025 4) (intent create any any 1 1))",
    "status": "committed",
-   "s": 4.747,
+   "s": 4.725,
    "refusals": [],
    "out": "node 1: ok material=create faces_created=603 faces_modified=0 solids=1 through_holes=1 | volume=[2563.1355402133877, 2563.135540237147] area=[2017.1317840410757, 2017.1317840499753] bbox=[-11.000000000000023, 11.000000000000023]x[-11.000000000000023, 11.000000000000023]x[-1.953992523340276e-14, 10.000000000000023] vertices=1322 edges=1922 faces=603 solids=1 genus=1 linear_uncertainty=1.9539925233402755e-14\nnode 2: ok material=create faces_created=1123 faces_modified=0 solids=1 through_holes=1 | volume=[9333.497453189137, 9333.49745326629] area=[4561.666370021222, 4561.666370047811] bbox=[-21.000000000000043, 21.000000000000043]x[-21.000000000000043, 21.000000000000043]x[-3.730349362740527e-14, 8.00000000000004] vertices=2426 edges=3546 faces=1123 solids=1 genus=1 linear_uncertainty=3.730349362740526e-14\nnode 4: ok material=remove faces_created=3 faces_modified=3 solids=1 through_holes=1 | volume=[2542.2942144972017, 2542.2942145229467] area=[2035.289431562265, 2035.2894315716792] bbox=[-11.000000000000023, 11.000000000000023]x[-11.000000000000023, 11.000000000000023]x[-1.953992523340276e-14, 10.000000000000023] vertices=1334 edges=1938 faces=606 solids=1 genus=1 linear_uncertainty=1.9539925233402755e-14\nnode 5: ok material=remove faces_created=3 faces_modified=3 solids=1 through_holes=1 | volume=[9298.072336075958, 9298.07233615566] area=[4578.519542308268, 4578.519542335639] bbox=[-21.000000000000043, 21.000000000000043]x[-21.000000000000043, 21.000000000000043]x[-3.730349362740527e-14, 8.00000000000004] vertices=2438 edges=3562 faces=1126 solids=1 genus=1 linear_uncertainty=3.730349362740526e-14\nnode 6: ok material=same faces_created=0 faces_modified=0 solids=1 through_holes=1 | volume=[9298.072336075958, 9298.07233615566] area=[4578.519542308268, 4578.519542335639] bbox=[-27.970619588248493, 27.970619588248585]x[-27.970619588248585, 27.970619588248585]x[-7.460698725481053e-14, 8.00000000000008] vertices=2438 edges=3562 faces=1126 solids=1 genus=1 linear_uncertainty=3.730349362740526e-14\nnode 3: ok material=same faces_created=0 faces_modified=0 solids=1 through_holes=1 | volume=[9298.072336075958, 9298.07233615566] area=[4578.519542308268, 4578.519542335639] bbox=[2.0293804117514975, 57.9706195882486]x[-27.9706195882486, 27.9706195882486]x[-7.460698725481053e-14, 8.000000000000085] vertices=2438 edges=3562 faces=1126 solids=1 genus=1 linear_uncertainty=3.730349362740526e-14\n\ncommitted\n"
   },
   "check": {
-   "s": 1.919,
+   "s": 2.367,
    "out": "ok: embedded, shells outward, cavities nested\n"
   },
   "tess": {
-   "s": 1.232,
-   "out": "wrote /var/tmp/ladder-r91/B6/edit.obj nverts 2162 ntris 4324 est 8824 chord 0.009329782886282 ang 0.1959591794226546 nsamp 2766 profile display (sampled, not certified) faces direct=606 grid=0 refined=0 freeform=0 chord-bound=certified normal-dev=0.09016600472343804\n",
+   "s": 1.42,
+   "out": "wrote /var/tmp/briefs-r103/B6/edit.obj nverts 2162 ntris 4324 est 8824 chord 0.009329782886282 ang 0.1959591794226546 nsamp 2766 profile display (sampled, not certified) faces direct=606 grid=0 refined=0 freeform=0 chord-bound=certified normal-dev=0.09016600472343804\n",
    "timeout": false
   },
-  "visible_rechecked_s": 7.898,
+  "visible_rechecked_s": 8.512,
   "checks": [
    {
     "req": "gear 20 valid",
     "verdict": "pass",
     "detail": "ok: embedded, shells outward, cavities nested",
     "cmd": "check 4",
-    "s": 1.619,
+    "s": 1.873,
     "info": false,
     "out": "ok: embedded, shells outward, cavities nested\n"
    },
@@ -315,7 +315,7 @@
     "verdict": "pass",
     "detail": "ok: embedded, shells outward, cavities nested",
     "cmd": "check 5",
-    "s": 4.127,
+    "s": 4.259,
     "info": false,
     "out": "ok: embedded, shells outward, cavities nested\n"
    },
@@ -324,7 +324,7 @@
     "verdict": "pass",
     "detail": "asm solved ninst 2 nmates 2 dof 0 max-residual 0\ninst p node 4 t=0 0 0 q=0\ninst w node 6 t=30 0 0 q=0\nredundant []\nlineage asm(p=n4,w=n6) mates[1,2]",
     "cmd": "asm solve (assembly (inst p 4 0 0 0 0) (inst w 6 30 0 0 0) (fix 1 p) (fix 2 w))",
-    "s": 3.465,
+    "s": 5.346,
     "info": false,
     "out": "asm solved ninst 2 nmates 2 dof 0 max-residual 0\ninst p node 4 t=0 0 0 q=0\ninst w node 6 t=30 0 0 q=0\nredundant []\nlineage asm(p=n4,w=n6) mates[1,2]\n\n"
    },
@@ -333,7 +333,7 @@
     "verdict": "pass",
     "detail": "gap= [0.022627113117045232, 0.02272711237852342] within [1e-06, 0.2]",
     "cmd": "asm mesh p 20 w 40 (assembly (inst p 4 0 0 0 0) (inst w 6 30 0 0 0) (fix 1 p) (fix 2 w))",
-    "s": 11.635,
+    "s": 11.156,
     "info": false,
     "out": "mesh p w gap=[0.022627113117045232, 0.02272711237852342] over=pitch ratio=0.5 lipschitz=28.987639653771218 verdict=clearance status=certified\n"
    },
@@ -342,7 +342,7 @@
     "verdict": "pass",
     "detail": "relation disjoint status=certified",
     "cmd": "interf 4 3",
-    "s": 5.919,
+    "s": 4.383,
     "info": false,
     "out": "relation disjoint status=certified method=z-prism-sections (plan sections apart by gap=[0.022758593251247565, 0.022758593920216792])\n"
    },
@@ -351,7 +351,7 @@
     "verdict": "pass",
     "detail": "std gear 1: m=1 z=20 alpha=20 deg, ISO 53 basic rack profile A (ha=1 m, hf=1.25 m, rho_f=0.38 m; rho_f used 0.38) d=20 db=18.793852 da=22 df=17.5 s=1.545796 (thickness reduction 0.025) pb=2.952131 | involute flanks as 12 circular arcs each, certified deviation from the true involute <= 0.77244 um (limit 1 um) | tip-d=22 found length=10 root-d=17.5 found length=10 bore-d=8 found length=10 | root: radial line and fillet arc of radius 0.38, not the generated trochoid status=pass",
     "cmd": "std 1",
-    "s": 0.56,
+    "s": 0.536,
     "info": false,
     "out": "std gear 1: m=1 z=20 alpha=20 deg, ISO 53 basic rack profile A (ha=1 m, hf=1.25 m, rho_f=0.38 m; rho_f used 0.38) d=20 db=18.793852 da=22 df=17.5 s=1.545796 (thickness reduction 0.025) pb=2.952131 | involute flanks as 12 circular arcs each, certified deviation from the true involute <= 0.77244 um (limit 1 um) | tip-d=22 found length=10 root-d=17.5 found length=10 bore-d=8 found length=10 | root: radial line and fillet arc of radius 0.38, not the generated trochoid status=pass\nstd node 1: 1 features, 1 pass, 0 fail, 0 not-analyzed\nstd data clear: ISO 273:1979 clearance holes, fine H12 / medium H13 / coarse H14 | source: engineersbible.com/counterbore-socket-iso (ISO 273 series columns)\nstd data tap: HSS machine taps, DIN 371 / DIN 376 shank, metric coarse thread: nominal band [d_lo, d_hi], rated thread depth as a multiple of the nominal diameter for through holes (kt, 0 = no through-hole tap held) and blind holes (kb) | source: Hoffmann Group: HOLEX Clever Tap Form B 131265 (spiral point, M3 to M24, through holes to 3xD, blind holes to 2xD), hoffmann-group.com/US/en/hus/p/131265-M3; GARANT machine tap 134200 (M2 to M10, blind holes to 3xD), hoffmann-group.com/US/en/hus/p/134200-M3\nstd data shcs: ISO 4762 hexagon socket head cap scr\n...[1376 chars clipped]...\n/norm/din_6885-1 (1968 table)\nstd data shaft_flat: MISUMI rotary shafts E-SFHRT (one end tapped, D tolerance h8): set-screw flat alteration FC, flat depth H from the shaft surface by shaft diameter band (d_lo, d_hi] in mm; the catalog states no tolerance on H; FC is not offered on D2 and D2.5 | source: MISUMI Economy Series e-catalog 2025 (Thailand), Rotary Shafts pp. 06-041/06-042, th.c.misumi-ec.com/book/THA_EconomySeries_e-catalog2025/files/basic-html/page628.html and page629.html (read 2026-11-28): FC 'Add set screw flats' table D 3~5 H 0.5, 6~17 H 1, 18~40 H 2, 50 H 3; E-SFHRT D h8\nstd data heatset_insert: Brass heat-set threaded insert for 3D-printed thermoplastics, non-flanged: thread d, insert outer diameter max, pilot hole diameter and its plus tolerance (minus 0), insert length; the hole depth must hold the insert length | source: Accu, 'Threaded Heat-Set Insert Pilot Hole Size Charts for 3D Printing', Heat-Set Inserts Pilot Hole Chart (M3 non-flanged: outer diameter max 4.4, pilot hole 4.0 -0/+0.1), accu-components.com/p/488-threaded-insert-hole-size-charts-for-3d-printing-pla-petg-resin (read 2026-11-28); length 5.7 of the ruthex RX-M3x5.7 insert, 3djake.com/ruthex/threaded-insert-m3-100-pieces (listing title M3x5.7)\n\n"
    },
@@ -360,7 +360,7 @@
     "verdict": "pass",
     "detail": "std gear 2: m=1 z=40 alpha=20 deg, ISO 53 basic rack profile A (ha=1 m, hf=1.25 m, rho_f=0.38 m; rho_f used 0.38) d=40 db=37.587705 da=42 df=37.5 s=1.545796 (thickness reduction 0.025) pb=2.952131 | involute flanks as 12 circular arcs each, certified deviation from the true involute <= 0.023776 um (limit 1 um) | tip-d=42 found length=8 root-d=37.5 found length=8 bore-d=10 found length=8 | root: fillet arc of radius 0.38 m tangent to the involute at d=38.12546491977818 (below the form circle of the ISO 53 rack) and to the root circle, not the generated trochoid status=pass",
     "cmd": "std 2",
-    "s": 1.103,
+    "s": 1.357,
     "info": false,
     "out": "std gear 2: m=1 z=40 alpha=20 deg, ISO 53 basic rack profile A (ha=1 m, hf=1.25 m, rho_f=0.38 m; rho_f used 0.38) d=40 db=37.587705 da=42 df=37.5 s=1.545796 (thickness reduction 0.025) pb=2.952131 | involute flanks as 12 circular arcs each, certified deviation from the true involute <= 0.023776 um (limit 1 um) | tip-d=42 found length=8 root-d=37.5 found length=8 bore-d=10 found length=8 | root: fillet arc of radius 0.38 m tangent to the involute at d=38.12546491977818 (below the form circle of the ISO 53 rack) and to the root circle, not the generated trochoid status=pass\nstd node 2: 1 features, 1 pass, 0 fail, 0 not-analyzed\nstd data clear: ISO 273:1979 clearance holes, fine H12 / medium H13 / coarse H14 | source: engineersbible.com/counterbore-socket-iso (ISO 273 series columns)\nstd data tap: HSS machine taps, DIN 371 / DIN 376 shank, metric coarse thread: nominal band [d_lo, d_hi], rated thread depth as a multiple of the nominal diameter for through holes (kt, 0 = no through-hole tap held) and blind holes (kb) | source: Hoffmann Group: HOLEX Clever Tap Form B 131265 (spiral point, M3 to M24, through holes to 3xD, blind holes to 2xD), hoffmann-group.com/US/en/hus/p/131265-M3; GARANT machine tap 134200 (M2 to M10, blind holes to \n...[1474 chars clipped]...\n/norm/din_6885-1 (1968 table)\nstd data shaft_flat: MISUMI rotary shafts E-SFHRT (one end tapped, D tolerance h8): set-screw flat alteration FC, flat depth H from the shaft surface by shaft diameter band (d_lo, d_hi] in mm; the catalog states no tolerance on H; FC is not offered on D2 and D2.5 | source: MISUMI Economy Series e-catalog 2025 (Thailand), Rotary Shafts pp. 06-041/06-042, th.c.misumi-ec.com/book/THA_EconomySeries_e-catalog2025/files/basic-html/page628.html and page629.html (read 2026-11-28): FC 'Add set screw flats' table D 3~5 H 0.5, 6~17 H 1, 18~40 H 2, 50 H 3; E-SFHRT D h8\nstd data heatset_insert: Brass heat-set threaded insert for 3D-printed thermoplastics, non-flanged: thread d, insert outer diameter max, pilot hole diameter and its plus tolerance (minus 0), insert length; the hole depth must hold the insert length | source: Accu, 'Threaded Heat-Set Insert Pilot Hole Size Charts for 3D Printing', Heat-Set Inserts Pilot Hole Chart (M3 non-flanged: outer diameter max 4.4, pilot hole 4.0 -0/+0.1), accu-components.com/p/488-threaded-insert-hole-size-charts-for-3d-printing-pla-petg-resin (read 2026-11-28); length 5.7 of the ruthex RX-M3x5.7 insert, 3djake.com/ruthex/threaded-insert-m3-100-pieces (listing title M3x5.7)\n\n"
    },
@@ -369,7 +369,7 @@
     "verdict": "pass",
     "detail": "std keyway 4 DIN 6885-1 hub d1=8 face-d=8 side=(0,1,0): b=2 t2=1 bottom-from-axis=5 width=2 status=pass",
     "cmd": "std 4",
-    "s": 1.041,
+    "s": 1.321,
     "info": false,
     "out": "std gear 1: m=1 z=20 alpha=20 deg, ISO 53 basic rack profile A (ha=1 m, hf=1.25 m, rho_f=0.38 m; rho_f used 0.38) d=20 db=18.793852 da=22 df=17.5 s=1.545796 (thickness reduction 0.025) pb=2.952131 | involute flanks as 12 circular arcs each, certified deviation from the true involute <= 0.77244 um (limit 1 um) | tip-d=22 found length=10 root-d=17.5 found length=10 bore-d=8 found length=10 | root: radial line and fillet arc of radius 0.38, not the generated trochoid status=pass\nstd keyway 4 DIN 6885-1 hub d1=8 face-d=8 side=(0,1,0): b=2 t2=1 bottom-from-axis=5 width=2 status=pass\nstd node 4: 2 features, 2 pass, 0 fail, 0 not-analyzed\nstd data clear: ISO 273:1979 clearance holes, fine H12 / medium H13 / coarse H14 | source: engineersbible.com/counterbore-socket-iso (ISO 273 series columns)\nstd data tap: HSS machine taps, DIN 371 / DIN 376 shank, metric coarse thread: nominal band [d_lo, d_hi], rated thread depth as a multiple of the nominal diameter for through holes (kt, 0 = no through-hole tap held) and blind holes (kb) | source: Hoffmann Group: HOLEX Clever Tap Form B 131265 (spiral point, M3 to M24, through holes to 3xD, blind holes to 2xD), hoffmann-group.com/US/en/hus/p/131265-M3; GARANT machine tap 134200 (M2 to M10, blind hol\n...[1480 chars clipped]...\n/norm/din_6885-1 (1968 table)\nstd data shaft_flat: MISUMI rotary shafts E-SFHRT (one end tapped, D tolerance h8): set-screw flat alteration FC, flat depth H from the shaft surface by shaft diameter band (d_lo, d_hi] in mm; the catalog states no tolerance on H; FC is not offered on D2 and D2.5 | source: MISUMI Economy Series e-catalog 2025 (Thailand), Rotary Shafts pp. 06-041/06-042, th.c.misumi-ec.com/book/THA_EconomySeries_e-catalog2025/files/basic-html/page628.html and page629.html (read 2026-11-28): FC 'Add set screw flats' table D 3~5 H 0.5, 6~17 H 1, 18~40 H 2, 50 H 3; E-SFHRT D h8\nstd data heatset_insert: Brass heat-set threaded insert for 3D-printed thermoplastics, non-flanged: thread d, insert outer diameter max, pilot hole diameter and its plus tolerance (minus 0), insert length; the hole depth must hold the insert length | source: Accu, 'Threaded Heat-Set Insert Pilot Hole Size Charts for 3D Printing', Heat-Set Inserts Pilot Hole Chart (M3 non-flanged: outer diameter max 4.4, pilot hole 4.0 -0/+0.1), accu-components.com/p/488-threaded-insert-hole-size-charts-for-3d-printing-pla-petg-resin (read 2026-11-28); length 5.7 of the ruthex RX-M3x5.7 insert, 3djake.com/ruthex/threaded-insert-m3-100-pieces (listing title M3x5.7)\n\n"
    },
@@ -378,7 +378,7 @@
     "verdict": "pass",
     "detail": "std keyway 5 DIN 6885-1 hub d1=10 face-d=10 side=(0,1,0): b=3 t2=1.4 bottom-from-axis=6.4 width=3 status=pass",
     "cmd": "std 5",
-    "s": 2.415,
+    "s": 2.714,
     "info": false,
     "out": "std gear 2: m=1 z=40 alpha=20 deg, ISO 53 basic rack profile A (ha=1 m, hf=1.25 m, rho_f=0.38 m; rho_f used 0.38) d=40 db=37.587705 da=42 df=37.5 s=1.545796 (thickness reduction 0.025) pb=2.952131 | involute flanks as 12 circular arcs each, certified deviation from the true involute <= 0.023776 um (limit 1 um) | tip-d=42 found length=8 root-d=37.5 found length=8 bore-d=10 found length=8 | root: fillet arc of radius 0.38 m tangent to the involute at d=38.12546491977818 (below the form circle of the ISO 53 rack) and to the root circle, not the generated trochoid status=pass\nstd keyway 5 DIN 6885-1 hub d1=10 face-d=10 side=(0,1,0): b=3 t2=1.4 bottom-from-axis=6.4 width=3 status=pass\nstd node 5: 2 features, 2 pass, 0 fail, 0 not-analyzed\nstd data clear: ISO 273:1979 clearance holes, fine H12 / medium H13 / coarse H14 | source: engineersbible.com/counterbore-socket-iso (ISO 273 series columns)\nstd data tap: HSS machine taps, DIN 371 / DIN 376 shank, metric coarse thread: nominal band [d_lo, d_hi], rated thread depth as a multiple of the nominal diameter for through holes (kt, 0 = no through-hole tap held) and blind holes (kb) | source: Hoffmann Group: HOLEX Clever Tap Form B 131265 (spiral point, M3 to M24, through holes to 3xD, blind \n...[1584 chars clipped]...\n/norm/din_6885-1 (1968 table)\nstd data shaft_flat: MISUMI rotary shafts E-SFHRT (one end tapped, D tolerance h8): set-screw flat alteration FC, flat depth H from the shaft surface by shaft diameter band (d_lo, d_hi] in mm; the catalog states no tolerance on H; FC is not offered on D2 and D2.5 | source: MISUMI Economy Series e-catalog 2025 (Thailand), Rotary Shafts pp. 06-041/06-042, th.c.misumi-ec.com/book/THA_EconomySeries_e-catalog2025/files/basic-html/page628.html and page629.html (read 2026-11-28): FC 'Add set screw flats' table D 3~5 H 0.5, 6~17 H 1, 18~40 H 2, 50 H 3; E-SFHRT D h8\nstd data heatset_insert: Brass heat-set threaded insert for 3D-printed thermoplastics, non-flanged: thread d, insert outer diameter max, pilot hole diameter and its plus tolerance (minus 0), insert length; the hole depth must hold the insert length | source: Accu, 'Threaded Heat-Set Insert Pilot Hole Size Charts for 3D Printing', Heat-Set Inserts Pilot Hole Chart (M3 non-flanged: outer diameter max 4.4, pilot hole 4.0 -0/+0.1), accu-components.com/p/488-threaded-insert-hole-size-charts-for-3d-printing-pla-petg-resin (read 2026-11-28); length 5.7 of the ruthex RX-M3x5.7 insert, 3djake.com/ruthex/threaded-insert-m3-100-pieces (listing title M3x5.7)\n\n"
    },
@@ -387,15 +387,15 @@
     "verdict": "pass",
     "detail": "n4 fdm: makeable | n5 fdm: makeable",
     "cmd": "make 4 5 mill|fdm",
-    "s": 123.191,
+    "s": 124.065,
     "info": false
    },
    {
     "req": "drawing output valid for another tool",
     "verdict": "pass",
-    "detail": "n4: pass: ezdxf audit clean, 3 views inside their boxes, extents equal the certified box; /var/tmp/ladder-r91/B6/n4.dxf drawing node 4 views FRONT TOP LEFT (ISO first-angle) segments visible=2989 hidden=179 threads=0 (ISO 6410-1 conventional) format DXF R12 layers VISIBLE HIDDEN THIN | n5: pass: ezdxf audit clean, 3 views inside their boxes, extents equal the certified box; /var/tmp/ladder-r91/B6/n5.dxf drawing node 5 views FRONT TOP LEFT (ISO first-angle) segments visible=4731 hidden=295 threads=0 (ISO 6410-1 conventional) format DXF R12 layers VISIBLE HIDDEN THIN",
+    "detail": "n4: pass: ezdxf audit clean, 3 views inside their boxes, extents equal the certified box; /var/tmp/briefs-r103/B6/n4.dxf drawing node 4 views FRONT TOP LEFT (ISO first-angle) segments visible=2989 hidden=179 threads=0 (ISO 6410-1 conventional) format DXF R12 layers VISIBLE HIDDEN THI | n5: pass: ezdxf audit clean, 3 views inside their boxes, extents equal the certified box; /var/tmp/briefs-r103/B6/n5.dxf drawing node 5 views FRONT TOP LEFT (ISO first-angle) segments visible=4731 hidden=295 threads=0 (ISO 6410-1 conventional) format DXF R12 layers VISIBLE HIDDEN THI",
     "cmd": "drawing 4 5",
-    "s": 8.34,
+    "s": 9.71,
     "info": false
    }
   ]
@@ -403,19 +403,19 @@
  "budgets": {
   "edit": {
    "verdict": "pass",
-   "measured_s": 1.788,
+   "measured_s": 1.954,
    "budget_s": 5.0,
-   "note": "apply, check and tess through a warm `bendcad serve`, the default path of the MCP server and the live viewer, with output identical to the cold CLI; cold one-shot CLI 4.778 s (timed_edit_serial)"
+   "note": "apply, check and tess through a warm `bendcad serve`, the default path of the MCP server and the live viewer, with output identical to the cold CLI; cold one-shot CLI 5.313 s (timed_edit_serial)"
   },
   "part": {
    "verdict": "pass",
-   "measured_s": 2.661,
+   "measured_s": 2.951,
    "budget_s": 60.0,
    "note": "serial re-time of the one-shot build"
   },
   "export": {
    "verdict": "pass",
-   "measured_s": 13.687,
+   "measured_s": 12.832,
    "budget_s": 300.0
   },
   "scene": {
@@ -430,25 +430,25 @@
   "not-analyzed": 0
  },
  "authoring_refusals": 0,
- "wall_s": 467.1,
+ "wall_s": 479.4,
  "pass": true,
  "timed_edit_serial": {
   "label": "face width 8 -> 10 mm (gear 20)",
-  "build_s": 2.661,
-  "apply_s": 2.641,
+  "build_s": 2.951,
+  "apply_s": 2.986,
   "apply_status": "committed",
-  "check_s": 1.217,
-  "tess_s": 0.92,
-  "tess_out": "wrote /var/tmp/ladder-r91/B6-retime/edit.obj nverts 2162 ntris 4324 est 8824 chord 0.009329782886282 ang 0.1959591794226546 nsamp 2766 profile display (sampled, not certified) faces direct=606 grid=0 refined=0 freeform=0 chord-bound=certified normal-dev=0.09016600472343804\n",
-  "visible_rechecked_s": 4.778,
+  "check_s": 1.306,
+  "tess_s": 1.021,
+  "tess_out": "wrote /var/tmp/briefs-r103/B6-retime/edit.obj nverts 2162 ntris 4324 est 8824 chord 0.009329782886282 ang 0.1959591794226546 nsamp 2766 profile display (sampled, not certified) faces direct=606 grid=0 refined=0 freeform=0 chord-bound=certified normal-dev=0.09016600472343804\n",
+  "visible_rechecked_s": 5.313,
   "warm": {
-   "apply_s": 0.975,
+   "apply_s": 1.103,
    "status": "committed",
-   "check_s": 0.561,
-   "tess_s": 0.252,
-   "visible_rechecked_s": 1.788,
+   "check_s": 0.586,
+   "tess_s": 0.265,
+   "visible_rechecked_s": 1.954,
    "same_as_cold": true
   }
  },
- "build_oneshot_serial_s": 2.661
+ "build_oneshot_serial_s": 2.951
 }
