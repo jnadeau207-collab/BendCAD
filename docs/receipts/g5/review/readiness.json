@@ -1,5 +1,5 @@
 {
- "binary": "/home/jesse/bc/bendcad-r1x",
+ "binary": "/home/jesse/bc/bendcad-r103",
  "ready": false,
  "checks": [
   {
@@ -40,9 +40,9 @@
   },
   {
    "check": "airflow simulated through the running machine (CFD)",
-   "status": "not-analyzed",
-   "evidence": "no receipt with a named kernel or solver source in docs/receipts/g5/cfd",
-   "basis": "none"
+   "status": "fail",
+   "evidence": "mdot -0.01634905373 vs 0.265, PR 1.0724664890204787 vs 2.4, split off plan: none, levels 1, converged False",
+   "basis": "measured: OpenFOAM 2412 rhoSimpleFoam (opencfd/openfoam-default:2412): compressor with MRF at the design speed against the cycle delivery pressure (cfd/g5comp_L*), liner cold flow at delivery conditions (cfd/g5liner_L*); snappyHexMesh on the kernel meshes of viewer/g5"
   },
   {
    "check": "stress and creep at speed (FEM)",
@@ -53,7 +53,7 @@
   {
    "check": "rotor dynamics: critical speeds and blade modes",
    "status": "fail",
-   "evidence": "critical speeds within 15% of 118486 r/min: none; blade crossings: none; blade modes not computed: [('turbine_blade', 'refused mesh-uncertified | modes | why: a lattice ray or edg')]",
+   "evidence": "critical speeds within 15% of 118486 r/min: none; blade crossings: [('turbine_blade', 3, 19, 116804), ('turbine_blade', 4, 19, 123755), ('turbine_blade', 4, 38, 61877)]; blade modes not computed: none",
    "basis": "measured: bendcad modes (curved T10 tetrahedra at three element sizes, LOBPCG, extrapolated estimate and bound)"
   },
   {

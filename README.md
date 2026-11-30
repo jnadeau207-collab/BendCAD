@@ -64,7 +64,7 @@ The goal is a kernel an agent can take from a written brief all the way to a par
 | Measure (`docs/finish.md`) | State | Evidence |
 |---|---|---|
 | Brief ladder B1-B14 | ✅ done | 14/14 pass on bendcad-r103 (`docs/receipts/briefs/summary.md`) |
-| G5 micro turbojet readiness | open | 8/10 pass on bendcad-r1x; open: airflow simulated through the running machine (CFD); rotor dynamics: critical speeds and blade modes (`docs/receipts/g5/review/readiness.json`) |
+| G5 micro turbojet readiness | open | 8/10 pass on bendcad-r103; open: airflow simulated through the running machine (CFD); rotor dynamics: critical speeds and blade modes (`docs/receipts/g5/review/readiness.json`) |
 | G6 HUMPHREY-1 (graded by a fresh session) | self-graded | OCCT grading of the STEP exports 9/9 pass (`docs/receipts/g6/grading.json`); certified clearance and wall queries 6/6 (`certs.json`); mates dof 0, interference none (`asm.json`); flow-path meshes closed at the manufacturing preset 7/7 (`tess.json`); dry mass 13.945 kg certified against 19.6 kg (`mass.json`); running clearances pass (`running.json`) |
 | G6a robustness | ✅ done | 6/6 checks on bendcad-r103: commit 429/429 = 100.0%, p95 7.0 s over 429 operations (`docs/receipts/gates/g6a.json`) |
 | Speed budgets | open | briefs missing a budget: none; G6 manufacturing meshes over 5 min: impeller 687 s, stator 1022 s, turbine 1413 s (`summary.md`, `g6/tess.json`) |
