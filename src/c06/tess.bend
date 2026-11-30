@@ -1094,12 +1094,36 @@ def pl_pt(+p: V.Point, +pl: M.Pl) -> V.Point:
   +v = M.m3_ap(m, V.pt_x(p), V.pt_y(p), V.pt_z(p))
   V.Pt{F64.add(M.f_nth(v, 0n), tx), F64.add(M.f_nth(v, 1n), ty), F64.add(M.f_nth(v, 2n), tz)}
 
+def s_tail(s: String) -> String:
+  match s:
+    case SNil{}: SNil{}
+    case SCon{h, t}: t
+
+def fx_sign(neg: Bool, +s: String) -> String:
+  match neg:
+    case True{}: "-" ++ s
+    case False{}: s
+
+def fx_small(+x: F64) -> String:
+  +n = F64.to_u64(F64.add(F64.mul(F64.abs(x), 1.0e12f64), 0.5f64))
+  +ip = U64.div(n, 1000000000000u64)
+  +fp = U64.mod(n, 1000000000000u64)
+  fx_sign(Bool.and(F64.is_lt(x, 0.0f64), Bool.not(U64.is_eq(n, 0u64))), U64.show(ip) ++ "." ++ s_tail(U64.show(U64.add(fp, 1000000000000u64))))
+
+def fx_pick(big: Bool, +x: F64) -> String:
+  match big:
+    case True{}: F64.show(x)
+    case False{}: fx_small(x)
+
+def fx_show(+x: F64) -> String:
+  fx_pick(Bool.not(F64.is_lt(F64.abs(x), 1.0e6f64)), x)
+
 def obj_vs(ps: List<&2, V.Point>, +pl: M.Pl, +rest: String) -> String:
   match ps:
     case []: rest
     case p <> t:
       +q = pl_pt(p, pl)
-      "v " ++ F64.show(V.pt_x(q)) ++ " " ++ F64.show(V.pt_y(q)) ++ " " ++ F64.show(V.pt_z(q)) ++ "\n" ++ obj_vs(t, pl, rest)
+      "v " ++ fx_show(V.pt_x(q)) ++ " " ++ fx_show(V.pt_y(q)) ++ " " ++ fx_show(V.pt_z(q)) ++ "\n" ++ obj_vs(t, pl, rest)
 
 def tri_s(+t: Tri) -> String:
   Tri{a, b, c} = t
@@ -3962,7 +3986,7 @@ def pri_fin(+gt: TGO, +ns0: List<&2, Nat>, +ks: List<&2, String>, +all: List<&2,
 
 def e_pt(+p: V.Point, +pl: M.Pl) -> String:
   +q = pl_pt(p, pl)
-  " " ++ F64.show(V.pt_x(q)) ++ " " ++ F64.show(V.pt_y(q)) ++ " " ++ F64.show(V.pt_z(q))
+  " " ++ fx_show(V.pt_x(q)) ++ " " ++ fx_show(V.pt_y(q)) ++ " " ++ fx_show(V.pt_z(q))
 
 def e_pts(ps: List<&2, V.Point>, +pl: M.Pl, +rest: String) -> String:
   match ps:
