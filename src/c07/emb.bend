@@ -1447,6 +1447,9 @@ def rv_o(g: G.GVal) -> V.Point:
     case G.GV_co{w}:
       G.Co{+o, a, k} = w
       o
+    case G.GV_to{w}:
+      G.To{+o, a, bigr, r} = w
+      o
     case _: V.Pt{0.0f64, 0.0f64, 0.0f64}
 
 def rv_a(g: G.GVal) -> V.Dir:
@@ -1457,6 +1460,9 @@ def rv_a(g: G.GVal) -> V.Dir:
     case G.GV_co{w}:
       G.Co{o, +a, k} = w
       a
+    case G.GV_to{w}:
+      G.To{o, +a, bigr, r} = w
+      a
     case _: V.Dr{0.0f64, 0.0f64, 1.0f64}
 
 def is_cc(g: G.GVal) -> Bool:
@@ -1465,8 +1471,44 @@ def is_cc(g: G.GVal) -> Bool:
     case G.GV_co{w}: True{}
     case _: False{}
 
+def is_cct(g: G.GVal) -> Bool:
+  match g:
+    case G.GV_cy{w}: True{}
+    case G.GV_co{w}: True{}
+    case G.GV_to{w}: True{}
+    case _: False{}
+
+def tor_cc(+a: G.GVal, +b: G.GVal) -> Bool:
+  Bool.and(Bool.and(is_cct(a), is_cct(b)), Bool.and(Bool.or(is_cc(a), is_cc(b)), Bool.not(Bool.and(is_cc(a), is_cc(b)))))
+
+def dnorm(+d: V.Dir) -> F64:
+  V.Dr{+x, +y, +z} = d
+  F64.sqrt(F64.add(F64.mul(x, x), F64.add(F64.mul(y, y), F64.mul(z, z))))
+
+def dcross_n(+a: V.Dir, +b: V.Dir) -> F64:
+  V.Dr{+ax, +ay, +az} = a
+  V.Dr{+bx, +by, +bz} = b
+  dnorm(V.Dr{F64.sub(F64.mul(ay, bz), F64.mul(az, by)), F64.sub(F64.mul(az, bx), F64.mul(ax, bz)), F64.sub(F64.mul(ax, by), F64.mul(ay, bx))})
+
+def pdiff(+p: V.Point, +q: V.Point) -> V.Dir:
+  V.Pt{+px, +py, +pz} = p
+  V.Pt{+qx, +qy, +qz} = q
+  V.Dr{F64.sub(px, qx), F64.sub(py, qy), F64.sub(pz, qz)}
+
+def near_coax(+a: G.GVal, +b: G.GVal) -> Bool:
+  +da = rv_a(a)
+  +db = rv_a(b)
+  +na = dnorm(da)
+  +nb = dnorm(db)
+  +w = pdiff(rv_o(b), rv_o(a))
+  +nw = dnorm(w)
+  +par = F64.is_le(dcross_n(da, db), F64.mul(1.0e-12f64, F64.mul(na, nb)))
+  +on = F64.is_le(dcross_n(w, da), F64.mul(1.0e-10f64, F64.mul(na, F64.add(1.0f64, nw))))
+  Bool.and(par, on)
+
 def coax_pair(+a: G.GVal, +b: G.GVal) -> Bool:
-  Bool.and(Bool.and(is_cc(a), is_cc(b)), Bool.and(S.par_dirs(rv_a(a), rv_a(b)), S.on_axis(rv_o(a), rv_a(a), rv_o(b))))
+  Bool.or(Bool.and(Bool.and(is_cc(a), is_cc(b)), Bool.and(S.par_dirs(rv_a(a), rv_a(b)), S.on_axis(rv_o(a), rv_a(a), rv_o(b)))),
+    Bool.and(tor_cc(a, b), near_coax(a, b)))
 
 def ff_code(+a: G.GVal, +b: G.GVal) -> U64:
   Bool.pick(U64, S.coincide(a, b), 1u64, Bool.pick(U64, ruled_pair(a, b), 0u64,
@@ -2273,13 +2315,72 @@ def im_o(s: M.Im) -> List<&2, I.I>:
   match s:
     case M.M_cy{+o, a, r}: o
     case M.M_co{+o, a, k}: o
+    case M.M_to{+o, a, bigr, r}: o
     case _: []
 
 def im_a(s: M.Im) -> List<&2, I.I>:
   match s:
     case M.M_cy{o, +a, r}: a
     case M.M_co{o, +a, k}: a
+    case M.M_to{o, +a, bigr, r}: a
     case _: []
+
+def tl_add(+t: I.I, +l: RL, +o0: List<&2, I.I>, +u: List<&2, I.I>, +acc: XC) -> XC:
+  RL{+al, +be} = l
+  +rho = I.iadd(al, I.imul(be, t))
+  rl_c(i_neg(rho), i_pos(rho), rho, X.vadd(o0, Mm.vs(t, u)), u, acc)
+
+def tl_bad(+acc: XC) -> XC:
+  XC{+ps, +bad} = acc
+  XC{ps, True{}}
+
+def tl_pick(+k: U64, +tp: I.I, +tm: I.I, +t0: I.I, +l: RL, +o0: List<&2, I.I>, +u: List<&2, I.I>, +acc: XC) -> XC:
+  match k:
+    case 0u64: acc
+    case 1u64: tl_add(tp, l, o0, u, tl_add(tm, l, o0, u, acc))
+    case 2u64: tl_add(t0, l, o0, u, acc)
+    case _: tl_bad(acc)
+
+def tl_one(+l: RL, +bigr: I.I, +tc: I.I, +r: I.I, +o0: List<&2, I.I>, +u: List<&2, I.I>, +acc: XC) -> XC:
+  RL{+al, +be} = l
+  +m = I.isub(al, bigr)
+  +qa = I.iadd(I.imul(be, be), I.ipt(1.0f64))
+  +qb = I.imul(I.ipt(2.0f64), I.isub(I.imul(be, m), tc))
+  +qc = I.isub(I.iadd(I.imul(m, m), I.imul(tc, tc)), I.imul(r, r))
+  +ac4 = I.imul(I.ipt(4.0f64), I.imul(qa, qc))
+  +d = I.isub(I.imul(qb, qb), ac4)
+  +s = I.isqrt(I.I{F64.max(0.0f64, I.i_lo(d)), F64.max(0.0f64, I.i_hi(d))})
+  +a2 = I.imul(I.ipt(2.0f64), qa)
+  +tp = I.idiv(I.iadd(I.ineg(qb), s), a2)
+  +tm = I.idiv(I.isub(I.ineg(qb), s), a2)
+  +t0 = I.idiv(I.ineg(qb), a2)
+  +sc = F64.add(F64.add(I.i_hi(I.imul(qb, qb)), F64.abs(I.i_hi(ac4))), F64.abs(I.i_lo(ac4)))
+  +tang = F64.is_le(F64.sub(I.i_hi(d), I.i_lo(d)), F64.mul(1.0e-9f64, sc))
+  tl_pick(Bool.pick(U64, i_neg(d), 0u64, Bool.pick(U64, i_pos(d), 1u64, Bool.pick(U64, tang, 2u64, 3u64))), tp, tm, t0, l, o0, u, acc)
+
+def tl_ls(ls: List<&2, RL>, +bigr: I.I, +tc: I.I, +r: I.I, +o0: List<&2, I.I>, +u: List<&2, I.I>, +acc: XC) -> XC:
+  match ls:
+    case []: acc
+    case +l <> +t: tl_ls(t, bigr, tc, r, o0, u, tl_one(l, bigr, tc, r, o0, u, acc))
+
+def tl_xc(m: Maybe<&2, List<&2, RL>>, +tc: I.I, +bigr: I.I, +r: I.I, +o0: List<&2, I.I>, +u: List<&2, I.I>) -> XC:
+  match m:
+    case None{}: XC{[], True{}}
+    case Some{+ls}: tl_ls(ls, bigr, tc, r, o0, u, XC{[], False{}})
+
+def tor_xc2(sa: M.Im, +sb: M.Im, +o0: List<&2, I.I>, +u: List<&2, I.I>) -> XC:
+  match sa:
+    case M.M_to{+o, a, +bigr, +r}: tl_xc(prof(sb, o0, u), X.vdot(u, X.vsub(o, o0)), bigr, r, o0, u)
+    case _: XC{[], True{}}
+
+def tor_xc(sa: M.Im, +sb: M.Im, +o0: List<&2, I.I>, +u: List<&2, I.I>) -> XC:
+  match sa:
+    case M.M_to{+o, a, +bigr, +r}: tl_xc(prof(sb, o0, u), X.vdot(u, X.vsub(o, o0)), bigr, r, o0, u)
+    case _: tor_xc2(sb, sa, o0, u)
+
+def coax_x2(+x: XC, +sa: M.Im, +sb: M.Im, +o0: List<&2, I.I>, +u: List<&2, I.I>) -> XC:
+  XC{+ps, +bad} = x
+  Bool.pick(XC, bad, tor_xc(sa, sb, o0, u), XC{ps, bad})
 
 def coax_fin(+x: XC, +fa: SO.Fd, +fb: SO.Fd, +csa: List<&2, Eg>, +csb: List<&2, Eg>, +tol: F64, +ia: Nat, +ib: Nat,
     +shc: List<&2, R.Cv>) -> Maybe<&2, List<&2, SO.Fi>>:
@@ -2292,7 +2393,7 @@ def coax_m(+fa: SO.Fd, +fb: SO.Fd, +csa: List<&2, Eg>, +csb: List<&2, Eg>, +tol:
     +shc: List<&2, R.Cv>) -> Maybe<&2, List<&2, SO.Fi>>:
   +o0 = im_o(SO.fd_im(fa))
   +u = SO.unit(im_a(SO.fd_im(fa)))
-  coax_fin(coax_xc(prof(SO.fd_im(fa), o0, u), prof(SO.fd_im(fb), o0, u), o0, u), fa, fb, csa, csb, tol, ia, ib, shc)
+  coax_fin(coax_x2(coax_xc(prof(SO.fd_im(fa), o0, u), prof(SO.fd_im(fb), o0, u), o0, u), SO.fd_im(fa), SO.fd_im(fb), o0, u), fa, fb, csa, csb, tol, ia, ib, shc)
 
 def coax_or(m: Maybe<&2, List<&2, SO.Fi>>, +fa: SO.Fd, +fb: SO.Fd, +x: Fg, +y: Fg, +te: B.Tb<&2, Eg>, +tol: F64,
     +ia: Nat, +ib: Nat, +cross: Bool) -> List<&2, SO.Fi>:

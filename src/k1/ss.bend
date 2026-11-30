@@ -959,9 +959,6 @@ def cone_pd(+bx: BX, +sk: S.SF, +vd: V.Vec2) -> PD:
   +k = S.sf_r(sk)
   pd_of(cone_win(bx_win(bx, sk), F64.mul(k, V.v2_x(vd)), F64.mul(k, V.v2_y(vd))), vd)
 
-def fr_tor(+so: S.SF, +st: S.SF, +gs: List<&2, G.GVal>, +bx: BX) -> ICS:
-  fr_all(fr_seeds(st, so, vd_tor(bx, st)), FP{st, so, st, fr_h(so, st), gs, bx, vd_tor(bx, st), bx_all()}, FS{ICS{[], 0u64}, []})
-
 def bx_hr(+b: BX, +o: V.Point, +a: V.Dir) -> V.Vec2:
   BX{+x0, +x1, +y0, +y1, +z0, +z1} = b
   +c = S.dot(S.psub(S.pt(F64.mul(0.5f64, F64.add(x0, x1)), F64.mul(0.5f64, F64.add(y0, y1)), F64.mul(0.5f64, F64.add(z0, z1))), o), a)
@@ -977,6 +974,18 @@ def bx_pad(+b: BX) -> BX:
   BX{+x0, +x1, +y0, +y1, +z0, +z1} = b
   +e = F64.mul(0.02f64, bx_diag(BX{x0, x1, y0, y1, z0, z1}))
   BX{F64.sub(x0, e), F64.add(x1, e), F64.sub(y0, e), F64.add(y1, e), F64.sub(z0, e), F64.add(z1, e)}
+
+def fr_tor_tb(+so: S.SF, +st: S.SF, +gs: List<&2, G.GVal>, +bx: BX, +tb: BX) -> ICS:
+  fr_all(fr_seeds(st, so, vd_tor(bx, st)), FP{st, so, st, fr_h(so, st), gs, bx, vd_tor(bx, st), tb}, FS{ICS{[], 0u64}, []})
+
+def fr_tor_re(ok: Bool, +r: ICS, +so: S.SF, +st: S.SF, +gs: List<&2, G.GVal>, +bx: BX) -> ICS:
+  match ok:
+    case True{}: r
+    case False{}: fr_tor_tb(so, st, gs, bx, bx_pad(bx))
+
+def fr_tor(+so: S.SF, +st: S.SF, +gs: List<&2, G.GVal>, +bx: BX) -> ICS:
+  +r = fr_tor_tb(so, st, gs, bx, bx_all())
+  fr_tor_re(U64.is_eq(ics_why(r), 0u64), r, so, st, gs, bx)
 
 def fr_cone(+so: S.SF, +sk: S.SF, +gs: List<&2, G.GVal>, +bx: BX) -> ICS:
   +vd = bx_hr(bx, S.sf_o(sk), S.sf_a(sk))

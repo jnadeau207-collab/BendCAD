@@ -427,14 +427,14 @@ def cl_go(+a: M.Body, +b: M.Body, +wa: QA.Ab, +wb: QA.Ab) -> String:
   +lo = I.i_lo(QL.cert_lo_t(a, b, QA.ab_ab_lo(wa, wb), hi, 0.0f64))
   cl_pick(Bool.and(F64.is_lt(0.0f64, lo), Bool.and(Bool.and(one_shell(a), one_shell(b)), Bool.and(ag_clean(ag_of(b, sa)), ag_clean(ag_of(a, sb))))), lo, a, b, wa, wb)
 
-def ex_sel(ok: Bool, +vol: I.I, +proof: String, +a: M.Body, +b: M.Body, +wa: QA.Ab, +wb: QA.Ab) -> String:
+def ex_sel(ok: Bool, +vol: I.I, +sh: Nat, +proof: String, +a: M.Body, +b: M.Body, +wa: QA.Ab, +wb: QA.Ab) -> String:
   match ok:
     case False{}: cl_go(a, b, wa, wb)
-    case True{}: ex_some(F64.is_le(I.i_hi(vol), 0.0f64), vol, proof, a, b, wa, wb)
+    case True{}: ex_some(Bool.or(F64.is_le(I.i_hi(vol), 0.0f64), Nat.is_eq(sh, 0n)), vol, proof, a, b, wa, wb)
 
 def ex_go(r: BO.Out, +a: M.Body, +b: M.Body, +wa: QA.Ab, +wb: QA.Ab) -> String:
-  BO.Out{ok, kind, what, loc, why, fix, carry, brep, cells, fns, rv, nc, +vol, area, bb, lin, hasm, mat, fc, fm, sh, ho, nct, +proof, del, fk49} = r
-  ex_sel(ok, vol, proof, a, b, wa, wb)
+  BO.Out{ok, kind, what, loc, why, fix, carry, brep, cells, fns, rv, nc, +vol, area, bb, lin, hasm, mat, fc, fm, +sh, ho, nct, +proof, del, fk49} = r
+  ex_sel(ok, vol, sh, proof, a, b, wa, wb)
 
 def rel_pair_go(dis: Bool, +a: M.Body, +b: M.Body, +wa: QA.Ab, +wb: QA.Ab) -> String:
   match dis:

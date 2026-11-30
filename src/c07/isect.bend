@@ -450,10 +450,35 @@ def tc_ok(g1: G.GVal, +g2: G.GVal) -> Bool:
       tc_cyb(o, a, g2)
     case _: False{}
 
+def pc_open(+u: V.Dir, +v: V.Dir, +a: V.Dir, +k: F64) -> Bool:
+  V.Dr{+ux, +uy, +uz} = u
+  V.Dr{+vx, +vy, +vz} = v
+  V.Dr{+ax, +ay, +az} = a
+  +nx = F64.sub(F64.mul(uy, vz), F64.mul(uz, vy))
+  +ny = F64.sub(F64.mul(uz, vx), F64.mul(ux, vz))
+  +nz = F64.sub(F64.mul(ux, vy), F64.mul(uy, vx))
+  +na = F64.add(F64.mul(nx, ax), F64.add(F64.mul(ny, ay), F64.mul(nz, az)))
+  +nn = F64.add(F64.mul(nx, nx), F64.add(F64.mul(ny, ny), F64.mul(nz, nz)))
+  +aa = F64.add(F64.mul(ax, ax), F64.add(F64.mul(ay, ay), F64.mul(az, az)))
+  +kk = F64.mul(k, k)
+  Bool.and(F64.is_lt(0.0f64, kk), F64.is_lt(F64.mul(F64.mul(F64.mul(na, na), F64.add(1.0f64, kk)), 1.000001f64), F64.mul(F64.mul(kk, F64.mul(nn, aa)), 0.999999f64)))
+
+def pc_ok(g1: G.GVal, +g2: G.GVal) -> Bool:
+  match g1:
+    case G.GV_pl{w1}:
+      G.Pl{o, +u, +v} = w1
+      match g2:
+        case G.GV_co{w2}:
+          G.Co{c, +a, +k} = w2
+          pc_open(u, v, a, k)
+        case _: False{}
+    case _: False{}
+
 def ii_kind(+g1: G.GVal, +g2: G.GVal) -> U64:
   Bool.pick(U64, stein_ok(g1, g2), 1u64, Bool.pick(U64, sc_ok(g1, g2), 2u64, Bool.pick(U64, sc_ok(g2, g1), 3u64,
     Bool.pick(U64, is_plsp(g1, g2), 4u64, Bool.pick(U64, is_plsp(g2, g1), 5u64,
-      Bool.pick(U64, tc_ok(g1, g2), 6u64, Bool.pick(U64, tc_ok(g2, g1), 7u64, 0u64)))))))
+      Bool.pick(U64, tc_ok(g1, g2), 6u64, Bool.pick(U64, tc_ok(g2, g1), 7u64,
+        Bool.pick(U64, Bool.or(pc_ok(g1, g2), pc_ok(g2, g1)), 8u64, 0u64))))))))
 
 def ii_sel(+st: U64, +g1: G.GVal, +g2: G.GVal, +bx: List<&2, I.I>) -> SS.Ss:
   match st:
@@ -464,6 +489,7 @@ def ii_sel(+st: U64, +g1: G.GVal, +g2: G.GVal, +bx: List<&2, I.I>) -> SS.Ss:
     case 5u64: ps_ss(S.gv_im(g2), S.gv_im(g1))
     case 6u64: tc_ss(S.gv_im(g1), S.gv_im(g2))
     case 7u64: tc_ss(S.gv_im(g2), S.gv_im(g1))
+    case 8u64: empty_ss()
     case _: ii_go(S.gv_im(g1), S.gv_im(g2), bx)
 
 def ss_route(k: U64, +g1: G.GVal, +g2: G.GVal, +bx: List<&2, I.I>) -> SS.Ss:

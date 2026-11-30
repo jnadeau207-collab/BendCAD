@@ -87,6 +87,22 @@ def pc_s(pcs: List<&2, W.PC>) -> String:
         " a=" ++ v2_s(first_v2(poly, z)) ++ " b=" ++ v2_s(last_v2(poly, z)) ++ "
 " ++ pc_s(t)
 
+def cys_s(cs: List<&2, W.CY>) -> String:
+  match cs:
+    case []: ""
+    case +c <> +t:
+      W.CY{+hes, +poly, +wind, +area} = c
+      +z = {V.V2{0.0f64, 0.0f64} : V.Vec2}
+      " [w=" ++ F64.show(wind) ++ " a=" ++ F64.show(area) ++ " n=" ++ Nat.show(List.length(&2, W.HE, hes)) ++ " p0=" ++ v2_s(first_v2(poly, z)) ++ "]" ++ cys_s(t)
+
+def rgs_s(rs: List<&2, W.RG>) -> String:
+  match rs:
+    case []: ""
+    case +r <> +t:
+      W.RG{+cys, +band} = r
+      "    region band=" ++ Bool.pick(String, band, "1", "0") ++ cys_s(cys) ++ "
+" ++ rgs_s(t)
+
 def faces_dbg(fs: List<&2, Nat>, +b: FB.KB, +sd: U64, +vmap: List<&2, Nat>, +hs: List<&2, PX.HX>, +chs: List<&2, PX.CH>, +fdo: List<&2, SO.Fd>,
     +bbo: List<&2, I.I>, +cps: List<&2, CO.CP>, +ob: FB.KB, +vmo: List<&2, Nat>, +gv: PX.GV) -> String:
   match fs:
@@ -98,7 +114,8 @@ def faces_dbg(fs: List<&2, Nat>, +b: FB.KB, +sd: U64, +vmap: List<&2, Nat>, +hs:
       +rs = W.regions(s, W.cs_cys(cs))
       "side " ++ U64.show(sd) ++ " face " ++ Nat.show(fi) ++ " cs_ok=" ++ Bool.pick(String, W.cs_ok(cs), "1", "0") ++ " rs_ok=" ++ Bool.pick(String, W.rs_ok(rs), "1", "0") ++
         " nrg=" ++ Nat.show(List.length(&2, W.RG, W.rs_rgs(rs))) ++ "
-" ++ Bool.pick(String, W.cs_ok(cs), "", pc_s(pcs)) ++ rg_dbg(W.rs_rgs(rs), s, fdo, bbo, sd, CO.partner_of(cps, sd, fi), ob) ++
+" ++ "    cycles" ++ cys_s(W.cs_cys(cs)) ++ "
+" ++ rgs_s(W.rs_rgs(rs)) ++ Bool.pick(String, W.cs_ok(cs), "", pc_s(pcs)) ++ rg_dbg(W.rs_rgs(rs), s, fdo, bbo, sd, CO.partner_of(cps, sd, fi), ob) ++
         faces_dbg(t, b, sd, vmap, hs, chs, fdo, bbo, cps, ob, vmo, gv)
 
 def segs_s(ss: List<&2, PX.SEG>) -> String:
@@ -111,11 +128,11 @@ def chs_s(cs: List<&2, PX.CH>, +fa: Nat) -> String:
     case []: ""
     case +c <> +t:
       PX.CH{+a, +b, +sg, +ps, +cl, dv} = c
-      Bool.pick(String, Nat.is_eq(a, fa), "  ch " ++ Nat.show(a) ++ " " ++ Nat.show(b) ++ " closed " ++ Bool.pick(String, cl, "1", "0") ++ " pts " ++ Nat.show(List.length(&2, V.Point, ps)) ++ " segs" ++ segs_s(sg) ++ "
-", "") ++ chs_s(t, fa)
+      "  ch " ++ Nat.show(a) ++ " " ++ Nat.show(b) ++ " closed " ++ Bool.pick(String, cl, "1", "0") ++ " pts " ++ Nat.show(List.length(&2, V.Point, ps)) ++ " segs" ++ segs_s(sg) ++ "
+" ++ chs_s(t, fa)
 
 def dbg(+ba: FB.KB, +bb: FB.KB) -> String:
-  +va = PX.add_vs(Ty.brep_vs(FB.kb_br(ba)), PX.GV{[], 0n}, [])
+  +va = PX.add_vs(Ty.brep_vs(FB.kb_br(ba)), PX.gv_empty(), [])
   +vb = PX.add_vs(Ty.brep_vs(FB.kb_br(bb)), PX.vm_g(va), [])
   +hs = PX.all_hits(ba, bb, PX.vm_g(vb))
   +cps = CO.coin_pairs(ba, bb)

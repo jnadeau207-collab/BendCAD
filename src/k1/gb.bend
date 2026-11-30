@@ -220,13 +220,13 @@ def sub_pcs(bs: List<&2, PX.BP>, +s: S.SF, +ks: List<&2, Ty.EdgeKind>, +sd: U64,
       +last = Nat.is_eq(List.length(&2, PX.BP, t), 0n)
       sub_if(last, s, ks, sd, e, j, fw, gv, h, h2, sub_pcs(t, s, ks, sd, e, Nat.add(j, 1n), fw, gv))
 
-def not_ends(xs: List<&2, PX.BP>, +v0: Nat, +lo: F64, +v1: Nat, +hi: F64) -> List<&2, PX.BP>:
+def not_ends(xs: List<&2, PX.BP>, +v0: Nat, +v1: Nat) -> List<&2, PX.BP>:
   match xs:
     case []: []
     case +h <> +t:
-      +e0 = Bool.and(Nat.is_eq(PX.bp_v(h), v0), F64.is_eq(PX.bp_s(h), lo))
-      +e1 = Bool.and(Nat.is_eq(PX.bp_v(h), v1), F64.is_eq(PX.bp_s(h), hi))
-      +rest = not_ends(t, v0, lo, v1, hi)
+      +e0 = Nat.is_eq(PX.bp_v(h), v0)
+      +e1 = Nat.is_eq(PX.bp_v(h), v1)
+      +rest = not_ends(t, v0, v1)
       Bool.pick(List<&2, PX.BP>, Bool.or(e0, e1), rest, h <> rest)
 
 def ce_pcs(+c: FB.CE, +b: FB.KB, +s: S.SF, +sd: U64, +vmap: List<&2, Nat>, +hs: List<&2, PX.HX>,
@@ -236,7 +236,7 @@ def ce_pcs(+c: FB.CE, +b: FB.KB, +s: S.SF, +sd: U64, +vmap: List<&2, Nat>, +hs: 
   +k = Ty.ed_kind(ed)
   +v0 = L.nth_n(vmap, Ty.hv_idx(Ty.ed_v0(ed)))
   +v1 = L.nth_n(vmap, Ty.hv_idx(Ty.ed_v1(ed)))
-  +mid = not_ends(PX.dedup_bp(PX.bp_sort(edge_bks(hs, sd, e))), v0, EF.ek_lo(k), v1, EF.ek_hi(k))
+  +mid = not_ends(PX.dedup_bp(PX.bp_sort(edge_bks(hs, sd, e))), v0, v1)
   +bs = List.append(&2, PX.BP, mk_bp(EF.ek_lo(k), v0) <> mid, [mk_bp(EF.ek_hi(k), v1)])
   +ps = sub_pcs(bs, s, [k], sd, e, 0n, FB.ce_fw(c), gv)
   Bool.pick(List<&2, W.PC>, FB.ce_fw(c), ps, List.reverse(&2, W.PC, ps))
@@ -973,12 +973,17 @@ def mid_hx(+side: U64, +e: Nat, +k: Ty.EdgeKind, +gs: List<&2, G.GVal>, +a: F64,
 def cc_ang(+a: F64, +b: F64) -> F64:
   F64.mul(4.0f64, F64.sub(S.fatan2(b, 1.0f64), S.fatan2(a, 1.0f64)))
 
-def mid_if(big: Bool, +side: U64, +e: Nat, +k: Ty.EdgeKind, +gs: List<&2, G.GVal>, +a: F64, +b: F64, +g: PX.GV, +acc: List<&2, PX.HX>) -> PX.HXG:
-  match big:
-    case False{}: PX.HXG{acc, g}
-    case True{}:
-      +m = mid_hx(side, e, k, gs, a, b, g)
-      PX.HXG{List.append(&2, PX.HX, PX.hxg_hs(m), acc), PX.hxg_g(m)}
+def mid_if(n: Nat, big: Bool, +side: U64, +e: Nat, +k: Ty.EdgeKind, +gs: List<&2, G.GVal>, +a: F64, +b: F64, +g: PX.GV, +acc: List<&2, PX.HX>) -> PX.HXG:
+  match n:
+    case 0n: PX.HXG{acc, g}
+    case 1n+(+j):
+      match big:
+        case False{}: PX.HXG{acc, g}
+        case True{}:
+          +t = F64.mul(0.5f64, F64.add(a, b))
+          +m = mid_hx(side, e, k, gs, a, b, g)
+          +l = mid_if(j, F64.is_le(2.9f64, cc_ang(a, t)), side, e, k, gs, a, t, PX.hxg_g(m), List.append(&2, PX.HX, PX.hxg_hs(m), acc))
+          mid_if(j, F64.is_le(2.9f64, cc_ang(t, b)), side, e, k, gs, t, b, PX.hxg_g(l), PX.hxg_hs(l))
 
 def mids_go(bs: List<&2, PX.BP>, +side: U64, +e: Nat, +k: Ty.EdgeKind, +gs: List<&2, G.GVal>, +prev: F64, +pp: V.Point, +g: PX.GV,
     +acc: List<&2, PX.HX>) -> PX.HXG:
@@ -987,7 +992,7 @@ def mids_go(bs: List<&2, PX.BP>, +side: U64, +e: Nat, +k: Ty.EdgeKind, +gs: List
     case +h <> +t:
       +q = PX.gv_pt(g, PX.bp_v(h))
       +big = Bool.and(F64.is_le(2.9f64, cc_ang(prev, PX.bp_s(h))), Bool.not(Bool.and(PX.peq(EF.ev(EF.ek_curve(k), prev), pp), PX.peq(EF.ev(EF.ek_curve(k), PX.bp_s(h)), q))))
-      +m = mid_if(big, side, e, k, gs, prev, PX.bp_s(h), g, acc)
+      +m = mid_if(4n, big, side, e, k, gs, prev, PX.bp_s(h), g, acc)
       mids_go(t, side, e, k, gs, PX.bp_s(h), q, PX.hxg_g(m), PX.hxg_hs(m))
 
 def edge_mids(+side: U64, +b: FB.KB, +e: Nat, +hs: List<&2, PX.HX>, +g: PX.GV, +vmap: List<&2, Nat>, +acc: List<&2, PX.HX>) -> PX.HXG:

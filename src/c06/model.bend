@@ -944,7 +944,8 @@ def tres_ok(r: Ty.TRes) -> Bool:
     case Ty.Terr{k}: False{}
 
 def bt_check(bt: BD.Bt, +cs: List<&2, BD.Cl>, +pl: Pl, +what: String, +rv: List<&2, F.Lp>) -> NR:
-  BD.Bt{+b, +fns} = bt
+  BD.Bt{+b0, +fns} = bt
+  +b = B8.xf_sl(b0)
   ck_go(tres_ok(B4.brep_checked(b, Ty.P_manifold_solid{}, fuel_of(b))), b, fns, cs, pl, what, rv)
 
 def ck_go_open(ok: Bool, +b: Ty.Brep, +fns: List<&2, BD.Fn>, +cs: List<&2, BD.Cl>, +pl: Pl, +what: String,
@@ -956,7 +957,8 @@ def ck_go_open(ok: Bool, +b: Ty.Brep, +fns: List<&2, BD.Fn>, +cs: List<&2, BD.Cl
         "the built boundary failed validation; no geometry is published", "report this design")
 
 def bt_check_open(bt: BD.Bt, +cs: List<&2, BD.Cl>, +pl: Pl, +what: String, +rv: List<&2, F.Lp>) -> NR:
-  BD.Bt{+b, +fns} = bt
+  BD.Bt{+b0, +fns} = bt
+  +b = B8.xf_sl(b0)
   ck_go_open(tres_ok(B4.brep_checked(b, Ty.P_open_shell{}, fuel_of(b))), b, fns, cs, pl, what, rv)
 
 def bd_open(+b: Body) -> Bool:

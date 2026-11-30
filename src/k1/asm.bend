@@ -628,7 +628,7 @@ def k1asm_fin(+cok: Bool, +cntok: Bool, +conts: List<&2, Nat>, +gs: List<&2, GRP
 
 def k1asm_nf(+empty: Bool, +st: AS, +pool: B.Tb<&2, SO.KF>, +rpool: B.Tb<&2, SO.KF>) -> KAB:
   match empty:
-    case True{}: KAB{False{}, 40u64, k1temp([], [], [], [], [], [], [], [], []), []}
+    case True{}: KAB{True{}, 0u64, k1temp([], [], [], [], [], [], [], [], []), []}
     case False{}:
       +p = comps_of(st)
       +n = as_nf(st)

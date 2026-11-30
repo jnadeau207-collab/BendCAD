@@ -347,8 +347,12 @@ def ed_gen(es: List<&2, Ty.Edge>, +i: Nat) -> List<&2, Ty.Edge>:
 def si_ln(p: F.Pc, +p0: Nat) -> SI:
   match p:
     case F.P_ln{+ax, +ay, +bx, +by}:
-      SI{Bool.pick(U64, F64.is_eq(ay, by), 0u64, Bool.pick(U64, F64.is_eq(ax, bx), 1u64, 2u64)),
-        p0, 1n, True{}, 0.0f64, 0.0f64, 0.0f64, ax, ay, bx, by}
+      +k = Bool.pick(U64, F64.is_eq(ay, by), 0u64, Bool.pick(U64, F64.is_eq(ax, bx), 1u64, 5u64))
+      +dx = F64.sub(bx, ax)
+      +dy = F64.sub(by, ay)
+      +l = F64.sqrt(F64.add(F64.mul(dx, dx), F64.mul(dy, dy)))
+      +ob = U64.is_eq(k, 5u64)
+      SI{k, p0, 1n, True{}, Bool.pick(F64, ob, F64.div(dx, l), 0.0f64), Bool.pick(F64, ob, F64.div(dy, l), 0.0f64), 0.0f64, ax, ay, bx, by}
     case F.P_ar{ax, ay, px, py, w, bx, by}:
       SI{2u64, p0, 1n, True{}, 0.0f64, 0.0f64, 0.0f64, ax, ay, bx, by}
 
@@ -371,25 +375,30 @@ def lp_sis(l: F.Lp) -> List<&2, SI>:
     case F.K_circ{+cx, +cy, +r}:
       [SI{4u64, 0n, 1n, True{}, cx, cy, r, F64.sub(cx, r), cy, F64.sub(cx, r), cy}]
 
-def uv_pt(+kind: U64, +q: Nat, +x: F64, +y: F64, +z: F64, +z1: F64) -> V.Vec2:
+def uv_k(kind: U64, +q: Nat, +x: F64, +y: F64, +z: F64, +z1: F64, +ax: F64, +ay: F64, +ux: F64, +uy: F64) -> V.Vec2:
   match kind:
     case 0u64: V.V2{x, z}
     case 1u64: V.V2{y, z}
     case 2u64: V.V2{nat_f(q), Bool.pick(F64, F64.is_eq(z, z1), 0.0f64, 1.0f64)}
     case 3u64: V.V2{nat_f(q), z}
+    case 5u64: V.V2{F64.add(F64.mul(F64.sub(x, ax), ux), F64.mul(F64.sub(y, ay), uy)), z}
     case _: V.V2{0.0f64, z}
+
+def uv_pt(+s: SI, +q: Nat, +x: F64, +y: F64, +z: F64, +z1: F64) -> V.Vec2:
+  SI{+kind, p0, n, ccw, +cx, +cy, r, +ax, +ay, bx, by} = s
+  uv_k(kind, q, x, y, z, z1, ax, ay, cx, cy)
 
 def us_h(+e: Nat, +p: F.Pc, +along: Bool, +ua: V.Vec2, +ub: V.Vec2) -> Use:
   +r = pc_rev_store(p)
   Us{e, Bool.xor(along, r), Bool.pick(V.Vec2, r, ub, ua), Bool.pick(V.Vec2, r, ua, ub)}
 
-def row_uses(ps: List<&2, F.Pc>, +kind: U64, +q: Nat, +z: F64, +z1: F64, +ebase: Nat,
+def row_uses(ps: List<&2, F.Pc>, +s: SI, +q: Nat, +z: F64, +z1: F64, +ebase: Nat,
     +along: Bool) -> List<&2, Use>:
   match ps:
     case []: []
     case +p <> t:
-      us_h(Nat.add(ebase, q), p, along, uv_pt(kind, q, F.pc_ax(p), F.pc_ay(p), z, z1),
-        uv_pt(kind, Nat.add(q, 1n), F.pc_bx(p), F.pc_by(p), z, z1)) <> row_uses(t, kind, Nat.add(q, 1n), z, z1, ebase, along)
+      us_h(Nat.add(ebase, q), p, along, uv_pt(s, q, F.pc_ax(p), F.pc_ay(p), z, z1),
+        uv_pt(s, Nat.add(q, 1n), F.pc_bx(p), F.pc_by(p), z, z1)) <> row_uses(t, s, Nat.add(q, 1n), z, z1, ebase, along)
 
 def us_rev(xs: List<&2, Use>, +acc: List<&2, Use>) -> List<&2, Use>:
   match xs:
@@ -423,6 +432,7 @@ def surf_k(+kind: U64, +cx: F64, +cy: F64, +r: F64, +ax: F64, +ay: F64, +bx: F64
       +a2 = {V.Pt{ax, ay, z2} : V.Point}
       +b2 = {V.Pt{bx, by, z2} : V.Point}
       G.GV_bp{G.Bp{a1, a1, b1, b1, a1, a1, b1, b1, a2, a2, b2, b2, a2, a2, b2, b2}}
+    case 5u64: G.GV_pl{G.Pl{V.Pt{ax, ay, 0.0f64}, V.Dr{cx, cy, 0.0f64}, V.Dr{0.0f64, 0.0f64, 1.0f64}}}
     case _: G.GV_cy{G.Cy{V.Pt{cx, cy, 0.0f64}, V.Dr{0.0f64, 0.0f64, 1.0f64}, r}}
 
 def surf_of(s: SI, +z1: F64, +z2: F64) -> G.GVal:
@@ -469,10 +479,10 @@ def wall_lps(+s: SI, +ps: List<&2, F.Pc>, +ins: Bool, +z1: F64, +z2: F64, +eb1: 
   +n = si_n(s)
   +a = si_a(s)
   +b = si_b(s)
-  +bot = row_uses(ps, k, 0n, z1, z1, eb1, ins)
-  +top = row_uses(ps, k, 0n, z2, z1, eb2, Bool.not(ins))
-  +vs = us_v(evs, Bool.not(ins), uv_pt(k, 0n, V.v2_x(a), V.v2_y(a), z1, z1), uv_pt(k, 0n, V.v2_x(a), V.v2_y(a), z2, z1))
-  +ve = us_v(eve, ins, uv_pt(k, n, V.v2_x(b), V.v2_y(b), z1, z1), uv_pt(k, n, V.v2_x(b), V.v2_y(b), z2, z1))
+  +bot = row_uses(ps, s, 0n, z1, z1, eb1, ins)
+  +top = row_uses(ps, s, 0n, z2, z1, eb2, Bool.not(ins))
+  +vs = us_v(evs, Bool.not(ins), uv_pt(s, 0n, V.v2_x(a), V.v2_y(a), z1, z1), uv_pt(s, 0n, V.v2_x(a), V.v2_y(a), z2, z1))
+  +ve = us_v(eve, ins, uv_pt(s, n, V.v2_x(b), V.v2_y(b), z1, z1), uv_pt(s, n, V.v2_x(b), V.v2_y(b), z2, z1))
   Bool.pick(List<&2, List<&2, Use>>, U64.is_eq(k, 4u64),
     Bool.pick(List<&2, List<&2, Use>>, ins, [bot, top], [top, bot]),
     [Bool.pick(List<&2, Use>, ins,

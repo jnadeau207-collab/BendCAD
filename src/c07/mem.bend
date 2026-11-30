@@ -275,9 +275,19 @@ def opp_side(l: Lg, +c: R.Cv) -> Bool:
     case L_tube{k, +x, +mq, cq, wq, wr, b}: U64.is_eq(sgn(X.vdot(radial(x, R.cv_box(c, I.I{0.0f64, 1.0f64})), mq)), 2u64)
     case _: False{}
 
+def flat_out(n: Nat, +c: R.Cv, +l: Lg, +lo: F64, +step: F64) -> Bool:
+  match n:
+    case 0n: True{}
+    case 1n+(+m): Bool.and(U64.is_eq(pred(l, R.cv_box(c, I.I{lo, F64.add(lo, step)})), 0u64), flat_out(m, c, l, F64.add(lo, step), step))
+
+def flat_skip(opp: Bool, +c: R.Cv, +l: Lg) -> Bool:
+  match opp:
+    case True{}: True{}
+    case False{}: flat_out(32n, c, l, 0.0f64, 0.03125f64)
+
 def edge_cn(fl: Bool, +c: R.Cv, +l: Lg, +self: Bool, +tau: F64, +acc: Cn) -> Cn:
   match fl:
-    case True{}: Bool.pick(Cn, opp_side(l, c), acc, Cn{cn_n(acc), True{}})
+    case True{}: Bool.pick(Cn, flat_skip(opp_side(l, c), c, l), acc, Cn{cn_n(acc), True{}})
     case False{}: roots_go(N.solve_ew(40n, 4096u64, mk_ci(c, lg_cut(l)), [I.I{0.0f64, 1.0f64}]), c, l, self, tau, acc)
 
 def count_go(es: List<&2, Er>, +l: Lg, +ri: Nat, +tau: F64, +i: Nat, +acc: Cn) -> Cn:

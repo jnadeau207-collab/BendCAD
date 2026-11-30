@@ -394,28 +394,6 @@ def ci_pts(ks: List<&2, List<&2, I.I>>, +c: R.Cv, +s: M.Im, +lo: F64, +hi: F64) 
 def cls_of(+k: I.I, +bit: U64, +lo: F64, +hi: F64) -> U64:
   U64.add(Bool.pick(U64, F64.is_le(I.i_lo(k), lo), bit, 0u64), Bool.pick(U64, F64.is_le(hi, I.i_hi(k)), U64.mul(bit, 2u64), 0u64))
 
-def ci_un(us: List<&2, I.I>, +c: R.Cv, +s: M.Im, +ks: List<&2, List<&2, I.I>>, +p: N.Pb, +lo: F64, +hi: F64) -> List<&2, Hit>:
-  match us:
-    case []: []
-    case +u <> t:
-      +ok = rescued(p, [u])
-      +k = rescue(p, [u])
-      +kt = X.vn(k, 0n)
-      +out = Bool.or(F64.is_lt(I.i_hi(kt), lo), F64.is_lt(hi, I.i_lo(kt)))
-      +dup = dup_in(ks, X.vinfl([u], 1.0f64))
-      List.append(&2, Hit,
-        Bool.pick(List<&2, Hit>, Bool.and(ok, U64.is_eq(dup, 1u64)), [],
-          Bool.pick(List<&2, Hit>, Bool.and(ok, out), [],
-            Bool.pick(List<&2, Hit>, Bool.and(ok, U64.is_eq(dup, 0u64)), ci_hit(c, s, k, cls_of(kt, 1u64, lo, hi), lo, hi),
-              [H_un{u, X.iz(), R.cv_box(c, N.tau(lo, hi, u))}]))),
-        ci_un(t, c, s, ks, p, lo, hi))
-
-def ci_run(+c: R.Cv, +s: M.Im, +h: List<&2, I.I>, +e: List<&2, E.Ex>, +lo: F64, +hi: F64, +d: Nat) -> List<&2, Hit>:
-  +p = mk_h(h, e, lo, hi)
-  +rs = N.solve(d, p, [I.I{lo, hi}])
-  +ks = pts_of(rs)
-  List.append(&2, Hit, ci_pts(ks, c, s, lo, hi), ci_un(merge1(un1(rs), dom01(), False{}), c, s, ks, p, lo, hi))
-
 def ex_horner(es: List<&2, E.Ex>, +t: F64) -> E.Ex:
   match es:
     case []: E.ex_zero()
@@ -445,6 +423,139 @@ def div_go(hs: List<&2, E.Ex>, +r: F64) -> List<&2, E.Ex>:
 
 def ex_div(+es: List<&2, E.Ex>, +r: F64) -> List<&2, E.Ex>:
   div_go(ex_rev(es, []), r)
+
+def ex_iv_go(cs: List<&2, F64>, +acc: I.I) -> I.I:
+  match cs:
+    case []: acc
+    case +c <> t: ex_iv_go(t, I.iadd(acc, I.ipt(c)))
+
+def ex_iv(+e: E.Ex) -> I.I:
+  Bool.pick(I.I, E.ex_ok(e), ex_iv_go(E.ex_cs(e), I.ipt(0.0f64)), I.I{F64.nan(), F64.nan()})
+
+type Tx is Data:
+  Tx{ e: E.Ex, r: F64 }
+
+type Dr is Data:
+  Dr{ cs: List<&2, F64>, s: F64 }
+
+def drop_go(n: Nat, +cs: List<&2, F64>, +s: F64) -> Dr:
+  match n:
+    case 0n: Dr{cs, s}
+    case 1n+m:
+      match cs:
+        case []: Dr{[], s}
+        case +c <> +t: drop_go(m, t, F64.add(s, F64.abs(c)))
+
+def dr_cs(+d: Dr) -> List<&2, F64>:
+  Dr{+cs, s} = d
+  cs
+
+def dr_s(+d: Dr) -> F64:
+  Dr{cs, +s} = d
+  s
+
+def tx_cut(+e: E.Ex, +r: F64) -> Tx:
+  +cs = E.ex_cs(e)
+  +n = List.length(&2, F64, cs)
+  +d = drop_go(Bool.pick(Nat, Nat.is_lt(4n, n), Nat.sub(n, 4n), 0n), cs, 0.0f64)
+  Tx{E.Ex{E.ex_ok(e), dr_cs(d)}, F64.mul(F64.add(r, dr_s(d)), 1.000000000000002f64)}
+
+def tx_add(+x: Tx, +y: Tx) -> Tx:
+  Tx{+ex, +rx} = x
+  Tx{+ey, +ry} = y
+  tx_cut(E.ex_add(ex, ey), F64.add(rx, ry))
+
+def tx_scale(+x: Tx, +a: F64) -> Tx:
+  Tx{+ex, +rx} = x
+  tx_cut(E.ex_scale(ex, a), F64.mul(rx, F64.abs(a)))
+
+def tx_iv(+x: Tx) -> I.I:
+  Tx{+ex, +rx} = x
+  I.iwiden(ex_iv(ex), F64.mul(rx, 1.000000000000002f64))
+
+def txs_of(es: List<&2, E.Ex>) -> List<&2, Tx>:
+  match es:
+    case []: []
+    case +e <> t: tx_cut(e, 0.0f64) <> txs_of(t)
+
+def tx_horner(es: List<&2, Tx>, +t: F64) -> Tx:
+  match es:
+    case []: Tx{E.ex_zero(), 0.0f64}
+    case +c <> u: tx_add(c, tx_scale(tx_horner(u, t), t))
+
+def tx_rev(es: List<&2, Tx>, +acc: List<&2, Tx>) -> List<&2, Tx>:
+  match es:
+    case []: acc
+    case +e <> t: tx_rev(t, e <> acc)
+
+def tx_syn(hs: List<&2, Tx>, +r: F64, +b: Tx, +acc: List<&2, Tx>) -> List<&2, Tx>:
+  match hs:
+    case []: acc
+    case +h <> t:
+      +nb = tx_add(h, tx_scale(b, r))
+      tx_syn(t, r, nb, nb <> acc)
+
+def tx_tl(es: List<&2, Tx>) -> List<&2, Tx>:
+  match es:
+    case []: []
+    case +e <> t: t
+
+def tx_dgo(hs: List<&2, Tx>, +r: F64) -> List<&2, Tx>:
+  match hs:
+    case []: []
+    case +a <> t: tx_tl(tx_syn(t, r, a, [a]))
+
+def tx_div(+es: List<&2, Tx>, +r: F64) -> List<&2, Tx>:
+  tx_dgo(tx_rev(es, []), r)
+
+def tsx_go(n: Nat, +es: List<&2, Tx>, +a: F64, +hp: I.I, +h: I.I) -> List<&2, I.I>:
+  match n:
+    case 0n: []
+    case 1n+m: I.imul(tx_iv(tx_horner(es, a)), hp) <> tsx_go(m, tx_div(es, a), a, I.imul(hp, h), h)
+
+def un_hs(us: List<&2, I.I>, +c: R.Cv, +lo: F64, +hi: F64) -> List<&2, Hit>:
+  match us:
+    case []: []
+    case +u <> t: H_un{u, X.iz(), R.cv_box(c, N.tau(lo, hi, u))} <> un_hs(t, c, lo, hi)
+
+def ci_loc(+c: R.Cv, +s: M.Im, +e: List<&2, E.Ex>, +u: I.I, +lo: F64, +hi: F64, +d: Nat) -> List<&2, Hit>:
+  +ul = I.i_lo(u)
+  +uh = I.i_hi(u)
+  +h = R.p2b(tsx_go(List.length(&2, E.Ex, e), txs_of(e), ul, I.ipt(1.0f64), I.isub(I.ipt(uh), I.ipt(ul))))
+  +rs = N.solve(d, mk_h(h, e, ul, uh), [I.I{ul, uh}])
+  List.append(&2, Hit, ci_pts(pts_of(rs), c, s, lo, hi), un_hs(un1(rs), c, lo, hi))
+
+def un_loc(big: Bool, +c: R.Cv, +s: M.Im, +e: List<&2, E.Ex>, +u: I.I, +lo: F64, +hi: F64, +d: Nat) -> List<&2, Hit>:
+  match big:
+    case False{}: [H_un{u, X.iz(), R.cv_box(c, N.tau(lo, hi, u))}]
+    case True{}: ci_loc(c, s, e, u, lo, hi, d)
+
+def un_one(ok: Bool, +k: List<&2, I.I>, +out: Bool, +dup: U64, +c: R.Cv, +s: M.Im, +e: List<&2, E.Ex>, +u: I.I,
+    +lo: F64, +hi: F64, +d: Nat) -> List<&2, Hit>:
+  match ok:
+    case True{}:
+      Bool.pick(List<&2, Hit>, U64.is_eq(dup, 1u64), [],
+        Bool.pick(List<&2, Hit>, out, [],
+          Bool.pick(List<&2, Hit>, U64.is_eq(dup, 0u64), ci_hit(c, s, k, cls_of(X.vn(k, 0n), 1u64, lo, hi), lo, hi),
+            [H_un{u, X.iz(), R.cv_box(c, N.tau(lo, hi, u))}])))
+    case False{}: un_loc(Nat.is_lt(6n, List.length(&2, E.Ex, e)), c, s, e, u, lo, hi, d)
+
+def ci_un(us: List<&2, I.I>, +c: R.Cv, +s: M.Im, +ks: List<&2, List<&2, I.I>>, +p: N.Pb, +e: List<&2, E.Ex>,
+    +lo: F64, +hi: F64, +d: Nat) -> List<&2, Hit>:
+  match us:
+    case []: []
+    case +u <> t:
+      +k = rescue(p, [u])
+      +kt = X.vn(k, 0n)
+      +out = Bool.or(F64.is_lt(I.i_hi(kt), lo), F64.is_lt(hi, I.i_lo(kt)))
+      List.append(&2, Hit, un_one(rescued(p, [u]), k, out, dup_in(ks, X.vinfl([u], 1.0f64)), c, s, e, u, lo, hi, d),
+        ci_un(t, c, s, ks, p, e, lo, hi, d))
+
+def ci_run(+c: R.Cv, +s: M.Im, +h: List<&2, I.I>, +e: List<&2, E.Ex>, +lo: F64, +hi: F64, +d: Nat) -> List<&2, Hit>:
+  +p = mk_h(h, e, lo, hi)
+  +rs = N.solve(d, p, [I.I{lo, hi}])
+  +ks = pts_of(rs)
+  List.append(&2, Hit, ci_pts(ks, c, s, lo, hi), ci_un(merge1(un1(rs), dom01(), False{}), c, s, ks, p, e, lo, hi, d))
 
 def zero_at(+es: List<&2, E.Ex>, +r: F64) -> Bool:
   Bool.and(Nat.is_lt(1n, List.length(&2, E.Ex, es)), ez(ex_horner(es, r)))

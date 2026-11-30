@@ -449,9 +449,9 @@ def nearest(cs: List<&2, CY>, +s: S.SF, +q: V.Vec2, +up: Bool, +best: NB) -> NB:
       +d = cy_dist(s, h, q, up)
       +pref = Bool.pick(Bool, up, is_dn(h), is_up(h))
       +bpref = Bool.pick(Bool, up, is_dn(nb_c(best)), is_up(nb_c(best)))
-      +tie = Bool.and(F64.is_eq(d, nb_d(best)), Bool.and(pref, Bool.not(bpref)))
-      +better = Bool.and(F64.is_lt(d, F64.div(1.0f64, 0.0f64)),
-        Bool.or(Bool.not(nb_found(best)), Bool.or(F64.is_lt(d, nb_d(best)), tie)))
+      +near = F64.is_le(F64.abs(F64.sub(d, nb_d(best))), F64.mul(1.0e-9f64, F64.add(1.0f64, F64.abs(d))))
+      +win = Bool.pick(Bool, near, Bool.and(pref, Bool.not(bpref)), F64.is_lt(d, nb_d(best)))
+      +better = Bool.and(F64.is_lt(d, F64.div(1.0f64, 0.0f64)), Bool.or(Bool.not(nb_found(best)), win))
       nearest(t, s, q, up, Bool.pick(NB, better, NB{h, d, True{}}, best))
 
 def cy0() -> CY:

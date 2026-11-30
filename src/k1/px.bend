@@ -1110,10 +1110,28 @@ def cc_of(+g: G.GVal) -> G.Circle3:
     case G.GV_cc{w}: w
     case _: G.Cc{S.pt(0.0f64, 0.0f64, 0.0f64), S.dr(1.0f64, 0.0f64, 0.0f64), S.dr(0.0f64, 1.0f64, 0.0f64), 1.0f64}
 
+def vbp_in(on: Bool, +ba: FB.KB, +fa: Nat, +bb: FB.KB, +fb: Nat, +p: V.Point) -> Bool:
+  match on:
+    case False{}: False{}
+    case True{}: Bool.not(U64.is_eq(run_side(ba, fa, bb, fb, p), 0u64))
+
+def vbp_circ(+cc: G.Circle3, +g: GV, +ba: FB.KB, +fa: Nat, +bb: FB.KB, +fb: Nat, +p: V.Point, +rest: List<&2, BP>) -> List<&2, BP>:
+  Bool.pick(List<&2, BP>, vbp_in(on_circ(cc, p), ba, fa, bb, fb, p), BP{circ_phi(cc, p), vi_i(gv_add(g, p)), p} <> rest, rest)
+
+def vbps_circ(es: List<&2, Nat>, +b: FB.KB, +cc: G.Circle3, +g: GV, +ba: FB.KB, +fa: Nat, +bb: FB.KB, +fb: Nat) -> List<&2, BP>:
+  match es:
+    case []: []
+    case +h <> +t:
+      +ed = FB.edge_at(b, h)
+      vbp_circ(cc, g, ba, fa, bb, fb, FB.vpt(b, Ty.ed_v0(ed)), vbp_circ(cc, g, ba, fa, bb, fb, FB.vpt(b, Ty.ed_v1(ed)), vbps_circ(t, b, cc, g, ba, fa, bb, fb)))
+
 def do_circ(+c: SS.IC, +hs: List<&2, HX>, +g1: G.GVal, +g2: G.GVal, +ba: FB.KB, +fa: Nat,
     +bb: FB.KB, +fb: Nat, +r: CR) -> CR:
   +ccl = {[cc_of(SS.ic_curve(c))] : List<&2, G.Circle3>}
-  +bs = dedup_bp(bp_sort(bps_circ(hs, cc1(ccl))))
+  +hb = bps_circ(hs, cc1(ccl))
+  +vb = Bool.pick(List<&2, BP>, Nat.is_eq(List.length(&2, BP, hb), 0n), [],
+    List.append(&2, BP, vbps_circ(face_es(ba, fa), ba, cc1(ccl), cr_g(r), ba, fa, bb, fb), vbps_circ(face_es(bb, fb), bb, cc1(ccl), cr_g(r), ba, fa, bb, fb)))
+  +bs = dedup_bp(bp_sort(List.append(&2, BP, hb, vb)))
   do_circ_go(Nat.is_eq(List.length(&2, BP, bs), 0n), ccl, [g1, g2], bs, ba, fa, bb, fb, r)
 
 def pp_p(+q: PP) -> V.Point:
@@ -1201,7 +1219,7 @@ def ins_brk_c(hs: List<&2, HX>, +closed: Bool, +xs: List<&2, PP>) -> List<&2, PP
       +sl = S.dist(L.nth_p(ps, i), L.nth_p(cl, i))
       +np = near_pt(xs, hx_p(h), 0n, 0n, F64.div(1.0f64, 0.0f64))
       +on = F64.is_le(nb2_d(sd), F64.add(F64.mul(0.25f64, sl), 1.0e-9f64))
-      +same = Bool.or(F64.is_lt(nb2_d(np), 1.0e-9f64), Bool.and(Bool.not(closed), Bool.and(F64.is_lt(nb2_d(np), F64.mul(0.05f64, sl)), Bool.not(brk_at(xs, nb2_i(np))))))
+      +same = Bool.or(F64.is_lt(nb2_d(np), 1.0e-9f64), Bool.and(F64.is_lt(nb2_d(np), F64.mul(0.05f64, sl)), Bool.not(brk_at(xs, nb2_i(np)))))
       +bp = {PP{hx_p(h), hx_v(h), True{}} : PP}
       ins_brk_c(t, closed, Bool.pick(List<&2, PP>, same, set_at(xs, nb2_i(np), bp),
         Bool.pick(List<&2, PP>, on, ins_at(xs, i, bp), xs)))

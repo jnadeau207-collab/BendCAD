@@ -655,9 +655,52 @@ def is_ln(+k: Ty.EdgeKind) -> Bool:
         case _: False{}
     case _: False{}
 
+def is_bz(+k: Ty.EdgeKind) -> Bool:
+  match k:
+    case Ty.EK_curve{c, d}:
+      match c:
+        case G.GV_bz{w}: True{}
+        case _: False{}
+    case _: False{}
+
+def bz_of(+k: Ty.EdgeKind) -> G.Bez3:
+  match k:
+    case Ty.EK_curve{c, d}:
+      match c:
+        case G.GV_bz{+w}: w
+        case _: G.Bz{V.Pt{0.0f64, 0.0f64, 0.0f64}, V.Pt{0.0f64, 0.0f64, 0.0f64}, V.Pt{0.0f64, 0.0f64, 0.0f64}, V.Pt{0.0f64, 0.0f64, 0.0f64}}
+    case _: G.Bz{V.Pt{0.0f64, 0.0f64, 0.0f64}, V.Pt{0.0f64, 0.0f64, 0.0f64}, V.Pt{0.0f64, 0.0f64, 0.0f64}, V.Pt{0.0f64, 0.0f64, 0.0f64}}
+
+def dom_of(+k: Ty.EdgeKind) -> G.Dom:
+  match k:
+    case Ty.EK_curve{c, +d}: d
+    case _: G.Dom{0.0f64, 1.0f64}
+
+def bz_near(+a: V.Point, +b: V.Point) -> Bool:
+  +e = F64.mul(1.0e-9f64, F64.add(1.0f64, F64.max(B4.p_scale(a), B4.p_scale(b))))
+  Bool.and(F64.is_le(F64.abs(F64.sub(V.pt_x(a), V.pt_x(b))), e),
+    Bool.and(F64.is_le(F64.abs(F64.sub(V.pt_y(a), V.pt_y(b))), e), F64.is_le(F64.abs(F64.sub(V.pt_z(a), V.pt_z(b))), e)))
+
+def bz_fx(near: Bool, +w: G.Bez3, +d: G.Dom, +p0: V.Point, +p1: V.Point) -> Ty.EdgeKind:
+  match near:
+    case True{}: GB.bz_rebuild(w, G.dom_lo(d), G.dom_hi(d), p0, p1)
+    case False{}: Ty.EK_curve{G.GV_bz{w}, d}
+
+def bz_ok(+w: G.Bez3, +d: G.Dom, +p0: V.Point, +p1: V.Point) -> Bool:
+  Bool.and(bz_near(G.gres_p(B4.curve_at(G.GV_bz{w}, G.dom_lo(d), 64n)), p0),
+    bz_near(G.gres_p(B4.curve_at(G.GV_bz{w}, G.dom_hi(d), 64n)), p1))
+
+def bz_fix(+w: G.Bez3, +d: G.Dom, +p0: V.Point, +p1: V.Point) -> Ty.EdgeKind:
+  bz_fx(bz_ok(w, d, p0, p1), w, d, p0, p1)
+
+def el_k2(bz: Bool, +k: Ty.EdgeKind, +p0: V.Point, +p1: V.Point) -> Ty.EdgeKind:
+  match bz:
+    case True{}: bz_fix(bz_of(k), dom_of(k), p0, p1)
+    case False{}: KP.ln_kind(p0, p1)
+
 def el_k(bad: Bool, +k: Ty.EdgeKind, +p0: V.Point, +p1: V.Point) -> Ty.EdgeKind:
   match bad:
-    case True{}: KP.ln_kind(p0, p1)
+    case True{}: el_k2(is_bz(k), k, p0, p1)
     case False{}: k
 
 def el_fix(xs: List<&2, Ty.Edge>, +x: Ty.Ix) -> List<&2, Ty.Edge>:
@@ -666,8 +709,12 @@ def el_fix(xs: List<&2, Ty.Edge>, +x: Ty.Ix) -> List<&2, Ty.Edge>:
     case Ty.Ed{tg, +a, +b, +k} <> t:
       +p0 = Ty.vx_p(Ty.tres_vx(Ty.ix_vx(x, a)))
       +p1 = Ty.vx_p(Ty.tres_vx(Ty.ix_vx(x, b)))
-      +bad = Bool.and(is_ln(k), Bool.not(B4.edge_ends_on_curve(k, p0, p1, 1000n)))
+      +bad = Bool.and(Bool.or(is_ln(k), is_bz(k)), Bool.not(B4.edge_ends_on_curve(k, p0, p1, 1000n)))
       Ty.Ed{tg, a, b, el_k(bad, k, p0, p1)} <> el_fix(t, x)
+
+def k1_el(+b: Ty.Brep) -> Ty.Brep:
+  Ty.Br{Ty.brep_vs(b), el_fix(Ty.brep_es(b), Ty.ix_of(b)), Ty.brep_ces(b), Ty.brep_lps(b), Ty.brep_fas(b),
+    Ty.brep_shs(b), Ty.brep_sos(b), Ty.brep_top(b), Ty.brep_stamp(b)}
 
 def xf_sl(+b: Ty.Brep) -> Ty.Brep:
   Ty.Br{Ty.brep_vs(b), el_fix(Ty.brep_es(b), Ty.ix_of(b)), Ty.brep_ces(b), Ty.brep_lps(b), sl_fas(Ty.brep_fas(b), Ty.ix_of(b)),
@@ -2253,7 +2300,7 @@ def k1_out_f(+kr: K1.KR, +op: U64, +a: In, +b: In, +ba: Ty.Brep, +bb: Ty.Brep, +
     +fdb: List<&2, SO.Fd>) -> Out:
   +wa = bx_meet(world_box_f(fda, in_lin(a)), in_bb(a))
   +wb = bx_meet(world_box_f(fdb, in_lin(b)), in_bb(b))
-  +bc = restamp(K1.kr_brep(kr))
+  +bc = restamp(k1_el(K1.kr_brep(kr)))
   +fdc = SO.fds_re(bc, SO.pool_kf(List.append(&2, SO.KF, K1.kr_fk(kr),
     List.append(&2, SO.KF, SO.kfs_of(ba, fda), SO.kfs_of(bb, fdb)))))
   +v = vcore_t(bc, fdc, SO.tags_or(SO.rtags_of(bc, SO.vpool(ba, in_fk(a)), SO.vpool(bb, in_fk(b))), SO.ltags(bc, ba, bb)),
