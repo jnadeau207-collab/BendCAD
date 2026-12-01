@@ -579,14 +579,20 @@ def ry_dir(+ob: FB.KB, +fbs: List<&2, FB.BB>, +p: V.Point, +d: V.Dir, +len: F64,
   +k = {Ty.EK_curve{G.GV_ln{G.Ln{p, d}}, G.Dom{0.0f64, len}} : Ty.EdgeKind}
   ry_faces(L.nat_range(FB.nfaces(ob)), fbs, ob, k, sb, p, d, len, tol, RY{0n, 0u64})
 
-def ry_go(ds: List<&2, V.Dir>, +ob: FB.KB, +fbs: List<&2, FB.BB>, +p: V.Point, +len: F64, +tol: F64) -> U64:
+def ry_res(+r: RY) -> U64:
+  Bool.pick(U64, U64.is_eq(ry_st(r), 1u64), 3u64,
+    Bool.pick(U64, U64.is_eq(ry_st(r), 0u64), Bool.pick(U64, Nat.is_eq(Nat.mod(ry_n(r), 2n), 1n), 1u64, 0u64), 4u64))
+
+def ry_zz(ds: List<&2, V.Dir>, +res: U64, +ob: FB.KB, +fbs: List<&2, FB.BB>, +p: V.Point, +len: F64, +tol: F64) -> U64:
   match ds:
-    case []: 2u64
+    case []: Bool.pick(U64, U64.is_eq(res, 4u64), 2u64, res)
     case +d <> +t:
-      +r = ry_dir(ob, fbs, p, d, len, tol)
-      Bool.pick(U64, U64.is_eq(ry_st(r), 1u64), 3u64,
-        Bool.pick(U64, U64.is_eq(ry_st(r), 0u64), Bool.pick(U64, Nat.is_eq(Nat.mod(ry_n(r), 2n), 1n), 1u64, 0u64),
-          ry_go(t, ob, fbs, p, len, tol)))
+      match res:
+        case 4u64: ry_zz(t, ry_res(ry_dir(ob, fbs, p, d, len, tol)), ob, fbs, p, len, tol)
+        case _: ry_zz(t, res, ob, fbs, p, len, tol)
+
+def ry_go(ds: List<&2, V.Dir>, +ob: FB.KB, +fbs: List<&2, FB.BB>, +p: V.Point, +len: F64, +tol: F64) -> U64:
+  ry_zz(ds, 4u64, ob, fbs, p, len, tol)
 
 def k1_cls(+ob: FB.KB, +bx: FB.BB, +fbs: List<&2, FB.BB>, +p: V.Point) -> U64:
   +len = bb_reach(bx, p)
@@ -659,12 +665,16 @@ def em_why(+m: EM) -> U64:
   EM{st, ok, why} = m
   why
 
+def trim_go(pl: Bool, +g: G.GVal, +s: S.SF, +pa: V.Point, +pb: V.Point) -> G.GVal:
+  match pl:
+    case True{}:
+      +ua = EF.pl_uv(g, pa)
+      +ub = EF.pl_uv(g, pb)
+      G.GV_ts{G.Ts{V.V2{EF.uv_u(ua), EF.uv_v(ua)}, V.V2{EF.uv_u(ub), EF.uv_v(ub)}}}
+    case False{}: G.GV_ts{G.Ts{FB.uv_raw(s, pa), FB.uv_raw(s, pb)}}
+
 def trim_of(+g: G.GVal, +s: S.SF, +pa: V.Point, +pb: V.Point) -> G.GVal:
-  +ua = EF.pl_uv(g, pa)
-  +ub = EF.pl_uv(g, pb)
-  Bool.pick(G.GVal, U64.is_eq(S.sf_kind(s), S.k_plane()),
-    G.GV_ts{G.Ts{V.V2{EF.uv_u(ua), EF.uv_v(ua)}, V.V2{EF.uv_u(ub), EF.uv_v(ub)}}},
-    G.GV_ts{G.Ts{FB.uv_raw(s, pa), FB.uv_raw(s, pb)}})
+  trim_go(U64.is_eq(S.sf_kind(s), S.k_plane()), g, s, pa, pb)
 
 def pl_near(+s: S.SF, +p: V.Point) -> Bool:
   +d = F64.abs(S.dot(S.psub(p, S.sf_o(s)), S.sf_a(s)))
@@ -729,12 +739,13 @@ def ring_pt(+c: G.GVal, +d: V.Point) -> V.Point:
       S.padd(o, r, S.dunit(S.dadd(x, F64.neg(S.dot(x, n)), n)))
     case _: d
 
+def arc_mid_go(closed: Bool, +c: G.GVal, +lo: F64, +hi: F64) -> V.Point:
+  match closed:
+    case True{}: ring_pt(c, EF.ev(c, F64.mul(0.5f64, F64.add(lo, hi))))
+    case False{}: EF.ev(c, bis_t(60n, c, EF.ev(c, lo), EF.ev(c, hi), lo, hi))
+
 def arc_mid(+k: Ty.EdgeKind, +closed: Bool) -> V.Point:
-  +c = EF.ek_curve(k)
-  +lo = EF.ek_lo(k)
-  +hi = EF.ek_hi(k)
-  +d = EF.ev(c, F64.mul(0.5f64, F64.add(lo, hi)))
-  Bool.pick(V.Point, closed, ring_pt(c, d), EF.ev(c, bis_t(60n, c, EF.ev(c, lo), EF.ev(c, hi), lo, hi)))
+  arc_mid_go(closed, EF.ek_curve(k), EF.ek_lo(k), EF.ek_hi(k))
 
 def mixq(+h: Nat, +q: Nat) -> Nat:
   +m = {2147483647n : Nat}
@@ -847,9 +858,18 @@ def pl_tg_go(+g: G.GVal, +p: V.Point, +uv: EF.UV) -> F64:
 def pl_tg(+g: G.GVal, +p: V.Point) -> F64:
   pl_tg_go(g, p, EF.pl_uv(g, p))
 
+def pl_off_go(off: Bool, +g: G.GVal, +s: S.SF, +p: V.Point) -> F64:
+  match off:
+    case False{}: 0.0f64
+    case True{}: F64.mul(2.0f64, F64.max(F64.abs(S.dot(S.psub(p, S.sf_o(s)), S.sf_a(s))), pl_tg(g, p)))
+
+def pl_off_k(pl: Bool, +g: G.GVal, +s: S.SF, +p: V.Point) -> F64:
+  match pl:
+    case False{}: 0.0f64
+    case True{}: pl_off_go(Bool.not(EF.on_g(g, p)), g, s, p)
+
 def pl_off(+g: G.GVal, +s: S.SF, +p: V.Point) -> F64:
-  Bool.pick(F64, Bool.and(U64.is_eq(S.sf_kind(s), S.k_plane()), Bool.not(EF.on_g(g, p))),
-    F64.mul(2.0f64, F64.max(F64.abs(S.dot(S.psub(p, S.sf_o(s)), S.sf_a(s))), pl_tg(g, p))), 0.0f64)
+  pl_off_k(U64.is_eq(S.sf_kind(s), S.k_plane()), g, s, p)
 
 def hes_pl(hs: List<&2, W.HE>, +pcs: List<&2, W.PC>, +g: G.GVal, +s: S.SF, +gv: PX.GV, +best: F64) -> F64:
   match hs:

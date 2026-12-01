@@ -1801,12 +1801,15 @@ def pj_box(+a: FB.BB, +b: FB.BB) -> SS.BX:
 def pj_mk(+hs: List<&2, HX>, +ba: FB.KB, +fa: Nat, +bb: FB.KB, +fb: Nat) -> PJ:
   PJ{fa, fb, SS.ssi_b(FB.face_surf(ba, fa), FB.face_surf(bb, fb), pj_box(FB.face_bb(ba, fa), FB.face_bb(bb, fb))), pair_hits(hs, face_es(ba, fa), fa, face_es(bb, fb), fb)}
 
-def pj_if(skip: Bool, +hs: List<&2, HX>, +ba: FB.KB, +fa: Nat, +bb: FB.KB, +fb: Nat, +rest: List<&2, PJ>) -> List<&2, PJ>:
+type PQ is Data:
+  PQ{ fa: Nat, fb: Nat }
+
+def pq_if(skip: Bool, +fa: Nat, +fb: Nat, +rest: List<&2, PQ>) -> List<&2, PQ>:
   match skip:
     case True{}: rest
-    case False{}: pj_mk(hs, ba, fa, bb, fb) <> rest
+    case False{}: PQ{fa, fb} <> rest
 
-def pj_b(fbs: List<&2, Nat>, +bxs: List<&2, FB.BB>, +wds: List<&2, WD>, +rhs: List<&2, V.Vec2>, +bxa: FB.BB, +wa: WD, +rha: V.Vec2, +hs: List<&2, HX>, +ba: FB.KB, +fa: Nat, +bb: FB.KB) -> List<&2, PJ>:
+def pq_b(fbs: List<&2, Nat>, +bxs: List<&2, FB.BB>, +wds: List<&2, WD>, +rhs: List<&2, V.Vec2>, +bxa: FB.BB, +wa: WD, +rha: V.Vec2, +ba: FB.KB, +fa: Nat, +bb: FB.KB) -> List<&2, PQ>:
   match fbs:
     case []: []
     case +h <> +t:
@@ -1820,14 +1823,17 @@ def pj_b(fbs: List<&2, Nat>, +bxs: List<&2, FB.BB>, +wds: List<&2, WD>, +rhs: Li
                 case []: []
                 case +rh <> +rt:
                   +skip = cs_sep(Bool.or(skip_q(bxa, x, wa, w, ba, fa, bb, h), skip_t(bxa, x, rha, rh, ba, fa, bb, h)), bxa, x, FB.face_sf(ba, fa), FB.face_sf(bb, h))
-                  pj_if(skip, hs, ba, fa, bb, h, pj_b(t, xt, wt, rt, bxa, wa, rha, hs, ba, fa, bb))
+                  pq_if(skip, fa, h, pq_b(t, xt, wt, rt, bxa, wa, rha, ba, fa, bb))
 
-def pj_one(+c: PC, +fa: Nat) -> List<&2, PJ>:
-  PC{+bxs, +wds, +rhs, +hs, +ba, +bb} = c
-  pj_b(L.nat_range(FB.nfaces(bb)), bxs, wds, rhs, FB.face_bb(ba, fa), wd_of(ba, fa), rho_of(ba, fa), hs, ba, fa, bb)
+def pq_job(c: PC, fa: Nat) -> List<&2, PQ>:
+  PC{+bxs, +wds, +rhs, hs, +ba, +bb} = c
+  +f = fa
+  pq_b(L.nat_range(FB.nfaces(bb)), bxs, wds, rhs, FB.face_bb(ba, f), wd_of(ba, f), rho_of(ba, f), ba, f, bb)
 
-def pj_job(c: PC, fa: Nat) -> List<&2, PJ>:
-  pj_one(c, fa)
+def pq_mk(c: PC, q: PQ) -> PJ:
+  PC{bxs, wds, rhs, +hs, +ba, +bb} = c
+  PQ{+fa, +fb} = q
+  pj_mk(hs, ba, fa, bb, fb)
 
 def pj_apply(+x: SS.ICS, +ph: List<&2, HX>, +ba: FB.KB, +fa: Nat, +bb: FB.KB, +fb: Nat, +r: CR) -> CR:
   +g1 = FB.face_surf(ba, fa)
@@ -1877,7 +1883,8 @@ def chs_uniq(cs: List<&2, CH>, +acc: List<&2, CH>) -> List<&2, CH>:
 
 def all_chains(+hs: List<&2, HX>, +ba: FB.KB, +bb: FB.KB, +g: GV) -> CR:
   +c = {PC{faces_bb(L.nat_range(FB.nfaces(bb)), bb), faces_wd(L.nat_range(FB.nfaces(bb)), bb), faces_rho(L.nat_range(FB.nfaces(bb)), bb), hs, ba, bb} : PC}
-  +js = List.concat(&2, PJ, B.pmap_g(~Nat, ~PC, ~List<&2, PJ>, ~pj_job, 1, c, L.nat_range(FB.nfaces(ba))))
+  +qs = List.concat(&2, PQ, B.pmap_g(~Nat, ~PC, ~List<&2, PQ>, ~pq_job, 1, c, L.nat_range(FB.nfaces(ba))))
+  +js = B.pmap_g(~PQ, ~PC, ~PJ, ~pq_mk, 1, c, qs)
   +r = pj_fold(js, ba, bb, CR{[], g, True{}, 0u64})
   CR{chs_uniq(cr_chs(r), []), cr_g(r), cr_ok(r), cr_why(r)}
 

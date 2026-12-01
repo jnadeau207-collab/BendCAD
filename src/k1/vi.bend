@@ -8,6 +8,7 @@ import ./sf.bend as S
 import ./ef.bend as EF
 import ./fb.bend as FB
 import ./ls.bend as L
+import ../base/par.bend as B
 
 type VA is Data:
   VA{ vol: F64, ar: F64, slv: F64, sla: F64, ok: Bool }
@@ -748,10 +749,21 @@ def face_kv(+kd: U64, +b: FB.KB, +fi: Nat, +c: V.Point) -> VA:
 def face_va(+b: FB.KB, +fi: Nat, +c: V.Point) -> VA:
   face_kv(S.sf_kind(S.sf_of(FB.face_surf(b, fi))), b, fi, c)
 
-def faces_va(fs: List<&2, Nat>, +b: FB.KB, +c: V.Point, +acc: VA) -> VA:
-  match fs:
+type VQ is Data:
+  VQ{ b: FB.KB, c: V.Point }
+
+def va_job(q: VQ, fi: Nat) -> VA:
+  VQ{+b, +c} = q
+  +i = fi
+  face_va(b, i, c)
+
+def vas_fold(xs: List<&2, VA>, +acc: VA) -> VA:
+  match xs:
     case []: acc
-    case +h <> +t: faces_va(t, b, c, va_add(acc, face_va(b, h, c)))
+    case +v <> t: vas_fold(t, va_add(acc, v))
+
+def faces_va(+fs: List<&2, Nat>, +b: FB.KB, +c: V.Point, +acc: VA) -> VA:
+  vas_fold(B.pmap_g(~Nat, ~VQ, ~VA, ~va_job, 1, VQ{b, c}, fs), acc)
 
 def vs_box(vs: List<&2, Ty.Vertex>, +lo: V.Point, +hi: V.Point) -> List<&2, V.Point>:
   match vs:

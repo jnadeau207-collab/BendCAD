@@ -1,4 +1,5 @@
 import Base
+import ../../src/c01/types.bend as V
 import ../../src/c03/types.bend as G
 import ../../src/c06/model.bend as M
 import ../../src/c06/tess.bend as TS
@@ -68,13 +69,17 @@ law prism_over_budget_refuses:
   for +b: M.Body
   for +q: M10.Q
   for +e: Nat
-  {M10.tres_ok_of(TS.pri_go(False{}, b, q, e)) == False{} : Bool}
+  for +ss: List<&2, List<&2, V.Point>>
+  for +x: TS.Ctx
+  {M10.tres_ok_of(TS.pri_go(False{}, b, q, e, ss, x)) == False{} : Bool}
 
 law prism_refusal_keeps_estimate:
   for +b: M.Body
   for +q: M10.Q
   for +e: Nat
-  {M10.tres_est(TS.pri_go(False{}, b, q, e)) == e : Nat}
+  for +ss: List<&2, List<&2, V.Point>>
+  for +x: TS.Ctx
+  {M10.tres_est(TS.pri_go(False{}, b, q, e, ss, x)) == e : Nat}
 
 law lathe_over_budget_refuses:
   for +b: M.Body

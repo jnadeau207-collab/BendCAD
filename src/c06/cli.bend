@@ -776,14 +776,16 @@ def tess_q_err(+a2: String, +p: U64, +q: M10.Q) -> String:
 def prof_s(+p: U64) -> String:
   Bool.pick(String, U64.is_eq(p, 1u64), "manufacturing", "display")
 
-def tess_write_ok(+t: M10.Tres, +out: String, +q: M10.Q) -> IO(String):
+def tess_write_ok(t: M10.Tres, +out: String, +q: M10.Q) -> IO(String):
+  M10.Tres{ok, +why, obj, +nv, +nt, +est, +chord, +ang, +nsamp} = t
+  +msg = "wrote " ++ out ++ " nverts " ++ Nat.show(nv) ++ " ntris " ++ Nat.show(nt) ++
+    " est " ++ Nat.show(est) ++ " chord " ++ S.f_show(chord) ++
+    " ang " ++ S.f_show(ang) ++ " nsamp " ++ Nat.show(nsamp) ++
+    " profile " ++ prof_s(M10.q_prof(q)) ++ " (sampled, not certified)" ++
+    Bool.pick(String, String.eq(why, ""), "", " " ++ why)
   do IO<String>:
-    w : Unit <- write_chunks(out, M10.tres_objs(t))
-    IO.pure(String, "wrote " ++ out ++ " nverts " ++ Nat.show(M10.tres_nv(t)) ++ " ntris " ++ Nat.show(M10.tres_nt(t)) ++
-      " est " ++ Nat.show(M10.tres_est(t)) ++ " chord " ++ S.f_show(M10.tres_chord(t)) ++
-      " ang " ++ S.f_show(M10.tres_ang(t)) ++ " nsamp " ++ Nat.show(M10.tres_nsamp(t)) ++
-      " profile " ++ prof_s(M10.q_prof(q)) ++ " (sampled, not certified)" ++
-      Bool.pick(String, String.eq(M10.tres_why(t), ""), "", " " ++ M10.tres_why(t)))
+    w : Unit <- write_chunks(out, obj)
+    IO.pure(String, msg)
 
 def tess_fix(open: Bool, +t: M10.Tres, +q: M10.Q) -> String:
   match open:

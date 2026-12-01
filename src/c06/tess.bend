@@ -342,11 +342,6 @@ def ed_pts(e: Ty.Edge, +q: M10.Q, +n: Nat) -> List<&2, V.Point>:
   Ty.Ed{g, v0, v1, k} = e
   ek_pts(k, q, n)
 
-def smps(es: List<&2, Ty.Edge>, +q: M10.Q, +tb: B.Tb<&2, Nat>, +i: Nat) -> List<&2, List<&2, V.Point>>:
-  match es:
-    case []: []
-    case e <> t: ed_pts(e, q, B.tb_get(Nat, tb, U32.from_nat(i))) <> smps(t, q, tb, Nat.add(i, 1n))
-
 def bases(ss: List<&2, List<&2, V.Point>>, +b: Nat) -> List<&2, Nat>:
   match ss:
     case []: []
@@ -986,13 +981,29 @@ def nt_zero(n: Nat) -> List<&2, Nat>:
     case 0n: []
     case 1n+m: 0n <> nt_zero(m)
 
+type EQS is Data:
+  EQS{ q: M10.Q, tb: B.Tb<&2, Nat> }
+
+type EI is Data:
+  EI{ e: Ty.Edge, i: Nat }
+
+def eis(es: List<&2, Ty.Edge>, +i: Nat) -> List<&2, EI>:
+  match es:
+    case []: []
+    case +e <> t: EI{e, i} <> eis(t, Nat.add(i, 1n))
+
+def ei_pts(c: EQS, x: EI) -> List<&2, V.Point>:
+  EQS{+q, +tb} = c
+  EI{e, +i} = x
+  ed_pts(e, q, B.tb_get(Nat, tb, U32.from_nat(i)))
+
 def smps_b(+br: Ty.Brep, +q: M10.Q) -> List<&2, List<&2, V.Point>>:
   +es = Ty.brep_es(br)
   +tb = nt_fas(Ty.brep_fas(br), B.tb_of(Ty.Loop, Ty.brep_lps(br), Ty.Lp{0u64, [], Ty.LK_outer{}}),
     B.tb_of(Ty.Coedge, Ty.brep_ces(br), Ty.Ce{0u64, Ty.HE{0n, 0u64}, True{}, G.GV_f{0.0f64}}),
     B.tb_of(Ty.Edge, es, Ty.Ed{0u64, Ty.HV{0n, 0u64}, Ty.HV{0n, 0u64}, Ty.EK_degenerate{}}), q,
     B.tb_of(Nat, nt_zero(List.length(&2, Ty.Edge, es)), 0n))
-  smps(es, q, tb, 0n)
+  B.pmap_g(~EI, ~EQS, ~List<&2, V.Point>, ~ei_pts, 1, EQS{q, tb}, eis(es, 0n))
 
 def seg_tm(c: G.GVal, +lo: F64, +hi: F64, +f: F64) -> F64:
   match c:
@@ -3660,7 +3671,7 @@ def fa_w(f: Ty.Face) -> Nat:
 def fis(fs: List<&2, Ty.Face>, +bb: Nat, +x: Ctx, +i: Nat) -> List<&2, FI>:
   match fs:
     case []: []
-    case +f <> t: FI{f, bb, i, fa_w(f)} <> fis(t, Nat.add(bb, Bool.pick(Nat, use_gen(f, x), 0n, face_bp_used(f))), x, Nat.add(i, 1n))
+    case +f <> t: FI{f, bb, i, Nat.mul(fa_w(f), est_face(f, x))} <> fis(t, Nat.add(bb, Bool.pick(Nat, use_gen(f, x), 0n, face_bp_used(f))), x, Nat.add(i, 1n))
 
 def face_par(c: FC, i: FI) -> FR:
   FC{+x, +ps, +g0, +tol} = c
@@ -3709,77 +3720,42 @@ def face_pi(c: FC, x: FI) -> FRI:
   FI{+f, +bb, +i, +w} = x
   FRI{i, face_par(c, FI{f, bb, i, w})}
 
-type BN is Data:
-  BN{ w: Nat, xs: List<&2, FI> }
+type FD is Data:
+  FD{ k: Nat, x: FI }
 
-def bn_w(+b: BN) -> Nat:
-  BN{+w, xs} = b
-  w
+def fd_k(+d: FD) -> Nat:
+  FD{+k, x} = d
+  k
 
-def bn_add(+b: BN, +x: FI) -> BN:
-  BN{+w, +xs} = b
-  BN{Nat.add(w, Nat.add(fi_w(x), 1n)), x <> xs}
+def fd_cmp_go(+a: FD, +b: FD) -> B.Sgn:
+  B.sgn_pick(Nat.is_lt(fd_k(a), fd_k(b)), Nat.is_lt(fd_k(b), fd_k(a)))
 
-def bn_min(bs: List<&2, BN>, +m: Nat) -> Nat:
-  match bs:
-    case []: m
-    case +b <> t: bn_min(t, Nat.min(m, bn_w(b)))
+def fd_cmp(a: FD, b: FD) -> B.Sgn:
+  fd_cmp_go(a, b)
 
-def bn_put(bs: List<&2, BN>, +x: FI, +m: Nat, +done: Bool) -> List<&2, BN>:
-  match bs:
-    case []: []
-    case +b <> t:
-      +hit = Bool.and(Bool.not(done), Nat.is_eq(bn_w(b), m))
-      Bool.pick(BN, hit, bn_add(b, x), b) <> bn_put(t, x, m, Bool.or(done, hit))
-
-def bn_hd(bs: List<&2, BN>) -> BN:
-  match bs:
-    case []: BN{0n, []}
-    case +b <> t: b
-
-def lpt(xs: List<&2, FI>, +bs: List<&2, BN>) -> List<&2, BN>:
+def fd_xs(xs: List<&2, FD>) -> List<&2, FI>:
   match xs:
-    case []: bs
-    case +x <> t: lpt(t, bn_put(bs, x, bn_min(bs, bn_w(bn_hd(bs))), False{}))
-
-def bn_zero(n: Nat) -> List<&2, BN>:
-  match n:
-    case 0n: []
-    case 1n+m: BN{0n, []} <> bn_zero(m)
-
-def bn_alt(bs: List<&2, BN>, +keep: Bool) -> List<&2, BN>:
-  match bs:
     case []: []
-    case +b <> t:
-      +r = bn_alt(t, Bool.not(keep))
-      Bool.pick(List<&2, BN>, keep, b <> r, r)
+    case +d <> t:
+      FD{k, +x} = d
+      x <> fd_xs(t)
 
-def fi_seq(+c: FC, xs: List<&2, FI>, +acc: List<&2, FRI>) -> List<&2, FRI>:
+def so_fd(s: B.So<&2, FD>) -> List<&2, FI>:
+  B.So{ok, xs} = s
+  fd_xs(xs)
+
+def pile(+r: Nat) -> Nat:
+  +m = Nat.mod(r, 32n)
+  Bool.pick(Nat, Nat.is_lt(m, 16n), m, Nat.sub(31n, m))
+
+def deal(xs: List<&2, FI>, +r: Nat) -> List<&2, FD>:
   match xs:
-    case []: acc
-    case +x <> t: fi_seq(c, t, face_pi(c, x) <> acc)
-
-def bn_seq(+c: FC, bs: List<&2, BN>) -> List<&2, FRI>:
-  match bs:
     case []: []
-    case +b <> t:
-      BN{w, +xs} = b
-      fi_seq(c, xs, bn_seq(c, t))
-
-def bn_tree(d: Nat, small: Bool, +c: FC, +bs: List<&2, BN>, +n: Nat) -> List<&2, FRI>:
-  match d:
-    case 0n: bn_seq(c, bs)
-    case 1n+(+e):
-      match small:
-        case True{}: bn_seq(c, bs)
-        case False{}:
-          +h = Nat.div(Nat.add(n, 1n), 2n)
-          +m = Nat.sub(n, h)
-          a b = bn_tree(e, Nat.is_le(h, 1n), c, bn_alt(bs, True{}), h) bn_tree(e, Nat.is_le(m, 1n), c, bn_alt(bs, False{}), m)
-          List.append(&2, FRI, a, b)
+    case +x <> t: FD{Nat.add(Nat.mul(pile(r), 1048576n), r), x} <> deal(t, Nat.add(r, 1n))
 
 def fp_all(+c: FC, +xs: List<&2, FI>) -> List<&2, FR>:
-  fri_rs(so_fri(B.msort(~FRI, ~fri_cmp, bn_tree(8n, False{}, c, lpt(so_fi(B.msort(~FI, ~fi_cmp, xs)), bn_zero(64n)), 64n))))
+  +ws = so_fd(B.msort(~FD, ~fd_cmp, deal(so_fi(B.msort(~FI, ~fi_cmp, xs)), 0n)))
+  fri_rs(so_fri(B.msort(~FRI, ~fri_cmp, B.pmap_g(~FI, ~FC, ~FRI, ~face_pi, 1, c, ws))))
 
 def ix_sh(+i: Nat, +g0: Nat, +d: Nat) -> Nat:
   Bool.pick(Nat, Nat.is_lt(i, g0), i, Nat.add(i, d))
@@ -4323,21 +4299,20 @@ def obj_es(es: List<&2, Ty.Edge>, ss: List<&2, List<&2, V.Point>>, +vt: B.Tb<&2,
         case []: ""
         case +s <> u: e_line(e, s, vt, pl, obj_es(t, u, vt, pl))
 
-def pri_emit(+b: M.Body, +q: M10.Q, +est: Nat) -> M10.Tres:
+def pri_emit(+b: M.Body, +q: M10.Q, +est: Nat, +ss: List<&2, List<&2, V.Point>>, +x: Ctx) -> M10.Tres:
   +br = M.bd_brep(b)
-  +ss = smps_b(br, q)
   +ps = all_pts(br, ss)
   +all = List.append(&2, V.Point, ps, bp_ps_of(Ty.brep_fas(br)))
   +tb = B.tb_of(V.Point, all, pz())
   +mq = meas_go(Ty.brep_es(br), ss, vx_pts(Ty.brep_vs(br)))
   +g0 = List.length(&2, V.Point, all)
-  pri_fin(faces_fo(Ty.brep_fas(br), ctx_of(br, ss), tb, List.length(&2, V.Point, ps), g0, TL{M10.q_chord(q), KS.fcos(M10.q_angle(q))}), all, g0, b, est, mq,
+  pri_fin(faces_fo(Ty.brep_fas(br), x, tb, List.length(&2, V.Point, ps), g0, TL{M10.q_chord(q), KS.fcos(M10.q_angle(q))}), all, g0, b, est, mq,
     obj_es(Ty.brep_es(br), ss, tb, M.bd_pl(b)))
 
-def pri_go(+ok: Bool, +b: M.Body, +q: M10.Q, +est: Nat) -> M10.Tres:
+def pri_go(+ok: Bool, +b: M.Body, +q: M10.Q, +est: Nat, +ss: List<&2, List<&2, V.Point>>, +x: Ctx) -> M10.Tres:
   match ok:
     case False{}: M10.tres_fail_est("tess-budget-exceeded", est)
-    case True{}: pri_emit(b, q, est)
+    case True{}: pri_emit(b, q, est, ss, x)
 
 def est_grid_go(on: Bool, +s: G.GVal, +ls: List<&2, Ty.HLoop>, +x: Ctx, +tol: TL) -> Nat:
   match on:
@@ -4371,8 +4346,10 @@ def est_all(fs: List<&2, Ty.Face>, +x: Ctx, +tol: TL) -> Nat:
 
 def pri_q(+b: M.Body, +q: M10.Q) -> M10.Tres:
   +br = M.bd_brep(b)
-  +est = est_all(Ty.brep_fas(br), ctx_of(br, smps_b(br, q)), TL{M10.q_chord(q), KS.fcos(M10.q_angle(q))})
-  pri_go(M10.budget_ok(est, M10.q_max(q)), b, q, est)
+  +ss = smps_b(br, q)
+  +x = ctx_of(br, ss)
+  +est = est_all(Ty.brep_fas(br), x, TL{M10.q_chord(q), KS.fcos(M10.q_angle(q))})
+  pri_go(M10.budget_ok(est, M10.q_max(q)), b, q, est, ss, x)
 
 def rq2(j: Nat, +w: G.RQBez, +k: Nat) -> List<&2, V.Vec2>:
   match j:
@@ -4621,25 +4598,26 @@ def pm_fin(+fol: FOL, +all: List<&2, V.Point>, +g0: Nat, +b: M.Body, +est: Nat, 
   FOL{xs, +ok0, +st} = fol
   pm_pc(pc_of(xs, ok0, all, g0), st, b, est, mq)
 
-def pm_emit(+b: M.Body, +q: M10.Q, +est: Nat) -> TPM:
+def pm_emit(+b: M.Body, +q: M10.Q, +est: Nat, +ss: List<&2, List<&2, V.Point>>, +x: Ctx) -> TPM:
   +br = M.bd_brep(b)
-  +ss = smps_b(br, q)
   +ps = all_pts(br, ss)
   +all = List.append(&2, V.Point, ps, bp_ps_of(Ty.brep_fas(br)))
   +tb = B.tb_of(V.Point, all, pz())
   +mq = meas_go(Ty.brep_es(br), ss, vx_pts(Ty.brep_vs(br)))
   +g0 = List.length(&2, V.Point, all)
-  pm_fin(faces_fo(Ty.brep_fas(br), ctx_of(br, ss), tb, List.length(&2, V.Point, ps), g0, TL{M10.q_chord(q), KS.fcos(M10.q_angle(q))}), all, g0, b, est, mq)
+  pm_fin(faces_fo(Ty.brep_fas(br), x, tb, List.length(&2, V.Point, ps), g0, TL{M10.q_chord(q), KS.fcos(M10.q_angle(q))}), all, g0, b, est, mq)
 
-def pm_go(+ok: Bool, +b: M.Body, +q: M10.Q, +est: Nat) -> TPM:
+def pm_go(+ok: Bool, +b: M.Body, +q: M10.Q, +est: Nat, +ss: List<&2, List<&2, V.Point>>, +x: Ctx) -> TPM:
   match ok:
     case False{}: TPM{M10.tres_fail_est("tess-budget-exceeded", est), [], []}
-    case True{}: pm_emit(b, q, est)
+    case True{}: pm_emit(b, q, est, ss, x)
 
 def pri_mesh(+b: M.Body, +q: M10.Q) -> TPM:
   +br = M.bd_brep(b)
-  +est = est_all(Ty.brep_fas(br), ctx_of(br, smps_b(br, q)), TL{M10.q_chord(q), KS.fcos(M10.q_angle(q))})
-  pm_go(M10.budget_ok(est, M10.q_max(q)), b, q, est)
+  +ss = smps_b(br, q)
+  +x = ctx_of(br, ss)
+  +est = est_all(Ty.brep_fas(br), x, TL{M10.q_chord(q), KS.fcos(M10.q_angle(q))})
+  pm_go(M10.budget_ok(est, M10.q_max(q)), b, q, est, ss, x)
 
 def body_norev(+b: M.Body) -> Bool:
   Nat.is_eq(List.length(&2, F.Lp, M.bd_rv(b)), 0n)

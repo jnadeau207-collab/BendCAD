@@ -51,10 +51,10 @@ def Laws.tres_ok_true(o, nv, nt, est, ch, an, ns):
 def Laws.tres_fail_false(w):
   {==}
 
-def Laws.prism_over_budget_refuses(b, q, e):
+def Laws.prism_over_budget_refuses(b, q, e, ss, x):
   {==}
 
-def Laws.prism_refusal_keeps_estimate(b, q, e):
+def Laws.prism_refusal_keeps_estimate(b, q, e, ss, x):
   {==}
 
 def Laws.lathe_over_budget_refuses(b, q, e):

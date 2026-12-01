@@ -8,6 +8,7 @@ import ../k1/ef.bend as EF
 import ../k1/fb.bend as FB
 import ../k1/ls.bend as L
 import ../k1/vi.bend as VI
+import ../base/par.bend as B
 
 type MV is Data:
   MV{ v: F64, x: F64, y: F64, z: F64, xx: F64, yy: F64, zz: F64, xy: F64, yz: F64, zx: F64 }
@@ -290,10 +291,21 @@ def face_mp_s(+s: S.SF, +b: FB.KB, +fi: Nat, +c: V.Point) -> MP:
 def face_mp(+b: FB.KB, +fi: Nat, +c: V.Point) -> MP:
   face_mp_s(FB.face_sf(b, fi), b, fi, c)
 
-def faces_mp(fs: List<&2, Nat>, +b: FB.KB, +c: V.Point, +acc: MP) -> MP:
-  match fs:
+type MQ is Data:
+  MQ{ b: FB.KB, c: V.Point }
+
+def mp_job(q: MQ, fi: Nat) -> MP:
+  MQ{+b, +c} = q
+  +i = fi
+  face_mp(b, i, c)
+
+def mps_fold(xs: List<&2, MP>, +acc: MP) -> MP:
+  match xs:
     case []: acc
-    case +h <> +t: faces_mp(t, b, c, mp_add(acc, face_mp(b, h, c)))
+    case +m <> t: mps_fold(t, mp_add(acc, m))
+
+def faces_mp(+fs: List<&2, Nat>, +b: FB.KB, +c: V.Point, +acc: MP) -> MP:
+  mps_fold(B.pmap_g(~Nat, ~MQ, ~MP, ~mp_job, 1, MQ{b, c}, fs), acc)
 
 type MR is Data:
   MR{ c: V.Point, m: MV, e: MV, slv: F64, rad: F64, ar: F64, sla: F64 }
