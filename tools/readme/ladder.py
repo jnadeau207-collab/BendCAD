@@ -94,8 +94,9 @@ def g5_row():
 def g6_row():
     g = load('g6', 'grading.json')
     rn = load('g6', 'running.json')
-    green = g6().startswith('✅') and rn.get('ok') and g.get('ready')
-    state = '✅ done' if green else 'open'
+    green = g6().startswith('✅') and rn.get('ok')
+    fresh = g.get('grader') == 'fresh-session'
+    state = '✅ done' if green and fresh else 'self-graded' if green else 'open'
     run = 'running clearances pass' if rn.get('ok') else 'running clearances fail: ' + '; '.join(x['pair'] for x in rn['rows'] if not x['ok'])
     return (state, g6().split(': ', 1)[1] + f'; {run} (`running.json`)')
 
@@ -110,17 +111,12 @@ def g6a_row():
 
 def speed_row():
     s = load('briefs', 'summary.json')
+    t = load('g6', 'tess.json')
     bud = ('budget_edit', 'budget_part', 'budget_export')
     miss = [f'{r["id"]} {k[7:]}' for r in s['rows'] for k in bud if r.get(k) != 'pass']
-    return (f'{"✅ done" if not miss else "open"}', f'edit 5 s, part 60 s, export 5 min on every brief; missing: {", ".join(miss) or "none"} (`docs/receipts/briefs/summary.md`)')
-
-
-def g6_mesh_row():
-    s = load('briefs', 'summary.json')
-    t = load('g6', 'tess.json')
     slow = [f'{r["part"]} {r["seconds"]:.0f} s' for r in t['rows'] if r['seconds'] > s['budgets']['export_s']]
-    within = [f'{r["part"]} {r["seconds"]:.0f} s' for r in t['rows'] if 60 < r['seconds'] <= s['budgets']['export_s']]
-    return (f'{"✅ done" if not slow else "open"}', f'over 5 min: {", ".join(slow) or "none"}; within: {", ".join(within)} on {bn(t.get("binary"))} (`docs/receipts/g6/tess.json`)')
+    ok = not miss and not slow
+    return (f'{"✅ done" if ok else "open"}', f'briefs missing a budget: {", ".join(miss) or "none"}; G6 manufacturing meshes over 5 min: {", ".join(slow) or "none"} (`summary.md`, `g6/tess.json`)')
 
 
 def earlier_row():
@@ -129,16 +125,12 @@ def earlier_row():
     return (f'{"✅ done" if ok else "open"}', 'G1 bracket, G2 pump housing, G3 gearbox, G4 blower: ' + '; '.join(r.split(': ', 1)[1] for r in rs))
 
 
-ROWS = [('Brief ladder B1-B14', briefs), ('G6 HUMPHREY-1 (graded by OCCT reading the exported STEP)', g6_row),
-        ('G6a robustness', g6a_row), ('Speed budgets on the brief parts', speed_row), ('Earlier gates', earlier_row)]
-
-LATER = [('G5 micro turbojet readiness', g5_row), ('G6 manufacturing meshes within 5 min', g6_mesh_row)]
+ROWS = [('Brief ladder B1-B14', briefs), ('G5 micro turbojet readiness', g5_row), ('G6 HUMPHREY-1 (graded by a fresh session)', g6_row),
+        ('G6a robustness', g6a_row), ('Speed budgets', speed_row), ('Earlier gates', earlier_row)]
 
 
 def table():
-    head = ['| Measure | State | Evidence |', '|---|---|---|']
-    rows = (['**BendCAD 1.0** (`docs/finish.md`)', ''] + head + [f'| {g} | {a} | {b} |' for g, f in ROWS for a, b in [f()]] +
-            ['', '**After 1.0**', ''] + head + [f'| {g} | {a} | {b} |' for g, f in LATER for a, b in [f()]])
+    rows = ['| Measure (`docs/finish.md`) | State | Evidence |', '|---|---|---|'] + [f'| {g} | {a} | {b} |' for g, f in ROWS for a, b in [f()]]
     return '\n'.join([BEGIN] + rows + [END])
 
 

@@ -1,43 +1,38 @@
 # Finishing BendCAD
 
-BendCAD 1.0 is done as of 2026-11-30 (main at the commit that adds this text). This file defines done and is the only place that defines it. The README's scoreboard is generated from the receipts named here by `tools/readme/ladder.py`, and `tools/precommit.sh` fails if the two disagree.
+Written 2026-11-27 after a review of the whole build history (U64/F64 for Bend 2 through G6a). This is the one definition of done. The README's status table is generated from the receipts this file names, and nothing is marked done ahead of its receipt.
 
-## BendCAD 1.0: done means
+## Done means
 
-| Measure | Target | Measured | Receipt |
-|---|---|---|---|
-| Brief ladder (B1-B14) | 14 of 14 briefs pass, every check analyzed, OCCT agreeing | 14 of 14 (r103) | `docs/receipts/briefs/summary.md` |
-| G6 HUMPHREY-1 | §7 of `docs/gates/g6-humphrey-1.md`: OCCT reading the exported STEP, certified clearances and walls, mates and interference, closed manufacturing meshes, certified mass, running clearances | every check passes (r104; meshes r123) | `docs/receipts/g6/` |
-| G6a robustness | every check of `tests/gates/g6a.py` (99% commit, p95 under 10 s) | 6 of 6, 429/429 committed, p95 7.0 s (r103) | `docs/receipts/gates/g6a.json` |
-| Speed budgets | edit 5 s, part 60 s, manufacturing export 5 min on every brief | every brief within (r103) | `docs/receipts/briefs/summary.md` |
-| Earlier gates | G1 bracket, G2 pump housing, G3 gearbox, G4 blower | all pass | `docs/receipts/g1` to `g4` |
+All of these, measured on one binary:
 
-The release binary is r123 (`ee22e72` plus the receipts commit). Each receipt names the binary that produced it. r123's outputs are byte-identical to r103 and r104: the identity battery is 16 of 16 identical, the fuzz gate commits 126 of 126 with no regression, the G6 meshes are unchanged (turbine OBJ sha db3353c6387f5411), and every law checks under `--check-only` and `--verdict`.
+| Measure | Target | Receipt |
+|---|---|---|
+| Brief ladder (B1-B14) | 14 of 14 pass | `docs/receipts/briefs/summary.md` |
+| G5 readiness | 10 of 10 pass | `docs/receipts/g5/review/readiness.json` |
+| G6 HUMPHREY-1 | §7 of `docs/gates/g6-humphrey-1.md`, graded by a fresh session that did not build it | `docs/receipts/g6/` |
+| G6a robustness | every check of `tests/gates/g6a.py` passes (99% commit, p95 under 10 s) | `docs/receipts/gates/g6a.json` |
+| Speed budgets | edit 5 s, part 60 s, 25-part scene 60 s, manufacturing export 5 min | the brief ladder and the G6 tess receipt |
 
-## How 1.0 was closed
+Then G6b (maglev) and G6c (raised jet) run on that kernel. After that, BendCAD is finished as a product by `docs/workbench.md`: the Three.js workbench with an AI side panel that a person can model in.
 
-The owner asked for a clean stopping point where the software is done. These calls drew it:
+## Steps
 
-- **G5 (micro turbojet) is after 1.0.** Readiness is 8 of 10. The kernel analyzes both open checks and reports them failing: the compressor CFD run does not converge (reversed flow), and the turbine blade's modes cross engine order 19 inside the 50-110% speed band for every vane count from 6 to 39. Both are engine design work (compressor aerodynamics, a blade and vane retune), not missing kernel capability. The criterion I would use is no crossing within ±10% of design speed, met by 17 nozzle vanes.
-- **The 5-minute export budget is held on the brief parts.** Those are the parts a person or agent designs from a written brief, and all of them are within. The G6 manufacturing meshes are reported, not gated: impeller 81 s, stator 245 s, RDC 24 s, turbine 345-385 s for 7.5M triangles at a 0.01 rad angle tolerance. Getting the turbine under 5 minutes is after 1.0.
-- **G6 is graded by the independent code path,** OCCT reading the exported STEP, together with the certified receipts. The extra requirement that a fresh agent session grade it is dropped from the 1.0 bar.
-- **The 25-part-scene budget is dropped.** No brief or gate exercises it.
-
-## After 1.0
-
-1. Turbine manufacturing export under 5 minutes. Measured split on r123: evaluation ~89 s, meshing ~205 s (~2,500 thread-seconds), weld, strings and write ~40 s; plus a run-to-run spread from Bend's static scheduler. Next levers: the refinement loop's tables on Bend's in-place arrays (each round rebuilds edge twins with a sort and persistent-tree updates, and ~40% of meshing time is freeing), and unions of multi-solid operands that touch only box-overlapping solid pairs (the 41-blade ring re-processes every face at every level).
-2. G5 readiness to 10 of 10: compressor CFD on three mesh levels within 5% of mass flow and 10% of pressure ratio, and the blade-mode retune above.
-3. G6b (maglev) and G6c (raised jet) on the 1.0 kernel.
-4. The workbench of `docs/workbench.md`: the Three.js studio with an AI side panel that a person can model in.
+1. **Re-baseline.** Run the brief ladder, G5 readiness, G6a and the G6 receipts on one current binary. Regenerate the README from them. G6 reads "self-graded" until a fresh session grades it.
+2. **Robustness: the rest of K5.** The G6a refusals: tangent contacts at shared vertices (exact evaluation of the rational curve), coplanar faces K1 leaves overlapping, tangent, coaxial and near-miss positions, and the sphere-face membership cost behind the seed 148 timeouts.
+3. **Function.** The failing briefs' not-analyzed checks; G5 blade modes and compressor CFD.
+4. **Speed as a gate.** A lint for strict `Bool.pick`/`Bool.and`/`Bool.or` with costly arms; the warm cache as the CLI's default path so edits meet 5 s; every manufacturing export under 5 minutes.
+5. **Close.** Fresh-session grading of G5 and G6, then G6b and G6c.
 
 ## How the work runs
 
-- One scoreboard, generated from receipts.
+- One scoreboard, from receipts on one binary.
 - Probe before building: no speculative 10-minute build cycles.
-- A bug class seen twice gets a tool or a lint, not another one-off fix (`tools/speed/strict_lint.py` lists strict `Bool.pick`/`and`/`or` arms that loop).
+- A bug class seen twice gets a tool or a lint, not another one-off fix.
 - `tools/precommit.sh` before every kernel commit; no source edits while a build or gate reads the tree.
+- Work stops when this table is green or a decision is the owner's.
 
-## Measurement history
+## Baseline
 
 The live table is in the README (generated by `tools/readme/ladder.py`). Measured on 2026-11-27:
 
