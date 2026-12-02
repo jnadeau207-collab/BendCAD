@@ -81,7 +81,7 @@ def main():
     rep = dict(source='bendcad pmi check / stack / fits on the built HUMPHREY-1 parts (ISO GPS semantics; fits per ISO 286 with each part grown by its own material)',
                binary=BIN, design=DESIGN, green=all(r['verdict'] == 'pass' for r in rows), rows=rows,
                notes='A bearing bore is modelled as ISO 286 H6: the ISO 492 bore deviation (0 to -10 um at 20 mm) has no ISO 286 class.')
-    json.dump(rep, open(os.path.join(REC, 'pmi.json'), 'w', encoding='utf-8'), indent=1)
+    json.dump(rep, open(os.path.join(REC, 'pmi.json'), 'w', encoding='utf-8', newline='\n'), indent=1)
 
 
 if __name__ == '__main__':

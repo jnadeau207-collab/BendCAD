@@ -9,29 +9,52 @@ import jet
 import cfd as C
 
 LEVEL = int(os.environ.get('G5_CFD_LEVEL', '2'))
-CASE = os.path.join(jet.ROOT, 'cfd', f'g5comp_L{LEVEL}')
+SECTOR = int(os.environ.get('G5_CFD_SECTOR', '6'))
+CASE = os.path.join(jet.ROOT, 'cfd', f'g5comp_L{LEVEL}' + (f'_s{SECTOR}' if SECTOR > 1 else ''))
+SEC_R = (0.001, 0.053)
+AMB = """massAmb { type surfaceFieldValue; libs (fieldFunctionObjects); writeControl timeStep; writeInterval 10;
+    log true; writeFields false; regionType patch; name ambient; operation sum; fields (phi); }
+"""
 CYC = jet.CYC
 OMEGA = CYC['shaft_rpm'] * 2.0 * math.pi / 60.0
 P0, T0 = 101325.0, 288.15
 P_OUT = float(os.environ.get('G5_POUT', '239000'))
 ROT = ['impeller', 'shaft', 'nut_front']
 STA = ['intake', 'front_cover', 'diffuser', 'tunnel', 'casing']
-LVL = {'impeller': (3, 4), 'front_cover': (3, 4), 'diffuser': (3, 3), 'shaft': (2, 2), 'nut_front': (2, 2), 'intake': (2, 2), 'tunnel': (2, 2), 'casing': (2, 2)}
+PLUG = ['cavity_plug']
+LVL = {'cavity_plug': (3, 4), 'impeller': (3, 4), 'front_cover': (3, 4), 'diffuser': (3, 3), 'shaft': (2, 2), 'nut_front': (2, 2), 'intake': (2, 2), 'tunnel': (2, 2), 'casing': (2, 2)}
 BOX = (-0.060, 0.060, -0.060, 0.060, -0.040, 0.045)
 CELL = 0.004 * 2.0 ** ((2 - LEVEL) / 2.0)
-MRF = (0.03425, -0.0095, 0.02775)
+MRF = (0.03425, -0.0095, 0.0281)
 GAP_Z = (0.0240, 0.0286)
 Z_ZONE0 = -0.0005
-ZONE_OFF = 0.4
-TIP_Z = (0.008, 0.020)
-TIP_CELL, TIP_BAND = 1.0e-4, 3.5e-4
+ZONE_OFF = 0.3
+TIP_Z = (0.0005, 0.0258)
+TIP_CELL, TIP_BAND = 2.0e-4, 6.0e-4
 TIP_LVL = math.ceil(math.log2(CELL / TIP_CELL))
 GAP_R = 0.0352
-RAMP = int(os.environ.get('G5_CFD_RAMP', '1500'))
+RAMP = int(os.environ.get('G5_CFD_RAMP', '2000'))
+U_AX0 = float(os.environ.get('G5_CFD_UAX0', '0.0'))
+SETTLE = int(os.environ.get('G5_CFD_SETTLE', '800'))
+THROTTLE = int(os.environ.get('G5_CFD_THROTTLE', '3000'))
 ORDER = int(os.environ.get('G5_CFD_ORDER', '2'))
+APP = 'rhoSimpleFoam'
 UDIV = 'linearUpwind grad(U)' if ORDER == 2 else 'upwind'
 R_OUT = jet.R_CASE_I * 1e-3
+
+
+def throttle_f():
+    m_sec = CYC['inputs']['mdot_kg_s'] / max(SECTOR, 1)
+    rho = P_OUT / (287.05 * CYC['T2_K'])
+    area = math.pi * (SEC_R[1] ** 2 - R_EXIT_IN ** 2) / max(SECTOR, 1)
+    u = m_sec / (rho * area)
+    return 2.0 * (P_OUT - P0) / (rho * u * u * (THR_Z[1] - THR_Z[0]))
+
+
 T_MIN = 200.0
+R_EXIT_IN = 0.047
+THR_Z = (0.030, 0.035)
+DLV_Z = (0.026, 0.029)
 U_MAX = 2.0 * OMEGA * MRF[0]
 
 
@@ -109,30 +132,67 @@ def zone_stls():
     ts = os.path.join(CASE, 'constant', 'triSurface')
     revolve_stl(os.path.join(ts, 'wheel.stl'), prof, 'wheel')
     revolve_stl(os.path.join(ts, 'tipband.stl'), shroud_off(0.0, TIP_Z[0] * 1e3, TIP_Z[1] * 1e3), 'tipband')
+    z0 = jet.IMP_Z0
+    plug = [(10.4, z0 + 26.45), (33.95, z0 + 26.45), (33.95, z0 + 23.70), (34.6, z0 + 23.70), (34.6, z0 + 27.05), (10.4, z0 + 27.05), (10.4, z0 + 26.45)]
+    revolve_stl(os.path.join(ts, 'cavity_plug.stl'), [(r * 1e-3, z * 1e-3) for r, z in plug], 'cavity_plug')
     return prof
+
+
+def block_box():
+    x0, x1, y0, y1, z0, z1 = BOX
+    n = [int(round((b - a) / CELL)) for a, b in ((x0, x1), (y0, y1), (z0, z1))]
+    v = [(x0, y0, z0), (x1, y0, z0), (x1, y1, z0), (x0, y1, z0), (x0, y0, z1), (x1, y0, z1), (x1, y1, z1), (x0, y1, z1)]
+    return v, n, '', '''    inlet { type patch; faces ((0 3 2 1)); }
+    outlet { type patch; faces ((4 5 6 7)); }
+    ambient { type patch; faces ((0 1 5 4) (1 2 6 5) (2 3 7 6) (3 0 4 7)); }'''
+
+
+def block_sector():
+    r0, r1 = SEC_R
+    z0, z1 = BOX[4], BOX[5]
+    a = 2.0 * math.pi / SECTOR
+    pol = lambda r, t, z: (r * math.cos(t), r * math.sin(t), z)
+    v = [pol(r0, 0, z0), pol(r1, 0, z0), pol(r1, a, z0), pol(r0, a, z0), pol(r0, 0, z1), pol(r1, 0, z1), pol(r1, a, z1), pol(r0, a, z1)]
+    n = [int(round((r1 - r0) / CELL)), max(2, int(round(0.5 * (r0 + r1) * a / CELL))), int(round((z1 - z0) / CELL))]
+    arcs = '\n'.join(f'    arc {i} {j} ({m[0]!r} {m[1]!r} {m[2]!r})' for i, j, m in
+                     ((0, 3, pol(r0, a / 2, z0)), (1, 2, pol(r1, a / 2, z0)), (4, 7, pol(r0, a / 2, z1)), (5, 6, pol(r1, a / 2, z1))))
+    deg = 360.0 / SECTOR
+    return v, n, arcs, f'''    inlet {{ type patch; faces ((0 3 2 1)); }}
+    outlet {{ type patch; faces ((4 5 6 7)); }}
+    axis {{ type patch; faces ((0 4 7 3)); }}
+    outer {{ type patch; faces ((1 2 6 5)); }}
+    per0 {{ type cyclic; neighbourPatch per1; transform rotational; rotationAxis (0 0 1); rotationCentre (0 0 0); rotationAngle {deg!r}; faces ((0 1 5 4)); }}
+    per1 {{ type cyclic; neighbourPatch per0; transform rotational; rotationAxis (0 0 1); rotationCentre (0 0 0); rotationAngle {-deg!r}; faces ((3 7 6 2)); }}'''
+
+
+def location():
+    if SECTOR <= 1:
+        return '(0.0 0.0 -0.035)'
+    t = math.pi / SECTOR
+    return f'({0.02 * math.cos(t)!r} {0.02 * math.sin(t)!r} -0.035)'
 
 
 def mesh_dicts():
     zone_stls()
-    x0, x1, y0, y1, z0, z1 = BOX
-    n = [int(round((b - a) / CELL)) for a, b in ((x0, x1), (y0, y1), (z0, z1))]
-    v = [(x0, y0, z0), (x1, y0, z0), (x1, y1, z0), (x0, y1, z0), (x0, y0, z1), (x1, y0, z1), (x1, y1, z1), (x0, y1, z1)]
-    vs = '\n'.join(f'    ({a} {b} {c})' for a, b, c in v)
+    v, n, arcs, bnd = block_sector() if SECTOR > 1 else block_box()
+    vs = '\n'.join(f'    ({a!r} {b!r} {c!r})' for a, b, c in v)
     w('system/blockMeshDict', 'dictionary', 'blockMeshDict', f'''scale 1;
 vertices
 (
 {vs}
 );
 blocks ( hex (0 1 2 3 4 5 6 7) ({n[0]} {n[1]} {n[2]}) simpleGrading (1 1 1) );
+edges
+(
+{arcs}
+);
 boundary
 (
-    inlet {{ type patch; faces ((0 3 2 1)); }}
-    outlet {{ type patch; faces ((4 5 6 7)); }}
-    ambient {{ type patch; faces ((0 1 5 4) (1 2 6 5) (2 3 7 6) (3 0 4 7)); }}
+{bnd}
 );
 ''')
-    geo = '\n'.join(f'    {p}.stl {{ type triSurfaceMesh; name {p}; }}' for p in ROT + STA)
-    ref = '\n'.join(f'        {p} {{ level ({LVL[p][0]} {LVL[p][1]}); patchInfo {{ type wall; }} }}' for p in ROT + STA)
+    geo = '\n'.join(f'    {p}.stl {{ type triSurfaceMesh; name {p}; }}' for p in ROT + STA + PLUG)
+    ref = '\n'.join(f'        {p} {{ level ({LVL[p][0]} {LVL[p][1]}); patchInfo {{ type wall; }} }}' for p in ROT + STA + PLUG)
     ref += '\n        wheel { level (3 3); faceZone wheel; cellZone wheel; cellZoneInside inside; faceType internal; }'
     w('system/snappyHexMeshDict', 'dictionary', 'snappyHexMeshDict', f'''castellatedMesh true;
 snap            true;
@@ -165,7 +225,7 @@ castellatedMeshControls
         gaps {{ mode inside; levels ((1e15 5)); }}
         tipband {{ mode distance; levels (({TIP_BAND} {TIP_LVL})); }}
     }}
-    locationInMesh (0.0 0.0 -0.035);
+    locationInMesh {location()};
     allowFreeStandingZoneFaces true;
 }}
 snapControls
@@ -212,7 +272,11 @@ mergeTolerance 1e-6;
     w('system/topoSetDict', 'dictionary', 'topoSetDict', f'''actions
 (
     {{ name outFaces; type faceSet; action new; source patchToFace; patch outlet; }}
-    {{ name outFaces; type faceSet; action subset; source cylinderToFace; p1 (0 0 0.04); p2 (0 0 0.05); radius {R_OUT}; }}
+    {{ name outFaces; type faceSet; action subset; source cylinderToFace; p1 (0 0 0.04); p2 (0 0 0.05); radius {R_OUT + 1e-4!r}; }}
+    {{ name thrSet; type cellSet; action new; source cylinderAnnulusToCell; p1 (0 0 {THR_Z[0]!r}); p2 (0 0 {THR_Z[1]!r}); outerRadius {R_OUT + 1e-3!r}; innerRadius {R_EXIT_IN - 1e-3!r}; }}
+    {{ name throttle; type cellZoneSet; action new; source setToCellZone; set thrSet; }}
+    {{ name dlvSet; type cellSet; action new; source cylinderAnnulusToCell; p1 (0 0 {DLV_Z[0]!r}); p2 (0 0 {DLV_Z[1]!r}); outerRadius {R_OUT + 1e-3!r}; innerRadius {R_EXIT_IN - 1e-3!r}; }}
+    {{ name delivery; type cellZoneSet; action new; source setToCellZone; set dlvSet; }}
 )
 ;
 ''')
@@ -225,11 +289,12 @@ patches
 
 
 def physics():
+    THR_F = throttle_f()
     w('constant/MRFProperties', 'dictionary', 'MRFProperties', f'''wheel
 {{
     cellZone wheel;
     active yes;
-    nonRotatingPatches (front_cover diffuser tunnel intake casing);
+    nonRotatingPatches (front_cover diffuser tunnel intake casing cavity_plug{' axis outer' if SECTOR > 1 else ''});
     origin (0 0 0);
     axis (0 0 1);
     omega table ((0 0) ({RAMP} {OMEGA}) (1e9 {OMEGA}));
@@ -237,6 +302,20 @@ def physics():
 ''')
     w('constant/fvOptions', 'dictionary', 'fvOptions', f'''limitT {{ type limitTemperature; selectionMode all; min {T_MIN}; max 3500; }}
 limitU {{ type limitVelocity; selectionMode all; max {U_MAX!r}; }}
+throttle
+{{
+    type explicitPorositySource;
+    active yes;
+    explicitPorositySourceCoeffs
+    {{
+        selectionMode cellZone;
+        cellZone throttle;
+        type DarcyForchheimer;
+        d (0 0 0);
+        f ({THR_F!r} {THR_F!r} {THR_F!r});
+        coordinateSystem {{ origin (0 0 0); e1 (1 0 0); e2 (0 1 0); }}
+    }}
+}}
 ''')
     w('constant/thermophysicalProperties', 'dictionary', 'thermophysicalProperties', '''thermoType
 {
@@ -264,22 +343,22 @@ mixture
 
 
 def fields(ramp=RAMP):
-    walls = '"(' + '|'.join(ROT + STA) + ')"'
+    walls = '"(' + '|'.join(ROT + STA + PLUG) + ')"'
     rot = '"(' + '|'.join(ROT) + ')"'
     k0, om0 = 1.0, 2000.0
     amb = 'inlet'
-    box = '"(ambient|outlet)"'
-    tab = ' '.join(f'({ramp * k / 10!r} {P0 + (P_OUT - P0) * (k / 10) ** 2!r})' for k in range(11))
-    pout = f'plenum {{ type uniformFixedValue; uniformValue table ({tab}); value uniform {P0}; }}'
+    box = '"(ambient|outlet|axis|outer)"'
+    pout = f'plenum {{ type fixedValue; value uniform {P0}; }}'
+    uout = 'plenum { type inletOutlet; inletValue uniform (0 0 0); value uniform (0 0 0); }'
     base = {
         'p': ('volScalarField', '[1 -1 -2 0 0 0 0]', P0,
               f'"({amb})" {{ type totalPressure; p0 uniform {P0}; value uniform {P0}; }}\n    {pout}\n    {walls} {{ type zeroGradient; }}\n    {box} {{ type zeroGradient; }}'),
         'T': ('volScalarField', '[0 0 0 1 0 0 0]', T0,
               f'"({amb})" {{ type totalTemperature; gamma 1.4; T0 uniform {T0}; value uniform {T0}; }}\n    plenum {{ type inletOutlet; inletValue uniform {CYC["T2_K"]}; value uniform {T0}; }}\n    {walls} {{ type zeroGradient; }}\n    {box} {{ type zeroGradient; }}'),
-        'U': ('volVectorField', '[0 1 -1 0 0 0 0]', '(0 0 0)',
-              f'"({amb})" {{ type pressureInletOutletVelocity; value uniform (0 0 0); }}\n    plenum {{ type inletOutlet; inletValue uniform (0 0 0); value uniform (0 0 0); }}\n    {box} {{ type slip; }}\n'
+        'U': ('volVectorField', '[0 1 -1 0 0 0 0]', f'(0 0 {U_AX0!r})',
+              f'"({amb})" {{ type pressureInletOutletVelocity; value uniform (0 0 0); }}\n    {uout}\n    {box} {{ type slip; }}\n'
               f'    {rot} {{ type rotatingWallVelocity; origin (0 0 0); axis (0 0 1); omega table ((0 0) ({RAMP} {OMEGA}) (1e9 {OMEGA})); value uniform (0 0 0); }}\n'
-              f'    "(' + '|'.join(STA) + ')" { type noSlip; }'),
+              f'    "(' + '|'.join(STA + PLUG) + ')" { type noSlip; }'),
         'k': ('volScalarField', '[0 2 -2 0 0 0 0]', k0,
               f'"({amb}|plenum)" {{ type inletOutlet; inletValue uniform {k0}; value uniform {k0}; }}\n    {walls} {{ type kqRWallFunction; value uniform {k0}; }}\n    {box} {{ type zeroGradient; }}'),
         'omega': ('volScalarField', '[0 0 -1 0 0 0 0]', om0,
@@ -289,19 +368,21 @@ def fields(ramp=RAMP):
         'alphat': ('volScalarField', '[1 -1 -1 0 0 0 0]', 0,
                    f'"({amb}|plenum)" {{ type calculated; value uniform 0; }}\n    {walls} {{ type compressible::alphatWallFunction; value uniform 0; }}\n    {box} {{ type zeroGradient; }}'),
     }
+    cyc = '\n    "(per0|per1)" { type cyclic; }' if SECTOR > 1 else ''
     for name, (cls, dim, val, bnd) in base.items():
+        bnd = bnd + cyc
         w(f'0.orig/{name}', cls, name, f'dimensions {dim};\ninternalField uniform {val};\nboundaryField\n{{\n    {bnd}\n}}\n')
 
 
 def system(end=6000, procs=14):
-    w('system/controlDict', 'dictionary', 'controlDict', f'''application rhoSimpleFoamMRFp;
+    w('system/controlDict', 'dictionary', 'controlDict', f'''application {APP}MRFp;
 startFrom latestTime;
 startTime 0;
 stopAt endTime;
 endTime {end};
 deltaT 1;
 writeControl timeStep;
-writeInterval 500;
+writeInterval 200;
 purgeWrite 2;
 writeFormat binary;
 writePrecision 8;
@@ -314,7 +395,7 @@ functions
 }}
 ''')
     w('system/decomposeParDict', 'dictionary', 'decomposeParDict', f'numberOfSubdomains {procs};\nmethod scotch;\n')
-    w('system/fvSchemes', 'dictionary', 'fvSchemes', ('''ddtSchemes { default steadyState; }
+    sch = '''ddtSchemes { default steadyState; }
 gradSchemes { default cellLimited Gauss linear 1; }
 divSchemes
 {
@@ -324,63 +405,93 @@ divSchemes
     div(phi,K) bounded Gauss upwind;
     div(phi,k) bounded Gauss upwind;
     div(phi,omega) bounded Gauss upwind;
-    div(phid,p) Gauss upwind; div(phiMRF,p) Gauss upwind;
+    div(phid,p) Gauss upwind; div(phiMRF,p) Gauss upwind; div(phiv,p) Gauss upwind;
     div(((rho*nuEff)*dev2(T(grad(U))))) Gauss linear;
 }
 laplacianSchemes { default Gauss linear limited corrected 0.5; }
 interpolationSchemes { default linear; }
 snGradSchemes { default limited corrected 0.5; }
 wallDist { method meshWave; }
-''').replace('UDIV', UDIV))
-    w('system/fvSolution', 'dictionary', 'fvSolution', '''solvers
-{
-    p { solver GAMG; tolerance 1e-8; relTol 0.05; smoother GaussSeidel; maxIter 50; }
-    "(U|h|k|omega)" { solver smoothSolver; smoother symGaussSeidel; tolerance 1e-9; relTol 0.1; }
-}
+'''
+    for name, ud in (('fvSchemes', 'upwind'), ('fvSchemes.spinup', 'upwind'), ('fvSchemes.final', UDIV)):
+        w('system/' + name, 'dictionary', 'fvSchemes', sch.replace('UDIV', ud))
+    w('system/fvSolution', 'dictionary', 'fvSolution', f'''solvers
+{{
+    p {{ solver GAMG; tolerance 1e-8; relTol 0.05; smoother GaussSeidel; maxIter 50; }}
+    "(U|h|k|omega)" {{ solver smoothSolver; smoother symGaussSeidel; tolerance 1e-9; relTol 0.1; }}
+}}
 SIMPLE
-{
-    nNonOrthogonalCorrectors 1;
+{{
+    nNonOrthogonalCorrectors 2;
     pMinFactor 0.3;
     pMaxFactor 4.0;
-    transonic yes;
+    transonic no;
     consistent no;
-    residualControl { p 1e-5; U 1e-5; h 1e-5; }
-}
+}}
 relaxationFactors
-{
-    fields { p 0.3; rho 0.05; }
-    equations { U 0.2; h 0.2; k 0.2; omega 0.2; }
-}
+{{
+    fields {{ p 0.2; rho 0.03; }}
+    equations {{ U 0.2; h 0.2; k 0.2; omega 0.2; }}
+}}
 ''')
     w('system/flowReport', 'dictionary', 'flowReport', '''massIn { type surfaceFieldValue; libs (fieldFunctionObjects); writeControl timeStep; writeInterval 10;
     log true; writeFields false; regionType patch; name inlet; operation sum; fields (phi); }
-massAmb { type surfaceFieldValue; libs (fieldFunctionObjects); writeControl timeStep; writeInterval 10;
-    log true; writeFields false; regionType patch; name ambient; operation sum; fields (phi); }
-massOut { type surfaceFieldValue; libs (fieldFunctionObjects); writeControl timeStep; writeInterval 10;
+''' + ('' if SECTOR > 1 else AMB) + '''massOut { type surfaceFieldValue; libs (fieldFunctionObjects); writeControl timeStep; writeInterval 10;
     log true; writeFields false; regionType patch; name plenum; operation sum; fields (phi); }
 pOut { type surfaceFieldValue; libs (fieldFunctionObjects); writeControl timeStep; writeInterval 10;
     log true; writeFields false; regionType patch; name plenum; operation weightedAreaAverage; weightField phi; fields (p T); }
+pDel { type volFieldValue; libs (fieldFunctionObjects); writeControl timeStep; writeInterval 10;
+    log true; writeFields false; regionType cellZone; name delivery; operation volAverage; fields (p T); }
 extremes { type fieldMinMax; libs (fieldFunctionObjects); writeControl timeStep; writeInterval 10; log true; location true; fields (T p U); }
 torque { type forces; libs (forces); writeControl timeStep; writeInterval 10; log true; patches (impeller); CofR (0 0 0); }
 ''')
-    open(os.path.join(CASE, 'Allrun'), 'w', newline='\n').write('''#!/bin/bash
+    snap = 'runApplication snappyHexMesh -overwrite' if SECTOR > 1 else 'runApplication decomposePar -force\nrunParallel snappyHexMesh -overwrite\nrunApplication reconstructParMesh -constant\nrm -rf processor*'
+    open(os.path.join(CASE, 'Allmesh'), 'w', newline='\n').write(f'''#!/bin/bash
 set -e
-cd ${0%/*}
+cd "$(dirname "$0")"
 . $WM_PROJECT_DIR/bin/tools/RunFunctions
+rm -rf processor* [1-9]* constant/polyMesh log.blockMesh log.decomposePar log.snappyHexMesh log.reconstructParMesh log.topoSet log.createPatch log.checkMesh
 runApplication blockMesh
-runApplication decomposePar -force
-runParallel snappyHexMesh -overwrite
-runApplication reconstructParMesh -constant
-rm -rf processor*
+{snap}
 runApplication topoSet
 runApplication createPatch -overwrite
 runApplication checkMesh -constant
-rm -rf 0 && cp -r 0.orig 0
-rm -f log.decomposePar
-runApplication decomposePar -force
-bash foam_mrfp.sh $PWD/solver > log.solverBuild 2>&1
-mpirun -np $(getNumberOfProcessors) $PWD/solver/bin/rhoSimpleFoamMRFp -parallel > log.rhoSimpleFoam 2>&1
-runApplication reconstructPar -latestTime
+''')
+    open(os.path.join(CASE, 'Allrun'), 'w', newline='\n').write('''#!/bin/bash
+set -e
+cd "$(dirname "$0")"
+bash Allmesh
+if [ -n "$1" ]; then bash Amap "$1"; else bash Asolve fresh; fi
+''')
+    open(os.path.join(CASE, 'Amap'), 'w', newline=chr(10)).write(f'''#!/bin/bash
+cd "$(dirname "$0")"
+. $WM_PROJECT_DIR/bin/tools/RunFunctions
+rm -rf processor* postProcessing log.{APP} log.reconstructPar log.mapFields log.decomposePar 0 [1-9]*
+cp -r 0.orig 0
+runApplication mapFields "$1" -consistent -sourceTime latestTime
+mv 0 {RAMP}
+foamDictionary -entry startFrom -set latestTime system/controlDict > /dev/null
+runApplication decomposePar -force -latestTime
+[ -x solver/bin/{APP}MRFp ] || bash foam_mrfp.sh $PWD/solver {APP} > log.solverBuild 2>&1
+cp system/fvSchemes.final system/fvSchemes
+foamDictionary -entry endTime -set {end} system/controlDict > /dev/null
+mpirun --use-hwthread-cpus -np $(getNumberOfProcessors) $PWD/solver/bin/{APP}MRFp -parallel >> log.{APP} 2>&1
+reconstructPar -latestTime > log.reconstructPar 2>&1
+''')
+    open(os.path.join(CASE, 'Asolve'), 'w', newline='\n').write(f'''#!/bin/bash
+cd "$(dirname "$0")"
+. $WM_PROJECT_DIR/bin/tools/RunFunctions
+[ "$1" = fresh ] && rm -rf processor* postProcessing log.{APP} log.reconstructPar 0 [1-9]*
+[ -d processor0 ] || {{ rm -rf 0 && cp -r 0.orig 0 && rm -f log.decomposePar && runApplication decomposePar -force; }}
+[ -x solver/bin/{APP}MRFp ] || bash foam_mrfp.sh $PWD/solver {APP} > log.solverBuild 2>&1
+run() {{ mpirun --use-hwthread-cpus -np $(getNumberOfProcessors) $PWD/solver/bin/{APP}MRFp -parallel >> log.{APP} 2>&1; }}
+cp system/fvSchemes.spinup system/fvSchemes
+foamDictionary -entry endTime -set {RAMP + SETTLE + THROTTLE} system/controlDict > /dev/null
+run
+cp system/fvSchemes.final system/fvSchemes
+foamDictionary -entry endTime -set {end} system/controlDict > /dev/null
+run
+reconstructPar -latestTime > log.reconstructPar 2>&1
 ''')
     shutil.copy(os.path.join(os.path.dirname(__file__), 'foam_mrfp.sh'), os.path.join(CASE, 'foam_mrfp.sh'))
 
@@ -393,5 +504,5 @@ if __name__ == '__main__':
         mesh_dicts()
         physics()
         fields()
-        system(end=int(os.environ.get('G5_CFD_END', '6000')), procs=int(os.environ.get('G5_CFD_PROCS', '14')))
+        system(end=int(os.environ.get('G5_CFD_END', '12000')), procs=int(os.environ.get('G5_CFD_PROCS', '14')))
         print('case', CASE, 'omega', OMEGA, 'p_out', P_OUT)

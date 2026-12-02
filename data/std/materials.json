@@ -78,6 +78,42 @@
           61,
           73
         ]
+      ],
+      "e_temp_fig": "3.2.13.1.4, tensile modulus at temperature, exposure up to 1/2 hr, percent of room temperature, typical (digitized)",
+      "e_temp_page": 517,
+      "e_temp": [
+        [
+          75,
+          100.0
+        ],
+        [
+          100,
+          98.8
+        ],
+        [
+          150,
+          96.7
+        ],
+        [
+          200,
+          95.5
+        ],
+        [
+          250,
+          94.6
+        ],
+        [
+          300,
+          93.9
+        ],
+        [
+          350,
+          93.6
+        ],
+        [
+          400,
+          93.6
+        ]
       ]
     },
     "AL-A356.0-T6": {
@@ -197,7 +233,63 @@
         "t_lo": 1000,
         "t_hi": 1300,
         "std_err_log_hr": 0.29
-      }
+      },
+      "e_temp_fig": "6.3.5.1.4(a), dynamic tensile modulus at temperature, percent of room temperature, typical (digitized)",
+      "e_temp_page": 1096,
+      "e_temp": [
+        [
+          -300,
+          105.0
+        ],
+        [
+          0,
+          101.0
+        ],
+        [
+          75,
+          100.0
+        ],
+        [
+          200,
+          98.7
+        ],
+        [
+          400,
+          96.2
+        ],
+        [
+          600,
+          92.6
+        ],
+        [
+          800,
+          89.3
+        ],
+        [
+          1000,
+          85.7
+        ],
+        [
+          1200,
+          80.8
+        ],
+        [
+          1400,
+          75.5
+        ],
+        [
+          1600,
+          68.5
+        ],
+        [
+          1800,
+          59.5
+        ],
+        [
+          2000,
+          47.0
+        ]
+      ]
     },
     "IN718-AMS5383": {
       "name": "Inconel 718 investment casting",
@@ -274,6 +366,62 @@
           1300,
           72,
           72
+        ]
+      ],
+      "e_temp_fig": "6.3.5.1.4(a), dynamic tensile modulus at temperature, percent of room temperature, typical (digitized)",
+      "e_temp_page": 1096,
+      "e_temp": [
+        [
+          -300,
+          105.0
+        ],
+        [
+          0,
+          101.0
+        ],
+        [
+          75,
+          100.0
+        ],
+        [
+          200,
+          98.7
+        ],
+        [
+          400,
+          96.2
+        ],
+        [
+          600,
+          92.6
+        ],
+        [
+          800,
+          89.3
+        ],
+        [
+          1000,
+          85.7
+        ],
+        [
+          1200,
+          80.8
+        ],
+        [
+          1400,
+          75.5
+        ],
+        [
+          1600,
+          68.5
+        ],
+        [
+          1800,
+          59.5
+        ],
+        [
+          2000,
+          47.0
         ]
       ]
     },
@@ -491,6 +639,34 @@
         [
           800,
           6.8
+        ]
+      ],
+      "e_temp_fig": "2.6.9.1.4, tensile modulus at temperature of 17-4PH (H900) bar and forging, exposure up to 1/2 hr, percent of room temperature, typical (digitized; modulus is insensitive to the aging temper)",
+      "e_temp_page": 257,
+      "e_temp": [
+        [
+          75,
+          100.0
+        ],
+        [
+          200,
+          97.0
+        ],
+        [
+          400,
+          92.1
+        ],
+        [
+          600,
+          87.3
+        ],
+        [
+          800,
+          82.4
+        ],
+        [
+          900,
+          80.0
         ]
       ]
     },

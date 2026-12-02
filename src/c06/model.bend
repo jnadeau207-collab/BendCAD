@@ -21,6 +21,7 @@ import ../k1/fb.bend as FB
 import ../c09/feat.bend as F9
 import ../c12/blob.bend as BL
 import ../c16/sheet.bend as SH
+import ../c16/gsheet.bend as GSH
 import ../c16/surf.bend as SU
 import ../c16/blade.bend as BA
 import ../c16/skin.bend as SK
@@ -89,6 +90,7 @@ type Op is Data:
   O_flat{ l: X.Xp, w: X.Xp, t: X.Xp }
   O_bend{ base: U64, n: U64, r: X.Xp, deg: U64 }
   O_hem{ base: U64, n: U64, l: X.Xp }
+  O_sheet{ t: X.Xp, w: X.Xp, l0: X.Xp, bs: List<&2, GSH.GB> }
   O_loft_open{ z: X.Xp, bot: F.Region, top: F.Region, twist: U64, cont: U64 }
   O_sw_open{ deg: U64, rs: List<&2, F.Region>, g: U64, gd: U64, tw: U64 }
   O_patch{ ps: List<&2, X.Xp> }
@@ -1269,6 +1271,11 @@ def sks_w(ss: List<&2, SkS>, +e: X.Env, +acc: List<&2, U64>) -> List<&2, U64>:
     case []: 63u64 <> acc
     case SkS{src, rs, fr} <> t: src <> runs_w(rs, e, xps_w(fr, e, sks_w(t, e, acc)))
 
+def gbs_w(bs: List<&2, GSH.GB>, +e: X.Env) -> List<&2, U64>:
+  match bs:
+    case []: []
+    case +b <> +r: Bool.pick(U64, GSH.gb_up(b), 1u64, 0u64) <> X.xp_w(GSH.gb_r(b), e, X.xp_w(GSH.gb_l(b), e, gbs_w(r, e)))
+
 def op_w(o: Op, +e: X.Env) -> List<&2, U64>:
   match o:
     case O_prism{rs, z0, z1}: 1u64 <> rgs_w(rs, e, X.xp_w(z0, e, X.xp_w(z1, e, [])))
@@ -1321,6 +1328,7 @@ def op_w(o: Op, +e: X.Env) -> List<&2, U64>:
     case O_flat{l, w, t}: 32u64 <> X.xp_w(l, e, X.xp_w(w, e, X.xp_w(t, e, [])))
     case O_bend{base, n, r, deg}: 33u64 <> base <> n <> deg <> X.xp_w(r, e, [])
     case O_hem{base, n, l}: 34u64 <> base <> n <> X.xp_w(l, e, [])
+    case O_sheet{t, w, l0, bs}: 71u64 <> X.xp_w(t, e, X.xp_w(w, e, X.xp_w(l0, e, gbs_w(bs, e))))
     case O_loft_open{z, bot, top, twist, cont}: 35u64 <> twist <> cont <> X.xp_w(z, e, rgs_w([bot, top], e, []))
     case O_sw_open{deg, rs, g, gd, tw}: 36u64 <> deg <> g <> gd <> tw <> rgs_w(rs, e, [])
     case O_patch{ps}: 37u64 <> xps_w(ps, e, [])
@@ -1456,6 +1464,7 @@ def op_name(o: Op) -> String:
     case O_flat{l, w, t}: "flat"
     case O_bend{base, n, r, deg}: "bend"
     case O_hem{base, n, l}: "hem"
+    case O_sheet{t, w, l0, bs}: "sheet"
     case O_loft_open{z, bot, top, twist, cont}: "loft-open"
     case O_sw_open{deg, rs, g, gd, tw}: "sweep-open"
     case O_patch{ps}: "patch"
@@ -3312,6 +3321,55 @@ def sheet_go(+g: SH.GR, +sc: SH.SC, +b: Body, +e: X.Env, +nd: U64, +what: String
   match g:
     case SH.GR_ok{}: sheet_build(sc, b, e, nd, l, t, w)
     case SH.GR_no{+why, +fix}: nr_err(why_k(why_unsup(why), False{}), what, "node " ++ U64.show(nd), why, fix)
+def gs_prism(r: NR, +nd: U64) -> NR:
+  match r:
+    case NR_ok{+b, fx}: NR_ok{b, fx}
+    case NR_err{+k, +d}:
+      Dg{+w, +l, +y, +f} = d
+      nr_err(k, "sheet", "node " ++ U64.show(nd), "sheet-profile-invalid: " ++ y,
+        "change the legs or bend directions so the profile does not cross itself; the prism path said: " ++ f)
+
+def gsheet_go(g: SH.GR, +t: X.Xp, +w: X.Xp, +l0: X.Xp, +bs: List<&2, GSH.GB>, +e: X.Env, +nd: U64) -> NR:
+  match g:
+    case SH.GR_ok{}: nr_take(gs_prism(op_prism([SH.to_region(GSH.prof(t, l0, bs))], xk(0.0f64), w, e, nd), nd), GSH.vol(t, w, l0, bs, e), "", [], False{}, True{})
+    case SH.GR_no{+why, +fix}: nr_err(why_k(why_unsup(why), False{}), "sheet", "node " ++ U64.show(nd), why, fix)
+
+def op_gsheet(+t: X.Xp, +w: X.Xp, +l0: X.Xp, +bs: List<&2, GSH.GB>, +e: X.Env, +nd: U64) -> NR:
+  gsheet_go(GSH.gate(t, w, l0, bs, e), t, w, l0, bs, e, nd)
+
+def sf_code(o: Op) -> U64:
+  match o:
+    case O_sheet{t, w, l0, bs}: 1u64
+    case O_move{base, tx, ty, tz, q}: 2u64
+    case O_rot{base, ax, deg}: 2u64
+    case _: Bool.pick(U64, op_has_base(o), 3u64, 0u64)
+
+type SF is Data:
+  SF{ id: U64, placed: Bool, ok: Bool }
+
+def sf_rec(+fuel: Nat, +id: U64, +placed: Bool, +ns: List<&2, Node>) -> SF:
+  match fuel:
+    case 0n: SF{0u64, placed, False{}}
+    case 1n+(+k):
+      +c = sf_code(nd_op(ns, id))
+      Bool.pick(SF, U64.is_eq(c, 1u64), SF{id, placed, True{}}, Bool.pick(SF, U64.is_eq(c, 0u64), SF{0u64, placed, False{}},
+        sf_rec(k, op_base(nd_op(ns, id)), Bool.or(placed, U64.is_eq(c, 2u64)), ns)))
+
+def sf_find(+ns: List<&2, Node>, +id: U64) -> SF:
+  sf_rec(Nat.add(List.length(&2, Node, ns), 1n), id, False{}, ns)
+
+def sf_id(+s: SF) -> U64:
+  SF{+id, placed, ok} = s
+  id
+
+def sf_placed(+s: SF) -> Bool:
+  SF{id, +placed, ok} = s
+  placed
+
+def sf_ok(+s: SF) -> Bool:
+  SF{id, placed, +ok} = s
+  ok
+
 def op_sheet(+f: SH.FT, +base: U64, +b: Body, +e: X.Env, +nd: U64, +ns: List<&2, Node>) -> NR:
   +sc = SH.sc_push(sh_chain(ns, base), f)
   +l = X.xp_ev(SH.sc_l(sc), e)
@@ -5566,6 +5624,7 @@ def op_build(o: Op, +b: Body, +b2: Body, +e: X.Env, +nd: U64, +ns: List<&2, Node
     case O_flat{l, w, t}: op_prism([rect_rg(l, w)], xk(0.0f64), t, e, nd)
     case O_bend{base, n, r, deg}: op_sheet(SH.FT_bend{n, r, deg}, base, b, e, nd, ns)
     case O_hem{base, n, l}: op_sheet(SH.FT_hem{n, l}, base, b, e, nd, ns)
+    case O_sheet{t, w, l0, bs}: op_gsheet(t, w, l0, bs, e, nd)
     case O_loft_open{z, bot, top, twist, cont}: op_loft_open(z, bot, top, twist, cont, e, nd)
     case O_sw_open{deg, rs, g, gd, tw}: op_sw_open(deg, rs, g, gd, tw, e, nd)
     case O_patch{ps}: op_patch(ps, e, nd)

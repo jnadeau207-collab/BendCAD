@@ -190,8 +190,20 @@ def rotor():
     w1 = math.sqrt((-b - math.sqrt(b * b - 4 * a * c)) / (2 * a)) * 60 / (2 * PI)
     rs, out = rotor_run(f'(rotor (seg {L} {D} 0 {E} {nu} 1e-6) (brg 0 {K} {K * 1e4}) (disc {L} {m} {jd}) (n 4) (modes 1))')
     record('rotor.overhung_disc', len(rs) == 1 and within(rs[0], w1), got=rs, want=w1, raw=out[-400:])
+    for tag, jp in (('half', 0.5 * jd), ('thin', 2.0 * jd)):
+        je = (jd - jp) * 1e-3
+        a, b, c = mm * je, -(k11 * je + k22 * mm), k11 * k22 - k12 * k12
+        roots = [(-b + sg * math.sqrt(b * b - 4 * a * c)) / (2 * a) for sg in (1, -1)]
+        wf = math.sqrt(min(x for x in roots if x > 0)) * 60 / (2 * PI)
+        rs, out = rotor_run(f'(rotor (seg {L} {D} 0 {E} {nu} 1e-6) (brg 0 {K} {K * 1e4}) (disc {L} {m} {jd} {jp}) (whirl forward) (n 4) (modes 1))')
+        record(f'rotor.forward_whirl_{tag}', len(rs) == 1 and within(rs[0], wf) and 'whirl=forward-synchronous' in out, got=rs, want=wf, raw=out[-400:])
+    rs, out = rotor_run(f'(rotor (seg {L} {D} 0 {E} {nu} 1e-6) (brg 0 {K} {K * 1e4}) (disc {L} {m} {jd} {2 * jd}) (n 4) (modes 1))')
+    record('rotor.polar_inertia_needs_whirl', len(rs) == 1 and within(rs[0], w1) and 'whirl=' not in out, got=rs, want=w1, raw=out[-400:])
     o, _ = cli('b.bcd', 'rotor', '(rotor (seg 100 20 0 210000 0.3 7850) (disc 50 1 0) (brg 0 1e9 0))')
-    record('rotor.refusal_off_node', 'error invalid-input | rotor' in o, raw=o[-300:])
+    o2, _ = cli('b.bcd', 'rotor', f'(rotor (seg {L} {D} 0 {E} {nu} 1e-6) (brg 0 {K} {K * 1e4}) (disc {L} {m} {jd} -1) (whirl forward) (n 4) (modes 1))')
+    o3, _ = cli('b.bcd', 'rotor', f'(rotor (seg {L} {D} 0 {E} {nu} 1e-6) (brg 0 {K} {K * 1e4}) (disc {L} {m} {jd}) (whirl backward) (n 4) (modes 1))')
+    record('rotor.refusal_off_node', 'error invalid-input | rotor' in o and 'error invalid-input | rotor' in o2 and 'error invalid-input | rotor' in o3,
+           raw=o[-300:], neg_jp=o2[-300:], backward=o3[-300:])
 
 
 def fem_lines(out, key):
@@ -229,6 +241,74 @@ def fem():
     record('fem.refusals', 'material-lacks-elastic-constants' in o1 and 'needs NODE K H' in o2 and 'needs NODE RPM H' in o3
            and 'refused spin-unsupported' in o4 and 'bad-material' in o5,
            noel=o1[-200:], k0=o2[-200:], axis0=o3[-200:], offaxis=o4[-300:], nu=o5[-300:])
+
+
+def region_clamp():
+    E, nu, rho = 200000.0, 0.3, 7850.0
+    fresh('ft.bcd', f'(node 1 (box 10 4 4) {IC})', '(node 2 (move 1 18 -2 -2 0) (intent same 0 0 1 0))', f'(material 2 steel {rho} 0.000012 {E} {nu})')
+    oc, dc = wsl(BIN, f'{WORK}/ft.bcd', 'modes', '2', '3', '1.0', '0', '0', '0', '0', '0', '1', '20', timeout=3600)
+    ot, dtt = wsl(BIN, f'{WORK}/ft.bcd', 'modes', '2', '3', '1.0', 'region', '0', '0', '0', '0', '0', '0', '1', '0', '-100', '20', '-100', '20', '100', '0', '100', timeout=3600)
+    mc, mt = fem_lines(oc, r'mode \d+ hz='), fem_lines(ot, r'mode \d+ hz=')
+    hc, ht = re.findall(r'held=(\d+)', oc), re.findall(r'held=(\d+)', ot)
+    record('modes.region_clamp_matches_cylinder', len(mc) == 3 and len(mt) == 3 and hc == ht and all(int(x) > 0 for x in hc)
+           and all(abs(a[3] - b[3]) <= 1e-9 * a[3] for a, b in zip(mc, mt)),
+           cylinder=[m[3] for m in mc], region=[m[3] for m in mt], held=(hc, ht), seconds=(dc, dtt), raw=ot[-600:])
+    ob, _ = cli('ft.bcd', 'modes', '2', '3', '1.0', 'region', '0', '0', '0', '0', '0', '0', '1', '0', '-100', '20', '-100')
+    record('modes.region_refusal', 'needs NODE K H' in ob, raw=ob[-300:])
+
+
+def cantilever_s(L, h):
+    beta = 1.8751040687119611
+    sig = (math.cosh(beta) + math.cos(beta)) / (math.sinh(beta) + math.sin(beta))
+    n = 20000
+    xs = [(i + 0.5) / n for i in range(n)]
+    ph = [math.cosh(beta * x) - math.cos(beta * x) - sig * (math.sinh(beta * x) - math.sin(beta * x)) for x in xs]
+    i1 = sum(abs(v) for v in ph) / n
+    i2 = sum(v * v for v in ph) / n
+    return 24.0 * L * L * i1 / (i2 * beta * beta * h * h), beta
+
+
+def forced():
+    E, nu, rho = 200000.0, 0.3, 7850.0
+    b, h, L = 6.0, 3.0, 80.0
+    out, _ = fresh('fb.bcd', f'(node 1 (box {b} {h} {L}) {IC})', f'(material 1 steel {rho} 0.000012 {E} {nu})')
+    args = ['1', '1', '1.5', 'plane', '0', '0', '0', '0', '0', '1', '1e-6']
+    of, df = wsl(BIN, f'{WORK}/fb.bcd', 'forced', *args, timeout=7200)
+    om, dm = wsl(BIN, f'{WORK}/fb.bcd', 'modes', *args, timeout=7200)
+    want_s, beta = cantilever_s(L, h)
+    f1 = beta * beta / (2 * PI) * math.sqrt(E * h * h / 12.0 / (rho * 1e-12 * L ** 4))
+    ms = fem_lines(of, r'mode \d+ hz=')
+    sa = fem_lines(of, 'away_from_clamp=')
+    st = fem_lines(of, 'stress_per_pressure=')
+    same = [ln for ln in of.splitlines() if ln.startswith(('level', 'mode', 'method'))] == [ln for ln in om.splitlines() if ln.startswith(('level', 'mode', 'method'))]
+    record('forced.cantilever_euler_bernoulli', 'committed' in out and len(ms) == 1 and len(sa) == 1 and len(st) == 1 and same
+           and abs(ms[0][3] / f1 - 1.0) < 0.02 and abs(sa[0][3] / want_s - 1.0) < 0.12 and st[0][3] >= sa[0][3] * (1 - 1e-12),
+           f1_kernel=ms[0][3] if ms else None, f1_beam=f1, s_away=sa[0][:4] if sa else None, s_all=st[0][:4] if st else None,
+           s_beam=want_s, modes_lines_identical=same, seconds=(df, dm), raw=of[-1500:])
+    ob, _ = cli('fb.bcd', 'forced', '1', '2', '1.0', 'plane', '0', '0', '0', '0', '0', '1')
+    record('forced.refusal', 'forced | why: needs NODE K H' in ob, raw=ob[-300:])
+
+
+def load_cantilever():
+    E, nu, rho = 200000.0, 0.3, 7850.0
+    b, h, L, F = 10.0, 10.0, 60.0, 1000.0
+    out, _ = fresh('lb.bcd', f'(node 1 (box {b} {h} {L}) {IC})', f'(material 1 steel {rho} 0.000012 {E} {nu})')
+    o, dt = wsl(BIN, f'{WORK}/lb.bcd', 'load', '1', '2.0', '0', repr(-F), '0', '-1', '-1', repr(L - 0.01), repr(b + 1), repr(h + 1), repr(L + 0.01),
+                'plane', '0', '0', '0', '0', '0', '1', '1e-6', timeout=7200)
+    inertia = b * h ** 3 / 12.0
+    tip = F * L ** 3 / (3.0 * E * inertia) + F * L / ((10.0 * (1.0 + nu) / (12.0 + 11.0 * nu)) * E / (2.0 * (1.0 + nu)) * b * h)
+    root = F * L * (h / 2.0) / inertia
+    u = fem_lines(o, 'max_displacement_mm')
+    va = fem_lines(o, 'max_von_mises_away_from_clamp_mpa')
+    wk = fem_lines(o, 'work_nmm')
+    area = re.findall(r'load_area_mm2=' + NUM, o)
+    record('load.cantilever_tip_force', 'committed' in out and len(u) == 1 and len(va) == 1 and len(wk) == 1
+           and abs(u[0][3] / tip - 1.0) < 0.03 and abs(va[0][3] / root - 1.0) < 0.12 and abs(wk[0][3] / (F * tip) - 1.0) < 0.03
+           and all(abs(float(a) / (b * h) - 1.0) < 1e-6 for a in area),
+           u_kernel=u[0][:4] if u else None, u_beam=tip, vm_away=va[0][:4] if va else None, root_beam=root, work=wk[0][:4] if wk else None,
+           load_area=area, seconds=dt, raw=o[-1500:])
+    ob, _ = cli('lb.bcd', 'load', '1', '2.0', '0', '-10', '0', '100', '100', '100', '101', '101', '101', 'plane', '0', '0', '0', '0', '0', '1', '1e-6')
+    record('load.refusal_empty_box', 'refused load-unsupported' in ob, raw=ob[-300:])
 
 
 def blade_root():
@@ -376,6 +456,9 @@ def main():
     balance()
     rotor()
     fem()
+    region_clamp()
+    forced()
+    load_cantilever()
     blade_root()
     machinability()
     scroll_booleans()

@@ -44,7 +44,7 @@ def main():
         print(f"{'PASS' if ok else 'FAIL'} {name}: {[lo, hi]} {st} {s}s", flush=True)
     rep = dict(source='bendcad clearance / wall on the built design (certified branch-and-bound lower bound, witness upper bound)', binary=BIN, design=DESIGN,
                green=all(r['verdict'] == 'pass' for r in rows), rows=rows)
-    json.dump(rep, open(os.path.join(REC, 'certs.json'), 'w', encoding='utf-8'), indent=1)
+    json.dump(rep, open(os.path.join(REC, 'certs.json'), 'w', encoding='utf-8', newline='\n'), indent=1)
 
 
 if __name__ == '__main__':

@@ -10,6 +10,8 @@ import ./build.bend as BD
 import ./model.bend as M
 import ./sx.bend as S
 import ../c16/sheet.bend as SH
+import ../c16/gsheet.bend as GSH
+import ./unfold.bend as UFD
 import ../c16/surf.bend as SU
 import ../c16/blade.bend as BA
 import ./tess.bend as TS
@@ -722,7 +724,7 @@ def cmd_code(+c: String) -> U64:
   Bool.pick(U64, String.eq(c, "surf"), 25u64,
   Bool.pick(U64, String.eq(c, "blade"), 26u64, Bool.pick(U64, String.eq(c, "diag"), 27u64,
   Bool.pick(U64, String.eq(c, "threads"), 28u64, Bool.pick(U64, String.eq(c, "balance"), 29u64, Bool.pick(U64, String.eq(c, "rotor"), 30u64,
-  Bool.pick(U64, String.eq(c, "modes"), 31u64, Bool.pick(U64, String.eq(c, "spin"), 32u64, Bool.pick(U64, String.eq(c, "machine"), 33u64, Bool.pick(U64, String.eq(c, "batch"), 34u64, Bool.pick(U64, String.eq(c, "scene"), 35u64, Bool.pick(U64, String.eq(c, "std"), 36u64, Bool.pick(U64, String.eq(c, "drawing"), 37u64, Bool.pick(U64, String.eq(c, "make"), 38u64, Bool.pick(U64, String.eq(c, "fasten"), 39u64, Bool.pick(U64, String.eq(c, "iface"), 40u64, Bool.pick(U64, String.eq(c, "fan"), 41u64, Bool.pick(U64, String.eq(c, "seal"), 42u64, Bool.pick(U64, String.eq(c, "flange"), 43u64, 0u64)))))))))))))))))))))))))))))))))))))))))))
+  Bool.pick(U64, String.eq(c, "modes"), 31u64, Bool.pick(U64, String.eq(c, "spin"), 32u64, Bool.pick(U64, String.eq(c, "machine"), 33u64, Bool.pick(U64, String.eq(c, "batch"), 34u64, Bool.pick(U64, String.eq(c, "scene"), 35u64, Bool.pick(U64, String.eq(c, "std"), 36u64, Bool.pick(U64, String.eq(c, "drawing"), 37u64, Bool.pick(U64, String.eq(c, "make"), 38u64, Bool.pick(U64, String.eq(c, "fasten"), 39u64, Bool.pick(U64, String.eq(c, "iface"), 40u64, Bool.pick(U64, String.eq(c, "fan"), 41u64, Bool.pick(U64, String.eq(c, "seal"), 42u64, Bool.pick(U64, String.eq(c, "flange"), 43u64, Bool.pick(U64, String.eq(c, "forced"), 44u64, Bool.pick(U64, String.eq(c, "load"), 45u64, 0u64)))))))))))))))))))))))))))))))))))))))))))))
 
 def apply_parsed(r: S.PS, +path: String, +p: M.Part) -> IO(String):
   S.PS{+ok, +xs} = r
@@ -865,47 +867,76 @@ def pt_iv(+p: V.Point) -> List<&2, I.I>:
 def dr_iv(+d: V.Dir) -> List<&2, I.I>:
   [I.ipt(V.dr_x(d)), I.ipt(V.dr_y(d)), I.ipt(V.dr_z(d))]
 
-def fe_run(kind: Bool, +b: M.Body, +h: F64, +e: F64, +nu: F64, +rt: F64, +c: K3S.CL, +k: Nat, +w: F64) -> String:
-  match kind:
-    case True{}: K3S.modes_s(SOL.fds_of(M.bd_brep(b)), h, e, nu, rt, c, k, w)
-    case False{}: K3S.spin_s(SOL.fds_of(M.bd_brep(b)), h, e, nu, rt, c, w, K3M.even(b, pt_iv(K3S.cl_p(c)), dr_iv(K3S.cl_d(c))))
+def mach_placed(+b: M.Body) -> Ty.Brep:
+  +pl = M.bd_pl(b)
+  BO.xf_brep(M.pl_m(pl), M.pl_tx(pl), M.pl_ty(pl), M.pl_tz(pl), M.bd_brep(b))
 
-def fe_el(ok: Bool, +kind: Bool, +b: M.Body, +h: F64, +e: F64, +nu: F64, +rt: F64, +c: K3S.CL, +k: Nat, +w: F64, +verb: String) -> String:
+def fe_run(kind: U64, +b: M.Body, +h: F64, +e: F64, +nu: F64, +rt: F64, +c: K3S.CL, +k: Nat, +w: F64, +ld: K3S.LD) -> String:
+  match kind:
+    case 3u64: K3S.load_s(SOL.fds_of(mach_placed(b)), h, e, nu, rt, c, ld)
+    case 1u64: K3S.modes_s(SOL.fds_of(mach_placed(b)), h, e, nu, rt, c, k, w)
+    case 2u64: K3S.forced_s(SOL.fds_of(mach_placed(b)), h, e, nu, rt, c, k, w)
+    case _: K3S.spin_s(SOL.fds_of(mach_placed(b)), h, e, nu, rt, c, w, K3M.even(b, pt_iv(K3S.cl_p(c)), dr_iv(K3S.cl_d(c))))
+
+def fe_el(ok: Bool, +kind: U64, +b: M.Body, +h: F64, +e: F64, +nu: F64, +rt: F64, +c: K3S.CL, +k: Nat, +w: F64, +ld: K3S.LD, +verb: String) -> String:
   match ok:
-    case True{}: fe_run(kind, b, h, e, nu, rt, c, k, w)
+    case True{}: fe_run(kind, b, h, e, nu, rt, c, k, w, ld)
     case False{}: "error invalid-input | " ++ verb ++ " | why: material-lacks-elastic-constants | fix: declare (material NODE GRADE DENSITY CTE E NU) with E in MPa"
 
-def fe_grade(m: Maybe<&2, M.Grade>, +b: M.Body, +kind: Bool, +c: K3S.CL, +k: Nat, +h: F64, +w: F64, +verb: String) -> String:
+def fe_grade(m: Maybe<&2, M.Grade>, +b: M.Body, +kind: U64, +c: K3S.CL, +k: Nat, +h: F64, +w: F64, +ld: K3S.LD, +verb: String) -> String:
   match m:
     case None{}: "error invalid-input | " ++ verb ++ " | why: node-has-no-material | fix: declare (material NODE GRADE DENSITY CTE E NU)"
     case Some{+x}:
       M.Gr{n, gr, +rho, cte, +e, +nu} = x
-      fe_el(F64.is_eq(e, e), kind, b, h, e, nu, F64.mul(rho, 1.0e-12f64), c, k, w, verb)
+      fe_el(F64.is_eq(e, e), kind, b, h, e, nu, F64.mul(rho, 1.0e-12f64), c, k, w, ld, verb)
 
-def fe_open(op: Bool, +m: Maybe<&2, M.Grade>, +b: M.Body, +kind: Bool, +c: K3S.CL, +k: Nat, +h: F64, +w: F64, +verb: String) -> String:
+def fe_open(op: Bool, +m: Maybe<&2, M.Grade>, +b: M.Body, +kind: U64, +c: K3S.CL, +k: Nat, +h: F64, +w: F64, +ld: K3S.LD, +verb: String) -> String:
   match op:
     case True{}: "refused " ++ verb ++ "-needs-solid | " ++ verb ++ " | fix: thicken-open the shell to a solid first"
-    case False{}: fe_grade(m, b, kind, c, k, h, w, verb)
+    case False{}: fe_grade(m, b, kind, c, k, h, w, ld, verb)
 
-def fe_node(r: M.NR, +m: Maybe<&2, M.Grade>, +kind: Bool, +c: K3S.CL, +k: Nat, +h: F64, +w: F64, +verb: String) -> String:
+def fe_node(r: M.NR, +m: Maybe<&2, M.Grade>, +kind: U64, +c: K3S.CL, +k: Nat, +h: F64, +w: F64, +ld: K3S.LD, +verb: String) -> String:
   match r:
     case M.NR_err{kd, dg}: "error: node failed; nothing analysed" ++ M.nr_why(kd, dg)
-    case M.NR_ok{+b, fx}: fe_open(M.bd_open(b), m, b, kind, c, k, h, w, verb)
+    case M.NR_ok{+b, fx}: fe_open(M.bd_open(b), m, b, kind, c, k, h, w, ld, verb)
 
-def fe_args(ok: Bool, +p: M.Part, +n: U64, +kind: Bool, +c: K3S.CL, +k: Nat, +h: F64, +w: F64, +verb: String, +use: String, +old: List<&2, M.CE>) -> String:
+def fe_args(ok: Bool, +p: M.Part, +n: U64, +kind: U64, +c: K3S.CL, +k: Nat, +h: F64, +w: F64, +ld: K3S.LD, +verb: String, +use: String, +old: List<&2, M.CE>) -> String:
   match ok:
     case True{}:
       M.Pt{ps, ns, +ms, ts} = p
-      fe_node(node_res(M.ev_for(p, [n], old), n), KM.mat_find(ms, n), kind, c, k, h, w, verb)
+      fe_node(node_res(M.ev_for(p, [n], old), n), KM.mat_find(ms, n), kind, c, k, h, w, ld, verb)
     case False{}: "error invalid-input | " ++ verb ++ " | why: needs " ++ use ++ " | fix: correct the arguments"
 
-def cl_of(+on: Bool, +xs: List<&2, String>, +i: Nat, +pl: Bool) -> K3S.CL:
+def cl_of(+on: Bool, +xs: List<&2, String>, +i: Nat, +pl: Bool, +rg: List<&2, V.Point>) -> K3S.CL:
   +dx = f_arg(xs, Nat.add(i, 3n))
   +dy = f_arg(xs, Nat.add(i, 4n))
   +dz = f_arg(xs, Nat.add(i, 5n))
   +l = F64.sqrt(F64.add(F64.add(F64.mul(dx, dx), F64.mul(dy, dy)), F64.mul(dz, dz)))
   K3S.CL{on, V.Pt{f_arg(xs, i), f_arg(xs, Nat.add(i, 1n)), f_arg(xs, Nat.add(i, 2n))}, V.Dr{F64.div(dx, l), F64.div(dy, l), F64.div(dz, l)},
-    f_arg(xs, Nat.add(i, 6n)), pl}
+    f_arg(xs, Nat.add(i, 6n)), pl, rg}
+
+def nums_from(xs: List<&2, String>, +i: Nat) -> List<&2, F64>:
+  match xs:
+    case []: []
+    case +x <> t:
+      match i:
+        case 0n: f_or_nan(S.dec(x)) <> nums_from(t, 0n)
+        case 1n+j: nums_from(t, j)
+
+def pts_of(xs: List<&2, F64>, +r: F64, odd: Bool) -> List<&2, V.Point>:
+  match xs odd:
+    case [] _: []
+    case +x <> t True{}: V.Pt{r, x, 0.0f64} <> pts_of(t, 0.0f64, False{})
+    case +x <> t False{}: pts_of(t, x, True{})
+
+def rg_valid(+ns: List<&2, F64>, +xs: List<&2, String>) -> Bool:
+  +m = List.length(&2, F64, ns)
+  +dx = f_arg(xs, 8n)
+  +dy = f_arg(xs, 9n)
+  +dz = f_arg(xs, 10n)
+  Bool.and(Bool.and(Nat.is_le(6n, m), Nat.is_eq(Nat.mod(m, 2n), 0n)),
+    Bool.and(Bool.and(fin_all(ns), fin_all([f_arg(xs, 4n), f_arg(xs, 5n), f_arg(xs, 6n), f_arg(xs, 7n), dx, dy, dz])),
+      Bool.and(F64.is_le(0.0f64, f_arg(xs, 4n)), F64.is_lt(0.0f64, F64.add(F64.add(F64.mul(dx, dx), F64.mul(dy, dy)), F64.mul(dz, dz))))))
 
 def cl_valid(+xs: List<&2, String>, +i: Nat, +r0: Bool) -> Bool:
   +dx = f_arg(xs, Nat.add(i, 3n))
@@ -915,30 +946,47 @@ def cl_valid(+xs: List<&2, String>, +i: Nat, +r0: Bool) -> Bool:
     Bool.and(F64.is_lt(0.0f64, F64.add(F64.add(F64.mul(dx, dx), F64.mul(dy, dy)), F64.mul(dz, dz))),
       Bool.or(F64.is_lt(0.0f64, f_arg(xs, Nat.add(i, 6n))), Bool.and(r0, F64.is_eq(f_arg(xs, Nat.add(i, 6n)), 0.0f64)))))
 
-def modes_out(+p: M.Part, +xs: List<&2, String>, +old: List<&2, M.CE>) -> String:
+def ld0() -> K3S.LD:
+  K3S.LD{V.Dr{0.0f64, 0.0f64, 0.0f64}, V.Pt{0.0f64, 0.0f64, 0.0f64}, V.Pt{0.0f64, 0.0f64, 0.0f64}}
+
+def load_out(+p: M.Part, +xs: List<&2, String>, +old: List<&2, M.CE>) -> String:
+  +na = List.length(&2, String, xs)
+  +pl = String.eq(S.arg_at(xs, 11n), "plane")
+  +re = String.eq(S.arg_at(xs, 11n), "region")
+  +c0 = Bool.pick(Nat, Bool.or(pl, re), 12n, 11n)
+  +ns = Bool.pick(List<&2, F64>, re, nums_from(xs, 18n), [])
+  +h = f_arg(xs, 1n)
+  +box = {[f_arg(xs, 2n), f_arg(xs, 3n), f_arg(xs, 4n), f_arg(xs, 5n), f_arg(xs, 6n), f_arg(xs, 7n), f_arg(xs, 8n), f_arg(xs, 9n), f_arg(xs, 10n)] : List<&2, F64>}
+  +ok = Bool.and(Bool.and(F64.is_lt(0.0f64, h), fin_all(box)),
+    Bool.pick(Bool, re, Bool.and(Bool.and(Nat.is_le(6n, List.length(&2, F64, ns)), Nat.is_eq(Nat.mod(List.length(&2, F64, ns), 2n), 0n)), Bool.and(fin_all(ns), cl_valid(xs, 12n, True{}))),
+      Bool.and(Nat.is_eq(na, Bool.pick(Nat, pl, 19n, 18n)), cl_valid(xs, c0, False{}))))
+  fe_args(ok, p, S.u64_of(S.Sx_a{S.arg_at(xs, 0n)}), 3u64, cl_of(True{}, xs, c0, pl, pts_of(ns, 0.0f64, False{})), 0n, h, 0.0f64,
+    K3S.LD{V.Dr{f_arg(xs, 2n), f_arg(xs, 3n), f_arg(xs, 4n)}, V.Pt{f_arg(xs, 5n), f_arg(xs, 6n), f_arg(xs, 7n)}, V.Pt{f_arg(xs, 8n), f_arg(xs, 9n), f_arg(xs, 10n)}},
+    "load", "NODE H FX FY FZ X0 Y0 Z0 X1 Y1 Z1 then a clamp: PX PY PZ DX DY DZ R (nodes within R of the axis), plane PX PY PZ NX NY NZ R (nodes within R of the plane) or region PX PY PZ DX DY DZ R0 A0 R1 A1 R2 A2 ... (nodes inside the polygon of radius from the axis and position along it); the force (FX, FY, FZ) in N is spread as a uniform traction over the boundary triangles whose centroid lies in the box, H > 0", old)
+
+def modes_out(+p: M.Part, +xs: List<&2, String>, +old: List<&2, M.CE>, +verb: String) -> String:
   +na = List.length(&2, String, xs)
   +pl = String.eq(S.arg_at(xs, 3n), "plane")
+  +re = String.eq(S.arg_at(xs, 3n), "region")
   +on = Nat.is_le(10n, na)
   +k = U64.to_nat(S.u64_of(S.Sx_a{S.arg_at(xs, 1n)}))
   +h = f_arg(xs, 2n)
-  +c0 = Bool.pick(Nat, pl, 4n, 3n)
-  +rpm = Bool.pick(F64, Bool.and(Bool.not(pl), Nat.is_eq(na, 11n)), f_arg(xs, 10n), 0.0f64)
-  +ok = Bool.and(Bool.and(Bool.and(Nat.is_lt(0n, k), Nat.is_le(k, 40n)), Bool.and(F64.is_lt(0.0f64, h), Bool.or(Bool.not(on), cl_valid(xs, c0, False{})))),
-    Bool.or(Bool.or(pl, Nat.is_lt(na, 11n)), F64.is_lt(0.0f64, rpm)))
-  fe_args(Bool.and(ok, Bool.or(Nat.is_eq(na, 3n), Bool.or(Nat.is_eq(na, 10n), Nat.is_eq(na, 11n)))), p, S.u64_of(S.Sx_a{S.arg_at(xs, 0n)}), True{},
-    cl_of(on, xs, c0, pl), k, h, F64.div(F64.mul(rpm, 6.283185307179586f64), 60.0f64),
-    "modes", "NODE K H [PX PY PZ DX DY DZ R [RPM]] or NODE K H plane PX PY PZ NX NY NZ R, with 1 <= K <= 40, H > 0, a non-zero axis or normal, R > 0 and RPM > 0", old)
+  +c0 = Bool.pick(Nat, re, 5n, Bool.pick(Nat, pl, 4n, 3n))
+  +ns = Bool.pick(List<&2, F64>, re, nums_from(xs, 11n), [])
+  +rpm = Bool.pick(F64, re, f_arg(xs, 4n), Bool.pick(F64, Bool.and(Bool.not(pl), Nat.is_eq(na, 11n)), f_arg(xs, 10n), 0.0f64))
+  +ok = Bool.and(Bool.and(Bool.and(Nat.is_lt(0n, k), Nat.is_le(k, 40n)), F64.is_lt(0.0f64, h)),
+    Bool.pick(Bool, re, rg_valid(ns, xs), Bool.and(Bool.or(Bool.not(on), cl_valid(xs, c0, False{})), Bool.or(Bool.or(pl, Nat.is_lt(na, 11n)), F64.is_lt(0.0f64, rpm)))))
+  +shape = Bool.or(re, Bool.or(Nat.is_eq(na, 3n), Bool.or(Nat.is_eq(na, 10n), Nat.is_eq(na, 11n))))
+  fe_args(Bool.and(ok, shape), p, S.u64_of(S.Sx_a{S.arg_at(xs, 0n)}), Bool.pick(U64, String.eq(verb, "forced"), 2u64, 1u64),
+    cl_of(on, xs, c0, pl, pts_of(ns, 0.0f64, False{})), k, h, F64.div(F64.mul(rpm, 6.283185307179586f64), 60.0f64), ld0(),
+    verb, "NODE K H [PX PY PZ DX DY DZ R [RPM]] or NODE K H plane PX PY PZ NX NY NZ R or NODE K H region RPM PX PY PZ DX DY DZ R0 A0 R1 A1 R2 A2 ... (held inside the polygon of radius from the axis and axial position along it, at least three vertices, RPM 0 for a still part), with 1 <= K <= 40, H > 0, a non-zero axis or normal, R > 0 and RPM > 0", old)
 
 def spin_out(+p: M.Part, +xs: List<&2, String>, +old: List<&2, M.CE>) -> String:
   +rpm = f_arg(xs, 1n)
   +h = f_arg(xs, 2n)
   +ok = Bool.and(Nat.is_eq(List.length(&2, String, xs), 10n), Bool.and(Bool.and(F64.is_lt(0.0f64, rpm), F64.is_lt(0.0f64, h)), cl_valid(xs, 3n, True{})))
-  fe_args(ok, p, S.u64_of(S.Sx_a{S.arg_at(xs, 0n)}), False{}, cl_of(F64.is_lt(0.0f64, f_arg(xs, 9n)), xs, 3n, False{}), 0n, h, F64.div(F64.mul(rpm, 6.283185307179586f64), 60.0f64),
+  fe_args(ok, p, S.u64_of(S.Sx_a{S.arg_at(xs, 0n)}), 0u64, cl_of(F64.is_lt(0.0f64, f_arg(xs, 9n)), xs, 3n, False{}, []), 0n, h, F64.div(F64.mul(rpm, 6.283185307179586f64), 60.0f64), ld0(),
     "spin", "NODE RPM H PX PY PZ DX DY DZ R with RPM > 0, H > 0, a non-zero axis and a clamp radius R > 0 about it (R = 0 spins a free, balanced part)", old)
-
-def mach_placed(+b: M.Body) -> Ty.Brep:
-  +pl = M.bd_pl(b)
-  BO.xf_brep(M.pl_m(pl), M.pl_tx(pl), M.pl_ty(pl), M.pl_tz(pl), M.bd_brep(b))
 
 def mach_open(op: Bool, +b: M.Body, +t: K3X.TL, +five: Bool, +ns: Nat) -> String:
   match op:
@@ -1486,21 +1534,36 @@ def flat_k(+g: SH.GR, +id: U64, +sc: SH.SC, +e: X.Env, +klo: F64, +khi: F64) -> 
     case SH.GR_ok{}: SH.flat_rep(id, sc, e, klo, khi)
     case SH.GR_no{+why, +fix}: "error invalid-input | flat | why: " ++ why ++ " | fix: " ++ fix
 
-def flat_sc(+ok: Bool, +sc: SH.SC, +e: X.Env, +id: U64, +klo: F64, +khi: F64) -> String:
+def gflat_o(o: M.Op, +sid: U64, +e: X.Env, +id: U64, +klo: F64, +khi: F64) -> String:
+  match o:
+    case M.O_sheet{+t, +w, +l0, +bs}: GSH.flat_rep(id, sid, t, w, l0, bs, e, klo, khi)
+    case _: "error invalid-input | flat | why: flat-needs-sheet | fix: run flat on a flat, bend, hem or sheet node, or a node built on one"
+
+def gflat_g(g: SH.GR, +o: M.Op, +sid: U64, +e: X.Env, +id: U64, +klo: F64, +khi: F64) -> String:
+  match g:
+    case SH.GR_ok{}: gflat_o(o, sid, e, id, klo, khi)
+    case SH.GR_no{+why, +fix}: "error invalid-input | flat | why: " ++ why ++ " | fix: " ++ fix
+
+def gflat_k(ok: Bool, +o: M.Op, +sid: U64, +e: X.Env, +id: U64, +klo: F64, +khi: F64) -> String:
   match ok:
-    case False{}: "error invalid-input | flat | why: flat-needs-sheet | fix: run flat on a flat, bend or hem node"
+    case False{}: "error invalid-input | flat | why: flat-needs-sheet | fix: run flat on a flat, bend, hem or sheet node, or a node built on one"
+    case True{}: gflat_g(SH.k_go(SH.k_ok(klo, khi), klo, khi), o, sid, e, id, klo, khi)
+
+def flat_sc(+ok: Bool, +sc: SH.SC, +ns: List<&2, M.Node>, +e: X.Env, +id: U64, +klo: F64, +khi: F64) -> String:
+  match ok:
+    case False{}: gflat_k(M.sf_ok(M.sf_find(ns, id)), M.nd_op(ns, M.sf_id(M.sf_find(ns, id))), M.sf_id(M.sf_find(ns, id)), e, id, klo, khi)
     case True{}: flat_k(SH.k_go(SH.k_ok(klo, khi), klo, khi), id, sc, e, klo, khi)
 
-def flat_nr(+ok: Bool, +sc: SH.SC, +e: X.Env, +id: U64, +klo: F64, +khi: F64) -> String:
+def flat_nr(+ok: Bool, +sc: SH.SC, +ns: List<&2, M.Node>, +e: X.Env, +id: U64, +klo: F64, +khi: F64) -> String:
   match ok:
     case False{}: "error: node " ++ U64.show(id) ++ "; nothing flattened"
-    case True{}: flat_sc(SH.sc_sc_ok(sc), sc, e, id, klo, khi)
+    case True{}: flat_sc(SH.sc_sc_ok(sc), sc, ns, e, id, klo, khi)
 
 def flat_has(+has: Bool, +cs: List<&2, M.CE>, +ns: List<&2, M.Node>, +e: X.Env, +id: U64, +klo: F64,
     +khi: F64) -> String:
   match has:
     case False{}: "error invalid-input | flat | why: unknown-node " ++ U64.show(id) ++ " | fix: name an evaluated node"
-    case True{}: flat_nr(M.nr_ok(node_res(cs, id)), M.sh_chain(ns, id), e, id, klo, khi)
+    case True{}: flat_nr(M.nr_ok(node_res(cs, id)), M.sh_chain(ns, id), ns, e, id, klo, khi)
 
 def flat_go(+p: M.Part, +xs: List<&2, String>) -> String:
   M.Pt{+ps, +ns, +ms, +ts} = p
@@ -1509,6 +1572,46 @@ def flat_go(+p: M.Part, +xs: List<&2, String>) -> String:
   +khi = f_or_nan(S.dec(S.arg_at(xs, 2n)))
   +cs = M.ev_for(p, [id], [])
   flat_has(M.ce_has(cs, id), cs, ns, X.env_of(M.pvs_of(ps)), id, klo, khi)
+
+def fd_write2(ok: Bool, +u: UFD.UF, +out: String, +txt: String) -> IO(String):
+  match ok:
+    case True{}:
+      do IO<String>:
+        w : Unit <- write_file(out, UFD.uf_dxf(u))
+        IO.pure(String, txt ++ "wrote " ++ out ++ " flat pattern DXF R12 layers CUT BEND TEXT\n" ++ UFD.uf_rep(u))
+    case False{}: IO.pure(String, txt ++ "refused flat-dxf-mesh-incomplete | flat | fix: report the design; a face or edge of the part has no triangles\n")
+
+def fd_write(+u: UFD.UF, +out: String, +txt: String) -> IO(String):
+  fd_write2(UFD.uf_ok(u), u, out, txt)
+
+def fd_op(o: M.Op, +b: M.Body, +e: X.Env, +k: F64, +id: U64, +sid: U64, +out: String, +txt: String) -> IO(String):
+  match o:
+    case M.O_sheet{+t, +w, +l0, +bs}: fd_write(UFD.unfold(b, X.xp_ev(l0, e) <> GSH.legs_ev(bs, e), UFD.bfs_of(bs, e), X.xp_ev(t, e), X.xp_ev(w, e), k, id, sid), out, txt)
+    case _: IO.pure(String, txt ++ "refused flat-dxf-needs-sheet-op | flat | fix: build the part with (sheet ...) to export its flat pattern\n")
+
+def fd_body(r: M.NR, +o: M.Op, +e: X.Env, +k: F64, +id: U64, +sid: U64, +out: String, +txt: String) -> IO(String):
+  match r:
+    case M.NR_ok{+b, fx}: fd_op(o, b, e, k, id, sid, out, txt)
+    case M.NR_err{kd, dg}: IO.pure(String, txt)
+
+def fd_placed(pl: Bool, +r: M.NR, +o: M.Op, +e: X.Env, +k: F64, +id: U64, +sid: U64, +out: String, +txt: String) -> IO(String):
+  match pl:
+    case True{}: IO.pure(String, txt ++ "refused flat-dxf-placed | flat | fix: run flat on the node before its move or rotate\n")
+    case False{}: fd_body(r, o, e, k, id, sid, out, txt)
+
+def fd_txt(ok: Bool, +p: M.Part, +xs: List<&2, String>, +txt: String) -> IO(String):
+  match ok:
+    case False{}: IO.pure(String, txt)
+    case True{}:
+      M.Pt{+ps, +ns, +ms, +ts} = p
+      +id = S.u64_of(S.Sx_a{S.arg_at(xs, 0n)})
+      +k = F64.mul(0.5f64, F64.add(f_or_nan(S.dec(S.arg_at(xs, 1n))), f_or_nan(S.dec(S.arg_at(xs, 2n)))))
+      +sf = M.sf_find(ns, id)
+      fd_placed(M.sf_placed(sf), node_res(M.ev_for(p, [id], []), id), M.nd_op(ns, M.sf_id(sf)), X.env_of(M.pvs_of(ps)), k, id, M.sf_id(sf), S.arg_at(xs, 3n), txt)
+
+def flat_io(+p: M.Part, +xs: List<&2, String>) -> IO(String):
+  +txt = flat_go(p, xs)
+  fd_txt(Bool.and(Nat.is_eq(List.length(&2, String, xs), 4n), Bool.not(String.starts_with(txt, "error"))), p, xs, txt)
 
 def surf_nr(+ok: Bool, +so: SU.SO, +e: X.Env, +id: U64) -> String:
   match ok:
@@ -1600,14 +1703,16 @@ def run_go(code: U64, +cmd: String, +path: String, +rest: List<&2, String>, +p: 
       S.u64_of(S.Sx_a{S.arg_at(rest, 0n)}), S.arg_at(rest, 2n), S.arg_at(rest, 3n), S.arg_at(rest, 4n), S.arg_at(rest, 5n), S.arg_at(rest, 6n))
     case 22u64: asm_io(String.eq(S.arg_at(rest, 0n), "step"), p, rest, old)
     case 23u64: pmi_run(p, rest)
-    case 24u64: IO.pure(String, flat_go(p, rest))
+    case 24u64: flat_io(p, rest)
     case 25u64: IO.pure(String, surf_go(p, rest))
     case 26u64: IO.pure(String, blade_go(p, rest))
     case 27u64: IO.pure(String, diag_s(M.ev_part(p, old)))
     case 28u64: IO.pure(String, threads_out(p, S.u64_of(S.Sx_a{S.arg_at(rest, 0n)}), old))
     case 29u64: IO.pure(String, bal_out(p, rest, old))
     case 30u64: IO.pure(String, K3B.rotor_s(S.arg_at(rest, 0n)))
-    case 31u64: IO.pure(String, modes_out(p, rest, old))
+    case 31u64: IO.pure(String, modes_out(p, rest, old, "modes"))
+    case 44u64: IO.pure(String, modes_out(p, rest, old, "forced"))
+    case 45u64: IO.pure(String, load_out(p, rest, old))
     case 32u64: IO.pure(String, spin_out(p, rest, old))
     case 33u64: IO.pure(String, mach_out(p, rest, old))
     case 35u64: scene_io(p, rest, old)
@@ -1619,7 +1724,7 @@ def run_go(code: U64, +cmd: String, +path: String, +rest: List<&2, String>, +p: 
     case 43u64: IO.pure(String, flange_cmd(p, rest, old))
     case 37u64: draw_out(node_raw(M.ev_for(p, [S.u64_of(S.Sx_a{S.arg_at(rest, 0n)})], old), S.u64_of(S.Sx_a{S.arg_at(rest, 0n)})), S.arg_at(rest, 1n), S.u64_of(S.Sx_a{S.arg_at(rest, 0n)}))
     case 38u64: IO.pure(String, make_out(node_raw(M.ev_for(p, [S.u64_of(S.Sx_a{S.arg_at(rest, 0n)})], old), S.u64_of(S.Sx_a{S.arg_at(rest, 0n)})), S.arg_at(rest, 1n), S.u64_of(S.Sx_a{S.arg_at(rest, 0n)})))
-    case _: IO.pure(String, "error unknown command " ++ cmd ++ " | use new, show, eval, apply, measure, faces, sens, tess, zone, classify, check, dist, extrema, mass, section, interf, clearance, wall, step, archive, stl, 3mf, asm, pmi, flat, surf, blade, diag, threads, balance, rotor, modes, spin, machine, scene, std, drawing, make")
+    case _: IO.pure(String, "error unknown command " ++ cmd ++ " | use new, show, eval, apply, measure, faces, sens, tess, zone, classify, check, dist, extrema, mass, section, interf, clearance, wall, step, archive, stl, 3mf, asm, pmi, flat, surf, blade, diag, threads, balance, rotor, modes, forced, load, spin, machine, scene, std, drawing, make")
 
 def run_cancel_go(is_diag: Bool, +cmd: String, +path: String) -> IO(String):
   match is_diag:

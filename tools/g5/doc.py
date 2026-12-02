@@ -57,9 +57,26 @@ def main():
         for r in rn['rows']:
             L.append(f"| {r['pair']} | {n(r['cold_certified_mm'][0], 4)} | {r['closure_mm']} | {r['running_mm']} | {r['status']} |")
     if ro:
-        L += ['', '## Rotor dynamics (kernel `rotor`)', '', f"Critical speeds {[round(c) for c in ro['critical_speeds_rpm']]} r/min against {ro['design_rpm']} r/min; bearing radial stiffness {n(ro['bearing']['k_radial_N_per_mm'], 4)} N/mm COMPUTED by Hertz contact at a PROJECTED {ro['bearing']['preload_N']} N preload."]
-    if tb:
-        L += ['', '## Turbine blade modes (kernel `modes`)', '', f"Modes {[round(m['est']) for m in tb['modes']]} Hz; Campbell crossings in 50-110% speed: {[(c['mode'], c['eo'], round(c['crossing_rpm'])) for c in tb['campbell'] if c['in_range_50_110']] or 'none'}."]
+        L += ['', '## Rotor dynamics (kernel `rotor`)', '', f"Synchronous forward-whirl critical speeds {[round(c) for c in ro['critical_speeds_rpm']]} r/min against {ro['design_rpm']} r/min (criterion: {ro.get('criterion', 'none within 15%')}); bearing radial stiffness {n(ro['bearing']['k_radial_N_per_mm'], 4)} N/mm COMPUTED by Hertz contact at a PROJECTED {ro['bearing']['preload_N']} N preload."]
+        for stt in ro.get('states', []):
+            L.append(f"- {stt['state']}: shaft at {stt['shaft_K']:.1f} K ({stt['why']}), E at {stt['e_ratio']:.3f} of room temperature, critical speeds {[round(c) for c in stt['critical_speeds_rpm']]} r/min")
+    for bl in (tb, load('modes', 'impeller_blade.json'), load('modes', 'ngv_vane.json')):
+        if not bl or 'fits' not in bl:
+            continue
+        L += ['', f"## {bl['case'].replace('_', ' ').capitalize()} modes and Campbell diagram (kernel `modes`)", '',
+              f"{bl['why']}; {bl['grade']} with E at {bl['e_ratio'][0]:.3f}-{bl['e_ratio'][1]:.3f} of room temperature ({bl['metal_why']}); {bl['passing_what']} N = {bl['n_passing']}. {bl['basis']}", '',
+              f"Criterion: {bl['criterion']}", '',
+              '| Mode | f0 at room temperature (Hz) | Southwell S | running at design (Hz) | bound | fit residual |', '|---|---|---|---|---|---|']
+        for ft in bl['fits']:
+            L.append(f"| {ft['mode']} | {ft['f0_rt_hz']:.0f} | {ft['southwell']:.3g} | {ft['f_design_hz'][0]:.0f}-{ft['f_design_hz'][1]:.0f} | {100 * ft['rel_bound']:.2f}% | {100 * ft['fit_residual']:.2f}% |")
+        L += ['', '| Mode | EO | crossing speed (fraction of design) | verdict |', '|---|---|---|---|']
+        for c in bl['campbell']:
+            if c['where'] != 'clear':
+                L.append(f"| {c['mode']} | {c['eo']} | {c['crossing_frac'][0]:.3f}-{c['crossing_frac'][1]:.3f} | {c['verdict']} ({c['where']}) |")
+        L.append(f"\nCoverage: highest mode {bl['coverage']['top_mode_design_hz_lo']:.0f} Hz against {bl['coverage']['needed_hz']:.0f} Hz needed; {'every crossing clear of the dwell windows' if bl['ok'] else 'FAILS'}.")
+        cs = bl.get('count_study')
+        if cs:
+            L.append(f"Vane counts {cs[0]['n']}-{cs[-1]['n']} that pass this criterion with these modes: {[x['n'] for x in cs if x['ok']]}.")
     for name, p in (('Fuel path', fp), ('Lubrication path', lp)):
         if p:
             L += ['', f'## {name} (kernel `classify` along the route)', '']

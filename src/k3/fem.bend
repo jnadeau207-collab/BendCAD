@@ -1427,7 +1427,7 @@ def npcg(f: Nat, done: Bool, +ks: F64, +ms: F64, +k: Nat, +tol: F64, +s: NS) -> 
           +al = zdiv(rz, sum_d(c1, zeros_f(k)))
           +c2 = B.pmap_g(~NC, ~List<&2, F64>, ~NC, ~ch_r, 1, al, c1)
           +rz2 = sum_d(c2, zeros_f(k))
-          npcg(g, F64.is_lt(fmax(rz2, 0.0f64), tol), ks, ms, k, tol, NS{B.pmap_g(~NC, ~List<&2, F64>, ~NC, ~ch_p, 1, zdiv(rz2, rz), c2), rz2})
+          npcg(g, F64.is_le(fmax(rz2, 0.0f64), tol), ks, ms, k, tol, NS{B.pmap_g(~NC, ~List<&2, F64>, ~NC, ~ch_p, 1, zdiv(rz2, rz), c2), rz2})
 
 def zr(rs: List<&2, List<&2, V.Dir>>) -> List<&2, List<&2, V.Dir>>:
   match rs:

@@ -2,6 +2,7 @@ import Base
 import ./xp.bend as X
 import ./prof.bend as F
 import ./model.bend as M
+import ../c16/gsheet.bend as GSH
 import ../base/num.bend as N
 import ../k2/std.bend as SD
 
@@ -726,13 +727,45 @@ def hem4(a4: Bool, +xs: List<&2, Sx>, +ns: List<&2, NI>) -> M.Op:
 def hem_op(+xs: List<&2, Sx>, +ns: List<&2, NI>) -> M.Op:
   hem4(Nat.is_eq(List.length(&2, Sx, xs), 4n), xs, ns)
 
+def gb_ok(+x: Sx) -> Bool:
+  +xs = sx_xs(x)
+  +h = sx_s(sx_nth(xs, 0n))
+  Bool.and(Nat.is_eq(List.length(&2, Sx, xs), 3n), Bool.or(String.eq(h, "up"), String.eq(h, "down")))
+
+def gbs_ok(xs: List<&2, Sx>) -> Bool:
+  match xs:
+    case []: True{}
+    case +x <> +t: Bool.and(gb_ok(x), gbs_ok(t))
+
+def gb_of(+x: Sx, +ns: List<&2, NI>) -> GSH.GB:
+  +xs = sx_xs(x)
+  GSH.GB{String.eq(sx_s(sx_nth(xs, 0n)), "up"), to_xp(sx_nth(xs, 1n), ns), to_xp(sx_nth(xs, 2n), ns)}
+
+def gbs_of(xs: List<&2, Sx>, +ns: List<&2, NI>) -> List<&2, GSH.GB>:
+  match xs:
+    case []: []
+    case +x <> +t: gb_of(x, ns) <> gbs_of(t, ns)
+
+def gsheet_go(ok: Bool, +xs: List<&2, Sx>, +ns: List<&2, NI>) -> M.Op:
+  match ok:
+    case True{}: M.O_sheet{to_xp(sx_nth(xs, 1n), ns), to_xp(sx_nth(xs, 2n), ns), to_xp(sx_nth(xs, 3n), ns), gbs_of(sx_drop(xs, 4n), ns)}
+    case False{}: M.O_unk{"sheet"}
+
+def gsheet_op(+xs: List<&2, Sx>, +ns: List<&2, NI>) -> M.Op:
+  gsheet_go(Bool.and(Nat.is_le(4n, List.length(&2, Sx, xs)), gbs_ok(sx_drop(xs, 4n))), xs, ns)
+
+def gbs_sx(bs: List<&2, GSH.GB>, +ns: List<&2, NI>) -> List<&2, Sx>:
+  match bs:
+    case []: []
+    case +b <> +t: ls([at(Bool.pick(String, GSH.gb_up(b), "up", "down")), xp_sx(GSH.gb_r(b), ns), xp_sx(GSH.gb_l(b), ns)]) <> gbs_sx(t, ns)
+
 def op_is_sheet(+h: String) -> Bool:
-  Bool.or(String.eq(h, "flat"), Bool.or(String.eq(h, "bend"), String.eq(h, "hem")))
+  Bool.or(String.eq(h, "flat"), Bool.or(String.eq(h, "bend"), Bool.or(String.eq(h, "hem"), String.eq(h, "sheet"))))
 
 def op_of_sheet(+h: String, +xs: List<&2, Sx>, +ns: List<&2, NI>) -> M.Op:
   Bool.pick(M.Op, String.eq(h, "flat"), flat_op(xs, ns),
   Bool.pick(M.Op, String.eq(h, "bend"), bend_op(xs, ns),
-  Bool.pick(M.Op, String.eq(h, "hem"), hem_op(xs, ns), M.O_unk{h})))
+  Bool.pick(M.Op, String.eq(h, "hem"), hem_op(xs, ns), Bool.pick(M.Op, String.eq(h, "sheet"), gsheet_op(xs, ns), M.O_unk{h}))))
 
 def lop_fin_b(ok: Bool, +tw: U64, +cont: U64, +xs: List<&2, Sx>, +ns: List<&2, NI>) -> M.Op:
   match ok:
@@ -1183,6 +1216,7 @@ def op_sx(o: M.Op, +ns: List<&2, NI>) -> Sx:
       ls([at("bend"), at(U64.show(base)), ls([at("edge"), at(U64.show(n))]), xp_sx(r, ns), at(U64.show(deg))])
     case M.O_hem{base, n, l}:
       ls([at("hem"), at(U64.show(base)), ls([at("edge"), at(U64.show(n))]), xp_sx(l, ns)])
+    case M.O_sheet{t, w, l0, bs}: ls(at("sheet") <> xp_sx(t, ns) <> xp_sx(w, ns) <> xp_sx(l0, ns) <> gbs_sx(bs, ns))
     case M.O_loft_open{z, bot, top, twist, cont}:
       ls(at("loft-open") <> xp_sx(z, ns) <> sx_cat(rgs_sx([bot], ns), sx_cat(rgs_sx([top], ns), sx_cat(tw_xs(twist), cont_xs(cont)))))
     case M.O_sw_open{deg, rs, g, gd, tw}:

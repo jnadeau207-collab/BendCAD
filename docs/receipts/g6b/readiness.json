@@ -1,0 +1,65 @@
+{
+ "ready": false,
+ "checks": [
+  {
+   "check": "pole-to-rail clearance certified at the design gap and both band edges",
+   "status": "pass",
+   "evidence": "certified clearance core/rail [7.9999999999999964, 8.000000000000002] at 8.0 mm, [4.9999999999999964, 5.000000000000002] at 5.0 mm, [10.999999999999993, 11.000000000000002] at 11.0 mm; band source: gap controller band: the module is checked at both extremes",
+   "basis": "kernel: clearance (certified interval, branch and bound)"
+  },
+  {
+   "check": "lift force at the design gap and current (magnetic circuit, B-H data cited)",
+   "status": "pass",
+   "evidence": "COMPUTED: at NI = 10448 A-t and the certified gap 8.0000 mm over pole faces 30.000 mm wide (certified min wall of the core) x 1000 mm, B_gap 0.809 T and lift 15608 N per magnet against 15608 N required (car share plus module mass)",
+   "basis": "computed: tools/g6b/sizing.py: Maxwell stress B^2/(2 mu0) over both pole faces carrying the car share and the module mass; magnetomotive force over the two gaps plus the M-19 core and hot-rolled rail paths at their B-H curves (data/std/magnetic.json, Metals Handbook 1961 Fig. 17 via FEMM); coil window, mean turn and copper loss from the coil geometry; steady temperature by natural convection (McAdams h = 1.42 (dT/L)^0.25, laminar vertical plate) plus radiation from the coil outer and top faces"
+  },
+  {
+   "check": "lift requirement carries the CAD-measured module mass",
+   "status": "pass",
+   "evidence": "sizing module mass 633.9 kg (MEASURED) against 633.9 kg from the certified CAD volumes and densities; force per magnet 15608 N",
+   "basis": "kernel: mass (certified volumes) and tools/g6b/sizing.py"
+  },
+  {
+   "check": "coil current density and temperature inside the insulation class",
+   "status": "pass",
+   "evidence": "J 1.8 A/mm2 nominal, 2.47 A/mm2 at the 11.0 mm band edge; steady coil 129.4 C against class F 155.0 C (margin 25.6 K); at the band edge the coil reaches the class limit after 21.5 min",
+   "basis": "computed: tools/g6b/sizing.py: Maxwell stress B^2/(2 mu0) over both pole faces carrying the car share and the module mass; magnetomotive force over the two gaps plus the M-19 core and hot-rolled rail paths at their B-H curves (data/std/magnetic.json, Metals Handbook 1961 Fig. 17 via FEMM); coil window, mean turn and copper loss from the coil geometry; steady temperature by natural convection (McAdams h = 1.42 (dT/L)^0.25, laminar vertical plate) plus radiation from the coil outer and top faces"
+  },
+  {
+   "check": "frame stress under the vehicle load case",
+   "status": "not-analyzed",
+   "evidence": "no docs/receipts/g6b/frame.json; it waits for the air-spring seat, which sets where the reaction enters the frame. A hand check of the C-opening (magnet pull on the lower leg 153 mm inboard of the web, 8 mm sheet) gives about 214 MPa with the reaction spread along the whole length and several times that with it concentrated at one seat, against 237 MPa (S355MC 355 / 1.5): the seat goes over the web and the sheet to 10 mm before the kernel load run",
+   "basis": "none"
+  },
+  {
+   "check": "certified sheet-metal flat pattern with the K-factor stated",
+   "status": "pass",
+   "evidence": "flat node 117 sheet 115 bends 2 thickness 10 | bend 0 up deg 90 r 10 allowance [20.89159114637211, 23.561944901923464] certified | bend 1 up deg 90 r 10 allowance [20.89159114637211, 23.561944901923464] certified | legs [292.9, 216, 292.9] | developed [843.5831822927437, 848.9238898038473] certified | blank 846.2535360482955 1180 | wrote /home/jesse/g6b/frame_flat.dxf flat pattern DXF R12 layers CUT BEND TEXT | unfold k=0.41500000000000004 blank=846.2535360482955x1180 outline-segments=2756 area(K=0.5)=999349.4570083504 area*T=9993494.570083505 volume=[9993484.700370358, 9993484.700390344] rel=9.876137752802736e-7 mesh-chord=0.05 not-through:",
+   "basis": "kernel: flat (C16.4 unfold of the finished frame, K zone 0.33-0.5, DXF at K = 0.415)"
+  },
+  {
+   "check": "every fastener an ISO part with its clamp checked by fasten",
+   "status": "pass",
+   "evidence": "40 ISO 4762 screws per side checked (mirrored side identical by construction); not passing: none",
+   "basis": "kernel: fasten (head seat, clearance hole ISO 273, shank, thread engagement Nord-Lock 1 x d in steel)"
+  },
+  {
+   "check": "air spring on its seat, held by real fasteners",
+   "status": "not-analyzed",
+   "evidence": "part present: False; no catalog air spring with metric (ISO) mounting threads and a published force table has been read yet: the makers publish them only as PDF documents",
+   "basis": "design: tools/g6b/maglev.py"
+  },
+  {
+   "check": "gap-sensor bracket at the rated standoff",
+   "status": "pass",
+   "evidence": "ifm II6913 (IIK4015A1PKG/IO/US) inductive analogue sensor (M30 x 1.5, L 65.0, measuring range [1.0, 15.0] mm, non-flush) on a bracket screwed to the frame; certified face-to-target distance [7.9999999991748805, 8.000000000000007] at the design gap (mid-range 8.0 mm), [4.999999999172102, 5.0000000000000036] and [10.999999999183894, 11.000000000000007] at the band edges, equal to the pole gap at every state: True; radial clearance in the bracket bore [0.49999999665975803, 0.5000000000000382]; target rail web underside between the legs, S235JR, 115 mm wide (standard target 45 x 45 mm); bracket screws {'r_bolt_s10_0': 'pass', 'r_bolt_s10_1': 'pass', 'l_bolt_s10_0': 'pass', 'l_bolt_s10_1': 'pass'}",
+   "basis": "kernel: clearance (certified) and fasten; catalog: ifm electronic, product page II6913, www.ifm.com/ca/en/product/II6913 (read 2026-12-01): M30 x 1.5 / L = 65, measuring range 1...15 mm, non-flush mountable, 2 lock nuts supplied, tightening torque 50 Nm, weight 113 g"
+  },
+  {
+   "check": "STEP AP242 export graded independently",
+   "status": "not-analyzed",
+   "evidence": "no docs/receipts/g6b/grading.json",
+   "basis": "none"
+  }
+ ]
+}

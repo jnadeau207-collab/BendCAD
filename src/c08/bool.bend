@@ -377,9 +377,9 @@ def res_full(fns: List<&2, BD.Fn>, +nd: U64, +k: Nat, +role: U64, +i: Nat, +j: N
       Bool.pick(Rs, Nat.is_eq(n, 0n), R_miss{tot},
         Bool.pick(Rs, Nat.is_eq(n, 1n), R_one{found}, R_amb{List.reverse(&2, Nat, acc)}))
     case f <> +t:
-      Bool.pick(Rs, fn_full_eq(f, nd, k, role, i, j),
-        res_full(t, nd, k, role, i, j, Nat.add(at, 1n), at, Nat.add(n, 1n), tot, at <> acc),
-        res_full(t, nd, k, role, i, j, Nat.add(at, 1n), found, n, tot, acc))
+      +eq = fn_full_eq(f, nd, k, role, i, j)
+      res_full(t, nd, k, role, i, j, Nat.add(at, 1n), Bool.pick(Nat, eq, at, found), Bool.pick(Nat, eq, Nat.add(n, 1n), n), tot,
+        Bool.pick(List<&2, Nat>, eq, at <> acc, acc))
 
 def res_pre_go(fns: List<&2, BD.Fn>, +nd: U64, +k: Nat, +role: U64, +at: Nat, +acc: List<&2, Nat>) -> List<&2, Nat>:
   match fns:

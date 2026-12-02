@@ -67,7 +67,7 @@ def addm(xs: List<&2, List<&2, F64>>, ys: List<&2, List<&2, F64>>) -> List<&2, L
 def p2(+a: F64, +b: F64, +c: F64, +ph: F64) -> F64:
   F64.add(a, F64.add(F64.mul(b, ph), F64.mul(c, sq(ph))))
 
-def elem(s: SG, +le: F64) -> E4:
+def elem(s: SG, +le: F64, +gy: F64) -> E4:
   SG{+l0, +od, +id, +e, +nu, +rho} = s
   +a = area(od, id)
   +ii = inert(od, id)
@@ -90,7 +90,7 @@ def elem(s: SG, +le: F64) -> E4:
   +r2 = F64.mul(l, F64.sub(F64.div(1.0f64, 10.0f64), F64.div(ph, 2.0f64)))
   +r3 = F64.mul(l2, p2(F64.div(2.0f64, 15.0f64), F64.div(1.0f64, 6.0f64), F64.div(1.0f64, 3.0f64), ph))
   +r4 = F64.mul(l2, p2(F64.neg(F64.div(1.0f64, 30.0f64)), F64.neg(F64.div(1.0f64, 6.0f64)), F64.div(1.0f64, 6.0f64), ph))
-  +mr = scl(F64.div(F64.mul(rho, ii), F64.mul(q, l)), sym4(r1, r2, F64.neg(r1), r2, r3, F64.neg(r2), r4, r1, F64.neg(r2), r3))
+  +mr = scl(F64.div(F64.mul(gy, F64.mul(rho, ii)), F64.mul(q, l)), sym4(r1, r2, F64.neg(r1), r2, r3, F64.neg(r2), r4, r1, F64.neg(r2), r3))
   E4{k, addm(mt, mr)}
 
 def z4() -> List<&2, List<&2, F64>>:
@@ -203,10 +203,10 @@ def eig(+k: Nat, +es: List<&2, E4>, +ps: List<&2, PT>) -> F64:
   bis(200n, k, 0.0f64, up_hi(200n, k, 1.0f64, es, ps), es, ps)
 
 type AT is Data:
-  AT{ x: F64, p: PT }
+  AT{ x: F64, p: PT, jp: F64 }
 
 type RB is Data:
-  RB{ ok: Bool, why: String, segs: List<&2, SG>, ats: List<&2, AT>, n: Nat, k: Nat }
+  RB{ ok: Bool, why: String, segs: List<&2, SG>, ats: List<&2, AT>, n: Nat, k: Nat, fw: Bool }
 
 def pt0() -> PT:
   PT{0.0f64, 0.0f64, 0.0f64, 0.0f64}
@@ -223,7 +223,7 @@ def pt_at(ats: List<&2, AT>, +x: F64, +acc: PT) -> PT:
   match ats:
     case []: acc
     case +h <> t:
-      AT{+ax, +ap} = h
+      AT{+ax, +ap, jp} = h
       pt_at(t, x, Bool.pick(PT, near(ax, x), pt_add(acc, ap), acc))
 
 def rep_e(n: Nat, +e: E4) -> List<&2, E4>:
@@ -240,10 +240,10 @@ def sg_len(+s: SG) -> F64:
   SG{l, od, id, e, nu, rho} = s
   l
 
-def es_of(ss: List<&2, SG>, +n: Nat) -> List<&2, E4>:
+def es_of(ss: List<&2, SG>, +n: Nat, +gy: F64) -> List<&2, E4>:
   match ss:
     case []: []
-    case +s <> t: List.append(&2, E4, rep_e(n, elem(s, F64.div(sg_len(s), U64.to_f64(U64.from_nat(n))))), es_of(t, n))
+    case +s <> t: List.append(&2, E4, rep_e(n, elem(s, F64.div(sg_len(s), U64.to_f64(U64.from_nat(n))), gy)), es_of(t, n, gy))
 
 def ps_of(ss: List<&2, SG>, +n: Nat, +x: F64, +ats: List<&2, AT>) -> List<&2, PT>:
   match ss:
@@ -274,7 +274,7 @@ def ats_ok(ats: List<&2, AT>, +xs: List<&2, F64>) -> Bool:
   match ats:
     case []: True{}
     case +h <> t:
-      AT{+ax, ap} = h
+      AT{+ax, ap, jp} = h
       Bool.and(on_any(xs, ax), ats_ok(t, xs))
 
 def eigs(+es: List<&2, E4>, +ps: List<&2, PT>, k: Nat, +i: Nat) -> List<&2, F64>:
@@ -282,8 +282,8 @@ def eigs(+es: List<&2, E4>, +ps: List<&2, PT>, k: Nat, +i: Nat) -> List<&2, F64>
     case 0n: []
     case 1n+j: F64.mul(F64.sqrt(eig(i, es, ps)), F64.div(60.0f64, F64.mul(2.0f64, pi()))) <> eigs(es, ps, j, Nat.add(i, 1n))
 
-def speeds(+ss: List<&2, SG>, +ats: List<&2, AT>, +n: Nat, +k: Nat) -> List<&2, F64>:
-  eigs(es_of(ss, n), pt_at(ats, 0.0f64, pt0()) <> ps_of(ss, n, 0.0f64, ats), k, 0n)
+def speeds(+ss: List<&2, SG>, +ats: List<&2, AT>, +n: Nat, +k: Nat, +gy: F64) -> List<&2, F64>:
+  eigs(es_of(ss, n, gy), pt_at(ats, 0.0f64, pt0()) <> ps_of(ss, n, 0.0f64, ats), k, 0n)
 
 def f_or(m: Maybe<&2, F64>) -> F64:
   match m:
@@ -300,7 +300,7 @@ def nat_of(+x: F64) -> Nat:
   U64.to_nat(F64.to_u64(F64.max(0.0f64, x)))
 
 def rb_add(+r: RB, +x: S.Sx) -> RB:
-  RB{+ok, +why, +ss, +ats, +n, +k} = r
+  RB{+ok, +why, +ss, +ats, +n, +k, +fw} = r
   +a = num(x, 1n)
   +b = num(x, 2n)
   +c = num(x, 3n)
@@ -310,26 +310,40 @@ def rb_add(+r: RB, +x: S.Sx) -> RB:
   +sg = Bool.and(Bool.and(Bool.and(fin(a), F64.is_lt(0.0f64, a)), Bool.and(F64.is_lt(c, b), F64.is_le(0.0f64, c))),
     Bool.and(Bool.and(F64.is_lt(0.0f64, d), Bool.and(F64.is_le(0.0f64, e), F64.is_lt(e, 0.5f64))), F64.is_lt(0.0f64, f)))
   +pt3 = Bool.and(Bool.and(fin(a), fin(b)), Bool.and(fin(c), Bool.and(F64.is_le(0.0f64, b), F64.is_le(0.0f64, c))))
-  Bool.pick(RB, S.head_is(x, "seg"), RB{Bool.and(ok, sg), why, List.append(&2, SG, ss, [SG{a, b, c, d, e, F64.mul(f, 1.0e-12f64)}]), ats, n, k},
-    Bool.pick(RB, S.head_is(x, "disc"), RB{Bool.and(ok, pt3), why, ss, AT{a, PT{0.0f64, 0.0f64, F64.mul(b, 1.0e-3f64), F64.mul(c, 1.0e-3f64)}} <> ats, n, k},
-      Bool.pick(RB, S.head_is(x, "brg"), RB{Bool.and(ok, pt3), why, ss, AT{a, PT{b, c, 0.0f64, 0.0f64}} <> ats, n, k},
-        Bool.pick(RB, S.head_is(x, "n"), RB{Bool.and(ok, Bool.and(fin(a), F64.is_le(1.0f64, a))), why, ss, ats, nat_of(a), k},
-          Bool.pick(RB, S.head_is(x, "modes"), RB{Bool.and(ok, Bool.and(F64.is_le(1.0f64, a), F64.is_le(a, 6.0f64))), why, ss, ats, n, nat_of(a)},
-            RB{False{}, why, ss, ats, n, k})))))
+  +jp = Bool.pick(F64, fin(d), d, 0.0f64)
+  +jok = Bool.or(Bool.not(fin(d)), F64.is_le(0.0f64, d))
+  +fwd = String.eq(S.sx_s(S.sx_nth(S.sx_xs(x), 1n)), "forward")
+  Bool.pick(RB, S.head_is(x, "seg"), RB{Bool.and(ok, sg), why, List.append(&2, SG, ss, [SG{a, b, c, d, e, F64.mul(f, 1.0e-12f64)}]), ats, n, k, fw},
+    Bool.pick(RB, S.head_is(x, "disc"), RB{Bool.and(ok, Bool.and(pt3, jok)), why, ss, AT{a, PT{0.0f64, 0.0f64, F64.mul(b, 1.0e-3f64), F64.mul(c, 1.0e-3f64)}, F64.mul(jp, 1.0e-3f64)} <> ats, n, k, fw},
+      Bool.pick(RB, S.head_is(x, "brg"), RB{Bool.and(ok, pt3), why, ss, AT{a, PT{b, c, 0.0f64, 0.0f64}, 0.0f64} <> ats, n, k, fw},
+        Bool.pick(RB, S.head_is(x, "n"), RB{Bool.and(ok, Bool.and(fin(a), F64.is_le(1.0f64, a))), why, ss, ats, nat_of(a), k, fw},
+          Bool.pick(RB, S.head_is(x, "modes"), RB{Bool.and(ok, Bool.and(F64.is_le(1.0f64, a), F64.is_le(a, 6.0f64))), why, ss, ats, n, nat_of(a), fw},
+            Bool.pick(RB, S.head_is(x, "whirl"), RB{Bool.and(ok, fwd), why, ss, ats, n, k, True{}},
+              RB{False{}, why, ss, ats, n, k, fw}))))))
 
 def rb_walk(xs: List<&2, S.Sx>, +r: RB) -> RB:
   match xs:
     case []: r
     case +x <> t: rb_walk(t, rb_add(r, x))
 
+def at_fw(+a: AT) -> AT:
+  AT{+x, +p, +jp} = a
+  PT{+kw, +kt, +m, +jd} = p
+  AT{x, PT{kw, kt, m, F64.sub(jd, jp)}, 0.0f64}
+
+def ats_fw(ats: List<&2, AT>, +fw: Bool) -> List<&2, AT>:
+  match ats:
+    case []: []
+    case +h <> t: Bool.pick(AT, fw, at_fw(h), h) <> ats_fw(t, fw)
+
 def rb_fin(r: RB) -> RB:
-  RB{+rok, why, +ss, +ats, +n, +k} = r
-  RB{Bool.and(Bool.and(rok, Bool.not(Nat.is_eq(List.length(&2, SG, ss), 0n))), ats_ok(ats, 0.0f64 <> bnds(ss, 0.0f64))), "", ss, ats, n, k}
+  RB{+rok, why, +ss, +ats, +n, +k, +fw} = r
+  RB{Bool.and(Bool.and(rok, Bool.not(Nat.is_eq(List.length(&2, SG, ss), 0n))), ats_ok(ats, 0.0f64 <> bnds(ss, 0.0f64))), "", ss, ats_fw(ats, fw), n, k, fw}
 
 def rb_ps(p: S.PS) -> RB:
   S.PS{+ok, +xs} = p
   +top = S.sx_nth(xs, 0n)
-  rb_fin(rb_walk(S.sx_drop(S.sx_xs(top), 1n), RB{Bool.and(ok, S.head_is(top, "rotor")), "", [], [], 8n, 2n}))
+  rb_fin(rb_walk(S.sx_drop(S.sx_xs(top), 1n), RB{Bool.and(ok, S.head_is(top, "rotor")), "", [], [], 8n, 2n, False{}}))
 
 def rb_of(+spec: String) -> RB:
   rb_ps(S.parse(spec))
@@ -362,11 +376,13 @@ def lines(as: List<&2, F64>, bs: List<&2, F64>, cs: List<&2, F64>, +n: Nat, +i: 
             case +c <> ct: line(i, n, a, b, c) ++ lines(at, bt, ct, n, Nat.add(i, 1n))
 
 def rotor_go(r: RB) -> String:
-  RB{+ok, why, +ss, +ats, +n, +k} = r
-  Bool.pick(String, ok, "rotor elements " ++ Nat.show(Nat.mul(n, List.length(&2, SG, ss))) ++ "/" ++ Nat.show(Nat.mul(Nat.mul(4n, n), List.length(&2, SG, ss))) ++ "
+  RB{+ok, why, +ss, +ats, +n, +k, +fw} = r
+  +gy = Bool.pick(F64, fw, F64.neg(1.0f64), 1.0f64)
+  Bool.pick(String, ok, "rotor elements " ++ Nat.show(Nat.mul(n, List.length(&2, SG, ss))) ++ "/" ++ Nat.show(Nat.mul(Nat.mul(4n, n), List.length(&2, SG, ss))) ++
+    Bool.pick(String, fw, " whirl=forward-synchronous", "") ++ "
 " ++
-    lines(speeds(ss, ats, n, k), speeds(ss, ats, Nat.mul(2n, n), k), speeds(ss, ats, Nat.mul(4n, n), k), Nat.mul(n, List.length(&2, SG, ss)), 1n),
-    "error invalid-input | rotor | why: needs (rotor (seg L OD ID E NU RHO) ... (disc X M JD) (brg X KW KT) (n N) (modes K)) with discs and bearings at segment ends, OD > ID >= 0, 0 <= NU < 0.5 | fix: correct the spec")
+    lines(speeds(ss, ats, n, k, gy), speeds(ss, ats, Nat.mul(2n, n), k, gy), speeds(ss, ats, Nat.mul(4n, n), k, gy), Nat.mul(n, List.length(&2, SG, ss)), 1n),
+    "error invalid-input | rotor | why: needs (rotor (seg L OD ID E NU RHO) ... (disc X M JD [JP]) (brg X KW KT) [(whirl forward)] (n N) (modes K)) with discs and bearings at segment ends, OD > ID >= 0, JP >= 0, 0 <= NU < 0.5 | fix: correct the spec")
 
 def rotor_s(+spec: String) -> String:
   rotor_go(rb_of(spec))

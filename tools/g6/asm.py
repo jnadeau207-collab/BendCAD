@@ -99,7 +99,7 @@ def main(what):
                    relations={r: sum(1 for *_, q in rel if q == r) for r in sorted({q for *_, q in rel})},
                    interference='none' if rel and not bad else (bad or out.strip()[-600:]))
         print('interf', s, 's', rep['interference'][:300])
-    json.dump(rep, open(f, 'w', encoding='utf-8'), indent=1)
+    json.dump(rep, open(f, 'w', encoding='utf-8', newline='\n'), indent=1)
 
 
 if __name__ == '__main__':

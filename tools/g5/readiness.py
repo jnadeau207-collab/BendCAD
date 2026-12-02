@@ -124,10 +124,12 @@ def modes(rs):
     ro = [r for r in rs if r.get('critical_speeds_rpm')]
     bl = [r for r in rs if 'campbell' in r]
     crit = [c for r in ro for c in r['critical_speeds_rpm'] if abs(c / rpm - 1.0) < 0.15]
-    cross = [(r['case'], x['mode'], x['eo'], round(x['crossing_rpm'])) for r in bl for x in r['campbell'] if x['in_range_50_110']]
-    dead = [(r['case'], r.get('raw', '')[:60]) for r in bl if not r.get('modes')]
-    ok = bool(ro) and not crit and bool(bl) and not cross and not dead
-    return ok, f'critical speeds within 15% of {rpm:.0f} r/min: {crit or "none"}; blade crossings: {cross or "none"}; blade modes not computed: {dead or "none"}'
+    cross = [(r['case'], x['mode'], x['eo'], x['where']) for r in bl for x in r['campbell'] if x['verdict'] != 'pass']
+    cov = [r['case'] for r in bl if not r.get('coverage', {}).get('ok')]
+    need = sorted({'turbine_blade', 'impeller_blade', 'ngv_vane'} - {r['case'] for r in bl if r.get('fits')})
+    ok = bool(ro) and not crit and not cross and not cov and not need
+    return ok, (f'critical speeds within 15% of {rpm:.0f} r/min: {crit or "none"}; blade resonances at a dwell speed: {cross or "none"}; '
+                f'mode sets short of the excitation: {cov or "none"}; wheels without modes: {need or "none"}')
 
 
 def lube(r):
@@ -149,6 +151,6 @@ for name, pat, judge in (('airflow simulated through the running machine (CFD)',
 
 rep = dict(binary=BIN, ready=all(c['status'] == 'pass' for c in checks), checks=checks)
 os.makedirs(os.path.join(REC, 'review'), exist_ok=True)
-json.dump(rep, open(os.path.join(REC, 'review', 'readiness.json'), 'w', encoding='utf-8'), indent=1)
+json.dump(rep, open(os.path.join(REC, 'review', 'readiness.json'), 'w', encoding='utf-8', newline='\n'), indent=1)
 print('READY' if rep['ready'] else 'NOT READY', sum(c['status'] == 'pass' for c in checks), '/', len(checks), 'pass')
 sys.exit(0 if rep['ready'] else 1)

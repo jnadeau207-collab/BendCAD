@@ -438,7 +438,7 @@ def imp_sec(m, m0):
     c, s = math.cos(th), math.sin(th)
     k = min(1.0, (m - m0) / 0.2)
     k = k * k * (3 - 2 * k)
-    th_h, th_s = 0.5 + 1.1 * k, 0.4 + 0.4 * k
+    th_h, th_s = 0.8 + 0.8 * k, 0.7 + 0.1 * k
     a, b, cc, d = (0.0, -th_h / 2), (ln, -th_s / 2), (ln, th_s / 2), (0.0, th_h / 2)
     run = lambda p, q: f'(run {f(p[0])} {f(p[1])} {f(q[0])} {f(q[1])})'
     o = (hr * c, hr * s, hz)
@@ -469,9 +469,19 @@ def ring_union(base, src, n, first, step_deg, phase=0.0):
     return e, base + 99
 
 
+IMP_KA_DEG = 80.0
+
+
+def imp_hub_poly(n=160):
+    z0, ka = IMP_Z0, math.radians(IMP_KA_DEG)
+    arc = [(IMP_R2 - 24.0 * math.cos(ka * k / n), z0 + 24.0 * math.sin(ka * k / n)) for k in range(n + 1)]
+    az = arc[-1][1]
+    return [(4.0, z0 - 2), (IMP_RH1 - 0.2, z0 - 2)] + arc + [(34.0, az), (34.0, z0 + 26.5), (10.5, z0 + 26.5), (10.5, z0 + 29), (4.0, z0 + 29)]
+
+
 def impeller_edits():
     z0 = IMP_Z0
-    ka = math.radians(80.0)
+    ka = math.radians(IMP_KA_DEG)
     ar, az = IMP_R2 - 24.0 * math.cos(ka), z0 + 24.0 * math.sin(ka)
     hub = [f'{f(4.0)} {f(z0 - 2)}', f'(line {f(IMP_RH1 - 0.2)} {f(z0 - 2)})', f'(line {f(IMP_RH1)} {f(z0)})',
            f'(arc {f(IMP_R2)} {f(z0)} 24.0 {f(ar)} {f(az)} cw)', f'(line {f(34.0)} {f(az)})',
@@ -547,15 +557,39 @@ def foil_sec(r, z_le, runs):
     return '(sec ' + ' '.join(run2(rn) for rn in runs) + ' ' + fr + ')'
 
 
-NGV_N = 19
+NGV_N = 27
 TUR_N = 23
+NGV_REF_N, NGV_REF_EXIT_DEG, NGV_TE, NGV_RM = 19, 65.0, 0.3, 27.25
+NGV_TC = 0.20
+
+
+def ngv_exit_deg(n=None):
+    n = NGV_N if n is None else n
+    w = 2.0 * math.pi * NGV_RM * math.cos(math.radians(NGV_REF_EXIT_DEG)) - NGV_REF_N * NGV_TE
+    return 65.0 if n == NGV_REF_N else math.degrees(math.acos((w + n * NGV_TE) / (2.0 * math.pi * NGV_RM)))
+
+
+def ngv_zweifel(n=None, chord=7.0):
+    n = NGV_N if n is None else n
+    a2 = math.radians(ngv_exit_deg(n))
+    return 2.0 * (2.0 * math.pi * NGV_RM / n / chord) * math.cos(a2) ** 2 * math.tan(a2)
+
+
+NGV_HUB = [(9.5, 145.0), (21.95, 145.0), (21.95, 151.0), (22.0, 151.0), (22.0, 161.0), (20.5, 161.0), (20.5, 148.0), (9.5, 148.0)]
+
+
+def ngv_shroud():
+    return [(R_SHROUD, 153.5), (44.95, 150.0), (44.95, 146.0), (45.45, 146.0), (45.45, 151.0), (34.68, 155.2), (34.68, 174.0), (R_SHROUD, 174.0)]
+
+
+def ngv_ring_region():
+    return NGV_HUB + [NGV_HUB[0]] + ngv_shroud() + [ngv_shroud()[0]]
 
 
 def ngv_edits():
     ids = J.Ids(260000)
-    hub = [(9.5, 145.0), (21.95, 145.0), (21.95, 151.0), (22.0, 151.0), (22.0, 161.0), (20.5, 161.0), (20.5, 148.0), (9.5, 148.0)]
-    shr = [(R_SHROUD, 153.5), (44.95, 150.0), (44.95, 146.0), (45.45, 146.0), (45.45, 151.0), (34.68, 155.2), (34.68, 174.0), (R_SHROUD, 174.0)]
-    vane = airfoil(7.0, 0.12, 0.0, math.tan(math.radians(65.0)), 0.3)
+    hub, shr = NGV_HUB, ngv_shroud()
+    vane = airfoil(7.0, NGV_TC, 0.0, math.tan(math.radians(ngv_exit_deg())), NGV_TE)
     secs = ' '.join(foil_sec(r, 153.75, vane) for r in (21.4, 27.25, 33.6))
     e = [rev(2601, hub), rev(2602, shr), f'(node 2603 (union 2601 2602) {IA})', f'(node 2604 (skin {secs}) {IC})']
     r, prev = ring_union(2600, 2604, NGV_N, 2603, 360.0 / NGV_N)
@@ -715,7 +749,7 @@ def mat_edit(n, g):
     return f'(material {n} {g})'
 
 
-BLADE_NODES = {2702: 27, 1903: 19, 1904: 19}
+BLADE_NODES = {2702: 27, 1903: 19, 1904: 19, 2604: 26}
 
 
 def materials():
@@ -802,3 +836,10 @@ if __name__ == '__main__':
             print(tag, 'committed' in out, round(dt, 1), '' if 'committed' in out else out[-800:])
         out, dt = cli(name, 'apply', *materials())
         print('materials', 'committed' in out, round(dt, 1), '' if 'committed' in out else out[-400:])
+    elif cmd == 'blade':
+        name, node = sys.argv[2], int(sys.argv[3])
+        line = next(x for _, e in parts() for x in e if x.startswith(f'(node {node} '))
+        wsl('mkdir', '-p', WORK)
+        print(cli(name, 'new')[0].strip())
+        out, dt = cli(name, 'apply', line, mat_edit(node, GRADES[BLADE_NODES[node]]))
+        print(node, 'committed' in out, round(dt, 1), '' if 'committed' in out else out[-800:])

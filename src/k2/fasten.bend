@@ -108,18 +108,18 @@ def cyl_span(xs: List<&2, KSD.Cf>, +r: F64) -> V.Vec2:
       KSD.Cf{+c, +rr, o, nm, +lo, +hi} = h
       Bool.pick(V.Vec2, Bool.and(Bool.not(c), KSD.near(rr, r)), V.V2{lo, hi}, cyl_span(t, r))
 
-def en_it(+en: KSD.Ent, +b: M.Body, +o: V.Point, +d: V.Dir, +sz: String) -> It:
-  KSD.Ent{+nd, i, +k, +h, +a, +rb, std, g} = en
+def en_it(+en: KSD.Ent, +b: M.Body, +o: V.Point, +d: V.Dir, +sz: String, +pn: U64) -> It:
+  KSD.Ent{nd, i, +k, +h, +a, +rb, std, g} = en
   M.Hs{kk, +hsz, +cls, x, y, r} = h
   +sp = cyl_span(KSD.cfs(b, KSD.Ax{o, M.dneg(d)}), rb)
   It{Bool.and(Bool.or(U64.is_eq(k, 4u64), U64.is_eq(k, 5u64)), Bool.and(same_size(hsz, sz), coax_w(KSD.ax_p(a), KSD.ax_n(a), o, d))),
-    nd, KT.ds_name(KT.desig(hsz)) ++ " " ++ M.hs_cls(cls) ++ Bool.pick(String, U64.is_eq(k, 5u64), " (modelled tapped hole)", " (tapped hole)"),
+    pn, KT.ds_name(KT.desig(hsz)) ++ " " ++ M.hs_cls(cls) ++ Bool.pick(String, U64.is_eq(k, 5u64), " (modelled tapped hole)", " (tapped hole)"),
     V.v2_x(sp), V.v2_y(sp), U64.is_eq(k, 5u64)}
 
-def ens_it(es: List<&2, KSD.Ent>, +b: M.Body, +o: V.Point, +d: V.Dir, +sz: String, +l: F64, +acc: It) -> It:
+def ens_it(es: List<&2, KSD.Ent>, +b: M.Body, +o: V.Point, +d: V.Dir, +sz: String, +l: F64, +pn: U64, +acc: It) -> It:
   match es:
     case []: acc
-    case +h <> t: ens_it(t, b, o, d, sz, l, it_best(acc, en_it(h, b, o, d, sz), l))
+    case +h <> t: ens_it(t, b, o, d, sz, l, pn, it_best(acc, en_it(h, b, o, d, sz, pn), l))
 
 def has_pre(+s: String, +ps: List<&2, String>) -> Bool:
   match ps:
@@ -265,10 +265,10 @@ def hl_ck(+rh: F64, +rs: F64, +sz: String) -> Ck:
   +sb = F64.is_lt(rs, 1.0e299f64)
   +cb = Bool.and(hb, KSD.near(F64.mul(2.0f64, rh), cd))
   +cl = ser_s(F64.mul(2.0f64, rs), sz)
-  +st = Bool.pick(Nat, Bool.not(Bool.and(hb, sb)), 1n, Bool.pick(Nat, Bool.and(cb, Bool.not(String.is_empty(cl))), 0n, 2n))
+  +st = Bool.pick(Nat, Bool.not(sb), 1n, Bool.pick(Nat, Bool.and(Bool.or(Bool.not(hb), cb), Bool.not(String.is_empty(cl))), 0n, 2n))
   Ck{st, "fasten holes" ++
     Bool.pick(String, hb, " counterbore d=" ++ KSD.n_s(F64.mul(2.0f64, rh)) ++ Bool.pick(String, cb, " (DIN 974-1 for ISO 4762 " ++ sz ++ ")", " (DIN 974-1 wants " ++ KSD.n_s(cd) ++ " for ISO 4762 " ++ sz ++ ")"),
-      " no counterbore around the head") ++
+      " no counterbore (head seated on the face)") ++
     Bool.pick(String, sb, " clearance d=" ++ KSD.n_s(F64.mul(2.0f64, rs)) ++ Bool.pick(String, String.is_empty(cl), " (not an ISO 273 size for " ++ sz ++ ")", " (ISO 273 " ++ cl ++ ")"),
       " no clearance bore along the clamp length") ++ " status=" ++ st_s(st) ++ "\n"}
 
@@ -461,7 +461,7 @@ def fz_it(ns: List<&2, U64>, +p: M.Part, +cs: List<&2, M.CE>, +o: V.Point, +d: V
     case +n <> t:
       M.Pt{ps, nds, ms, +ts} = p
       +b = M.nr_body(M.ce_r(M.ce_find(cs, n)))
-      fz_it(t, p, cs, o, d, sz, l, ens_it(KSD.ents_of(p, n, cs), b, o, d, sz, l, ths_it(ts, n, b, o, d, sz, l, acc)))
+      fz_it(t, p, cs, o, d, sz, l, ens_it(KSD.ents_of(p, n, cs), b, o, d, sz, l, n, ths_it(ts, n, b, o, d, sz, l, acc)))
 
 def fz_go(+p: M.Part, +cs: List<&2, M.CE>, +s: U64, +ns: List<&2, U64>, +sz: String, +l: F64) -> String:
   M.Pt{ps, nds, +ms, ts} = p

@@ -169,14 +169,55 @@ def step(o: M.Op, +n: U64, +cs: List<&2, M.CE>, +e: X.Env, +acc: List<&2, Ent>) 
     case M.O_screw{std, +sz, +l, thr}: St{False{}, 0u64, ent_sc(n, sz, X.xp_ev(l, e), acc)}
     case M.O_bearing{+g, +part}: St{False{}, 0u64, ent_bg(n, g, part, acc)}
     case M.O_gear{+gm, +gz, gb, +gds, +gbo}: St{False{}, 0u64, ent_gr(n, X.xp_ev(gm, e), U64.to_f64(gz), X.xp_ev(gds, e), X.xp_ev(gbo, e), acc)}
-    case M.O_move{base, tx, ty, tz, q}: St{False{}, 0u64, acc}
-    case M.O_rot{base, ax, deg}: St{False{}, 0u64, acc}
+    case M.O_move{+base, tx, ty, tz, q}: St{True{}, base, acc}
+    case M.O_rot{+base, ax, deg}: St{True{}, base, acc}
     case _: step_d(o, acc)
 
-def walk(fuel: Nat, +ns: List<&2, M.Node>, +s: St, +cs: List<&2, M.CE>, +e: X.Env) -> List<&2, Ent>:
+def dl_of(o: M.Op, +e: X.Env) -> M.Pl:
+  match o:
+    case M.O_move{base, +tx, +ty, +tz, +q}: M.pl_move(M.pl_id(), q, X.xp_ev(tx, e), X.xp_ev(ty, e), X.xp_ev(tz, e))
+    case M.O_rot{base, +ax, +deg}: M.pl_rot(M.pl_id(), ax, I.sin_cos_deg(X.xp_ev(deg, e)))
+    case _: M.pl_id()
+
+def is_pl(o: M.Op) -> Bool:
+  match o:
+    case M.O_move{base, tx, ty, tz, q}: True{}
+    case M.O_rot{base, ax, deg}: True{}
+    case _: False{}
+
+def pl_cat(a: M.Pl, b: M.Pl) -> M.Pl:
+  M.Pl{+m, +tx, +ty, +tz, +mi, +ti} = a
+  M.Pl{+bm, +bx, +by, +bz, +bmi, +bti} = b
+  +t = M.m3_ap(m, bx, by, bz)
+  +tr = M.im_ap(mi, bti)
+  M.Pl{M.m3_mul(m, bm), F64.add(M.f_nth(t, 0n), tx), F64.add(M.f_nth(t, 1n), ty), F64.add(M.f_nth(t, 2n), tz), M.im_mul(mi, bmi),
+    [M.padd(M.i_nth(tr, 0n), M.i_nth(ti, 0n)), M.padd(M.i_nth(tr, 1n), M.i_nth(ti, 1n)), M.padd(M.i_nth(tr, 2n), M.i_nth(ti, 2n))]}
+
+def kw_tf(+g: List<&2, F64>, +d: M.Pl) -> List<&2, F64>:
+  +s = M.pl_dir(V.Dr{SD.fv_go(g, 3n), SD.fv_go(g, 4n), SD.fv_go(g, 5n)}, d)
+  [SD.fv_go(g, 0n), SD.fv_go(g, 1n), SD.fv_go(g, 2n), V.dr_x(s), V.dr_y(s), V.dr_z(s), SD.fv_go(g, 6n)]
+
+def ent_tf(x: Ent, +d: M.Pl) -> Ent:
+  Ent{+nd, +i, +k, +h, +ax, +rb, +std, +g} = x
+  Ent{nd, i, k, h, Ax{M.pl_pt(ax_p(ax), d), M.pl_dir(ax_n(ax), d)}, rb, std, Bool.pick(List<&2, F64>, U64.is_eq(k, 11u64), kw_tf(g, d), g)}
+
+def ents_tf(xs: List<&2, Ent>, +d: M.Pl) -> List<&2, Ent>:
+  match xs:
+    case []: []
+    case +x <> t: ent_tf(x, d) <> ents_tf(t, d)
+
+def walk(fuel: Nat, go: Bool, +ns: List<&2, M.Node>, +n: U64, +acc: List<&2, Ent>, +mv: Bool, +d: M.Pl, +cs: List<&2, M.CE>, +e: X.Env) -> List<&2, Ent>:
   match fuel:
-    case 0n: st_acc(s)
-    case 1n+k: walk(k, ns, Bool.pick(St, st_go(s), step(M.nd_op(ns, st_n(s)), st_n(s), cs, e, st_acc(s)), s), cs, e)
+    case 0n: acc
+    case 1n+k:
+      match go:
+        case False{}: acc
+        case True{}:
+          +o = M.nd_op(ns, n)
+          +r = step(o, n, cs, e, [])
+          +nw = st_acc(r)
+          walk(k, st_go(r), ns, st_n(r), List.append(&2, Ent, Bool.pick(List<&2, Ent>, mv, ents_tf(nw, d), nw), acc),
+            Bool.or(mv, is_pl(o)), pl_cat(d, dl_of(o, e)), cs, e)
 
 def cf_of(s: G.GVal, +nm: String, +ls: List<&2, Ty.HLoop>, +tl: B.Tb<&2, Ty.Loop>, +tc: B.Tb<&2, Ty.Coedge>, +te: B.Tb<&2, Ty.Edge>, +tv: B.Tb<&2, Ty.Vertex>,
     +pl: M.Pl, +a: Ax, +acc: List<&2, Cf>) -> List<&2, Cf>:
@@ -768,7 +809,7 @@ def tl_out(+t: Tl, +nd: U64) -> String:
 
 def ents_of(+p: M.Part, +n: U64, +cs: List<&2, M.CE>) -> List<&2, Ent>:
   M.Pt{+ps, +ns, ms, ts} = p
-  walk(Nat.add(List.length(&2, M.Node, ns), 1n), ns, St{True{}, n, []}, cs, X.env_of(M.pvs_of(ps)))
+  walk(Nat.add(List.length(&2, M.Node, ns), 1n), True{}, ns, n, [], False{}, M.pl_id(), cs, X.env_of(M.pvs_of(ps)))
 
 def node_std(+p: M.Part, +n: U64, +old: List<&2, M.CE>) -> String:
   +cs = M.ev_for(p, [n], old)

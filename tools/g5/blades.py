@@ -37,7 +37,7 @@ def main():
                impeller=dict(node=1903, volume_mm3=sum(rows['impeller']['volume_mm3']) / 2, volume_iv=rows['impeller']['volume_mm3'], centroid_r_mm=rows['impeller']['centroid_r_mm'],
                              splitter_node=1904, splitter_mm3=sum(rows['splitter']['volume_mm3']) / 2, splitter_iv=rows['splitter']['volume_mm3'], splitter_r_mm=rows['splitter']['centroid_r_mm']))
     out = os.path.join(jet.ROOT, 'docs', 'receipts', 'g5', 'clear', 'blades.json')
-    json.dump(rep, open(out, 'w', encoding='utf-8'), indent=1)
+    json.dump(rep, open(out, 'w', encoding='utf-8', newline='\n'), indent=1)
     print('wrote', out)
 
 

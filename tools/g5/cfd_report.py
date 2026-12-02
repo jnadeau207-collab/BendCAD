@@ -1,6 +1,7 @@
 import glob
 import json
 import os
+import re
 import sys
 
 sys.path.insert(0, os.path.dirname(__file__))
@@ -54,23 +55,32 @@ def liner(case):
                 converged=steady(mi, 0.005) and all(steady(h, 0.01) for h in hist.values()))
 
 
+def sectors(case):
+    m = re.search(r'_s(\d+)$', case)
+    return int(m.group(1)) if m else 1
+
+
 def compressor(case):
+    k = sectors(case)
     mi = last(case, 'massIn', n=50)
     ma = last(case, 'massAmb', n=50) or [0.0]
-    po = last(case, 'pOut', col=1, n=50)
+    po = last(case, 'pDel', col=1, n=50)
     if not mi or not po:
         return None
-    m = -(mi[-1] + ma[-1])
+    m = -k * (mi[-1] + ma[-1])
     pr = po[-1] / 101325.0
-    return dict(mass_flow_kg_s=m, pressure_ratio=pr, converged=steady(mi, 0.005) and steady(po, 0.005))
+    return dict(mass_flow_kg_s=m, pressure_ratio=pr, sectors=k, converged=steady(mi, 0.005) and steady(po, 0.005))
 
 
 def main():
     lv = {}
+    sec = int(os.environ.get('G5_CFD_SECTOR', '6'))
     for case in sorted(glob.glob(os.path.join(jet.ROOT, 'cfd', 'g5comp_L*'))):
+        if sectors(case) != sec:
+            continue
         r = compressor(case)
         if r:
-            lv.setdefault(case[-2:], {})['compressor'] = r
+            lv.setdefault(re.search(r'g5comp_(L\d+)', case).group(1), {})['compressor'] = r
     for case in sorted(glob.glob(os.path.join(jet.ROOT, 'cfd', 'g5liner_L*'))):
         r = liner(case)
         if r:
@@ -80,12 +90,12 @@ def main():
         print('no complete level', lv)
         return
     fine = lv[full[-1]]
-    rep = dict(source='OpenFOAM 2412 rhoSimpleFoam (opencfd/openfoam-default:2412): compressor with MRF at the design speed against the cycle delivery pressure (cfd/g5comp_L*), liner cold flow at delivery conditions (cfd/g5liner_L*); snappyHexMesh on the kernel meshes of viewer/g5',
+    rep = dict(source='OpenFOAM 2412 rhoSimpleFoam (steady SIMPLE, subsonic formulation, two non-orthogonal correctors, relaxation p 0.2, rho 0.03, U, h, k, omega 0.2) with an MRF pressure-work correction and zero relative flux through stationary walls inside the rotating zone (tools/g5/foam_mrfp.sh, opencfd/openfoam-default:2412): compressor as a 60 degree periodic sector (conformal rotational cyclic; impeller 6+6, diffuser 18 and straightener 30 vanes are 6-fold) with the MRF zone bounded by the stationary shroud and diffuser-disc walls, at the design speed against a fixed throttle (a Darcy-Forchheimer loss in the exit annulus sized to pass the cycle mass flow at the cycle delivery pressure, discharging to ambient); pressure ratio from the volume-averaged static pressure in the exit annulus upstream of the throttle; first-order then linearUpwind (cfd/g5comp_L*_s6); the dead-end impeller back-face cavity and rim slot are filled (disk friction and cavity pumping neglected; they do not carry through-flow); liner cold flow at delivery conditions (cfd/g5liner_L*); snappyHexMesh on the kernel meshes (tess preset 2 of g5.bcd)',
                levels={k: v for k, v in sorted(lv.items())}, mesh_levels=len(full), converged=all(lv[k]['compressor']['converged'] and lv[k]['liner']['converged'] for k in full),
                mass_flow_kg_s=fine['compressor']['mass_flow_kg_s'], pressure_ratio=fine['compressor']['pressure_ratio'], liner_split=fine['liner']['split'],
                design=dict(mdot_kg_s=CYC['inputs']['mdot_kg_s'], PR=CYC['inputs']['PR']))
     os.makedirs(REC, exist_ok=True)
-    json.dump(rep, open(os.path.join(REC, 'g5.json'), 'w', encoding='utf-8'), indent=1)
+    json.dump(rep, open(os.path.join(REC, 'g5.json'), 'w', encoding='utf-8', newline='\n'), indent=1)
     print(json.dumps({k: rep[k] for k in ('mesh_levels', 'converged', 'mass_flow_kg_s', 'pressure_ratio', 'liner_split')}))
 
 

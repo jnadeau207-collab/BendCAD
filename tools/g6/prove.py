@@ -55,7 +55,7 @@ def main(jobs, timeout, only):
     rep = dict(source='bendcad mass NODE 0 per part (certified divergence volume and moments; density from MIL-HDBK-5J, NASA TM-2009-215806 or the bearing catalog)', binary=BIN, design=DESIGN, parts=parts,
                complete=done, total_kg=[lo, hi] if done else None, partial_total_kg=[lo, hi], limit_kg=lim,
                refusal=dict(code='g6-mass-over-limit', target=f'dry mass <= {lim} kg', computed=f'{lo:.3f}-{hi:.3f} kg certified', physics='sum of the certified part masses') if done and lo > lim else None)
-    json.dump(rep, open(f, 'w', encoding='utf-8'), indent=1)
+    json.dump(rep, open(f, 'w', encoding='utf-8', newline='\n'), indent=1)
     print('complete' if done else 'incomplete', round(lo, 3), round(hi, 3), 'kg of', lim)
 
 

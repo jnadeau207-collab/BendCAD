@@ -16,11 +16,11 @@ inside the suites; no external solver runs.
 | `src/k3/beam.bend` | Timoshenko beam elements (Friedman–Kosmatka, Cowper shear coefficient), banded LDLᵀ Sturm counts of K − λM, bisection, three-level refinement (N, 2N, 4N) with an observed-ratio extrapolation; the `(rotor ...)` spec parser |
 | `src/k3/mesh.bend` | Isosurface stuffing on a body-centred cubic lattice: inside/outside per lattice line by certified ray crossings (C07 face intersection), cut points on crossing edges, vertex warping (α = 0.24999 black edges, 0.41189 red), stencils with minimum-index pyramid and prism splits, conformity and dihedral checks, compaction, sharp-edge recovery (a boundary edge whose ends lie on two faces meeting at a sharp angle snaps its nearer end onto their intersection by two-surface Newton, refused where a tet would invert), T10 elements whose boundary midside nodes lie on the B-rep (on the intersection curve of two common faces, at the closest point of one common analytic face, else by a certified ray along the facet normal; by the certified ray for an edge whose ends lie on different faces, which keeps the geometric error monotone in h); a midside node whose element would invert (a non-positive Jacobian ratio) reverts to the chord midpoint |
 | `src/k3/fem.bend` | Affine and isoparametric (curved) T10 elements (4-point and 14-point degree-5 rules), one-time assembly into 3×3 node-block rows with scalar mass blocks, block SpMV (mass-only path when the stiffness factor is zero), block LOBPCG on node-major block vectors cut into 32 chunks (lockstep PCG preconditioner, M-orthonormalisation of [W P] against X, guard vectors, a stop when every wanted residual |Kx − λMx| is below 1e-6 of λmax|Mx|, each finer level started from the previous level's Ritz vectors carried to its nodes by nearest coarse node, symmetric Gram matrices computed by their upper triangle), round-robin parallel Jacobi for the dense eigenproblems, tolerance PCG for static solves |
-| `src/k3/solve.bend` | The `modes` and `spin` verbs: clamps, shifts, exact rigid-mode deflation for free parts, inertia relief for free spins, growth and von Mises recovery, three-level bounds |
+| `src/k3/solve.bend` | The `modes`, `spin`, `forced` and `load` verbs: clamps (cylinder, plane, region polygon), shifts, exact rigid-mode deflation for free parts, inertia relief for free spins, growth and von Mises recovery, the forced-response bound per mode (boundary integral of the mode's normal displacement, quadratic triangles, 7-point rule), static traction loads over the boundary triangles in a box, three-level bounds |
 | `src/k3/div.bend` | Divergence-theorem volume moments of any B-rep from its exact faces, used by mass properties of swept walls |
 | `src/k3/mach.bend` | The `machine` verb: ball, flute and holder solids placed along candidate directions, each certified apart from the part by the C07 embedding check (a spherical face is separated from a plane, cylinder, cone, torus or sphere by the certified distance from its centre to the untrimmed surface before any surface intersection runs); concave radii and sharp concave edges; uncertain samples are reported with their position |
 | `src/c06/psw.bend` | Path sweeps `(sweep (along PATH) REGION)` and walls `(sweep (wall PATH) REGION)`: profile swept along a closed tangent-continuous path of lines and arcs, a wall closed by flat caps |
-| `src/c06/cli.bend` | `balance`, `rotor`, `modes`, `spin`, `machine`; `(material ...)` accepts E and NU |
+| `src/c06/cli.bend` | `balance`, `rotor`, `modes`, `spin`, `forced`, `load`, `machine`; `(material ...)` accepts E and NU |
 | `tools/mcp/bendcad-mcp.mjs` | MCP tools `balance`, `rotor`, `modes`, `spin`, `machine` |
 
 ## 2. Forms and verbs
@@ -31,6 +31,9 @@ balance N PX PY PZ DX DY DZ RPM G
 rotor (rotor (seg L OD ID E NU RHO) ... (disc X M JD) (brg X KW KT) (n N) (modes K))
 modes N K H [PX PY PZ DX DY DZ R]
 spin N RPM H PX PY PZ DX DY DZ R
+forced N K H CLAMP
+load N H FX FY FZ X0 Y0 Z0 X1 Y1 Z1 CLAMP
+  CLAMP = PX PY PZ DX DY DZ R | plane PX PY PZ NX NY NZ R | region PX PY PZ DX DY DZ R0 A0 R1 A1 R2 A2 ...
 machine N D FL HD HL AXES NS
 (sweep (wall PATH) REGION)
 ```
@@ -50,6 +53,19 @@ q = (a − b)/(b − c) gives, when q > 1.05, the extrapolation
 c + (c − b)/(q − 1) and the bound max(|c − b|, |est − c|)
 (`status=estimated`); otherwise the bound is twice the larger change
 (`status=estimated-nonmonotone`).
+
+`forced` runs `modes` and adds, for each mode, the resonant von Mises
+stress per unit pressure amplitude at unit amplification,
+s = B·vm/(m ω²): B is the integral of |φ·n| over the whole boundary, which
+bounds |∫ p φ·n| for any pressure field with |p| ≤ 1, and vm the peak von
+Mises of the mode shape (also over tetrahedra with no held node). A caller
+multiplies by Q and the excitation amplitude. `load` spreads the force
+(FX, FY, FZ) N as a uniform traction F/A over the boundary triangles whose
+centroid lies in the box, holds the clamped nodes, solves by PCG to a
+relative preconditioned residual of 1e-10 (a zero load stops at once), and
+reports peak von Mises (also away from the clamp), peak displacement and
+the work F·u, each with three-level bounds; no boundary triangle in the box
+or no held node is refused `load-unsupported`.
 
 ## 3. Evidence (tests/k3, laws/k3)
 
@@ -89,7 +105,27 @@ c + (c − b)/(q − 1) and the bound max(|c − b|, |est − c|)
   keep the node count, and reverting nothing changes nothing; seven
   mutants, all killed.
 
+- `forced` (`tests/k3/e2e.py` forced): a 6 x 3 x 80 steel cantilever clamped at
+  its root, first mode 383.07 Hz against 382.21 Hz (Euler-Bernoulli), and the
+  away-from-clamp stress bound within 4.7% of the closed form for a uniform
+  pressure; its `modes` lines are byte-identical to the `modes` verb.
+- `load` (`tests/k3/e2e.py` load): a 10 x 10 x 60 steel cantilever with 1000 N at
+  its tip, tip deflection 0.43999 mm against 0.44118 mm (Timoshenko, 0.3%), root
+  stress away from the clamp 389 MPa against 360 MPa, work within 1.1%; the
+  loaded area is 92.0, 93.0 and 99.6 mm2 against the 100 mm2 tip face because
+  boundary triangles that bridge the face's sharp edges have centroids outside
+  the box, so the journey fails its exact-area check (see section 4).
+
 ## 4. Limits and refusals
+
+- `load` selects boundary triangles by centroid; triangles bridging a sharp
+  edge are missed, so the traction lands on slightly less than the face (8% at
+  h = 2 on a 10 mm face, 0.4% at h = 1.26). The total force is exact.
+- Static and inner PCG solves are Jacobi-preconditioned. Block SpMV over
+  persistent lists dominates their cost: a 61k-node cantilever takes about
+  25 minutes for three levels, the 81k-node G5 nozzle vane 2.4 hours for eight
+  modes. A two-level preconditioner (translation coarse space on geometric
+  aggregates) gave identical answers and no gain and was not kept.
 
 - Sharp edges are recovered by snapping where it keeps every tet sound;
   an edge left bridging two faces keeps a ray-projected midside node, a

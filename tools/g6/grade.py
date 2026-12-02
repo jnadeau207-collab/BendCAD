@@ -239,7 +239,7 @@ def main():
     chk('turbine annulus from the geometry matches the deck (0.5%)', abs(an / H.SZ['turbine']['annulus_mm2'] - 1) <= 0.005, f'{an:.1f} vs {H.SZ["turbine"]["annulus_mm2"]:.1f} mm2')
     rep = dict(source='tools/g6/grade.py: OCCT (OCP 7.x via build123d) reading the STEP AP242 exports, an independent code path from the kernel',
                export=EXPORT, ready=all(c['status'] == 'pass' for c in checks), checks=checks, parts=rows)
-    json.dump(rep, open(os.path.join(REC, 'grading.json'), 'w', encoding='utf-8'), indent=1)
+    json.dump(rep, open(os.path.join(REC, 'grading.json'), 'w', encoding='utf-8', newline='\n'), indent=1)
     for c in checks:
         print(f"{c['status'].upper():5s} {c['check']}: {c['evidence']}")
 

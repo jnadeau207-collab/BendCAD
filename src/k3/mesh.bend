@@ -11,6 +11,7 @@ import ../c07/sol.bend as SO
 import ../base/par.bend as B
 import fem.bend as F
 import ../k1/sf.bend as S
+import ./rayp.bend as RP
 
 type LX is Data:
   LX{ ok: Bool, w: U64, ts: List<&2, F64> }
@@ -69,9 +70,33 @@ def ln_hits(imp: Bool, +g: G.GVal, +dm: G.Dom, +s: G.GVal) -> List<&2, XS.Hit>:
     case True{}: XS.inter_cs(g, dm, s, 40n)
     case False{}: hx_hits(Y.inter_cs_w(g, dm, s, 40n))
 
+def bp_of(g: G.GVal) -> Maybe<&2, G.BezP>:
+  match g:
+    case G.GV_bp{+w}: Some{w}
+    case _: None{}
+
+def fast_or(ok: Bool, +hs: List<&2, XS.Hit>, +f: SO.Fd, +p: V.Point, +d: V.Dir, +len: F64) -> List<&2, XS.Hit>:
+  match ok:
+    case True{}: hs
+    case False{}: ln_hits(XS.gv_xs_is(SO.fd_g(f)), G.GV_ln{G.Ln{p, d}}, G.Dom{0.0f64, len}, SO.fd_g(f))
+
+def rp_fuel(+len: F64) -> Nat:
+  U64.to_nat(F64.to_u64(F64.add(F64.mul(0.0f64, len), 4096.0f64)))
+
+def bp_hits(m: Maybe<&2, G.BezP>, +f: SO.Fd, +p: V.Point, +d: V.Dir, +len: F64) -> List<&2, XS.Hit>:
+  match m:
+    case None{}: ln_hits(XS.gv_xs_is(SO.fd_g(f)), G.GV_ln{G.Ln{p, d}}, G.Dom{0.0f64, len}, SO.fd_g(f))
+    case Some{+b}:
+      +r = RP.ray_bp(b, p, d, len, rp_fuel(len))
+      fast_or(RP.sr_ok(r), RP.sr_hs(r), f, p, d, len)
+
+def face_go(out: Bool, +f: SO.Fd, +p: V.Point, +d: V.Dir, +len: F64, +fi: Nat, +acc: LX) -> LX:
+  match out:
+    case True{}: acc
+    case False{}: hits_t(bp_hits(bp_of(SO.fd_g(f)), f, p, d, len), SO.fd_fc(f), SO.fd_im(f), fi, acc)
+
 def face_t(+f: SO.Fd, +p: V.Point, +d: V.Dir, +len: F64, +sb: List<&2, I.I>, +fi: Nat, +acc: LX) -> LX:
-  Bool.pick(LX, X.vdisj(SO.fd_bx(f), sb), acc,
-    hits_t(ln_hits(XS.gv_xs_is(SO.fd_g(f)), G.GV_ln{G.Ln{p, d}}, G.Dom{0.0f64, len}, SO.fd_g(f)), SO.fd_fc(f), SO.fd_im(f), fi, acc))
+  face_go(X.vdisj(SO.fd_bx(f), sb), f, p, d, len, fi, acc)
 
 def faces_t(fs: List<&2, SO.Fd>, +p: V.Point, +d: V.Dir, +len: F64, +sb: List<&2, I.I>, +fi: Nat, +acc: LX) -> LX:
   match fs:
@@ -1342,7 +1367,7 @@ def vote_e(+c: SN, +i: Nat, +j: Nat, +acc: List<&2, VT>) -> List<&2, VT>:
   +db = dlen(psub(qb, pb))
   +aw = F64.is_le(da, db)
   +v = Bool.pick(VT, aw, VT{i, qa, da}, VT{j, qb, db})
-  +ok = Bool.and(cr, Bool.pick(Bool, aw, corner_ok(sa, sb, qa, da, len), corner_ok(sa, sb, qb, db, len)))
+  +ok = Bool.and(cr, corner_ok(sa, sb, Bool.pick(V.Point, aw, qa, qb), Bool.pick(F64, aw, da, db), len))
   Bool.pick(List<&2, VT>, ok, v <> acc, acc)
 
 def votes(ks: List<&2, FK>, +c: SN, +acc: List<&2, VT>) -> List<&2, VT>:
@@ -1638,9 +1663,14 @@ def p10_dev(+p: P10) -> F64:
   P10{+a, +b, +c, +d, +e0, +e1, +e2, +e3, +e4, +e5} = p
   F64.max(F64.max(F64.max(mdev(a, b, e0), mdev(b, c, e1)), F64.max(mdev(a, c, e2), mdev(a, d, e3))), F64.max(mdev(b, d, e4), mdev(c, d, e5)))
 
+def fe_go(curved: Bool, +t: T10, +p: P10) -> F.EL:
+  match curved:
+    case True{}: F.EC{t10_ns(t), p10_l(p)}
+    case False{}: F.el_of(t10_ns(t), p10_c(p))
+
 def fe_el(+pt: B.Tb<&2, V.Point>, +tol: F64, +t: T10) -> F.EL:
   +p = p10(pt, t)
-  Bool.pick(F.EL, F64.is_lt(tol, p10_dev(p)), F.EC{t10_ns(t), p10_l(p)}, F.el_of(t10_ns(t), p10_c(p)))
+  fe_go(F64.is_lt(tol, p10_dev(p)), t, p)
 
 def fe_els(ts: List<&2, T10>, +pt: B.Tb<&2, V.Point>, +tol: F64) -> List<&2, F.EL>:
   match ts:

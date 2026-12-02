@@ -144,6 +144,7 @@ def z_go(n: Nat, mo: Maybe<&2, M.Op>, +ns: List<&2, M.Node>, +z: ZE) -> ZR:
             case M.O_ph_lin{base, f, nx, ny, dx, dy, x0, y0, r, d, thru}: Z_err{"topology-not-certified-over-zone"}
             case M.O_ph_circ{base, f, n, rad, cx, cy, r, d, thru}: Z_err{"topology-not-certified-over-zone"}
             case M.O_flat{l, w, t}: Z_err{"topology-not-certified-over-zone"}
+            case M.O_sheet{t, w, l0, bs}: Z_err{"topology-not-certified-over-zone"}
             case M.O_bend{base, n, r, deg}: Z_err{"topology-not-certified-over-zone"}
             case M.O_hem{base, n, l}: Z_err{"topology-not-certified-over-zone"}
             case M.O_loft_open{z, bot, top, twist, cont}: Z_err{"topology-not-certified-over-zone"}
@@ -190,6 +191,7 @@ def z_bool_go(n: Nat, mo: Maybe<&2, M.Op>, +ns: List<&2, M.Node>) -> Bool:
             case M.O_ph_lin{base, f, nx, ny, dx, dy, x0, y0, r, d, thru}: False{}
             case M.O_ph_circ{base, f, n, rad, cx, cy, r, d, thru}: False{}
             case M.O_flat{l, w, t}: False{}
+            case M.O_sheet{t, w, l0, bs}: False{}
             case M.O_bend{base, n, r, deg}: False{}
             case M.O_hem{base, n, l}: False{}
             case M.O_loft_open{z, bot, top, twist, cont}: False{}
@@ -374,6 +376,7 @@ def sc_op(n: Nat, mo: Maybe<&2, M.Op>, +ns: List<&2, M.Node>, +k: Nat) -> Sc:
             case M.O_ph_lin{base, f, nx, ny, dx, dy, x0, y0, r, d, thru}: sc_none()
             case M.O_ph_circ{base, f, n, rad, cx, cy, r, d, thru}: sc_none()
             case M.O_flat{l, w, t}: sc_none()
+            case M.O_sheet{t, w, l0, bs}: sc_none()
             case M.O_bend{base, n, r, deg}: sc_none()
             case M.O_hem{base, n, l}: sc_none()
             case M.O_loft_open{z, bot, top, twist, cont}: sc_none()
@@ -450,6 +453,7 @@ def node_ok(n: Nat, mo: Maybe<&2, M.Op>, +ns: List<&2, M.Node>, +cs: List<&2, BD
             case M.O_ph_lin{base, f, nx, ny, dx, dy, x0, y0, r, d, thru}: False{}
             case M.O_ph_circ{base, f, n, rad, cx, cy, r, d, thru}: False{}
             case M.O_flat{l, w, t}: False{}
+            case M.O_sheet{t, w, l0, bs}: False{}
             case M.O_bend{base, n, r, deg}: False{}
             case M.O_hem{base, n, l}: False{}
             case M.O_loft_open{z, bot, top, twist, cont}: False{}
@@ -627,6 +631,7 @@ def prof_ok(+n: Nat, mo: Maybe<&2, M.Op>, +ns: List<&2, M.Node>, +b: M.Body, +id
             case M.O_ph_lin{base, f, nx, ny, dx, dy, x0, y0, r, d, thru}: False{}
             case M.O_ph_circ{base, f, n, rad, cx, cy, r, d, thru}: False{}
             case M.O_flat{l, w, t}: False{}
+            case M.O_sheet{t, w, l0, bs}: False{}
             case M.O_bend{base, n, r, deg}: False{}
             case M.O_hem{base, n, l}: False{}
             case M.O_loft_open{z, bot, top, twist, cont}: False{}

@@ -115,7 +115,7 @@ def run():
                              physics=f"the Waspaloy rotor grows {t['rotor']['thermal_disc_mm'] + t['rotor']['thermal_blade_mm']:.3f} mm thermally and {t['rotor']['spin_disc_mm'] + t['rotor']['spin_blade_stretch_mm']:.3f} mm by spin, while the monolithic SiC/SiC shroud (6.0e-6/K) grows only {t['stator']['thermal_mm']:.3f} mm; the brief fixes the shroud as part of the CMC monolith, so no carrier ring can match the rotor"))
     rep = dict(source='tools/g6/running.py', rpm=H.RPM, cycle='docs/receipts/g6/cycle.json humphrey_measured_rdc', ok=ok, rows=rows, refusals=refusals)
     os.makedirs(REC, exist_ok=True)
-    json.dump(rep, open(os.path.join(REC, 'running.json'), 'w', encoding='utf-8'), indent=1)
+    json.dump(rep, open(os.path.join(REC, 'running.json'), 'w', encoding='utf-8', newline='\n'), indent=1)
     for r in rows:
         print(f"{r['pair']:45s} cold {r['cold_mm']:.3f} closure {r['closure_mm']:+.3f} running {r['running_mm']:+.3f} {'pass' if r['ok'] else 'FAIL'}")
     for f in refusals:

@@ -1,0 +1,299 @@
+{
+ "binary": "/home/jesse/bc/bendcad-r136",
+ "passed": 22,
+ "total": 22,
+ "results": [
+  {
+   "name": "sheet.awkward_c.commits_volume_bbox",
+   "ok": true,
+   "volume": [
+    9764.453427538305,
+    9764.453427544468
+   ],
+   "want": 9764.453427541384,
+   "bbox": [
+    -2.2559731860383188e-13,
+    127.00000000000027,
+    -2.2559731860383188e-13,
+    14.300000000000232,
+    -2.2559731860383188e-13,
+    37.70000000000025
+   ],
+   "want_bbox": [
+    0.0,
+    127.0,
+    0.0,
+    14.3
+   ],
+   "raw": "ee=[0, 68466.97000160057] depth=0 cells=0/0/1\ncentroid incomplete status=incomplete incomplete-cells=1\nmoments volume=[9764.453427507779, 9764.453427574972] centroid [76.34243288814223, 76.34243288849997]x[3.8077702194625354, 3.8077702195423075]x[18.849999999993106, 18.850000000006897] inertia-centroid [1428854.4466286656, 1428854.4466473996] [15645681.64408804, 15645681.644353805] [14761516.088718714, 14761516.088989096] [-1021344.37105462, -1021344.3710023005] [-0.000004420289815910945, 0.000004420597596833891] [-5.484364601411064e-7, 5.48474732441931e-7] status=certified method=divergence\n\n"
+  },
+  {
+   "name": "flat.awkward_c.developed_zone",
+   "ok": true,
+   "got": [
+    "171.72690200129486",
+    "172.66937979737205"
+   ],
+   "want": [
+    171.726902001295,
+    172.66937979737193
+   ],
+   "raw": "flat node 1 sheet 1 bends 2 thickness 1.5\nbend 0 up deg 90 r 2.1 allowance [4.005530633326982, 4.476769531365459] certified\nbend 1 up deg 90 r 1.9 allowance [3.691371367968004, 4.162610266006479] certified\nlegs [123.4, 7.3, 33.33]\ndeveloped [171.72690200129486, 172.66937979737205] certified\nblank 172.19814089933345 37.7\n\n"
+  },
+  {
+   "name": "sheet.z.commits_volume_bbox",
+   "ok": true,
+   "volume": [
+    3151.238898038094,
+    3151.238898038844
+   ],
+   "want": 3151.238898038469,
+   "bbox": [
+    -1.0569323194431494e-13,
+    59.50000000000013,
+    -1.0569323194431494e-13,
+    24.500000000000117,
+    -1.0569323194431494e-13,
+    20.000000000000117
+   ],
+   "want_bbox": [
+    0.0,
+    59.5,
+    0.0,
+    24.5
+   ],
+   "raw": "octree=[0, 29155.000000182794] depth=0 cells=0/0/1\ncentroid incomplete status=incomplete incomplete-cells=1\nmoments volume=[3151.2388980282485, 3151.238898048694] centroid [30.786781397180288, 30.78678139723554]x[11.070206958314575, 11.070206958368283]x[9.999999999988058, 10.000000000011942] inertia-centroid [423172.9112082585, 423172.91121224937] [817977.1520488352, 817977.152052815] [1031067.470055424, 1031067.4700616047] [-394807.45864015335, -394807.45863763936] [-4.240066709737661e-7, 4.239718548018613e-7] [-3.2115674866801635e-7, 3.211538670100882e-7] status=certified method=divergence\n\n"
+  },
+  {
+   "name": "flat.z.developed_zone",
+   "ok": true,
+   "got": [
+    "77.52433538952575",
+    "78.78097245096178"
+   ],
+   "want": [
+    77.5243353895258,
+    78.78097245096173
+   ],
+   "raw": "flat node 1 sheet 1 bends 2 thickness 2\nbend 0 up deg 90 r 3 allowance [5.654866776461623, 6.283185307179592] certified\nbend 1 down deg 90 r 2.5 allowance [4.869468613064175, 5.497787143782142] certified\nlegs [30, 15, 22]\ndeveloped [77.52433538952575, 78.78097245096178] certified\nblank 78.15265392024376 20\n\n"
+  },
+  {
+   "name": "sheet.hat.commits_volume_bbox",
+   "ok": true,
+   "volume": [
+    3367.56634046929,
+    3367.5663404707225
+   ],
+   "want": 3367.5663404700063,
+   "bbox": [
+    -1.2043699371133705e-13,
+    67.80000000000015,
+    -1.2176926134088724e-13,
+    25.10000000000013,
+    -1.2043699371133705e-13,
+    25.00000000000013
+   ],
+   "want_bbox": [
+    0.0,
+    67.8,
+    -1.3322676295501878e-15,
+    25.099999999999998
+   ],
+   "raw": "0000330685] depth=0 cells=0/0/1\ncentroid incomplete status=incomplete incomplete-cells=1\nmoments volume=[3367.566340455756, 3367.5663404842576] centroid [33.899999999948434, 33.900000000051584]x[12.584983241826006, 12.584983241884688]x[12.499999999985482, 12.500000000014516] inertia-centroid [519581.88300901075, 519581.88301418925] [1344511.3277392571, 1344511.3277490207] [1513305.0502843254, 1513305.0502959013] [-0.0000014908638543572217, 0.0000014910997394398975] [-9.024274494153501e-7, 9.024267299115301e-7] [-2.2727720313056835e-7, 2.2726700558584627e-7] status=certified method=divergence\n\n"
+  },
+  {
+   "name": "flat.hat.developed_zone",
+   "ok": true,
+   "got": [
+    "110.74424687527697",
+    "112.25221134900029"
+   ],
+   "want": [
+    110.7442468752771,
+    112.25221134900019
+   ],
+   "raw": "flat node 1 sheet 1 bends 4 thickness 1.2\nbend 0 up deg 90 r 1.2 allowance [2.4504422698000363, 2.827433388230816] certified\nbend 1 down deg 90 r 1.5 allowance [2.9216811678385053, 3.2986722862692854] certified\nbend 2 down deg 90 r 1.5 allowance [2.9216811678385053, 3.2986722862692854] certified\nbend 3 up deg 90 r 1.2 allowance [2.4504422698000363, 2.827433388230816] certified\nlegs [15, 20, 30, 20, 15]\ndeveloped [110.74424687527697, 112.25221134900029] certified\nblank 111.49822911213863 25\n\n"
+  },
+  {
+   "name": "sheet.flat.commits_volume_bbox",
+   "ok": true,
+   "volume": [
+    7199.999999999223,
+    7200.000000000777
+   ],
+   "want": 7200.0,
+   "bbox": [
+    -1.4210854715202011e-13,
+    80.00000000000018,
+    -1.4210854715202011e-13,
+    3.0000000000001434,
+    -1.4210854715202011e-13,
+    30.000000000000153
+   ],
+   "want_bbox": [
+    0.0,
+    80.0,
+    0.0,
+    3.0
+   ],
+   "raw": " 7200.000000000016] depth=0 cells=0/0/1\ncentroid incomplete status=incomplete incomplete-cells=1\nmoments volume=[7199.999999992795, 7200.000000007207] centroid [39.99999999999995, 40.00000000000005]x[1.4999999999999982, 1.5000000000000018]x[14.999999999999991, 15.000000000000009] inertia-centroid [545399.9999994533, 545400.0000005469] [4379999.999995611, 4380000.000004392] [3845399.99999615, 3845400.000003853] [-4.8539564485280636e-11, 4.9942674093680023e-11] [-2.0462917356961337e-10, 2.0900650166072297e-10] [-2.5868120927988753e-12, 2.3755604175653797e-12] status=certified method=divergence\n\n"
+  },
+  {
+   "name": "flat.flat.developed_zone",
+   "ok": true,
+   "got": [
+    "79.99999999999999",
+    "80.00000000000001"
+   ],
+   "want": [
+    80.0,
+    80.0
+   ],
+   "raw": "flat node 1 sheet 1 bends 0 thickness 3\nlegs [80]\ndeveloped [79.99999999999999, 80.00000000000001] certified\nblank 80 30\n\n"
+  },
+  {
+   "name": "sheet.z.face_names_radii_convexity",
+   "ok": true,
+   "got": {
+    "1": [
+     5.0,
+     "convex"
+    ],
+    "3": [
+     3.0,
+     "concave"
+    ],
+    "7": [
+     5.0,
+     "convex"
+    ],
+    "9": [
+     3.0,
+     "concave"
+    ]
+   },
+   "want": {
+    "1": [
+     5.0,
+     "convex"
+    ],
+    "3": [
+     3.0,
+     "concave"
+    ],
+    "9": [
+     3.0,
+     "concave"
+    ],
+    "7": [
+     5.0,
+     "convex"
+    ]
+   },
+   "raw": "s=1 axis o=(30,5,0) d=(0,0,1) radius=[5, 5] diameter=[10, 10] convex\nn1.c0.wall.2.0 plane loops=1 frame o=(35,0,0) x=(0,1,0) y=(0,0,1) n=(1,0,0)\nn1.c0.wall.3.0 cylinder loops=1 axis o=(38,20,0) d=(0,0,1) radius=[3, 3] diameter=[6, 6] concave\nn1.c0.wall.4.0 plane loops=1 frame o=(0,23,0) x=(1,0,0) y=(0,0,1) n=(0,-1,0)\nn1.c0.wall.5.0 plane loops=1 frame o=(60,0,0) x=(0,1,0) y=(0,0,1) n=(1,0,0)\nn1.c0.wall.6.0 plane loops=1 frame o=(0,25,0) x=(1,0,0) y=(0,0,-1) n=(0,1,0)\nn1.c0.wall.7.0 cylinder loops=1 axis o=(38,20,0) d=(0,0,1) radius=[5, 5] diameter=[10, 10] convex\nn1.c0.wall.8.0 plane loops=1 frame o=(33,0,0) x=(0,1,0) y=(0,0,-1) n=(-1,0,0)\nn1.c0.wall.9.0 cylinder loops=1 axis o=(30,5,0) d=(0,0,1) radius=[3, 3] diameter=[6, 6] concave\nn1.c0.wall.10.0 plane loops=1 frame o=(0,2,0) x=(1,0,0) y=(0,0,-1) n=(0,1,0)\nn1.c0.wall.11.0 plane loops=1 frame o=(0,0,0) x=(0,1,0) y=(0,0,-1) n=(-1,0,0)\n\n"
+  },
+  {
+   "name": "sheet.refuse.self_cross",
+   "ok": true,
+   "raw": "node 1: error invalid-input | sheet @ node 1 | why: sheet-profile-invalid: repeated-point | fix: change the legs or bend directions so the profile does not cross itself; the prism path said: remove the repeated vertex\n\nrejected: the design was not changed\n"
+  },
+  {
+   "name": "sheet.refuse.neg_t",
+   "ok": true,
+   "raw": "node 1: error invalid-input | sheet @ node 1 | why: sheet-needs-positive-sizes | fix: give finite positive values for the thickness, width, every leg and every radius\n\nrejected: the design was not changed\n"
+  },
+  {
+   "name": "sheet.refuse.zero_leg",
+   "ok": true,
+   "raw": "node 1: error invalid-input | sheet @ node 1 | why: sheet-needs-positive-sizes | fix: give finite positive values for the thickness, width, every leg and every radius\n\nrejected: the design was not changed\n"
+  },
+  {
+   "name": "sheet.refuse.tight",
+   "ok": true,
+   "raw": "node 1: error unsupported-op | sheet @ node 1 | why: bend-radius-too-tight | fix: keep every inner radius at least the thickness (certified R/T bound 1.0)\n\nrejected: the design was not changed\n"
+  },
+  {
+   "name": "sheet.refuse.many",
+   "ok": true,
+   "raw": "node 1: error invalid-input | sheet @ node 1 | why: sheet-too-many-bends | fix: split the part: a sheet holds at most 32 bends\n\nrejected: the design was not changed\n"
+  },
+  {
+   "name": "unfold.outline_closed_audit_inside",
+   "ok": true,
+   "check": {
+    "audit_errors": 0,
+    "cut": 366,
+    "bend": 2,
+    "open_ends": 0,
+    "inside": true
+   },
+   "raw": ".629148216865] bbox=[-9.592326932761359e-14, 54.000000000000135]x[-9.592326932761359e-14, 38.000000000000135]x[-9.592326932761359e-14, 40.000000000000135] vertices=34 edges=50 faces=19 solids=1 genus=1 linear_uncertainty=2.953193245502931e-13 | proof: k1-crossing-certified V34 E50 F19 S1\n\ncommitted\nflat node 5 sheet 1 bends 2 thickness 2\nbend 0 up deg 90 r 2 allowance [4.398229715025707, 4.398229715025715] certified\nbend 1 up deg 90 r 2 allowance [4.398229715025707, 4.398229715025715] certified\nlegs [50, 30, 25]\ndeveloped [113.79645943005136, 113.7964594300515] certified\nblank 113.79645943005143 40\nwrote /tmp/bc-e2e-c164/u.dxf flat pattern DXF R12 layers CUT BEND TEXT\nunfold k=0.4 blank=113.79645943005141x40 outline-segments=366 area(K=0.5)=4282.244683890926 area*T=8564.489367781853 volume=[8564.461013328564, 8564.461013345695] rel=0.0000033107097666485557 mesh-chord=0.05 not-through:\n\n",
+   "seconds": 1.65224027633667
+  },
+  {
+   "name": "unfold.area_times_t_matches_volume",
+   "ok": true,
+   "got": [
+    "8564.489367781853",
+    "8564.461013328564",
+    "8564.461013345695",
+    "0.0000033107097666485557"
+   ],
+   "raw": "flat node 5 sheet 1 bends 2 thickness 2\nbend 0 up deg 90 r 2 allowance [4.398229715025707, 4.398229715025715] certified\nbend 1 up deg 90 r 2 allowance [4.398229715025707, 4.398229715025715] certified\nlegs [50, 30, 25]\ndeveloped [113.79645943005136, 113.7964594300515] certified\nblank 113.79645943005143 40\nwrote /tmp/bc-e2e-c164/u.dxf flat pattern DXF R12 layers CUT BEND TEXT\nunfold k=0.4 blank=113.79645943005141x40 outline-segments=366 area(K=0.5)=4282.244683890926 area*T=8564.489367781853 volume=[8564.461013328564, 8564.461013345695] rel=0.0000033107097666485557 mesh-chord=0.05 not-through:\n\n"
+  },
+  {
+   "name": "unfold.hole_lands_at_developed_position",
+   "ok": true,
+   "centres": [
+    [
+     62.37224546456693,
+     20.0
+    ]
+   ],
+   "want": [
+    62.39822971502571,
+    20.0
+   ],
+   "hole_world": [
+    54.0,
+    12.0,
+    20.0
+   ]
+  },
+  {
+   "name": "unfold.countersink_listed",
+   "ok": true,
+   "raw": "flat node 2 sheet 1 bends 1 thickness 3\nbend 0 up deg 90 r 3 allowance [6.597344572538561, 6.597344572538571] certified\nlegs [40, 30]\ndeveloped [76.59734457253853, 76.5973445725386] certified\nblank 76.59734457253856 30\nwrote /tmp/bc-e2e-c164/cs.dxf flat pattern DXF R12 layers CUT BEND TEXT\nunfold k=0.4 blank=76.59734457253856x30 outline-segments=348 area(K=0.5)=2208.7429788098143 area*T=6626.228936429443 volume=[6760.066475246991, 6760.0664752605135] rel=0.01979825780031039 mesh-chord=0.05 not-through: n2.c0.wall.0.0 n2.c1.wall.0.0 n2.c1.wall.0.1\n\n"
+  },
+  {
+   "name": "unfold.placed_refused",
+   "ok": true,
+   "raw": "node 3 sheet 1 bends 1 thickness 3\nbend 0 up deg 90 r 3 allowance [6.597344572538561, 6.597344572538571] certified\nlegs [40, 30]\ndeveloped [76.59734457253853, 76.5973445725386] certified\nblank 76.59734457253856 30\nrefused flat-dxf-placed | flat | fix: run flat on the node before its move or rotate\n\n"
+  },
+  {
+   "name": "flat.param_edit_propagates",
+   "ok": true,
+   "a": "flat node 1 sheet 1 bends 1 thickness 2\nbend 0 up deg 90 r 2 allowance [4.712388980384686, 4.712388980384693] certified\nlegs [50, 50]\ndeveloped [104.71238898038466, 104.71238898038472] certified\nblank 104.71238898038469 20\n\n",
+   "b": "flat node 1 sheet 1 bends 1 thickness 2\nbend 0 up deg 90 r 2 allowance [4.712388980384686, 4.712388980384693] certified\nlegs [70, 70]\ndeveloped [144.71238898038462, 144.71238898038476] certified\nblank 144.71238898038467 20\n\n"
+  },
+  {
+   "name": "sheet.step_occt_volume",
+   "ok": true,
+   "occt": "1 9764.453426784185\n",
+   "want": 9764.453427541384,
+   "raw": "wrote /tmp/bc-e2e-c164/st.stp entities 406 products 1\n"
+  },
+  {
+   "name": "mcp.flat_pattern_dxf_parity",
+   "ok": true,
+   "tools": [
+    "flat_pattern",
+    "fasten",
+    "forced",
+    "load"
+   ],
+   "mcp": "5143 40\nwrote /tmp/bc-e2e-c164/um.dxf flat pattern DXF R12 layers CUT BEND TEXT\nunfold k=0.4 blank=113.79645943005141x40 outline-segments=366 area(K=0.5)=4282.244683890926 area*T=8564.489367781853 volume=[8564.461013328564, 8564.461013345695] rel=0.0000033107097666485557 mesh-chord=0.05 not-through:",
+   "cli": "43 40\nwrote /tmp/bc-e2e-c164/um.dxf flat pattern DXF R12 layers CUT BEND TEXT\nunfold k=0.4 blank=113.79645943005141x40 outline-segments=366 area(K=0.5)=4282.244683890926 area*T=8564.489367781853 volume=[8564.461013328564, 8564.461013345695] rel=0.0000033107097666485557 mesh-chord=0.05 not-through:\n\n"
+  }
+ ]
+}

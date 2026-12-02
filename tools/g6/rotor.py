@@ -80,7 +80,7 @@ def main():
                raw=out.strip()[-1500:], critical_speeds_rpm=crit, design_rpm=H.RPM, within_15pct=[c for c in crit if abs(c / H.RPM - 1.0) < 0.15],
                balance=dict(grade=f'ISO 21940-11 G{G_BAL}', basis='COMPUTED: permissible residual unbalance U = 9549 G m / n per disc; bearing loads from the static split of the disc force between the bearings', discs=loads),
                provisions='the impeller and turbine are balanced as AM parts in two correction planes each before assembly; the hollow shaft carries no correction')
-    json.dump(rep, open(os.path.join(REC, 'rotor.json'), 'w', encoding='utf-8'), indent=1)
+    json.dump(rep, open(os.path.join(REC, 'rotor.json'), 'w', encoding='utf-8', newline='\n'), indent=1)
     print('critical speeds', crit, 'design', round(H.RPM), 'within 15%', rep['within_15pct'])
 
 

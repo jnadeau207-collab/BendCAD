@@ -1,0 +1,144 @@
+{
+ "source": "bendcad rotor (Timoshenko beam elements, synchronous forward whirl with disc and shaft gyroscopic inertia, Sturm-count bisection, N/2N/4N refinement with extrapolated bound)",
+ "binary": "/home/jesse/bc/bendcad-r124",
+ "design": "/home/jesse/g5/g5v.bcd",
+ "shaft_material": "17-4PH-H1075 (MIL-HDBK-5J Table 2.6.9.0(d); modulus at temperature Figure 2.6.9.1.4)",
+ "discs": [
+  {
+   "name": "impeller",
+   "node": 19,
+   "z": 20.489037,
+   "m_kg": 0.08048935658640868,
+   "jd_kg_mm2": 17.872282788820954,
+   "jp_kg_mm2": 28.01297364548914,
+   "moments": {
+    "volume": 29078.624882960445,
+    "cz": 20.489036605573247,
+    "ixx": 6456771.790197585,
+    "iyy": 6456771.790198505,
+    "izz": 10120328.786812346,
+    "raw": "material AL2618-T61 density=2767.9904710203127 cte=0.00002079 mass=[0.08048918596586173, 0.08048952720695711] kg status=certified source=\"2618-T61 aluminium alloy die forging AMS-A-22771, MIL-HDBK-5J Table 3.2.13.0(b) p512; expansion Figure 3.2.13.0 p511\""
+   }
+  },
+  {
+   "name": "turbine",
+   "node": 27,
+   "z": 167.043492,
+   "m_kg": 0.10997034359972946,
+   "jd_kg_mm2": 17.62572905913967,
+   "jp_kg_mm2": 33.962494395745914,
+   "moments": {
+    "volume": 13376.871092851716,
+    "cz": 167.04349216905075,
+    "ixx": 2144006.26381834,
+    "iyy": 2144006.2643560646,
+    "izz": 4131222.0608966937,
+    "raw": "material IN718-AMS5663 density=8220.931698930328 cte=0.00001278 mass=[0.10997032811362958, 0.10997035908582817] kg status=certified source=\"Inconel 718 forging, solution treated and aged AMS 5663, MIL-HDBK-5J Table 6.3.5.0(c) p1093; expansion Figure 6.3.5.0 p1091\""
+   }
+  }
+ ],
+ "bearing": {
+  "method": "Hertz elliptical point contact, Hamrock-Brewe approximations for ellipticity and elliptic integrals; inner and outer contacts in series; radial stiffness 0.5 Z k_n cos^2(alpha) of an axially preloaded bearing (Harris and Kotzalas, Rolling Bearing Analysis)",
+  "preload_N": 40.0,
+  "preload_basis": "PROJECTED: design preload of the spring",
+  "ball_normal_load_N": 19.318516525781366,
+  "E_prime_MPa": 273075.62433015724,
+  "conformity": 0.52,
+  "contacts": {
+   "inner": {
+    "Rx": 1.4772936043191842,
+    "Ry": 51.59699999999996,
+    "k": 9.602949863027508,
+    "delta_mm": 0.0009245391965008601,
+    "k_N_per_mm": 31342.938080229993
+   },
+   "outer": {
+    "Rx": 2.491706395680816,
+    "Ry": 51.59699999999996,
+    "k": 6.884506956515148,
+    "delta_mm": 0.0008915933399614082,
+    "k_N_per_mm": 32501.111762371766
+   }
+  },
+  "k_n_N_per_mm": 15955.759949722198,
+  "k_radial_N_per_mm": 59547.706805735885
+ },
+ "states": [
+  {
+   "state": "cold",
+   "shaft_K": 293.15,
+   "why": "room temperature, the stiffest shaft",
+   "e_ratio": 1.0,
+   "spec": "(rotor (seg 8.0 6.7471315122 0 196500.5828552983 0.27 7833.413032987483) (seg 21.489037 8.0 0 196500.5828552983 0.27 7833.413032987483) (seg 13.010963 8.0 0 196500.5828552983 0.27 7833.413032987483) (seg 3.5 8.0 0 196500.5828552983 0.27 7833.413032987483) (seg 101.0 10.0 0 196500.5828552983 0.27 7833.413032987483) (seg 3.5 8.0 0 196500.5828552983 0.27 7833.413032987483) (seg 25.543491999999986 8.0 0 196500.5828552983 0.27 7833.413032987483) (seg 4.956508000000014 8.0 0 196500.5828552983 0.27 7833.413032987483) (seg 8.0 6.7471315122 0 196500.5828552983 0.27 7833.413032987483) (disc 29.489037 0.08048935658640868 17.872282788820954 28.01297364548914) (disc 176.043492 0.10997034359972946 17.62572905913967 33.962494395745914) (brg 42.5 59547.706805735885 0) (brg 150.5 59547.706805735885 0) (whirl forward) (n 8) (modes 3))",
+   "critical_speeds_rpm": [
+    44669.377362991894,
+    92137.64437480387,
+    145195.36137331187
+   ],
+   "bands_rpm": [
+    [
+     44669.364566158896,
+     44669.39015982489
+    ],
+    [
+     92137.31861430976,
+     92137.97013529799
+    ],
+    [
+     145191.86948548412,
+     145198.85326113962
+    ]
+   ],
+   "ratio_to_design": [
+    0.37700131123501424,
+    0.7776247351991279,
+    1.225422086772377
+   ],
+   "raw": "rotor elements 72/288 whirl=forward-synchronous\ncritical 1 rpm=[44669.364566158896, 44669.39015982489] extrapolated=44669.377362991894 ratio=4.491519238781052 n72=44669.451302165355 n144=44669.39382494375 n288=44669.38102811075 status=estimated method=timoshenko-fe-sturm bound=refinement\ncritical 2 rpm=[92137.31861430976, 92137.97013529799] extrapolated=92137.64437480387 ratio=4.483460643284644 n72=92139.52418599371 n144=92138.0636516392 n288=92137.73789114508 status=estimated method=timoshenko-fe-sturm bound=refinement\ncritical 3 rpm=[145191.86948548412, 145198.85326113962] extrapolated=145195.36137331187 ratio=4.515140157385068 n72=145215.61300918754 n144=145199.84664623137 n288=145196.3547584036 status=estimated method=timoshenko-fe-sturm bound=refinement"
+  },
+  {
+   "state": "running",
+   "shaft_K": 448.8,
+   "why": "compressor delivery plus 50 K of heat soak from the turbine end (the shaft temperature stated in tools/g5/running.py)",
+   "e_ratio": 0.9336983499999999,
+   "spec": "(rotor (seg 8.0 6.7471315122 0 183472.2699860303 0.27 7833.413032987483) (seg 21.489037 8.0 0 183472.2699860303 0.27 7833.413032987483) (seg 13.010963 8.0 0 183472.2699860303 0.27 7833.413032987483) (seg 3.5 8.0 0 183472.2699860303 0.27 7833.413032987483) (seg 101.0 10.0 0 183472.2699860303 0.27 7833.413032987483) (seg 3.5 8.0 0 183472.2699860303 0.27 7833.413032987483) (seg 25.543491999999986 8.0 0 183472.2699860303 0.27 7833.413032987483) (seg 4.956508000000014 8.0 0 183472.2699860303 0.27 7833.413032987483) (seg 8.0 6.7471315122 0 183472.2699860303 0.27 7833.413032987483) (disc 29.489037 0.08048935658640868 17.872282788820954 28.01297364548914) (disc 176.043492 0.10997034359972946 17.62572905913967 33.962494395745914) (brg 42.5 59547.706805735885 0) (brg 150.5 59547.706805735885 0) (whirl forward) (n 8) (modes 3))",
+   "critical_speeds_rpm": [
+    43247.56035311475,
+    89610.72140068996,
+    142131.74374902147
+   ],
+   "bands_rpm": [
+    [
+     43247.54769753272,
+     43247.57300869678
+    ],
+    [
+     89610.39240059894,
+     89611.05040078098
+    ],
+    [
+     142128.27793769006,
+     142135.20956035287
+    ]
+   ],
+   "ratio_to_design": [
+    0.36500143774888805,
+    0.756297971074135,
+    1.1995657187264441
+   ],
+   "raw": "rotor elements 72/288 whirl=forward-synchronous\ncritical 1 rpm=[43247.54769753272, 43247.57300869678] extrapolated=43247.56035311475 ratio=4.492988092038729 n72=43247.63349321533 n144=43247.57663183597 n288=43247.563976253936 status=estimated method=timoshenko-fe-sturm bound=refinement\ncritical 2 rpm=[89610.39240059894, 89611.05040078098] extrapolated=89610.72140068996 ratio=4.484200578197227 n72=89612.62012945696 n144=89611.14482705858 n288=89610.81582696756 status=estimated method=timoshenko-fe-sturm bound=refinement\ncritical 3 rpm=[142128.27793769006, 142135.20956035287] extrapolated=142131.74374902147 ratio=4.51452751888912 n72=142151.84219960775 n144=142136.19569897684 n288=142132.72988764543 status=estimated method=timoshenko-fe-sturm bound=refinement"
+  }
+ ],
+ "critical_speeds_rpm": [
+  43247.56035311475,
+  44669.377362991894,
+  89610.72140068996,
+  92137.64437480387,
+  142131.74374902147,
+  145195.36137331187
+ ],
+ "design_rpm": 118486,
+ "within_15pct": [],
+ "criterion": "no forward-whirl critical speed within 15% of the design speed in either shaft state",
+ "note": "bearing stiffness COMPUTED from Hertz contact at the stated spring preload; disc mass, diametral and polar inertia from the kernel moments and the cited density; shaft as the stepped revolve of jet.py; synchronous forward whirl replaces each diametral inertia Jd by Jd - Jp"
+}

@@ -1,0 +1,254 @@
+{
+ "source": "tools/g6b/sizing.py: Maxwell stress B^2/(2 mu0) over both pole faces carrying the car share and the module mass; magnetomotive force over the two gaps plus the M-19 core and hot-rolled rail paths at their B-H curves (data/std/magnetic.json, Metals Handbook 1961 Fig. 17 via FEMM); coil window, mean turn and copper loss from the coil geometry; steady temperature by natural convection (McAdams h = 1.42 (dT/L)^0.25, laminar vertical plate) plus radiation from the coil outer and top faces",
+ "label": "COMPUTED",
+ "design": {
+  "car_load_kN": {
+   "v": 25.0,
+   "label": "PROJECTED",
+   "why": "design choice: the share of car weight one bogie module carries; the module also lifts its own mass"
+  },
+  "magnets": {
+   "v": 2,
+   "label": "PROJECTED",
+   "why": "one U-core magnet under each of the two F-rails"
+  },
+  "gap_mm": {
+   "v": 8.0,
+   "label": "PROJECTED",
+   "why": "nominal levitation air gap, the value low-speed EMS lines run at (Linimo, Nagoya: about 8 mm)"
+  },
+  "gap_band_mm": {
+   "v": [
+    5.0,
+    11.0
+   ],
+   "label": "PROJECTED",
+   "why": "gap controller band: the module is checked at both extremes"
+  },
+  "pole_w_mm": {
+   "v": 30.0,
+   "label": "PROJECTED",
+   "why": "pole face width, equal to the rail leg width so the lateral force restores"
+  },
+  "magnet_L_mm": {
+   "v": 1000.0,
+   "label": "PROJECTED",
+   "why": "magnet length along the track"
+  },
+  "lam_t_mm": {
+   "v": 0.5,
+   "label": "PROJECTED",
+   "why": "M-19 lamination thickness (0.47 mm, 24 gauge class, rounded)"
+  },
+  "stack_factor": {
+   "v": 0.95,
+   "label": "PROJECTED",
+   "why": "lamination stacking factor"
+  },
+  "leakage": {
+   "v": 1.15,
+   "label": "PROJECTED",
+   "why": "core flux over gap flux: slot leakage between the poles"
+  },
+  "yoke_t_mm": {
+   "v": 32.0,
+   "label": "PROJECTED",
+   "why": "yoke depth: carries the pole flux at about the pole induction"
+  },
+  "rail_leg_h_mm": {
+   "v": 25.0,
+   "label": "PROJECTED",
+   "why": "F-rail leg height below the rail web"
+  },
+  "rail_web_t_mm": {
+   "v": 22.0,
+   "label": "PROJECTED",
+   "why": "F-rail web thickness between the legs"
+  },
+  "J_A_mm2": {
+   "v": 1.8,
+   "label": "PROJECTED",
+   "why": "continuous current density at the nominal gap, chosen for a naturally cooled coil inside class F"
+  },
+  "fill": {
+   "v": 0.6,
+   "label": "PROJECTED",
+   "why": "copper fill of a layer-wound rectangular-wire coil"
+  },
+  "coil_h_mm": {
+   "v": 100.0,
+   "label": "PROJECTED",
+   "why": "coil height along the pole"
+  },
+  "coil_clear_mm": {
+   "v": 2.0,
+   "label": "PROJECTED",
+   "why": "ground insulation between coil and core on every side"
+  },
+  "coil_gap_mm": {
+   "v": 6.0,
+   "label": "PROJECTED",
+   "why": "air channel between the two coils in the window"
+  },
+  "frame_kg": {
+   "v": 95.0,
+   "label": "PROJECTED",
+   "why": "sheet-metal frame, air-spring seat, skids and sensor bracket, checked against the CAD mass"
+  },
+  "T_amb_C": {
+   "v": 40.0,
+   "label": "PROJECTED",
+   "why": "hot ambient under the car"
+  },
+  "emissivity": {
+   "v": 0.9,
+   "label": "PROJECTED",
+   "why": "varnished winding surface"
+  },
+  "insulation": {
+   "v": [
+    "F",
+    155.0
+   ],
+   "label": "MEASURED",
+   "why": "IEC 60085 thermal class F: 155 C"
+  },
+  "rho_cu": {
+   "v": [
+    0.017241379310344827,
+    0.00393
+   ],
+   "label": "MEASURED",
+   "why": "annealed copper (IACS 100 %): 1/58 ohm mm2/m at 20 C, temperature coefficient 0.00393 /K"
+  },
+  "density": {
+   "v": {
+    "cu": 8960.0,
+    "m19": 7650.0
+   },
+   "label": "MEASURED",
+   "why": "copper 8960 kg/m3; M-19 electrical steel 7650 kg/m3"
+  }
+ },
+ "force_per_magnet_N": 15608.089550596269,
+ "geometry": {
+  "pole_w_mm": 30.0,
+  "coil_build_mm": 48.36814933717715,
+  "coil_h_mm": 100.0,
+  "pole_pitch_mm": 140.73629867435432,
+  "pole_h_mm": 104.0,
+  "yoke_t_mm": 32.0,
+  "yoke_w_mm": 170.73629867435432,
+  "magnet_L_mm": 1000.0,
+  "NI_nom": 10447.520256830265
+ },
+ "gap_rows": [
+  {
+   "gap_mm": 5.0,
+   "force_N": 15608.089550596269,
+   "B_gap_T": 0.8085728948274638,
+   "B_pole_T": 0.9787987674227193,
+   "B_yoke_T": 0.9176238444587993,
+   "B_rail_leg_T": 0.9298588290515832,
+   "B_rail_web_T": 1.267989312343068,
+   "NI_At": 6586.869064972842,
+   "NI_gap_At": 6434.418653095704,
+   "NI_iron_At": 152.4504118771384,
+   "pole_area_m2": 0.03
+  },
+  {
+   "gap_mm": 8.0,
+   "force_N": 15608.089550596269,
+   "B_gap_T": 0.8085728948274638,
+   "B_pole_T": 0.9787987674227193,
+   "B_yoke_T": 0.9176238444587993,
+   "B_rail_leg_T": 0.9298588290515832,
+   "B_rail_web_T": 1.267989312343068,
+   "NI_At": 10447.520256830265,
+   "NI_gap_At": 10295.069844953126,
+   "NI_iron_At": 152.4504118771384,
+   "pole_area_m2": 0.03
+  },
+  {
+   "gap_mm": 11.0,
+   "force_N": 15608.089550596269,
+   "B_gap_T": 0.8085728948274638,
+   "B_pole_T": 0.9787987674227193,
+   "B_yoke_T": 0.9176238444587993,
+   "B_rail_leg_T": 0.9298588290515832,
+   "B_rail_web_T": 1.267989312343068,
+   "NI_At": 14308.171448687684,
+   "NI_gap_At": 14155.721036810546,
+   "NI_iron_At": 152.4504118771384,
+   "pole_area_m2": 0.03
+  }
+ ],
+ "masses": {
+  "copper_kg": 115.86566424605604,
+  "core_kg": 85.05563361970785,
+  "magnet_kg": 200.9212978657639
+ },
+ "module_mass": {
+  "label": "MEASURED",
+  "module_kg": 633.8738612260596,
+  "per_side_kg": {
+   "bolt_m10_0": 0.024351073410869714,
+   "bolt_m10_1": 0.024351073410869714,
+   "bolt_m10_2": 0.024351073410869714,
+   "bolt_m10_3": 0.024351073410869714,
+   "bolt_m10_4": 0.024351073410869714,
+   "bolt_m10_5": 0.024351073410869714,
+   "bolt_m10_6": 0.024351073410869714,
+   "bolt_m10_7": 0.024351073410869714,
+   "bolt_m12_0": 0.0390890161187533,
+   "bolt_m12_1": 0.0390890161187533,
+   "bolt_m12_2": 0.0390890161187533,
+   "bolt_m12_3": 0.0390890161187533,
+   "bolt_m12_4": 0.0390890161187533,
+   "bolt_m12_5": 0.0390890161187533,
+   "bolt_m12_6": 0.0390890161187533,
+   "bolt_m12_7": 0.0390890161187533,
+   "bolt_m12_8": 0.0390890161187533,
+   "bolt_m12_9": 0.0390890161187533,
+   "bolt_s10_0": 0.024351073410869714,
+   "bolt_s10_1": 0.024351073410869714,
+   "coil_0": 63.91385085220125,
+   "coil_1": 63.91385085220123,
+   "core": 86.04720000000002,
+   "frame": 78.44885489798575,
+   "keeper_0": 6.222269889194113,
+   "keeper_1": 6.222269889194113,
+   "sbracket": 2.2830599690852877,
+   "sensor": 0.11299999999999998,
+   "skid_0": 4.56908668393591,
+   "skid_1": 4.56908668393591
+  },
+  "binary": "/home/jesse/bc/bendcad-r136",
+  "why": "every CAD part of one side (frame, skids, keepers, core, coils, bracket, sensor, screws) from certified kernel volumes times the assigned densities, both sides; the rail is the track"
+ },
+ "coil": {
+  "J_nominal_A_mm2": 1.8,
+  "J_max_gap_A_mm2": 2.465150387318005,
+  "fill": 0.6,
+  "copper_area_per_coil_mm2": 2902.0889602306293,
+  "turns": "N I = NI / 2 per coil, two coils in series; N follows the supply current: N = NI / (2 I)",
+  "nominal": {
+   "loss_W": 1032.8918976582816,
+   "T_C": 129.37711665197355,
+   "h_conv": 7.764168095860461,
+   "h_rad": 9.499411590917587,
+   "area_m2": 0.6694184484988637,
+   "mean_turn_mm": 2227.9530226254096
+  },
+  "insulation_class_C": 155.0,
+  "margin_nominal_C": 25.62288334802645,
+  "max_gap": {
+   "loss_at_class_limit_W": 2073.7343026761887,
+   "time_constant_s": 3859.9968882620874,
+   "minutes_from_nominal_to_class_limit": 21.536458081297827,
+   "note": "the 11 mm gap is the controller band edge, a transient: the coil heats from its nominal steady state with the time constant of its copper"
+  }
+ },
+ "lateral_restoring_N": 4162.157213492338,
+ "lateral_model": "pole-overlap co-energy at constant current: F_y = F_lift g / w per magnet once the offset exceeds the fringe width; fringing neglected (it only adds restoring force)"
+}
