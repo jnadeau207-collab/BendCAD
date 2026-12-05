@@ -72,15 +72,27 @@ def inrm(+p: G.BezP, +u: I.I, +v: I.I) -> I3:
 def cell(+k: Nat, +n: Nat) -> I.I:
   I.I{F64.div(U64.to_f64(U64.from_nat(k)), U64.to_f64(U64.from_nat(n))), F64.div(U64.to_f64(U64.from_nat(Nat.add(k, 1n))), U64.to_f64(U64.from_nat(n)))}
 
-def cone_v(n: Nat, +p: G.BezP, +ax: V.Dir, +u: I.I, +k: Nat, +m: Nat) -> Bool:
+def cone_v_zz(n: Nat, zz: Bool, +p: G.BezP, +ax: V.Dir, +u: I.I, +k: Nat, +m: Nat) -> Bool:
   match n:
-    case 0n: True{}
-    case 1n+(+j): Bool.and(F64.is_lt(0.0f64, I.i_lo(idot_d(inrm(p, u, cell(k, m)), ax))), cone_v(j, p, ax, u, Nat.add(k, 1n), m))
+    case 0n: zz
+    case 1n+(+j):
+      match zz:
+        case False{}: False{}
+        case True{}: cone_v_zz(j, F64.is_lt(0.0f64, I.i_lo(idot_d(inrm(p, u, cell(k, m)), ax))), p, ax, u, Nat.add(k, 1n), m)
+
+def cone_v(n: Nat, +p: G.BezP, +ax: V.Dir, +u: I.I, +k: Nat, +m: Nat) -> Bool:
+  cone_v_zz(n, True{}, p, ax, u, k, m)
+
+def cone_u_zz(n: Nat, zz: Bool, +p: G.BezP, +ax: V.Dir, +k: Nat, +m: Nat) -> Bool:
+  match n:
+    case 0n: zz
+    case 1n+(+j):
+      match zz:
+        case False{}: False{}
+        case True{}: cone_u_zz(j, cone_v(m, p, ax, cell(k, m), 0n, m), p, ax, Nat.add(k, 1n), m)
 
 def cone_u(n: Nat, +p: G.BezP, +ax: V.Dir, +k: Nat, +m: Nat) -> Bool:
-  match n:
-    case 0n: True{}
-    case 1n+(+j): Bool.and(cone_v(m, p, ax, cell(k, m), 0n, m), cone_u(j, p, ax, Nat.add(k, 1n), m))
+  cone_u_zz(n, True{}, p, ax, k, m)
 
 def ctr_n(+p: G.BezP) -> V.Dir:
   KS.bp_nrm(p, 0.5f64, 0.5f64)
@@ -214,13 +226,21 @@ def wl_go(bad: Bool, +q: Pq, +tol: F64, +t: List<&2, Pq>) -> List<&2, Pq>:
     case True{}: []
     case False{}: wl_step(q, tol, t)
 
-def sep_wl(n: Nat, +ws: List<&2, Pq>, +tol: F64) -> Bool:
+def sep_wl_zz(n: Nat, zz: Bool, +ws: List<&2, Pq>, +tol: F64) -> Bool:
   match n:
     case 0n: False{}
     case 1n+(+m):
-      match ws:
-        case []: True{}
-        case +q <> t: Bool.and(Bool.not(wl_bad(q, tol)), sep_wl(m, wl_go(wl_bad(q, tol), q, tol, t), tol))
+      match zz:
+        case False{}: False{}
+        case True{}:
+          match ws:
+            case []: True{}
+            case +q <> t:
+              +bad = wl_bad(q, tol)
+              sep_wl_zz(m, Bool.not(bad), wl_go(bad, q, tol, t), tol)
+
+def sep_wl(n: Nat, +ws: List<&2, Pq>, +tol: F64) -> Bool:
+  sep_wl_zz(n, True{}, ws, tol)
 
 def sep_rec(+a: G.BezP, +b: G.BezP, +depth: Nat, +tol: F64) -> Bool:
   sep_wl(4000n, [Pq{a, b, depth}], tol)
@@ -270,13 +290,26 @@ def cone_next(+q: Pq, +ax: V.Dir, +t: List<&2, Pq>) -> List<&2, Pq>:
   Pq{+a, b, +d} = q
   Bool.pick(List<&2, Pq>, cone1(a, ax), t, cone_kids(quads(a), Nat.sub(d, 1n), t))
 
-def cone_wl(n: Nat, +ws: List<&2, Pq>, +ax: V.Dir) -> Bool:
+def cone_go(good: Bool, +q: Pq, +ax: V.Dir, +t: List<&2, Pq>) -> List<&2, Pq>:
+  match good:
+    case False{}: []
+    case True{}: cone_next(q, ax, t)
+
+def cone_wl_zz(n: Nat, zz: Bool, +ws: List<&2, Pq>, +ax: V.Dir) -> Bool:
   match n:
     case 0n: False{}
     case 1n+(+m):
-      match ws:
-        case []: True{}
-        case +q <> t: Bool.and(cone_good(q, ax), cone_wl(m, cone_next(q, ax, t), ax))
+      match zz:
+        case False{}: False{}
+        case True{}:
+          match ws:
+            case []: True{}
+            case +q <> t:
+              +g = cone_good(q, ax)
+              cone_wl_zz(m, g, cone_go(g, q, ax, t), ax)
+
+def cone_wl(n: Nat, +ws: List<&2, Pq>, +ax: V.Dir) -> Bool:
+  cone_wl_zz(n, True{}, ws, ax)
 
 def cone_ok(+p: G.BezP, +ax: V.Dir) -> Bool:
   cone_wl(400n, [Pq{p, p, 3n}], ax)

@@ -118,14 +118,38 @@ def inst_has_cons_l(i: AS.Inst, t: List<&2, AS.Inst>, +nm: String) -> {AS.inst_h
 def Laws.inst_has_cons(i, t, nm):
   inst_has_cons_l(i, t, nm)
 
+def inst_at_zz_l(t: List<&2, AS.Inst>, b: Bool, +i: AS.Inst, +nm: String) -> {AS.inst_at_zz(t, b, Bool.pick(AS.Inst, b, i, AS.Inst{"", 0u64, 0.0f64, 0.0f64, 0.0f64, 0u64}), nm) == Bool.pick(AS.Inst, b, i, AS.inst_at_zz(t, False{}, AS.Inst{"", 0u64, 0.0f64, 0.0f64, 0.0f64, 0u64}, nm)) : AS.Inst}:
+  match t b:
+    case _ False{}:
+      {==}
+    case Nil{} True{}:
+      {==}
+    case Con{h, u} True{}:
+      {==}
+
+def inst_at_cons_l(+i: AS.Inst, t: List<&2, AS.Inst>, +nm: String) -> {AS.inst_at(i <> t, nm) == Bool.pick(AS.Inst, String.eq(AS.inst_name(i), nm), i, AS.inst_at(t, nm)) : AS.Inst}:
+  inst_at_zz_l(t, String.eq(AS.inst_name(i), nm), i, nm)
+
 def Laws.inst_at_cons(i, t, nm):
-  {==}
+  inst_at_cons_l(i, t, nm)
 
 def Laws.inst_idx_nil(nm, k):
   {==}
 
+def inst_idx_zz_l(t: List<&2, AS.Inst>, b: Bool, +k: Nat, +nm: String) -> {AS.inst_idx_zz(t, b, Bool.pick(Nat, b, k, Nat.add(k, 1n)), nm) == Bool.pick(Nat, b, k, AS.inst_idx_zz(t, False{}, Nat.add(k, 1n), nm)) : Nat}:
+  match t b:
+    case _ False{}:
+      {==}
+    case Nil{} True{}:
+      {==}
+    case Con{h, u} True{}:
+      {==}
+
+def inst_idx_cons_l(i: AS.Inst, t: List<&2, AS.Inst>, +nm: String, +k: Nat) -> {AS.inst_idx(i <> t, nm, k) == Bool.pick(Nat, String.eq(AS.inst_name(i), nm), k, AS.inst_idx(t, nm, Nat.add(k, 1n))) : Nat}:
+  inst_idx_zz_l(t, String.eq(AS.inst_name(i), nm), k, nm)
+
 def Laws.inst_idx_cons(i, t, nm, k):
-  {==}
+  inst_idx_cons_l(i, t, nm, k)
 
 def Laws.insts_dup_yes(rec):
   {==}

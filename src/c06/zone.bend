@@ -101,12 +101,20 @@ def z_tor(+bigr: I.I, +r: I.I) -> ZR:
   +area = I.imul(I.imul(I.ipt(4.0f64), pp), I.imul(bigr, r))
   z_pos(Bool.and(pos(r), pos(I.isub(bigr, r))), I.imul(I.imul(I.ipt(2.0f64), pp), I.imul(bigr, I.isq(r))), area)
 
-def nd_find(ns: List<&2, M.Node>, +id: U64) -> Maybe<&2, M.Op>:
+def nd_hit(x: M.Node, +id: U64) -> Maybe<&2, M.Op>:
+  M.Nd{nid, op, it} = x
+  Bool.pick(Maybe<&2, M.Op>, U64.is_eq(nid, id), Some{op}, None{})
+
+def nd_find_zz(ns: List<&2, M.Node>, hit: Maybe<&2, M.Op>, +id: U64) -> Maybe<&2, M.Op>:
   match ns:
-    case []: None{}
+    case []: hit
     case x <> t:
-      M.Nd{nid, op, it} = x
-      Bool.pick(Maybe<&2, M.Op>, U64.is_eq(nid, id), Some{op}, nd_find(t, id))
+      match hit:
+        case Some{op}: Some{op}
+        case None{}: nd_find_zz(t, nd_hit(x, id), id)
+
+def nd_find(ns: List<&2, M.Node>, +id: U64) -> Maybe<&2, M.Op>:
+  nd_find_zz(ns, None{}, id)
 
 def z_go(n: Nat, mo: Maybe<&2, M.Op>, +ns: List<&2, M.Node>, +z: ZE) -> ZR:
   match n:
@@ -206,13 +214,21 @@ def z_bool(+p: M.Part, +id: U64) -> Bool:
   M.Pt{+ps, +ns, +ms, +ts} = p
   z_bool_go(Nat.add(1n, List.length(&2, M.Node, ns)), nd_find(ns, id), ns)
 
-def zones_ok(ps: List<&2, M.Param>) -> Bool:
+def zone_pm_ok(p: M.Param) -> Bool:
+  M.Pm{id, name, dim, +cls} = p
+  M.Dm{+nom, +lo, +hi} = dim
+  Bool.and(F64.is_le(lo, M.pm_pt(cls, nom, lo, hi)), F64.is_le(M.pm_pt(cls, nom, lo, hi), hi))
+
+def zones_ok_zz(ps: List<&2, M.Param>, zz: Bool) -> Bool:
   match ps:
-    case []: True{}
+    case []: zz
     case p <> t:
-      M.Pm{id, name, dim, +cls} = p
-      M.Dm{+nom, +lo, +hi} = dim
-      Bool.and(Bool.and(F64.is_le(lo, M.pm_pt(cls, nom, lo, hi)), F64.is_le(M.pm_pt(cls, nom, lo, hi), hi)), zones_ok(t))
+      match zz:
+        case False{}: False{}
+        case True{}: zones_ok_zz(t, zone_pm_ok(p))
+
+def zones_ok(ps: List<&2, M.Param>) -> Bool:
+  zones_ok_zz(ps, True{})
 
 def body_of(r: M.NR) -> Maybe<&2, M.Body>:
   match r:
@@ -228,13 +244,19 @@ def lzs_of(ls: List<&2, F.Loop>, +z: ZT.Zb) -> List<&2, ZT.Lz>:
     case []: []
     case l <> t: ZT.loop_z(l, z) <> lzs_of(t, z)
 
-def rv_ok(ls: List<&2, F.Loop>, rl: List<&2, F.Rl>, +z: ZT.Zb) -> Bool:
+def rv_ok_zz(ls: List<&2, F.Loop>, rl: List<&2, F.Rl>, zz: Bool, +z: ZT.Zb) -> Bool:
   match ls:
-    case []: True{}
+    case []: zz
     case l <> t:
       match rl:
         case []: False{}
-        case r <> u: Bool.and(ZT.pms_xok(ZT.lz_ps(ZT.loop_z(l, z)), Bool.not(M.rl_mat(r))), rv_ok(t, u, z))
+        case r <> u:
+          match zz:
+            case False{}: False{}
+            case True{}: rv_ok_zz(t, u, ZT.pms_xok(ZT.lz_ps(ZT.loop_z(l, z)), Bool.not(M.rl_mat(r))), z)
+
+def rv_ok(ls: List<&2, F.Loop>, rl: List<&2, F.Rl>, +z: ZT.Zb) -> Bool:
+  rv_ok_zz(ls, rl, True{}, z)
 
 def dz_add(+a: Dz, +b: Dz) -> Dz:
   Dz{v1, a1} = a
@@ -402,10 +424,18 @@ def kid_lzs(cs: List<&2, BD.Cl>, done: Bool, +pid: Nat, +nd: U64, +ns: List<&2, 
           +rest = kid_lzs(t, stop, pid, nd, ns, z, fuel)
           Bool.pick(List<&2, ZT.Lz>, Bool.and(Bool.not(stop), Nat.is_eq(BD.cl_par(c), pid)), ZT.loop_z(sc_lp(sc_op(fuel, nd_find(ns, BD.cl_nd(c)), ns, BD.cl_k(c))), z) <> rest, rest)
 
-def cell_id(cs: List<&2, BD.Cl>, +nd: U64, +k: Nat) -> Nat:
+def cell_id_zz(cs: List<&2, BD.Cl>, done: Bool, +acc: Nat, +nd: U64, +k: Nat) -> Nat:
   match cs:
-    case []: 0n
-    case +c <> t: Bool.pick(Nat, Bool.and(U64.is_eq(BD.cl_nd(c), nd), Nat.is_eq(BD.cl_k(c), k)), Nat.add(BD.cl_id(c), 1n), cell_id(t, nd, k))
+    case []: acc
+    case +c <> t:
+      match done:
+        case True{}: acc
+        case False{}:
+          +hit = Bool.and(U64.is_eq(BD.cl_nd(c), nd), Nat.is_eq(BD.cl_k(c), k))
+          cell_id_zz(t, hit, Bool.pick(Nat, hit, Nat.add(BD.cl_id(c), 1n), acc), nd, k)
+
+def cell_id(cs: List<&2, BD.Cl>, +nd: U64, +k: Nat) -> Nat:
+  cell_id_zz(cs, False{}, 0n, nd, k)
 
 def feat_ok(+o: Sc, +rs: List<&2, F.Region>, +kind: U64, +side: U64, +a: X.Xp, +thru: Bool, +kids: List<&2, ZT.Lz>, +z: ZT.Zb) -> Bool:
   +lo = sc_lo(o)
@@ -419,50 +449,67 @@ def feat_node(+m: Nat, +f: M.Sel, +rs: List<&2, F.Region>, +kind: U64, +a: X.Xp,
   +sk = sel_k(f)
   feat_ok(sc_op(m, nd_find(ns, sn), ns, sk), rs, kind, sel_side(f), a, thru, kid_lzs(cs, False{}, cell_id(cs, sn, sk), nd, ns, z, m), z)
 
-def node_ok(n: Nat, mo: Maybe<&2, M.Op>, +ns: List<&2, M.Node>, +cs: List<&2, BD.Cl>, +nd: U64, +z: ZT.Zb) -> Bool:
+def nd_find_if(ok: Bool, +ns: List<&2, M.Node>, +base: U64) -> Maybe<&2, M.Op>:
+  match ok:
+    case False{}: None{}
+    case True{}: nd_find(ns, base)
+
+def node_ok_zz(n: Nat, zz: Bool, mo: Maybe<&2, M.Op>, +ns: List<&2, M.Node>, +cs: List<&2, BD.Cl>, +nd: U64, +z: ZT.Zb) -> Bool:
   match n:
     case 0n: False{}
     case 1n+(+m):
-      match mo:
-        case None{}: False{}
-        case Some{o}:
-          match o:
-            case M.O_prism{rs, +z0, z1}: Bool.and(ipos(x_sub(z1, z0), z), ZT.cert([], lzs_of(F.rg_loops(rs), z)))
-            case M.O_box{x, y, h}: Bool.and(ipos(x, z), Bool.and(ipos(y, z), ipos(h, z)))
-            case M.O_cyl{r, h}: Bool.and(ipos(r, z), ipos(h, z))
-            case M.O_move{+base, tx, ty, tz, q}: node_ok(m, nd_find(ns, base), ns, cs, base, z)
-            case M.O_rot{+base, ax, deg}: node_ok(m, nd_find(ns, base), ns, cs, base, z)
-            case M.O_pad{+base, f, rs, h}: Bool.and(feat_node(m, f, rs, 0u64, h, False{}, ns, cs, nd, z), node_ok(m, nd_find(ns, base), ns, cs, base, z))
-            case M.O_pocket{+base, f, rs, d, thru}: Bool.and(feat_node(m, f, rs, 1u64, d, thru, ns, cs, nd, z), node_ok(m, nd_find(ns, base), ns, cs, base, z))
-            case M.O_holes{+base, f, hs, d, thru}: Bool.and(feat_node(m, f, hl_rgs(hs), 2u64, d, thru, ns, cs, nd, z), node_ok(m, nd_find(ns, base), ns, cs, base, z))
-            case M.O_sw_line{z, rs, g, gd, tw}: False{}
-            case M.O_sw_arc{deg, rs, g, gd, tw}: False{}
-            case M.O_sw_path{rs, wall}: False{}
-            case M.O_loft{z, bot, top, twist, cont}: False{}
-            case M.O_chamfer{base, d}: False{}
-            case M.O_echamf{base, f, cx, cy, r, c, fl}: False{}
-            case M.O_lchamf{lb, lnd, ln1, ln2, lc}: False{}
-            case M.O_fillet{base, r}: False{}
-            case M.O_fillet_e{base, n, r0, r1}: False{}
-            case M.O_draft{base, inset}: False{}
-            case M.O_offset{base, d}: False{}
-            case M.O_shell{base, t, open}: False{}
-            case M.O_thicken{base, t}: False{}
-            case M.O_pat_lin{base, nx, dx, ny, dy, nz, dz}: False{}
-            case M.O_pat_circ{base, n, r}: False{}
-            case M.O_ph_lin{base, f, nx, ny, dx, dy, x0, y0, r, d, thru}: False{}
-            case M.O_ph_circ{base, f, n, rad, cx, cy, r, d, thru}: False{}
-            case M.O_flat{l, w, t}: False{}
-            case M.O_sheet{t, w, l0, bs}: False{}
-            case M.O_bend{base, n, r, deg}: False{}
-            case M.O_hem{base, n, l}: False{}
-            case M.O_loft_open{z, bot, top, twist, cont}: False{}
-            case M.O_sw_open{deg, rs, g, gd, tw}: False{}
-            case M.O_patch{ps}: False{}
-            case M.O_thicken_open{base, t}: False{}
-            case M.O_naca4{m, p, t, c, n}: False{}
-            case M.O_blade{secs, z, tw, tp}: False{}
-            case _: False{}
+      match zz:
+        case False{}: False{}
+        case True{}:
+          match mo:
+            case None{}: False{}
+            case Some{o}:
+              match o:
+                case M.O_prism{rs, +z0, z1}: Bool.and(ipos(x_sub(z1, z0), z), ZT.cert([], lzs_of(F.rg_loops(rs), z)))
+                case M.O_box{x, y, h}: Bool.and(ipos(x, z), Bool.and(ipos(y, z), ipos(h, z)))
+                case M.O_cyl{r, h}: Bool.and(ipos(r, z), ipos(h, z))
+                case M.O_move{+base, tx, ty, tz, q}: node_ok_zz(m, True{}, nd_find(ns, base), ns, cs, base, z)
+                case M.O_rot{+base, ax, deg}: node_ok_zz(m, True{}, nd_find(ns, base), ns, cs, base, z)
+                case M.O_pad{+base, f, rs, h}:
+                  +ok = feat_node(m, f, rs, 0u64, h, False{}, ns, cs, nd, z)
+                  node_ok_zz(m, ok, nd_find_if(ok, ns, base), ns, cs, base, z)
+                case M.O_pocket{+base, f, rs, d, thru}:
+                  +ok = feat_node(m, f, rs, 1u64, d, thru, ns, cs, nd, z)
+                  node_ok_zz(m, ok, nd_find_if(ok, ns, base), ns, cs, base, z)
+                case M.O_holes{+base, f, hs, d, thru}:
+                  +ok = feat_node(m, f, hl_rgs(hs), 2u64, d, thru, ns, cs, nd, z)
+                  node_ok_zz(m, ok, nd_find_if(ok, ns, base), ns, cs, base, z)
+                case M.O_sw_line{z, rs, g, gd, tw}: False{}
+                case M.O_sw_arc{deg, rs, g, gd, tw}: False{}
+                case M.O_sw_path{rs, wall}: False{}
+                case M.O_loft{z, bot, top, twist, cont}: False{}
+                case M.O_chamfer{base, d}: False{}
+                case M.O_echamf{base, f, cx, cy, r, c, fl}: False{}
+                case M.O_lchamf{lb, lnd, ln1, ln2, lc}: False{}
+                case M.O_fillet{base, r}: False{}
+                case M.O_fillet_e{base, n, r0, r1}: False{}
+                case M.O_draft{base, inset}: False{}
+                case M.O_offset{base, d}: False{}
+                case M.O_shell{base, t, open}: False{}
+                case M.O_thicken{base, t}: False{}
+                case M.O_pat_lin{base, nx, dx, ny, dy, nz, dz}: False{}
+                case M.O_pat_circ{base, n, r}: False{}
+                case M.O_ph_lin{base, f, nx, ny, dx, dy, x0, y0, r, d, thru}: False{}
+                case M.O_ph_circ{base, f, n, rad, cx, cy, r, d, thru}: False{}
+                case M.O_flat{l, w, t}: False{}
+                case M.O_sheet{t, w, l0, bs}: False{}
+                case M.O_bend{base, n, r, deg}: False{}
+                case M.O_hem{base, n, l}: False{}
+                case M.O_loft_open{z, bot, top, twist, cont}: False{}
+                case M.O_sw_open{deg, rs, g, gd, tw}: False{}
+                case M.O_patch{ps}: False{}
+                case M.O_thicken_open{base, t}: False{}
+                case M.O_naca4{m, p, t, c, n}: False{}
+                case M.O_blade{secs, z, tw, tp}: False{}
+                case _: False{}
+
+def node_ok(n: Nat, mo: Maybe<&2, M.Op>, +ns: List<&2, M.Node>, +cs: List<&2, BD.Cl>, +nd: U64, +z: ZT.Zb) -> Bool:
+  node_ok_zz(n, True{}, mo, ns, cs, nd, z)
 
 def rel_ok(+a: X.Xp, +b: X.Xp, +na: F64, +nb: F64, +z: ZT.Zb) -> Bool:
   Bool.pick(Bool, F64.is_eq(na, nb), Y.same(a, b), Bool.pick(Bool, F64.is_lt(na, nb), ipos(x_sub(b, a), z), ipos(x_sub(a, b), z)))
@@ -505,15 +552,23 @@ def cell_md(+d: BD.Cd, +pc: BD.Cl, +has: Bool, +ns: List<&2, M.Node>, +z: ZT.Zd,
   +wh = wl_h(mat, pm, lo, hi, plo, phi, BD.cl_lo(c), BD.cl_hi(c), BD.cl_lo(pc), BD.cl_hi(pc), n)
   Dz{D.dmul(a, D.dsub(own, par)), D.dadd(D.dsc(I.ipt(k), a), D.dmul(pr, wh))}
 
-def cells_ok(ds: List<&2, BD.Cd>, +tb: B.Tb<&2, BD.Cd>, +ns: List<&2, M.Node>, +z: ZT.Zb, +fuel: Nat) -> Bool:
+def cell_step_ok(+d: BD.Cd, +tb: B.Tb<&2, BD.Cd>, +ns: List<&2, M.Node>, +z: ZT.Zb, +fuel: Nat) -> Bool:
+  +c = BD.cd_c(d)
+  +p = BD.cl_par(c)
+  +has = Bool.not(Nat.is_eq(p, 0n))
+  +pc = BD.cd_c(B.tb_get(BD.Cd, tb, U32.from_nat(Nat.sub(p, 1n))))
+  cell_ok(c, pc, has, ns, z, fuel)
+
+def cells_ok_zz(ds: List<&2, BD.Cd>, zz: Bool, +tb: B.Tb<&2, BD.Cd>, +ns: List<&2, M.Node>, +z: ZT.Zb, +fuel: Nat) -> Bool:
   match ds:
-    case []: True{}
+    case []: zz
     case +d <> t:
-      +c = BD.cd_c(d)
-      +p = BD.cl_par(c)
-      +has = Bool.not(Nat.is_eq(p, 0n))
-      +pc = BD.cd_c(B.tb_get(BD.Cd, tb, U32.from_nat(Nat.sub(p, 1n))))
-      Bool.and(cell_ok(c, pc, has, ns, z, fuel), cells_ok(t, tb, ns, z, fuel))
+      match zz:
+        case False{}: False{}
+        case True{}: cells_ok_zz(t, cell_step_ok(d, tb, ns, z, fuel), tb, ns, z, fuel)
+
+def cells_ok(ds: List<&2, BD.Cd>, +tb: B.Tb<&2, BD.Cd>, +ns: List<&2, M.Node>, +z: ZT.Zb, +fuel: Nat) -> Bool:
+  cells_ok_zz(ds, True{}, tb, ns, z, fuel)
 
 def cells_md(ds: List<&2, BD.Cd>, +tb: B.Tb<&2, BD.Cd>, +ns: List<&2, M.Node>, +z: ZT.Zd, +fuel: Nat) -> Dz:
   match ds:
@@ -777,38 +832,98 @@ def prof_zone(mb: Maybe<&2, M.Body>, +ps: List<&2, M.Param>, +ns: List<&2, M.Nod
       +m0 = zm_box(ps, ns, b, id)
       zm_res(zsplit(3n, zm_ok(m0), m0, ps, ns, b, id))
 
+def xp_sz(x: X.Xp) -> Nat:
+  match x:
+    case X.X_k{v}: 1n
+    case X.X_p{id}: 1n
+    case X.X_add{a, b}: Nat.add(1n, Nat.add(xp_sz(a), xp_sz(b)))
+    case X.X_sub{a, b}: Nat.add(1n, Nat.add(xp_sz(a), xp_sz(b)))
+    case X.X_mul{a, b}: Nat.add(1n, Nat.add(xp_sz(a), xp_sz(b)))
+    case X.X_div{a, b}: Nat.add(1n, Nat.add(xp_sz(a), xp_sz(b)))
+    case X.X_neg{a}: Nat.add(1n, xp_sz(a))
+
+def zb_eq(+z: ZT.Zb, +id: U64) -> Bool:
+  ZT.Zb{lo, hi} = z
+  F64.is_eq(X.env_get(lo, id), X.env_get(hi, id))
+
+def xp_fix_zz(fuel: Nat, zz: Bool, st: List<&2, X.Xp>, +z: ZT.Zb) -> Bool:
+  match fuel:
+    case 0n: zz
+    case 1n+m:
+      match zz:
+        case False{}: False{}
+        case True{}:
+          match st:
+            case []: True{}
+            case h <> t:
+              match h:
+                case X.X_k{v}: xp_fix_zz(m, True{}, t, z)
+                case X.X_p{+id}: xp_fix_zz(m, zb_eq(z, id), t, z)
+                case X.X_add{a, b}: xp_fix_zz(m, True{}, a <> b <> t, z)
+                case X.X_sub{a, b}: xp_fix_zz(m, True{}, a <> b <> t, z)
+                case X.X_mul{a, b}: xp_fix_zz(m, True{}, a <> b <> t, z)
+                case X.X_div{a, b}: xp_fix_zz(m, True{}, a <> b <> t, z)
+                case X.X_neg{a}: xp_fix_zz(m, True{}, a <> t, z)
+
 def xp_fix(x: X.Xp, +z: ZT.Zb) -> Bool:
   match x:
     case X.X_k{v}: True{}
-    case X.X_p{+id}:
-      ZT.Zb{lo, hi} = z
-      F64.is_eq(X.env_get(lo, id), X.env_get(hi, id))
-    case X.X_add{a, b}: Bool.and(xp_fix(a, z), xp_fix(b, z))
-    case X.X_sub{a, b}: Bool.and(xp_fix(a, z), xp_fix(b, z))
-    case X.X_mul{a, b}: Bool.and(xp_fix(a, z), xp_fix(b, z))
-    case X.X_div{a, b}: Bool.and(xp_fix(a, z), xp_fix(b, z))
-    case X.X_neg{a}: xp_fix(a, z)
+    case X.X_p{+id}: zb_eq(z, id)
+    case X.X_add{+a, +b}: xp_fix_zz(Nat.add(xp_sz(a), xp_sz(b)), True{}, [a, b], z)
+    case X.X_sub{+a, +b}: xp_fix_zz(Nat.add(xp_sz(a), xp_sz(b)), True{}, [a, b], z)
+    case X.X_mul{+a, +b}: xp_fix_zz(Nat.add(xp_sz(a), xp_sz(b)), True{}, [a, b], z)
+    case X.X_div{+a, +b}: xp_fix_zz(Nat.add(xp_sz(a), xp_sz(b)), True{}, [a, b], z)
+    case X.X_neg{+a}: xp_fix_zz(xp_sz(a), True{}, [a], z)
+
+def xp_and(ok: Bool, x: X.Xp, +z: ZT.Zb) -> Bool:
+  match ok:
+    case False{}: False{}
+    case True{}: xp_fix(x, z)
+
+def hs_one_fix(h: M.Hs, +z: ZT.Zb) -> Bool:
+  M.Hs{k, sz, cls, x, y, r} = h
+  xp_and(xp_and(xp_fix(x, z), y, z), r, z)
+
+def hs_fix_zz(hs: List<&2, M.Hs>, zz: Bool, +z: ZT.Zb) -> Bool:
+  match hs:
+    case []: zz
+    case h <> t:
+      match zz:
+        case False{}: False{}
+        case True{}: hs_fix_zz(t, hs_one_fix(h, z), z)
 
 def hs_fix(hs: List<&2, M.Hs>, +z: ZT.Zb) -> Bool:
+  hs_fix_zz(hs, True{}, z)
+
+def hl_one_fix(h: M.Hl, +z: ZT.Zb) -> Bool:
+  M.Hl{x, y, r} = h
+  xp_and(xp_and(xp_fix(x, z), y, z), r, z)
+
+def hl_fix_zz(hs: List<&2, M.Hl>, zz: Bool, +z: ZT.Zb) -> Bool:
   match hs:
-    case []: True{}
+    case []: zz
     case h <> t:
-      M.Hs{k, sz, cls, x, y, r} = h
-      Bool.and(Bool.and(xp_fix(x, z), Bool.and(xp_fix(y, z), xp_fix(r, z))), hs_fix(t, z))
+      match zz:
+        case False{}: False{}
+        case True{}: hl_fix_zz(t, hl_one_fix(h, z), z)
 
 def hl_fix(hs: List<&2, M.Hl>, +z: ZT.Zb) -> Bool:
-  match hs:
-    case []: True{}
-    case h <> t:
-      M.Hl{x, y, r} = h
-      Bool.and(Bool.and(xp_fix(x, z), Bool.and(xp_fix(y, z), xp_fix(r, z))), hl_fix(t, z))
+  hl_fix_zz(hs, True{}, z)
+
+def fp_is_ok(f: M.Fp) -> Bool:
+  M.Fp{ok, r0, r1, z0, z1} = f
+  ok
+
+def fps_ok_zz(fs: List<&2, M.Fp>, zz: Bool) -> Bool:
+  match fs:
+    case []: zz
+    case f <> t:
+      match zz:
+        case False{}: False{}
+        case True{}: fps_ok_zz(t, fp_is_ok(f))
 
 def fps_ok(fs: List<&2, M.Fp>) -> Bool:
-  match fs:
-    case []: True{}
-    case f <> t:
-      M.Fp{ok, r0, r1, z0, z1} = f
-      Bool.and(ok, fps_ok(t))
+  fps_ok_zz(fs, True{})
 
 type Tw is Data:
   Tw{ k: U64, root: U64, fps: List<&2, M.Fp> }
@@ -862,15 +977,27 @@ def nd_set(ns: List<&2, M.Node>, +id: U64, +o: M.Op) -> List<&2, M.Node>:
 def rel_e(+a: X.Xp, +b: X.Xp, +e: X.Env, +z: ZT.Zb) -> Bool:
   rel_ok(a, b, X.xp_ev(a, e), X.xp_ev(b, e), z)
 
-def rel_all(+a: X.Xp, ys: List<&2, X.Xp>, +e: X.Env, +z: ZT.Zb) -> Bool:
+def rel_all_zz(ys: List<&2, X.Xp>, zz: Bool, +a: X.Xp, +e: X.Env, +z: ZT.Zb) -> Bool:
   match ys:
-    case []: True{}
-    case +y <> t: Bool.and(rel_e(a, y, e, z), rel_all(a, t, e, z))
+    case []: zz
+    case +y <> t:
+      match zz:
+        case False{}: False{}
+        case True{}: rel_all_zz(t, rel_e(a, y, e, z), a, e, z)
+
+def rel_all(+a: X.Xp, ys: List<&2, X.Xp>, +e: X.Env, +z: ZT.Zb) -> Bool:
+  rel_all_zz(ys, True{}, a, e, z)
+
+def pairs_ok_zz(ys: List<&2, X.Xp>, zz: Bool, +e: X.Env, +z: ZT.Zb) -> Bool:
+  match ys:
+    case []: zz
+    case +y <> +t:
+      match zz:
+        case False{}: False{}
+        case True{}: pairs_ok_zz(t, rel_all(y, t, e, z), e, z)
 
 def pairs_ok(ys: List<&2, X.Xp>, +e: X.Env, +z: ZT.Zb) -> Bool:
-  match ys:
-    case []: True{}
-    case +y <> +t: Bool.and(rel_all(y, t, e, z), pairs_ok(t, e, z))
+  pairs_ok_zz(ys, True{}, e, z)
 
 def xs_at(xs: List<&2, X.Xp>, +i: Nat) -> X.Xp:
   match xs:
@@ -941,25 +1068,46 @@ def seg_clear(s: F.Seg, +sx: X.Xp, +sy: X.Xp, +f: M.Fp, +z: ZT.Zb) -> Bool:
     case F.S_line{+x, +y}: ln_clear(sx, sy, x, y, f, z)
     case F.S_arc{+cx, +cy, +r, +x, +y, ccw}: arc_clear(sx, sy, cx, cy, r, x, y, f, z)
 
-def segs_clear(ss: List<&2, F.Seg>, +sx: X.Xp, +sy: X.Xp, +x0: X.Xp, +y0: X.Xp, +f: M.Fp, +z: ZT.Zb) -> Bool:
+def segs_clear_zz(ss: List<&2, F.Seg>, zz: Bool, +sx: X.Xp, +sy: X.Xp, +x0: X.Xp, +y0: X.Xp, +f: M.Fp, +z: ZT.Zb) -> Bool:
   match ss:
-    case []: ln_clear(sx, sy, x0, y0, f, z)
-    case +s <> t: Bool.and(seg_clear(s, sx, sy, f, z), segs_clear(t, M.sg_x(s), M.sg_y(s), x0, y0, f, z))
+    case []:
+      match zz:
+        case False{}: False{}
+        case True{}: ln_clear(sx, sy, x0, y0, f, z)
+    case +s <> t:
+      match zz:
+        case False{}: False{}
+        case True{}: segs_clear_zz(t, seg_clear(s, sx, sy, f, z), M.sg_x(s), M.sg_y(s), x0, y0, f, z)
+
+def segs_clear(ss: List<&2, F.Seg>, +sx: X.Xp, +sy: X.Xp, +x0: X.Xp, +y0: X.Xp, +f: M.Fp, +z: ZT.Zb) -> Bool:
+  segs_clear_zz(ss, True{}, sx, sy, x0, y0, f, z)
 
 def loop_clear(l: F.Loop, +f: M.Fp, +z: ZT.Zb) -> Bool:
   match l:
     case F.L_path{+x0, +y0, segs}: segs_clear(segs, x0, y0, x0, y0, f, z)
     case F.L_circ{+cx, +cy, +r}: arc_clear(cx, cy, cx, cy, r, cx, cy, f, z)
 
-def loops_clear(ls: List<&2, F.Loop>, +f: M.Fp, +z: ZT.Zb) -> Bool:
+def loops_clear_zz(ls: List<&2, F.Loop>, zz: Bool, +f: M.Fp, +z: ZT.Zb) -> Bool:
   match ls:
-    case []: True{}
-    case +l <> t: Bool.and(loop_clear(l, f, z), loops_clear(t, f, z))
+    case []: zz
+    case +l <> t:
+      match zz:
+        case False{}: False{}
+        case True{}: loops_clear_zz(t, loop_clear(l, f, z), f, z)
+
+def loops_clear(ls: List<&2, F.Loop>, +f: M.Fp, +z: ZT.Zb) -> Bool:
+  loops_clear_zz(ls, True{}, f, z)
+
+def fps_clear_zz(fs: List<&2, M.Fp>, zz: Bool, +ls: List<&2, F.Loop>, +z: ZT.Zb) -> Bool:
+  match fs:
+    case []: zz
+    case +f <> t:
+      match zz:
+        case False{}: False{}
+        case True{}: fps_clear_zz(t, loops_clear(ls, f, z), ls, z)
 
 def fps_clear(fs: List<&2, M.Fp>, +ls: List<&2, F.Loop>, +z: ZT.Zb) -> Bool:
-  match fs:
-    case []: True{}
-    case +f <> t: Bool.and(loops_clear(ls, f, z), fps_clear(t, ls, z))
+  fps_clear_zz(fs, True{}, ls, z)
 
 def nr_iv(r: M.NR, +vol: Bool) -> I.I:
   match r:

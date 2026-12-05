@@ -360,10 +360,16 @@ def far_go(ps: List<&2, V.Point>, +p0: V.Point, +best: V.Point, +bd: F64) -> V.P
       +gt = F64.is_lt(bd, d)
       far_go(t, p0, Bool.pick(V.Point, gt, q, best), Bool.pick(F64, gt, d, bd))
 
-def off_go(ps: List<&2, V.Point>, +p0: V.Point, +u: V.Dir, +tol: F64) -> Bool:
+def off_go_zz(ps: List<&2, V.Point>, zz: Bool, +p0: V.Point, +u: V.Dir, +tol: F64) -> Bool:
   match ps:
-    case []: False{}
-    case +q <> +t: Bool.or(F64.is_lt(tol, K.dlen(K.cross(u, S.psub(q, p0)))), off_go(t, p0, u, tol))
+    case []: zz
+    case +q <> +t:
+      match zz:
+        case True{}: True{}
+        case False{}: off_go_zz(t, F64.is_lt(tol, K.dlen(K.cross(u, S.psub(q, p0)))), p0, u, tol)
+
+def off_go(ps: List<&2, V.Point>, +p0: V.Point, +u: V.Dir, +tol: F64) -> Bool:
+  off_go_zz(ps, False{}, p0, u, tol)
 
 def ncol(+ps: List<&2, V.Point>) -> Bool:
   match ps:
@@ -724,10 +730,16 @@ def el_ns(e: F.EL) -> List<&2, U32>:
     case F.EL{+ns, g, v}: ns
     case F.EC{+ns, ps}: ns
 
-def held_any(ns: List<&2, U32>, +hm: B.Tb<&2, F64>) -> Bool:
+def held_any_zz(ns: List<&2, U32>, zz: Bool, +hm: B.Tb<&2, F64>) -> Bool:
   match ns:
-    case []: False{}
-    case +n <> +t: Bool.or(F64.is_eq(B.tb_get(F64, hm, U32.mul(n, 3)), 0.0f64), held_any(t, hm))
+    case []: zz
+    case +n <> +t:
+      match zz:
+        case True{}: True{}
+        case False{}: held_any_zz(t, F64.is_eq(B.tb_get(F64, hm, U32.mul(n, 3)), 0.0f64), hm)
+
+def held_any(ns: List<&2, U32>, +hm: B.Tb<&2, F64>) -> Bool:
+  held_any_zz(ns, False{}, hm)
 
 type VA is Data:
   VA{ a: F64, f: F64 }

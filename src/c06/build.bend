@@ -201,10 +201,18 @@ def cds_of(+cs: List<&2, Cl>) -> List<&2, Cd>:
 def nat_f(+n: Nat) -> F64:
   U64.to_f64(U64.from_nat(n))
 
-def hidx(hs: List<&2, F64>, +z: F64, +i: Nat) -> Nat:
+def hidx_zz(hs: List<&2, F64>, done: Bool, +z: F64, +i: Nat) -> Nat:
   match hs:
     case []: i
-    case h <> t: Bool.pick(Nat, F64.is_eq(h, z), i, hidx(t, z, Nat.add(i, 1n)))
+    case h <> t:
+      match done:
+        case True{}: i
+        case False{}:
+          +hit = F64.is_eq(h, z)
+          hidx_zz(t, hit, z, Bool.pick(Nat, hit, i, Nat.add(i, 1n)))
+
+def hidx(hs: List<&2, F64>, +z: F64, +i: Nat) -> Nat:
+  hidx_zz(hs, False{}, z, i)
 
 def lv_pts(l: F.Lp) -> List<&2, V.Vec2>:
   match l:

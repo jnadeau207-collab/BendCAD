@@ -516,18 +516,41 @@ def so_hb(s: B.So<&2, HB>) -> List<&2, HB>:
   B.So{ok, xs} = s
   xs
 
-def bridge_all(hs: List<&2, HB>, +p: Pg, +g: Gr, +bg: B.Tb<&2, List<&2, Nat>>, +longs: List<&2, Nat>, +s: Nat, +ok: Bool) -> List<&2, Pg>:
-  match hs:
-    case []: [p]
-    case h <> t:
-      HB{+b, +n, mx, +im} = h
-      +ip1 = win_find(64n, p, g, bg, longs, im, F64.mul(g_cs(g), 1.0f64), 0n)
-      +found = Bool.not(Nat.is_eq(ip1, 0n))
+type BrSt is Data:
+  BrSt{ ok: Bool, p: Pg, bg: B.Tb<&2, List<&2, Nat>> }
+
+def bridge_apply(found: Bool, +ip1: Nat, +b: Nat, +n: Nat, +im: Nat, +p: Pg, +g: Gr, +bg: B.Tb<&2, List<&2, Nat>>, +s: Nat) -> BrSt:
+  match found:
+    case False{}: BrSt{False{}, p, bg}
+    case True{}:
       +ip = Nat.sub(ip1, 1n)
       +pn = nxt(p, ip)
       +p2 = pg_main_on(splice(p, ip, im, s), b, n)
       +bg2 = bg_add(g, bg_add(g, bg_add(g, bg, pt(p, ip), pt(p, im), ip), pt(p, im), pt(p, ip), s), pt(p, ip), pt(p, pn), Nat.add(s, 1n))
-      Bool.pick(List<&2, Pg>, found, bridge_all(t, p2, g, bg2, longs, Nat.add(s, 2n), ok), [])
+      BrSt{True{}, p2, bg2}
+
+def bridge_one(h: HB, +p: Pg, +g: Gr, +bg: B.Tb<&2, List<&2, Nat>>, +longs: List<&2, Nat>, +s: Nat) -> BrSt:
+  HB{+b, +n, mx, +im} = h
+  +ip1 = win_find(64n, p, g, bg, longs, im, F64.mul(g_cs(g), 1.0f64), 0n)
+  bridge_apply(Bool.not(Nat.is_eq(ip1, 0n)), ip1, b, n, im, p, g, bg, s)
+
+def bridge_all_zz(hs: List<&2, HB>, st: BrSt, +g: Gr, +longs: List<&2, Nat>, +s: Nat, +ok: Bool) -> List<&2, Pg>:
+  match hs:
+    case []:
+      match st:
+        case BrSt{sok, p, bg}:
+          match sok:
+            case True{}: [p]
+            case False{}: []
+    case h <> t:
+      match st:
+        case BrSt{sok, +p, +bg}:
+          match sok:
+            case False{}: []
+            case True{}: bridge_all_zz(t, bridge_one(h, p, g, bg, longs, s), g, longs, Nat.add(s, 2n), ok)
+
+def bridge_all(hs: List<&2, HB>, +p: Pg, +g: Gr, +bg: B.Tb<&2, List<&2, Nat>>, +longs: List<&2, Nat>, +s: Nat, +ok: Bool) -> List<&2, Pg>:
+  bridge_all_zz(hs, BrSt{True{}, p, bg}, g, longs, s, ok)
 
 def long_edges(f: Nat, +p: Pg, +g: Gr, +i: Nat) -> List<&2, Nat>:
   match f:

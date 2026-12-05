@@ -444,12 +444,26 @@ def loop_of_iv(+s1: S.SF, +s2: S.SF, +gs: List<&2, G.GVal>, +iv: V.Vec2) -> PL:
   PL{List.append(&2, V.Point, List.reverse(&2, V.Point, pl_pts(up)), List.reverse(&2, V.Point, pl_pts(dn))),
     Bool.and(pl_ok(up), pl_ok(dn))}
 
-def wrap_ivs(ivs: List<&2, V.Vec2>, +first: F64) -> List<&2, V.Vec2>:
+def wrap_ivs_hit(hit: Bool, +pre: List<&2, V.Vec2>, +h: V.Vec2, +t: List<&2, V.Vec2>, +first: F64) -> List<&2, V.Vec2>:
+  match hit:
+    case True{}: List.append(&2, V.Vec2, List.reverse(&2, V.Vec2, pre), V.V2{first, V.v2_y(h)} <> t)
+    case False{}: []
+
+def wrap_ivs_zz(ivs: List<&2, V.Vec2>, done: Bool, +res: List<&2, V.Vec2>, +pre: List<&2, V.Vec2>, +first: F64) -> List<&2, V.Vec2>:
   match ivs:
-    case []: []
+    case []:
+      match done:
+        case True{}: res
+        case False{}: List.reverse(&2, V.Vec2, pre)
     case +h <> +t:
-      Bool.pick(List<&2, V.Vec2>, F64.is_lt(V.v2_x(h), 0.0f64), V.V2{first, V.v2_y(h)} <> t,
-        h <> wrap_ivs(t, first))
+      match done:
+        case True{}: res
+        case False{}:
+          +hit = F64.is_lt(V.v2_x(h), 0.0f64)
+          wrap_ivs_zz(t, hit, wrap_ivs_hit(hit, pre, h, t, first), h <> pre, first)
+
+def wrap_ivs(ivs: List<&2, V.Vec2>, +first: F64) -> List<&2, V.Vec2>:
+  wrap_ivs_zz(ivs, False{}, [], [], first)
 
 def ics_ics(+c: ICS) -> List<&2, IC>:
   ICS{ics, why} = c

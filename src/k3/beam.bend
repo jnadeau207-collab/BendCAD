@@ -186,10 +186,18 @@ def count(rs: List<&2, List<&2, F64>>, +fr: FR) -> Nat:
 def below(+lam: F64, +es: List<&2, E4>, +ps: List<&2, PT>) -> Nat:
   count(bands(lam, ps, es, z4()), FR{0n, wr0(), wr0(), wr0()})
 
-def up_hi(n: Nat, +k: Nat, +hi: F64, +es: List<&2, E4>, +ps: List<&2, PT>) -> F64:
+def up_hi_zz(n: Nat, done: Bool, +k: Nat, +hi: F64, +es: List<&2, E4>, +ps: List<&2, PT>) -> F64:
   match n:
     case 0n: hi
-    case 1n+j: Bool.pick(F64, Nat.is_lt(k, below(hi, es, ps)), hi, up_hi(j, k, F64.mul(hi, 4.0f64), es, ps))
+    case 1n+j:
+      match done:
+        case True{}: hi
+        case False{}:
+          +hit = Nat.is_lt(k, below(hi, es, ps))
+          up_hi_zz(j, hit, k, Bool.pick(F64, hit, hi, F64.mul(hi, 4.0f64)), es, ps)
+
+def up_hi(n: Nat, +k: Nat, +hi: F64, +es: List<&2, E4>, +ps: List<&2, PT>) -> F64:
+  up_hi_zz(n, False{}, k, hi, es, ps)
 
 def bis(n: Nat, +k: Nat, +lo: F64, +hi: F64, +es: List<&2, E4>, +ps: List<&2, PT>) -> F64:
   match n:
@@ -270,12 +278,20 @@ def on_any_zz(xs: List<&2, F64>, zz: Bool, +x: F64) -> Bool:
 def on_any(xs: List<&2, F64>, +x: F64) -> Bool:
   on_any_zz(xs, False{}, x)
 
-def ats_ok(ats: List<&2, AT>, +xs: List<&2, F64>) -> Bool:
+def at_x(h: AT) -> F64:
+  AT{+ax, ap, jp} = h
+  ax
+
+def ats_ok_zz(ats: List<&2, AT>, zz: Bool, +xs: List<&2, F64>) -> Bool:
   match ats:
-    case []: True{}
+    case []: zz
     case +h <> t:
-      AT{+ax, ap, jp} = h
-      Bool.and(on_any(xs, ax), ats_ok(t, xs))
+      match zz:
+        case False{}: False{}
+        case True{}: ats_ok_zz(t, on_any(xs, at_x(h)), xs)
+
+def ats_ok(ats: List<&2, AT>, +xs: List<&2, F64>) -> Bool:
+  ats_ok_zz(ats, True{}, xs)
 
 def eigs(+es: List<&2, E4>, +ps: List<&2, PT>, k: Nat, +i: Nat) -> List<&2, F64>:
   match k:

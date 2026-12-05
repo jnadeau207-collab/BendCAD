@@ -49,18 +49,36 @@ def read_n(m: Maybe<&2, U64>) -> U64:
     case None{}: 0u64
     case Some{n}: n
 
-def parse_go(tokens: List<&2, String>, +cap: U64, +cancel: Bool) -> Fl:
+def parse_go_zz(tokens: List<&2, String>, done: Bool, acc: Fl, +cap: U64, +cancel: Bool) -> Fl:
   match tokens:
-    case []: Fl{cap, cancel, "", [], ""}
-    case "--max-nodes" <> t:
-      match t:
-        case []: Fl{cap, cancel, "", [], "bad-max-nodes"}
-        case +v <> u:
-          Bool.pick(Fl, read_ok(U64.read(v)), parse_go(u, U64.min(read_n(U64.read(v)), cap_max()), cancel),
-            Fl{cap, cancel, "", [], "bad-max-nodes " ++ v})
-    case "--cancelled" <> t: parse_go(t, cap, True{})
+    case []:
+      match done:
+        case True{}: acc
+        case False{}: Fl{cap, cancel, "", [], ""}
+    case "--max-nodes" <> []:
+      match done:
+        case True{}: acc
+        case False{}: Fl{cap, cancel, "", [], "bad-max-nodes"}
+    case "--max-nodes" <> (+v <> u):
+      match done:
+        case True{}: acc
+        case False{}:
+          +m = U64.read(v)
+          +ok = read_ok(m)
+          parse_go_zz(u, Bool.not(ok), Bool.pick(Fl, ok, acc, Fl{cap, cancel, "", [], "bad-max-nodes " ++ v}),
+            Bool.pick(U64, ok, U64.min(read_n(m), cap_max()), cap), cancel)
+    case "--cancelled" <> t:
+      match done:
+        case True{}: acc
+        case False{}: parse_go_zz(t, False{}, acc, cap, True{})
     case +w <> t:
-      Bool.pick(Fl, is_flag(w), Fl{cap, cancel, "", [], "unknown-flag " ++ w}, Fl{cap, cancel, w, t, ""})
+      match done:
+        case True{}: acc
+        case False{}:
+          Bool.pick(Fl, is_flag(w), Fl{cap, cancel, "", [], "unknown-flag " ++ w}, Fl{cap, cancel, w, t, ""})
+
+def parse_go(tokens: List<&2, String>, +cap: U64, +cancel: Bool) -> Fl:
+  parse_go_zz(tokens, False{}, Fl{cap, cancel, "", [], ""}, cap, cancel)
 
 def parse(tokens: List<&2, String>) -> Fl:
   parse_go(tokens, cap_max(), False{})

@@ -540,12 +540,17 @@ def hos_live_zz(xs: List<&2, Ty.HSolid>, zz: Bool, +x: Ty.Ix) -> Bool:
 def hos_live(xs: List<&2, Ty.HSolid>, +x: Ty.Ix) -> Bool:
   hos_live_zz(xs, True{}, x)
 
-def es_live(es: List<&2, Ty.Edge>, +x: Ty.Ix) -> Bool:
+def es_live_zz(es: List<&2, Ty.Edge>, zz: Bool, +x: Ty.Ix) -> Bool:
   match es:
-    case Nil{}: True{}
+    case Nil{}: zz
     case +h <> t:
-      Bool.and(Bool.and(Ty.tres_ok(Ty.ix_vx(x, Ty.ed_v0(h))), Ty.tres_ok(Ty.ix_vx(x, Ty.ed_v1(h)))),
-        es_live(t, x))
+      match zz:
+        case False{}: False{}
+        case True{}:
+          es_live_zz(t, Bool.and(Ty.tres_ok(Ty.ix_vx(x, Ty.ed_v0(h))), Ty.tres_ok(Ty.ix_vx(x, Ty.ed_v1(h)))), x)
+
+def es_live(es: List<&2, Ty.Edge>, +x: Ty.Ix) -> Bool:
+  es_live_zz(es, True{}, x)
 
 def ces_live_zz(cs: List<&2, Ty.Coedge>, zz: Bool, +x: Ty.Ix) -> Bool:
   match cs:
@@ -591,12 +596,17 @@ def shs_live_zz(ss: List<&2, Ty.Shell>, zz: Bool, +x: Ty.Ix) -> Bool:
 def shs_live(ss: List<&2, Ty.Shell>, +x: Ty.Ix) -> Bool:
   shs_live_zz(ss, True{}, x)
 
-def sos_live(os: List<&2, Ty.Solid>, +x: Ty.Ix) -> Bool:
+def sos_live_zz(os: List<&2, Ty.Solid>, zz: Bool, +x: Ty.Ix) -> Bool:
   match os:
-    case Nil{}: True{}
+    case Nil{}: zz
     case +h <> t:
-      Bool.and(Bool.and(Ty.tres_ok(Ty.ix_sh(x, Ty.so_outer(h))), hss_live(Ty.so_cavities(h), x)),
-        sos_live(t, x))
+      match zz:
+        case False{}: False{}
+        case True{}:
+          sos_live_zz(t, Bool.and(Ty.tres_ok(Ty.ix_sh(x, Ty.so_outer(h))), hss_live(Ty.so_cavities(h), x)), x)
+
+def sos_live(os: List<&2, Ty.Solid>, +x: Ty.Ix) -> Bool:
+  sos_live_zz(os, True{}, x)
 
 def incid_ok(+b: Ty.Brep, +x: Ty.Ix) -> Bool:
   +top = Ty.brep_top(b)
@@ -669,14 +679,20 @@ def uc_ok(c: UC, +p: Ty.Profile) -> Bool:
   UC{+n, t, f, rest} = c
   use_rule_ok(n, t, f, p)
 
-def use_go(es: List<&2, Ty.Edge>, +i: Nat, +keys: List<&2, UK>, +p: Ty.Profile) -> Bool:
+def use_go_zz(es: List<&2, Ty.Edge>, zz: Bool, +i: Nat, +keys: List<&2, UK>, +p: Ty.Profile) -> Bool:
   match es:
-    case Nil{}: True{}
+    case Nil{}: zz
     case h <> t:
-      +k = {HK{i, Ty.ed_gen(h)} : HK}
-      +s = uk_skip(keys, k, uk_skip_nx(keys, k))
-      +c = uk_take(s, k, 0n, False{}, False{}, uk_take_nx(s, k))
-      Bool.and(uc_ok(c, p), use_go(t, Nat.add(i, 1n), uc_rest(c), p))
+      match zz:
+        case False{}: False{}
+        case True{}:
+          +k = {HK{i, Ty.ed_gen(h)} : HK}
+          +s = uk_skip(keys, k, uk_skip_nx(keys, k))
+          +c = uk_take(s, k, 0n, False{}, False{}, uk_take_nx(s, k))
+          use_go_zz(t, uc_ok(c, p), Nat.add(i, 1n), uc_rest(c), p)
+
+def use_go(es: List<&2, Ty.Edge>, +i: Nat, +keys: List<&2, UK>, +p: Ty.Profile) -> Bool:
+  use_go_zz(es, True{}, i, keys, p)
 
 def use_ok(+b: Ty.Brep, +p: Ty.Profile) -> Bool:
   use_go(Ty.brep_es(b), 0n, so_uk(B.msort(~UK, ~uk_cmp, ces_uks(Ty.brep_ces(b)))), p)
@@ -689,17 +705,27 @@ def use_c_go(done: Bool, +b: Ty.Brep, +prof: Ty.Profile) -> Nat:
 def brep_use_c(+b: Ty.Brep, +prof: Ty.Profile, +fuel: Nat) -> Nat:
   use_c_go(ck_done(b, fuel), b, prof)
 
-def loop_rest_go(rest: List<&2, Ty.HCoedge>, +x: Ty.Ix, +prev_v: Ty.HVertex, +first_v: Ty.HVertex,
+def loop_rest_zz(rest: List<&2, Ty.HCoedge>, zz: Bool, +x: Ty.Ix, +prev_v: Ty.HVertex, +first_v: Ty.HVertex,
     +prev_t: V.Vec2, +first_t: V.Vec2) -> Bool:
   match rest:
-    case Nil{}: Bool.and(Ty.hv_eq(prev_v, first_v), v2_eq(prev_t, first_t))
+    case Nil{}:
+      match zz:
+        case False{}: False{}
+        case True{}: Bool.and(Ty.hv_eq(prev_v, first_v), v2_eq(prev_t, first_t))
     case h <> t:
-      +ce = Ty.tres_ce(Ty.ix_ce(x, h))
-      +ed = Ty.tres_ed(Ty.ix_ed(x, Ty.ce_edge(ce)))
-      +fwd = Ty.ce_fwd(ce)
-      +trim = Ty.ce_trim(ce)
-      +step = Bool.and(Ty.hv_eq(prev_v, o_v_start(ed, fwd)), v2_eq(prev_t, trim_o_start(trim, fwd)))
-      Bool.and(step, loop_rest_go(t, x, o_v_end(ed, fwd), first_v, trim_o_end(trim, fwd), first_t))
+      match zz:
+        case False{}: False{}
+        case True{}:
+          +ce = Ty.tres_ce(Ty.ix_ce(x, h))
+          +ed = Ty.tres_ed(Ty.ix_ed(x, Ty.ce_edge(ce)))
+          +fwd = Ty.ce_fwd(ce)
+          +trim = Ty.ce_trim(ce)
+          +step = Bool.and(Ty.hv_eq(prev_v, o_v_start(ed, fwd)), v2_eq(prev_t, trim_o_start(trim, fwd)))
+          loop_rest_zz(t, step, x, o_v_end(ed, fwd), first_v, trim_o_end(trim, fwd), first_t)
+
+def loop_rest_go(rest: List<&2, Ty.HCoedge>, +x: Ty.Ix, +prev_v: Ty.HVertex, +first_v: Ty.HVertex,
+    +prev_t: V.Vec2, +first_t: V.Vec2) -> Bool:
+  loop_rest_zz(rest, True{}, x, prev_v, first_v, prev_t, first_t)
 
 def hcs_uks(xs: List<&2, Ty.HCoedge>, +x: Ty.Ix) -> List<&2, UK>:
   match xs:
@@ -708,15 +734,21 @@ def hcs_uks(xs: List<&2, Ty.HCoedge>, +x: Ty.Ix) -> List<&2, UK>:
       +ce = Ty.tres_ce(Ty.ix_ce(x, h))
       UK{he_key(Ty.ce_edge(ce)), Ty.ce_fwd(ce)} <> hcs_uks(t, x)
 
-def seam_go(xs: List<&2, UK>, +pk: HK, +pf: Bool, +run: Nat) -> Bool:
+def seam_go_zz(xs: List<&2, UK>, zz: Bool, +pk: HK, +pf: Bool, +run: Nat) -> Bool:
   match xs:
-    case Nil{}: True{}
+    case Nil{}: zz
     case +h <> t:
-      +same = Bool.and(Nat.is_lt(0n, run), hk_eq(uk_k(h), pk))
-      +f = uk_f(h)
-      +n2 = Bool.pick(Nat, same, Nat.add(run, 1n), 1n)
-      +bad = Bool.and(same, Bool.or(Nat.is_le(2n, run), Bool.not(Bool.xor(f, pf))))
-      Bool.and(Bool.not(bad), seam_go(t, uk_k(h), f, n2))
+      match zz:
+        case False{}: False{}
+        case True{}:
+          +same = Bool.and(Nat.is_lt(0n, run), hk_eq(uk_k(h), pk))
+          +f = uk_f(h)
+          +n2 = Bool.pick(Nat, same, Nat.add(run, 1n), 1n)
+          +bad = Bool.and(same, Bool.or(Nat.is_le(2n, run), Bool.not(Bool.xor(f, pf))))
+          seam_go_zz(t, Bool.not(bad), uk_k(h), f, n2)
+
+def seam_go(xs: List<&2, UK>, +pk: HK, +pf: Bool, +run: Nat) -> Bool:
+  seam_go_zz(xs, True{}, pk, pf, run)
 
 def loop_seam_ok(+hcs: List<&2, Ty.HCoedge>, +x: Ty.Ix) -> Bool:
   seam_go(so_uk(B.msort(~UK, ~uk_cmp, hcs_uks(hcs, x))), HK{0n, 0u64}, False{}, 0n)
@@ -834,12 +866,17 @@ def hss_kind_zz(xs: List<&2, Ty.HShell>, zz: Bool, +x: Ty.Ix, +tag: U64) -> Bool
 def hss_kind(xs: List<&2, Ty.HShell>, +x: Ty.Ix, +tag: U64) -> Bool:
   hss_kind_zz(xs, True{}, x, tag)
 
-def sos_kinds(os: List<&2, Ty.Solid>, +x: Ty.Ix) -> Bool:
+def sos_kinds_zz(os: List<&2, Ty.Solid>, zz: Bool, +x: Ty.Ix) -> Bool:
   match os:
-    case Nil{}: True{}
+    case Nil{}: zz
     case +h <> t:
-      Bool.and(Bool.and(hss_kind([Ty.so_outer(h)], x, 0u64), hss_kind(Ty.so_cavities(h), x, 1u64)),
-        sos_kinds(t, x))
+      match zz:
+        case False{}: False{}
+        case True{}:
+          sos_kinds_zz(t, Bool.and(hss_kind([Ty.so_outer(h)], x, 0u64), hss_kind(Ty.so_cavities(h), x, 1u64)), x)
+
+def sos_kinds(os: List<&2, Ty.Solid>, +x: Ty.Ix) -> Bool:
+  sos_kinds_zz(os, True{}, x)
 
 def prof_ok(+b: Ty.Brep, +x: Ty.Ix, p: Ty.Profile) -> Bool:
   match p:
@@ -860,15 +897,21 @@ def prof_c_go(done: Bool, +b: Ty.Brep, +prof: Ty.Profile) -> Nat:
 def brep_prof_c(+b: Ty.Brep, +prof: Ty.Profile, +fuel: Nat) -> Nat:
   prof_c_go(ck_done(b, fuel), b, prof)
 
-def es_embed_ok(es: List<&2, Ty.Edge>, +x: Ty.Ix, +fuel: Nat) -> Bool:
+def es_embed_zz(es: List<&2, Ty.Edge>, zz: Bool, +x: Ty.Ix, +fuel: Nat) -> Bool:
   match es:
-    case Nil{}: True{}
+    case Nil{}: zz
     case +h <> t:
-      +kind = Ty.ed_kind(h)
-      +fin_ok = Bool.or(Bool.not(Ty.ekind_is_curve(kind)), curve_fin_ok(Ty.ekind_curve(kind), fuel))
-      +p0 = Ty.vx_p(Ty.tres_vx(Ty.ix_vx(x, Ty.ed_v0(h))))
-      +p1 = Ty.vx_p(Ty.tres_vx(Ty.ix_vx(x, Ty.ed_v1(h))))
-      Bool.and(Bool.and(fin_ok, edge_ends_on_curve(kind, p0, p1, fuel)), es_embed_ok(t, x, fuel))
+      match zz:
+        case False{}: False{}
+        case True{}:
+          +kind = Ty.ed_kind(h)
+          +fin_ok = Bool.or(Bool.not(Ty.ekind_is_curve(kind)), curve_fin_ok(Ty.ekind_curve(kind), fuel))
+          +p0 = Ty.vx_p(Ty.tres_vx(Ty.ix_vx(x, Ty.ed_v0(h))))
+          +p1 = Ty.vx_p(Ty.tres_vx(Ty.ix_vx(x, Ty.ed_v1(h))))
+          es_embed_zz(t, Bool.and(fin_ok, edge_ends_on_curve(kind, p0, p1, fuel)), x, fuel)
+
+def es_embed_ok(es: List<&2, Ty.Edge>, +x: Ty.Ix, +fuel: Nat) -> Bool:
+  es_embed_zz(es, True{}, x, fuel)
 
 def ces_trim_ok_zz(cs: List<&2, Ty.Coedge>, zz: Bool) -> Bool:
   match cs:
@@ -1007,11 +1050,17 @@ def hc_and(a: Bool, +h: Ty.HCoedge, +x: Ty.Ix, +surf: G.GVal, +memb: Bool, +tol:
     case False{}: False{}
     case True{}: hc_m(memb, h, x, surf, tol)
 
-def hcs_face_ok(xs: List<&2, Ty.HCoedge>, +x: Ty.Ix, +surf: G.GVal, +coinc: Bool, +memb: Bool, +tol: F64) -> Bool:
+def hcs_face_zz(xs: List<&2, Ty.HCoedge>, zz: Bool, +x: Ty.Ix, +surf: G.GVal, +coinc: Bool, +memb: Bool, +tol: F64) -> Bool:
   match xs:
-    case Nil{}: True{}
+    case Nil{}: zz
     case +h <> t:
-      Bool.and(hc_and(hc_c(coinc, h, x, surf, tol), h, x, surf, memb, tol), hcs_face_ok(t, x, surf, coinc, memb, tol))
+      match zz:
+        case False{}: False{}
+        case True{}:
+          hcs_face_zz(t, hc_and(hc_c(coinc, h, x, surf, tol), h, x, surf, memb, tol), x, surf, coinc, memb, tol)
+
+def hcs_face_ok(xs: List<&2, Ty.HCoedge>, +x: Ty.Ix, +surf: G.GVal, +coinc: Bool, +memb: Bool, +tol: F64) -> Bool:
+  hcs_face_zz(xs, True{}, x, surf, coinc, memb, tol)
 
 def hls_face_ok_zz(xs: List<&2, Ty.HLoop>, zz: Bool, +x: Ty.Ix, +surf: G.GVal, +coinc: Bool, +memb: Bool, +tol: F64) -> Bool:
   match xs:
@@ -1038,12 +1087,18 @@ def surf_quad(s: G.GVal) -> Bool:
     case G.GV_to{w}: True{}
     case _: False{}
 
-def fas_coinc_ok(fs: List<&2, Ty.Face>, +x: Ty.Ix) -> Bool:
+def fas_coinc_zz(fs: List<&2, Ty.Face>, zz: Bool, +x: Ty.Ix) -> Bool:
   match fs:
-    case Nil{}: True{}
+    case Nil{}: zz
     case +h <> t:
-      +sf = Ty.fa_surf(h)
-      Bool.and(hls_face_ok(Ty.fa_loops(h), x, sf, surf_coinc(sf), surf_quad(sf), Ty.fa_slv(h)), fas_coinc_ok(t, x))
+      match zz:
+        case False{}: False{}
+        case True{}:
+          +sf = Ty.fa_surf(h)
+          fas_coinc_zz(t, hls_face_ok(Ty.fa_loops(h), x, sf, surf_coinc(sf), surf_quad(sf), Ty.fa_slv(h)), x)
+
+def fas_coinc_ok(fs: List<&2, Ty.Face>, +x: Ty.Ix) -> Bool:
+  fas_coinc_zz(fs, True{}, x)
 
 def embed_ok(+b: Ty.Brep, +x: Ty.Ix, +fuel: Nat) -> Bool:
   Bool.and(Bool.and(es_embed_ok(Ty.brep_es(b), x, fuel), ces_trim_ok(Ty.brep_ces(b))),
@@ -1448,14 +1503,20 @@ def vx_orbit_ok(+o: Orb, +x: Ty.Ix, +ss: List<&2, Ty.HCoedge>) -> Bool:
   +steps = Bool.pick(Nat, one, 1n, orb_steps(o, i))
   Bool.or(Nat.is_eq(nd, 0n), Bool.and(closed, Nat.is_eq(steps, nd)))
 
-def vs_link_go(vs: List<&2, Ty.Vertex>, +i: Nat, +svs: List<&2, SV>, +o: Orb, +x: Ty.Ix) -> Bool:
+def vs_link_zz(vs: List<&2, Ty.Vertex>, zz: Bool, +i: Nat, +svs: List<&2, SV>, +o: Orb, +x: Ty.Ix) -> Bool:
   match vs:
-    case Nil{}: True{}
+    case Nil{}: zz
     case h <> t:
-      +k = {HK{i, Ty.vx_gen(h)} : HK}
-      +s = sv_skip(svs, k, sv_skip_nx(svs, k))
-      +g = sv_take(s, k, [], sv_take_nx(s, k))
-      Bool.and(vx_orbit_ok(o, x, ss_hs(g)), vs_link_go(t, Nat.add(i, 1n), ss_rest(g), o, x))
+      match zz:
+        case False{}: False{}
+        case True{}:
+          +k = {HK{i, Ty.vx_gen(h)} : HK}
+          +s = sv_skip(svs, k, sv_skip_nx(svs, k))
+          +g = sv_take(s, k, [], sv_take_nx(s, k))
+          vs_link_zz(t, vx_orbit_ok(o, x, ss_hs(g)), Nat.add(i, 1n), ss_rest(g), o, x)
+
+def vs_link_go(vs: List<&2, Ty.Vertex>, +i: Nat, +svs: List<&2, SV>, +o: Orb, +x: Ty.Ix) -> Bool:
+  vs_link_zz(vs, True{}, i, svs, o, x)
 
 def cl_k(x: CL) -> HK:
   CL{k, l} = x
@@ -1516,14 +1577,20 @@ def cn_rest(x: CN) -> List<&2, CL>:
   CN{n, rest} = x
   rest
 
-def cov_go(cs: List<&2, Ty.Coedge>, +i: Nat, +cls: List<&2, CL>) -> Bool:
+def cov_go_zz(cs: List<&2, Ty.Coedge>, zz: Bool, +i: Nat, +cls: List<&2, CL>) -> Bool:
   match cs:
-    case Nil{}: True{}
+    case Nil{}: zz
     case h <> t:
-      +k = {HK{i, Ty.ce_gen(h)} : HK}
-      +s = cl_skip(cls, k, cl_skip_nx(cls, k))
-      +c = cl_take(s, k, 0n, 0n, cl_take_nx(s, k))
-      Bool.and(Nat.is_eq(cn_n(c), 1n), cov_go(t, Nat.add(i, 1n), cn_rest(c)))
+      match zz:
+        case False{}: False{}
+        case True{}:
+          +k = {HK{i, Ty.ce_gen(h)} : HK}
+          +s = cl_skip(cls, k, cl_skip_nx(cls, k))
+          +c = cl_take(s, k, 0n, 0n, cl_take_nx(s, k))
+          cov_go_zz(t, Nat.is_eq(cn_n(c), 1n), Nat.add(i, 1n), cn_rest(c))
+
+def cov_go(cs: List<&2, Ty.Coedge>, +i: Nat, +cls: List<&2, CL>) -> Bool:
+  cov_go_zz(cs, True{}, i, cls)
 
 def cls_sorted(+b: Ty.Brep) -> List<&2, CL>:
   so_cl(B.msort(~CL, ~cl_cmp, cls_all(Ty.brep_lps(b), 0n)))
@@ -1789,13 +1856,19 @@ def pair_bad(ov: Bool, +h: SG, +y: SG) -> Bool:
     case False{}: False{}
     case True{}: sg_bad(h, y)
 
-def sweep_one(xs: List<&2, SG>, +h: SG, go: Bool) -> Bool:
+def sweep_one_zz(xs: List<&2, SG>, zz: Bool, +h: SG, go: Bool) -> Bool:
   match xs:
-    case Nil{}: True{}
+    case Nil{}: zz
     case +y <> +r:
-      match go:
-        case False{}: True{}
-        case True{}: Bool.and(Bool.not(pair_bad(sg_ov(h, y), h, y)), sweep_one(r, h, peek_x(r, h)))
+      match zz:
+        case False{}: False{}
+        case True{}:
+          match go:
+            case False{}: True{}
+            case True{}: sweep_one_zz(r, Bool.not(pair_bad(sg_ov(h, y), h, y)), h, peek_x(r, h))
+
+def sweep_one(xs: List<&2, SG>, +h: SG, go: Bool) -> Bool:
+  sweep_one_zz(xs, True{}, h, go)
 
 def sweep_all_zz(xs: List<&2, SG>, zz: Bool) -> Bool:
   match xs:
@@ -1808,10 +1881,16 @@ def sweep_all_zz(xs: List<&2, SG>, zz: Bool) -> Bool:
 def sweep_all(xs: List<&2, SG>) -> Bool:
   sweep_all_zz(xs, True{})
 
-def vs_all(+s: SG, xs: List<&2, SG>) -> Bool:
+def vs_all_zz(xs: List<&2, SG>, zz: Bool, +s: SG) -> Bool:
   match xs:
-    case Nil{}: True{}
-    case +h <> t: Bool.and(Bool.not(sg_bad(s, h)), vs_all(s, t))
+    case Nil{}: zz
+    case +h <> t:
+      match zz:
+        case False{}: False{}
+        case True{}: vs_all_zz(t, Bool.not(sg_bad(s, h)), s)
+
+def vs_all(+s: SG, xs: List<&2, SG>) -> Bool:
+  vs_all_zz(xs, True{}, s)
 
 def risky_ok_zz(rs: List<&2, SG>, zz: Bool, +all: List<&2, SG>) -> Bool:
   match rs:
@@ -2094,14 +2173,20 @@ def rchk_pick(tw: Bool, +m: Hmap, +r: RC, +k: HK) -> Bool:
       Hmap{pk, pp, +tk, +tv} = m
       edge_recheck_ok(r, B.tb_get(T2, tv, kfind(tk, k)))
 
-def rchk_go(es: List<&2, Ty.Edge>, +i: Nat, +keys: List<&2, UK>, +m: Hmap, +r: RC) -> Bool:
+def rchk_go_zz(es: List<&2, Ty.Edge>, zz: Bool, +i: Nat, +keys: List<&2, UK>, +m: Hmap, +r: RC) -> Bool:
   match es:
-    case Nil{}: True{}
+    case Nil{}: zz
     case h <> t:
-      +k = {HK{i, Ty.ed_gen(h)} : HK}
-      +s = uk_skip(keys, k, uk_skip_nx(keys, k))
-      +c = uk_take(s, k, 0n, False{}, False{}, uk_take_nx(s, k))
-      Bool.and(rchk_pick(uc_twice(c), m, r, k), rchk_go(t, Nat.add(i, 1n), uc_rest(c), m, r))
+      match zz:
+        case False{}: False{}
+        case True{}:
+          +k = {HK{i, Ty.ed_gen(h)} : HK}
+          +s = uk_skip(keys, k, uk_skip_nx(keys, k))
+          +c = uk_take(s, k, 0n, False{}, False{}, uk_take_nx(s, k))
+          rchk_go_zz(t, rchk_pick(uc_twice(c), m, r, k), Nat.add(i, 1n), uc_rest(c), m, r)
+
+def rchk_go(es: List<&2, Ty.Edge>, +i: Nat, +keys: List<&2, UK>, +m: Hmap, +r: RC) -> Bool:
+  rchk_go_zz(es, True{}, i, keys, m, r)
 
 def recheck_ok(+b: Ty.Brep, +x: Ty.Ix) -> Bool:
   rchk_go(Ty.brep_es(b), 0n, so_uk(B.msort(~UK, ~uk_cmp, ces_uks(Ty.brep_ces(b)))), hmap_of(b), rc_of(b, x))

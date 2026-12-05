@@ -4880,11 +4880,18 @@ def sr_spt_xs(+r: SPt) -> List<&2, SA>:
   SPt{nm, args} = r
   args
 
-def sr_si_xs_go(ps: List<&2, SPt>) -> List<&2, SA>:
+def sr_si_xs_zz(ps: List<&2, SPt>, done: Bool, acc: List<&2, SA>) -> List<&2, SA>:
   match ps:
-    case []: []
-    case +h <> t: Bool.pick(List<&2, SA>, String.eq(sr_spt_nm(h), "SI_UNIT"), sr_spt_xs(h),
-      sr_si_xs_go(t))
+    case []: acc
+    case +h <> t:
+      match done:
+        case True{}: acc
+        case False{}:
+          +hit = String.eq(sr_spt_nm(h), "SI_UNIT")
+          sr_si_xs_zz(t, hit, Bool.pick(List<&2, SA>, hit, sr_spt_xs(h), acc))
+
+def sr_si_xs_go(ps: List<&2, SPt>) -> List<&2, SA>:
+  sr_si_xs_zz(ps, False{}, [])
 
 def sr_si_xs(ps: List<&2, SPt>) -> List<&2, SA>:
   sr_si_xs_go(ps)

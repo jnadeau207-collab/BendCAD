@@ -300,10 +300,18 @@ def sect_on(m: Maybe<&2, ON>, +p: M.Pl, idp: Bool) -> Maybe<&2, G.GVal>:
 def sect_one(+pl: G.GVal, +f: Ty.Face, +fd: SO.Fd, +at: Nat) -> Sg:
   sect_sr(Y.inter_ss(pl, Ty.fa_surf(f), SO.fd_bx(fd)), pl, Ty.fa_surf(f), at)
 
-def sect_find(fds: List<&2, SO.Fd>, +at: Nat) -> Maybe<&2, SO.Fd>:
+def sect_find_zz(fds: List<&2, SO.Fd>, done: Bool, acc: Maybe<&2, SO.Fd>, +at: Nat) -> Maybe<&2, SO.Fd>:
   match fds:
-    case []: None{}
-    case +f <> t: Bool.pick(Maybe<&2, SO.Fd>, Nat.is_eq(SO.fd_fi(f), at), Some{f}, sect_find(t, at))
+    case []: acc
+    case +f <> t:
+      match done:
+        case True{}: acc
+        case False{}:
+          +hit = Nat.is_eq(SO.fd_fi(f), at)
+          sect_find_zz(t, hit, Bool.pick(Maybe<&2, SO.Fd>, hit, Some{f}, acc), at)
+
+def sect_find(fds: List<&2, SO.Fd>, +at: Nat) -> Maybe<&2, SO.Fd>:
+  sect_find_zz(fds, False{}, None{}, at)
 
 def sect_miss(+at: Nat) -> Sg:
   Sg{"face " ++ Nat.show(at) ++ ":\nunresolved no-descriptor\n", 0n, 1n, 0n, False{}}

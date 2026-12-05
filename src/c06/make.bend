@@ -278,10 +278,18 @@ def hole_rl(+ser: Bool, +d: F64, +depth: F64, +what: String) -> Rl:
   Bool.pick(Rl, Bool.and(ser, SD.row_ok(SD.row("drill", d))), drill_rl2(SD.row("drill", d), d, depth, what),
     mill_side(what ++ " not-a-drill-size interpolate", F64.mul(0.8f64, d), depth))
 
-def cs_go(rs: List<&2, List<&2, F64>>, +d: F64) -> List<&2, F64>:
+def cs_go_zz(rs: List<&2, List<&2, F64>>, done: Bool, acc: List<&2, F64>, +d: F64) -> List<&2, F64>:
   match rs:
-    case []: []
-    case +r <> t: Bool.pick(List<&2, F64>, F64.is_le(d, F64.add(SD.fv_go(r, 0n), 1.0e-9f64)), r, cs_go(t, d))
+    case []: acc
+    case +r <> t:
+      match done:
+        case True{}: acc
+        case False{}:
+          +hit = F64.is_le(d, F64.add(SD.fv_go(r, 0n), 1.0e-9f64))
+          cs_go_zz(t, hit, Bool.pick(List<&2, F64>, hit, r, acc), d)
+
+def cs_go(rs: List<&2, List<&2, F64>>, +d: F64) -> List<&2, F64>:
+  cs_go_zz(rs, False{}, [], d)
 
 def csk_rl(+d: F64, +what: String) -> Rl:
   Bool.pick(Rl, SD.row_ok(cs_go(SD.tab("csink"), d)), Rl{0n, what ++ " tool=\"countersink 90 " ++ fs(SD.fv_go(cs_go(SD.tab("csink"), d), 0n)) ++ " (DIN 335 C)\""},
@@ -370,10 +378,18 @@ def fi_an2(+k: U64, +a: V.Dir, +o: V.Point, +r: F64, +same: Bool, +vs: List<&2, 
 def fi_an(+sf: KS.SF, +same: Bool, +vs: List<&2, Nat>, +wt: B.Tb<&2, V.Point>, +pl: M.Pl) -> Fi:
   fi_an2(KS.sf_kind(sf), KS.dunit(M.pl_dir(KS.sf_a(sf), pl)), TS.pl_pt(KS.sf_o(sf), pl), KS.sf_r(sf), same, vs, wt)
 
-def hr_find(hs: List<&2, DW.Hr>, +key: DW.Hr) -> DW.Hr:
+def hr_find_zz(hs: List<&2, DW.Hr>, done: Bool, +acc: DW.Hr, +key: DW.Hr) -> DW.Hr:
   match hs:
-    case []: key
-    case +h <> t: Bool.pick(DW.Hr, DW.sgn_z(DW.hr_cmp(h, key)), h, hr_find(t, key))
+    case []: acc
+    case +h <> t:
+      match done:
+        case True{}: acc
+        case False{}:
+          +hit = DW.sgn_z(DW.hr_cmp(h, key))
+          hr_find_zz(t, hit, Bool.pick(DW.Hr, hit, h, acc), key)
+
+def hr_find(hs: List<&2, DW.Hr>, +key: DW.Hr) -> DW.Hr:
+  hr_find_zz(hs, False{}, key, key)
 
 def fi_hr(+h: DW.Hr) -> Fi:
   DW.Hr{+o, +a, +c, +r0, +r1, +z0, +z1, +e} = h
@@ -1128,10 +1144,16 @@ def coax(+f: Fi, +x: Ax) -> Bool:
   Bool.pick(Bool, Nat.is_eq(fi_k(f), 1n), F64.is_lt(KS.dlen(KS.cross(fi_n(f), a)), 1.0e-6f64),
     Bool.and(Bool.or(Nat.is_eq(fi_k(f), 4n), F64.is_lt(KS.dlen(KS.cross(fi_n(f), a)), 1.0e-6f64)), F64.is_lt(KS.dlen(KS.cross(KS.psub(fi_o(f), o), a)), 1.0e-6f64)))
 
-def ti_go(rs: List<&2, List<&2, F64>>, +p: F64) -> Bool:
+def ti_go_zz(rs: List<&2, List<&2, F64>>, zz: Bool, +p: F64) -> Bool:
   match rs:
-    case []: False{}
-    case +r <> t: Bool.or(F64.is_lt(F64.abs(F64.sub(SD.fv_go(r, 0n), p)), 1.0e-6f64), ti_go(t, p))
+    case []: zz
+    case +r <> t:
+      match zz:
+        case True{}: True{}
+        case False{}: ti_go_zz(t, F64.is_lt(F64.abs(F64.sub(SD.fv_go(r, 0n), p)), 1.0e-6f64), p)
+
+def ti_go(rs: List<&2, List<&2, F64>>, +p: F64) -> Bool:
+  ti_go_zz(rs, False{}, p)
 
 def ax_o(+x: Ax) -> V.Point:
   Ax{+o, a, r, ok} = x
@@ -1309,15 +1331,27 @@ def lc_mk(+x: Ax, +top: F64, +bot: F64, +wt: B.Tb<&2, V.Point>, +wp: List<&2, V.
 def tv(+tb: B.Tb<&2, V.Vec2>, +i: Nat) -> V.Vec2:
   B.tb_get(V.Vec2, tb, U32.from_nat(i))
 
-def vin_go(vs: List<&2, Nat>, +tb: B.Tb<&2, V.Vec2>, +lx: Lc) -> Bool:
+def vin_go_zz(vs: List<&2, Nat>, zz: Bool, +tb: B.Tb<&2, V.Vec2>, +lx: Lc) -> Bool:
   match vs:
-    case []: True{}
-    case +i <> t: Bool.and(F64.is_le(F64.sub(rad_of(DW.pt2(lc_wt(lx), i), lc_o(lx), lc_a(lx)), 1.0e-6f64), V.v2_x(tv(tb, i))), vin_go(t, tb, lx))
+    case []: zz
+    case +i <> t:
+      match zz:
+        case False{}: False{}
+        case True{}: vin_go_zz(t, F64.is_le(F64.sub(rad_of(DW.pt2(lc_wt(lx), i), lc_o(lx), lc_a(lx)), 1.0e-6f64), V.v2_x(tv(tb, i))), tb, lx)
+
+def vin_go(vs: List<&2, Nat>, +tb: B.Tb<&2, V.Vec2>, +lx: Lc) -> Bool:
+  vin_go_zz(vs, True{}, tb, lx)
+
+def vout_go_zz(vs: List<&2, Nat>, zz: Bool, +tb: B.Tb<&2, V.Vec2>, +lx: Lc) -> Bool:
+  match vs:
+    case []: zz
+    case +i <> t:
+      match zz:
+        case False{}: False{}
+        case True{}: vout_go_zz(t, F64.is_le(V.v2_y(tv(tb, i)), F64.add(rad_of(DW.pt2(lc_wt(lx), i), lc_o(lx), lc_a(lx)), 1.0e-6f64)), tb, lx)
 
 def vout_go(vs: List<&2, Nat>, +tb: B.Tb<&2, V.Vec2>, +lx: Lc) -> Bool:
-  match vs:
-    case []: True{}
-    case +i <> t: Bool.and(F64.is_le(V.v2_y(tv(tb, i)), F64.add(rad_of(DW.pt2(lc_wt(lx), i), lc_o(lx), lc_a(lx)), 1.0e-6f64)), vout_go(t, tb, lx))
+  vout_go_zz(vs, True{}, tb, lx)
 
 def cor_go(vs: List<&2, Nat>, +tb: B.Tb<&2, V.Vec2>, +acc: F64) -> F64:
   match vs:
@@ -1354,10 +1388,16 @@ def bd_in(+s: Lq, +up: Bool, +z0: F64, +lo: F64, +hi: F64) -> Bool:
   Bool.and(Bool.pick(Bool, up, F64.is_lt(F64.add(z0, 1.0e-6f64), lq_z(s)), F64.is_lt(lq_z(s), F64.sub(z0, 1.0e-6f64))),
     Bool.and(F64.is_lt(lq_rn(s), F64.sub(hi, 1.0e-6f64)), F64.is_lt(F64.add(lo, 1.0e-6f64), lq_rx(s))))
 
-def bd_go(ss: List<&2, Lq>, +up: Bool, +z0: F64, +lo: F64, +hi: F64) -> Bool:
+def bd_go_zz(ss: List<&2, Lq>, zz: Bool, +up: Bool, +z0: F64, +lo: F64, +hi: F64) -> Bool:
   match ss:
-    case []: False{}
-    case +s <> t: Bool.or(bd_in(s, up, z0, lo, hi), bd_go(t, up, z0, lo, hi))
+    case []: zz
+    case +s <> t:
+      match zz:
+        case True{}: True{}
+        case False{}: bd_go_zz(t, bd_in(s, up, z0, lo, hi), up, z0, lo, hi)
+
+def bd_go(ss: List<&2, Lq>, +up: Bool, +z0: F64, +lo: F64, +hi: F64) -> Bool:
+  bd_go_zz(ss, False{}, up, z0, lo, hi)
 
 def hd_r(rs: List<&2, List<&2, F64>>) -> List<&2, F64>:
   match rs:

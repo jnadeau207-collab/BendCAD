@@ -247,19 +247,40 @@ def rad_ok_zz(cs: List<&2, Cn>, zz: Bool, +ps: P.Tb<&2, F64>) -> Bool:
 def rad_ok(cs: List<&2, Cn>, +ps: P.Tb<&2, F64>) -> Bool:
   rad_ok_zz(cs, True{}, ps)
 
-def g_fin(g: List<&2, Gv>) -> Bool:
+def gv_fin(h: Gv) -> Bool:
+  Gv{i, v} = h
+  fin(v)
+
+def g_fin_zz(g: List<&2, Gv>, zz: Bool) -> Bool:
   match g:
-    case Nil{}: True{}
+    case Nil{}: zz
     case h <> t:
-      Gv{i, v} = h
-      Bool.and(fin(v), g_fin(t))
+      match zz:
+        case False{}: False{}
+        case True{}: g_fin_zz(t, gv_fin(h))
+
+def g_fin(g: List<&2, Gv>) -> Bool:
+  g_fin_zz(g, True{})
+
+def rw_fin(ok: Bool, g: List<&2, Gv>) -> Bool:
+  match ok:
+    case False{}: False{}
+    case True{}: g_fin(g)
+
+def rw_ok(h: Rw) -> Bool:
+  Rw{id, ang, r, g} = h
+  rw_fin(fin(r), g)
+
+def rows_ok_zz(rs: List<&2, Rw>, zz: Bool) -> Bool:
+  match rs:
+    case Nil{}: zz
+    case h <> t:
+      match zz:
+        case False{}: False{}
+        case True{}: rows_ok_zz(t, rw_ok(h))
 
 def rows_ok(rs: List<&2, Rw>) -> Bool:
-  match rs:
-    case Nil{}: True{}
-    case h <> t:
-      Rw{id, ang, r, g} = h
-      Bool.and(Bool.and(fin(r), g_fin(g)), rows_ok(t))
+  rows_ok_zz(rs, True{})
 
 def gv_sv(g: List<&2, Gv>) -> List<&2, Q.Sv>:
   match g:
@@ -917,10 +938,13 @@ def de_ends(+e: DE) -> List<&2, Nat>:
   DE{+a, +b, d} = e
   [a, b]
 
-def n_at(xs: List<&2, Nat>, +i: Nat) -> Nat:
+def n_at(xs: List<&2, Nat>, i: Nat) -> Nat:
   match xs:
     case Nil{}: 1000000000n
-    case +h <> t: Bool.pick(Nat, Nat.is_eq(i, 0n), h, n_at(t, Nat.sub(i, 1n)))
+    case h <> t:
+      match i:
+        case 0n: h
+        case 1n+k: n_at(t, k)
 
 def shared(+x: List<&2, Nat>, +y: List<&2, Nat>) -> Nat:
   +a = n_at(x, 0n)
@@ -935,17 +959,23 @@ def closes(+e: DE, +f: DE, +g: DE) -> Bool:
   +ef = shared(de_ends(e), de_ends(f))
   Bool.and(Nat.is_lt(ef, 1000000000n), Bool.and(de_has(g, other(de_ends(e), ef), other(de_ends(f), ef)), Bool.not(Nat.is_eq(other(de_ends(e), ef), other(de_ends(f), ef)))))
 
-def tri_go(xs: List<&2, DE>, +e: DE, +f: DE) -> Bool:
+def tri_go_zz(xs: List<&2, DE>, zz: Bool, +e: DE, +f: DE) -> Bool:
   match xs:
-    case Nil{}: False{}
+    case Nil{}: zz
     case +g <> t:
-      +da = de_d(e)
-      +db = de_d(f)
-      +dc = de_d(g)
-      +m = F64.max(da, F64.max(db, dc))
-      +slack = (p2(20n) * (1.0f64 + m : F64) : F64)
-      +tri = Bool.and(closes(e, f, g), F64.is_lt((da + db + dc - m - m : F64), F64.neg(slack)))
-      Bool.or(tri, tri_go(t, e, f))
+      match zz:
+        case True{}: True{}
+        case False{}:
+          +da = de_d(e)
+          +db = de_d(f)
+          +dc = de_d(g)
+          +m = F64.max(da, F64.max(db, dc))
+          +slack = (p2(20n) * (1.0f64 + m : F64) : F64)
+          +tri = Bool.and(closes(e, f, g), F64.is_lt((da + db + dc - m - m : F64), F64.neg(slack)))
+          tri_go_zz(t, tri, e, f)
+
+def tri_go(xs: List<&2, DE>, +e: DE, +f: DE) -> Bool:
+  tri_go_zz(xs, False{}, e, f)
 
 def tri_f_zz(xs: List<&2, DE>, zz: Bool, +all: List<&2, DE>, +e: DE) -> Bool:
   match xs:
@@ -1629,10 +1659,41 @@ def all_decomp_zz(cs: List<&2, Cn>, zz: Bool) -> Bool:
 def all_decomp(cs: List<&2, Cn>) -> Bool:
   all_decomp_zz(cs, True{})
 
-def ins_nat(+x: Nat, +xs: List<&2, Nat>) -> List<&2, Nat>:
+def rev_nat(xs: List<&2, Nat>, acc: List<&2, Nat>) -> List<&2, Nat>:
   match xs:
-    case Nil{}: [x]
-    case +h <> +t: Bool.pick(List<&2, Nat>, Nat.is_lt(x, h), x <> h <> t, Bool.pick(List<&2, Nat>, Nat.is_eq(x, h), h <> t, h <> ins_nat(x, t)))
+    case Nil{}: acc
+    case h <> t: rev_nat(t, h <> acc)
+
+def ins_pre(stop: Bool, +h: Nat, pre: List<&2, Nat>) -> List<&2, Nat>:
+  match stop:
+    case True{}: pre
+    case False{}: h <> pre
+
+def ins_rest(lt: Bool, eq: Bool, +x: Nat, +h: Nat, +t: List<&2, Nat>) -> List<&2, Nat>:
+  match lt:
+    case True{}: x <> h <> t
+    case False{}:
+      match eq:
+        case True{}: h <> t
+        case False{}: Nil{}
+
+def ins_nat_zz(xs: List<&2, Nat>, done: Bool, pre: List<&2, Nat>, rest: List<&2, Nat>, +x: Nat) -> List<&2, Nat>:
+  match xs:
+    case Nil{}:
+      match done:
+        case True{}: rev_nat(pre, rest)
+        case False{}: rev_nat(pre, [x])
+    case +h <> +t:
+      match done:
+        case True{}: rev_nat(pre, rest)
+        case False{}:
+          +lt = Nat.is_lt(x, h)
+          +eq = Nat.is_eq(x, h)
+          +stop = Bool.or(lt, eq)
+          ins_nat_zz(t, stop, ins_pre(stop, h, pre), ins_rest(lt, eq, x, h, t), x)
+
+def ins_nat(+x: Nat, +xs: List<&2, Nat>) -> List<&2, Nat>:
+  ins_nat_zz(xs, False{}, Nil{}, Nil{}, x)
 
 def uni(a: List<&2, Nat>, +b: List<&2, Nat>) -> List<&2, Nat>:
   match a:
@@ -1655,20 +1716,58 @@ def all_pts(cs: List<&2, Cn>, +acc: List<&2, Nat>) -> List<&2, Nat>:
 def too_big(cs: List<&2, Cn>) -> Bool:
   Nat.is_lt(32n, List.length(&2, Nat, all_pts(cs, Nil{})))
 
-def has_nat_sorted(b: List<&2, Nat>, +h: Nat) -> Bool:
+def has_nat_sorted_zz(b: List<&2, Nat>, done: Bool, acc: Bool, +h: Nat) -> Bool:
   match b:
-    case Nil{}: False{}
-    case +x <> xs: Bool.pick(Bool, Nat.is_eq(x, h), True{}, Bool.pick(Bool, Nat.is_lt(x, h), has_nat_sorted(xs, h), False{}))
+    case Nil{}: acc
+    case +x <> xs:
+      match done:
+        case True{}: acc
+        case False{}:
+          +eq = Nat.is_eq(x, h)
+          has_nat_sorted_zz(xs, Bool.or(eq, Bool.not(Nat.is_lt(x, h))), eq, h)
+
+def has_nat_sorted(b: List<&2, Nat>, +h: Nat) -> Bool:
+  has_nat_sorted_zz(b, False{}, False{}, h)
+
+def dt_acc(eq: Bool, lt: Bool, x: Nat, xs: List<&2, Nat>) -> List<&2, Nat>:
+  match eq:
+    case True{}: xs
+    case False{}:
+      match lt:
+        case True{}: Nil{}
+        case False{}: x <> xs
+
+def drop_through_zz(b: List<&2, Nat>, done: Bool, acc: List<&2, Nat>, +h: Nat) -> List<&2, Nat>:
+  match b:
+    case Nil{}: acc
+    case +x <> +xs:
+      match done:
+        case True{}: acc
+        case False{}:
+          +eq = Nat.is_eq(x, h)
+          +lt = Nat.is_lt(x, h)
+          drop_through_zz(xs, Bool.or(eq, Bool.not(lt)), dt_acc(eq, lt, x, xs), h)
 
 def drop_through(+b: List<&2, Nat>, +h: Nat) -> List<&2, Nat>:
-  match b:
-    case Nil{}: Nil{}
-    case +x <> +xs: Bool.pick(List<&2, Nat>, Nat.is_eq(x, h), xs, Bool.pick(List<&2, Nat>, Nat.is_lt(x, h), drop_through(xs, h), x <> xs))
+  drop_through_zz(b, False{}, Nil{}, h)
+
+def drop_if(ok: Bool, +b: List<&2, Nat>, +h: Nat) -> List<&2, Nat>:
+  match ok:
+    case False{}: Nil{}
+    case True{}: drop_through(b, h)
+
+def subset_zz(a: List<&2, Nat>, zz: Bool, +b: List<&2, Nat>) -> Bool:
+  match a:
+    case Nil{}: zz
+    case +h <> t:
+      match zz:
+        case False{}: False{}
+        case True{}:
+          +ok = has_nat_sorted(b, h)
+          subset_zz(t, ok, drop_if(ok, b, h))
 
 def subset(a: List<&2, Nat>, +b: List<&2, Nat>) -> Bool:
-  match a:
-    case Nil{}: True{}
-    case +h <> t: Bool.pick(Bool, has_nat_sorted(b, h), subset(t, drop_through(b, h)), False{})
+  subset_zz(a, True{}, b)
 
 def longer(a: List<&2, Nat>, +b: List<&2, Nat>) -> Bool:
   Nat.is_lt(List.length(&2, Nat, b), List.length(&2, Nat, a))
@@ -1784,20 +1883,46 @@ def cm_cls(m: CM) -> List<&2, Rpt>:
   CM{ok, cls} = m
   cls
 
-def mg_j(rest: List<&2, Rpt>, +a: Rpt, +all: List<&2, Rpt>, +seeds: List<&2, Rpt>, +cs: List<&2, Cn>, +ps: List<&2, F64>, +tl: F64, +ta: F64) -> CM:
+def mg_j_zz(rest: List<&2, Rpt>, cur: CM, +a: Rpt, +all: List<&2, Rpt>, +seeds: List<&2, Rpt>, +cs: List<&2, Cn>, +ps: List<&2, F64>, +tl: F64, +ta: F64) -> CM:
   match rest:
-    case Nil{}: CM{False{}, all}
-    case +b <> t: Bool.pick(CM, cm_ok(try_merge(a, b, all, seeds, cs, ps, tl, ta)), try_merge(a, b, all, seeds, cs, ps, tl, ta), mg_j(t, a, all, seeds, cs, ps, tl, ta))
+    case Nil{}: cur
+    case +b <> t:
+      match cur:
+        case CM{ok, cls}:
+          match ok:
+            case True{}: CM{True{}, cls}
+            case False{}: mg_j_zz(t, try_merge(a, b, all, seeds, cs, ps, tl, ta), a, all, seeds, cs, ps, tl, ta)
+
+def mg_j(rest: List<&2, Rpt>, +a: Rpt, +all: List<&2, Rpt>, +seeds: List<&2, Rpt>, +cs: List<&2, Cn>, +ps: List<&2, F64>, +tl: F64, +ta: F64) -> CM:
+  mg_j_zz(rest, CM{False{}, all}, a, all, seeds, cs, ps, tl, ta)
+
+def mg_i_zz(rest: List<&2, Rpt>, cur: CM, +all: List<&2, Rpt>, +seeds: List<&2, Rpt>, +cs: List<&2, Cn>, +ps: List<&2, F64>, +tl: F64, +ta: F64) -> CM:
+  match rest:
+    case Nil{}: cur
+    case +a <> +t:
+      match cur:
+        case CM{ok, cls}:
+          match ok:
+            case True{}: CM{True{}, cls}
+            case False{}: mg_i_zz(t, mg_j(t, a, all, seeds, cs, ps, tl, ta), all, seeds, cs, ps, tl, ta)
 
 def mg_i(rest: List<&2, Rpt>, +all: List<&2, Rpt>, +seeds: List<&2, Rpt>, +cs: List<&2, Cn>, +ps: List<&2, F64>, +tl: F64, +ta: F64) -> CM:
-  match rest:
-    case Nil{}: CM{False{}, all}
-    case +a <> +t: Bool.pick(CM, cm_ok(mg_j(t, a, all, seeds, cs, ps, tl, ta)), mg_j(t, a, all, seeds, cs, ps, tl, ta), mg_i(t, all, seeds, cs, ps, tl, ta))
+  mg_i_zz(rest, CM{False{}, all}, all, seeds, cs, ps, tl, ta)
+
+def rg_loop_zz(fuel: Nat, cur: CM, +seeds: List<&2, Rpt>, +cs: List<&2, Cn>, +ps: List<&2, F64>, +tl: F64, +ta: F64) -> List<&2, Rpt>:
+  match fuel:
+    case 0n:
+      match cur:
+        case CM{ok, cls}: cls
+    case 1n+f:
+      match cur:
+        case CM{ok, +cls}:
+          match ok:
+            case False{}: cls
+            case True{}: rg_loop_zz(f, mg_i(cls, cls, seeds, cs, ps, tl, ta), seeds, cs, ps, tl, ta)
 
 def rg_loop(fuel: Nat, +cls: List<&2, Rpt>, +seeds: List<&2, Rpt>, +cs: List<&2, Cn>, +ps: List<&2, F64>, +tl: F64, +ta: F64) -> List<&2, Rpt>:
-  match fuel:
-    case 0n: cls
-    case 1n+f: Bool.pick(List<&2, Rpt>, cm_ok(mg_i(cls, cls, seeds, cs, ps, tl, ta)), rg_loop(f, cm_cls(mg_i(cls, cls, seeds, cs, ps, tl, ta)), seeds, cs, ps, tl, ta), cls)
+  rg_loop_zz(fuel, CM{True{}, cls}, seeds, cs, ps, tl, ta)
 
 def cap_b(small: Bool, +fuel: Nat) -> Nat:
   match small:
@@ -1878,20 +2003,38 @@ def sd_ps(s: SD) -> List<&2, F64>:
 def rigid_report(+ps: List<&2, F64>, +free: List<&2, Bool>, +cs: List<&2, Cn>, tol: T.Tol, +fuel: Nat) -> SD:
   SD{Sv_ok{ps, 0n, Nil{}}, rg_free(Nat.is_eq(blen(free), flen(ps)), cs, ps, tol, fuel)}
 
-def has_nat(+x: Nat, +xs: List<&2, Nat>) -> Bool:
+def has_nat_zz(xs: List<&2, Nat>, zz: Bool, +x: Nat) -> Bool:
   match xs:
-    case Nil{}: False{}
-    case h <> t: Bool.or(Nat.is_eq(h, x), has_nat(x, t))
+    case Nil{}: zz
+    case h <> t:
+      match zz:
+        case True{}: True{}
+        case False{}: has_nat_zz(t, Nat.is_eq(h, x), x)
+
+def has_nat(+x: Nat, +xs: List<&2, Nat>) -> Bool:
+  has_nat_zz(xs, False{}, x)
+
+def cls_dirty_zz(dirty: List<&2, Nat>, zz: Bool, +pts: List<&2, Nat>) -> Bool:
+  match dirty:
+    case Nil{}: zz
+    case h <> t:
+      match zz:
+        case True{}: True{}
+        case False{}: cls_dirty_zz(t, has_nat(div2(h), pts), pts)
 
 def cls_dirty(+pts: List<&2, Nat>, +dirty: List<&2, Nat>) -> Bool:
-  match dirty:
-    case Nil{}: False{}
-    case h <> t: Bool.or(has_nat(div2(h), pts), cls_dirty(pts, t))
+  cls_dirty_zz(dirty, False{}, pts)
+
+def has_id_zz(ids: List<&2, U64>, zz: Bool, +id: U64) -> Bool:
+  match ids:
+    case Nil{}: zz
+    case h <> t:
+      match zz:
+        case True{}: True{}
+        case False{}: has_id_zz(t, U64.is_eq(h, id), id)
 
 def has_id(+id: U64, +ids: List<&2, U64>) -> Bool:
-  match ids:
-    case Nil{}: False{}
-    case h <> t: Bool.or(U64.is_eq(h, id), has_id(id, t))
+  has_id_zz(ids, False{}, id)
 
 def cs_cons(ok: Bool, +c: Cn, +rest: List<&2, Cn>) -> List<&2, Cn>:
   match ok:
@@ -1903,15 +2046,24 @@ def cs_ids(cs: List<&2, Cn>, +ids: List<&2, U64>) -> List<&2, Cn>:
     case Nil{}: Nil{}
     case +c <> t: cs_cons(has_id(cn_id(c), ids), c, cs_ids(t, ids))
 
-def at_f(xs: List<&2, F64>, +i: Nat) -> F64:
+def at_f(xs: List<&2, F64>, i: Nat) -> F64:
   match xs:
     case Nil{}: 0.0f64
-    case h <> t: Bool.pick(F64, Nat.is_eq(i, 0n), h, at_f(t, Nat.sub(i, 1n)))
+    case h <> t:
+      match i:
+        case 0n: h
+        case 1n+k: at_f(t, k)
+
+def ref_find_zz(rs: List<&2, U32>, hit: Hit, +i: Nat, +k: Nat) -> Hit:
+  match rs:
+    case Nil{}: hit
+    case h <> t:
+      match hit:
+        case H_yes{j}: H_yes{j}
+        case H_no{}: ref_find_zz(t, Bool.pick(Hit, Nat.is_eq(U32.to_nat(h), i), H_yes{k}, H_no{}), i, Nat.add(k, 1n))
 
 def ref_find(+i: Nat, +rs: List<&2, U32>, +k: Nat) -> Hit:
-  match rs:
-    case Nil{}: H_no{}
-    case h <> t: Bool.pick(Hit, Nat.is_eq(U32.to_nat(h), i), H_yes{k}, ref_find(i, t, Nat.add(k, 1n)))
+  ref_find_zz(rs, H_no{}, i, k)
 
 def blend_h(h: Hit, +ps: List<&2, F64>, +i: Nat, +loc: List<&2, F64>) -> F64:
   match h:
@@ -1970,13 +2122,22 @@ def drag_one(flag: Bool, +ids: List<&2, U64>, +ps: List<&2, F64>, +free: List<&2
     case False{}: SD{Sv_ok{ps, 0n, Nil{}}, rep}
     case True{}: drag_one_ls(run_sub(ids, ps, free, cs, tol, fuel), ps, rep)
 
-def drag_step(rest: List<&2, Rpt>, +ps: List<&2, F64>, +free: List<&2, Bool>, +cs: List<&2, Cn>, +tol: T.Tol, +fuel: Nat, +dirty0: List<&2, Nat>, +rep: RRep) -> SD:
+def drag_rpt(h: Rpt, cur: SD, +free: List<&2, Bool>, +cs: List<&2, Cn>, +tol: T.Tol, +fuel: Nat, +dirty0: List<&2, Nat>, +rep: RRep) -> SD:
+  Rpt{pts, ids} = h
+  drag_one(cls_dirty(pts, dirty0), ids, sd_ps(cur), free, cs, tol, fuel, rep)
+
+def drag_step_zz(rest: List<&2, Rpt>, ok: Bool, cur: SD, +free: List<&2, Bool>, +cs: List<&2, Cn>, +tol: T.Tol, +fuel: Nat, +dirty0: List<&2, Nat>, +rep: RRep) -> SD:
   match rest:
-    case Nil{}: SD{Sv_ok{ps, 0n, Nil{}}, rep}
+    case Nil{}: cur
     case h <> t:
-      Rpt{pts, ids} = h
-      +sd = drag_one(cls_dirty(pts, dirty0), ids, ps, free, cs, tol, fuel, rep)
-      Bool.pick(SD, sd_ok(sd), drag_step(t, sd_ps(sd), free, cs, tol, fuel, dirty0, rep), sd)
+      match ok:
+        case False{}: cur
+        case True{}:
+          +sd = drag_rpt(h, cur, free, cs, tol, fuel, dirty0, rep)
+          drag_step_zz(t, sd_ok(sd), sd, free, cs, tol, fuel, dirty0, rep)
+
+def drag_step(rest: List<&2, Rpt>, +ps: List<&2, F64>, +free: List<&2, Bool>, +cs: List<&2, Cn>, +tol: T.Tol, +fuel: Nat, +dirty0: List<&2, Nat>, +rep: RRep) -> SD:
+  drag_step_zz(rest, True{}, SD{Sv_ok{ps, 0n, Nil{}}, rep}, free, cs, tol, fuel, dirty0, rep)
 
 def drag_fold(cls: List<&2, Rpt>, +ps: List<&2, F64>, +free: List<&2, Bool>, +cs: List<&2, Cn>, +tol: T.Tol, +fuel: Nat, +dirty: List<&2, Nat>, +rep: RRep) -> SD:
   drag_step(cls, ps, free, cs, tol, fuel, dirty, rep)

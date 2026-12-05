@@ -240,21 +240,27 @@ def roots_go(rs: List<&2, N.Res>, +c: R.Cv, +l: Lg, +self: Bool, +tau: F64, +acc
         case N.R_un{+k}: roots_go(t, c, l, self, tau, rt_add(Bool.or(is_r(self, tau, k), skip_seam(c, k)), False{}, c, l, k, acc))
         case _: roots_go(t, c, l, self, tau, acc)
 
-def flat_go(xs: List<&2, I.I>, ys: List<&2, I.I>, zs: List<&2, I.I>, ws: List<&2, I.I>, +o: List<&2, I.I>, +n: List<&2, I.I>) -> Bool:
+def flat_go_zz(xs: List<&2, I.I>, zz: Bool, ys: List<&2, I.I>, zs: List<&2, I.I>, ws: List<&2, I.I>, +o: List<&2, I.I>, +n: List<&2, I.I>) -> Bool:
   match xs:
-    case []: True{}
+    case []: zz
     case x <> xt:
-      match ys:
-        case []: True{}
-        case y <> yt:
-          match zs:
+      match zz:
+        case False{}: False{}
+        case True{}:
+          match ys:
             case []: True{}
-            case z <> zt:
-              match ws:
+            case y <> yt:
+              match zs:
                 case []: True{}
-                case +w <> wt:
-                  +f = X.vdot(n, X.vsub([x, y, z], vs(w, o)))
-                  Bool.and(X.has0(f), flat_go(xt, yt, zt, wt, o, n))
+                case z <> zt:
+                  match ws:
+                    case []: True{}
+                    case +w <> wt:
+                      +f = X.vdot(n, X.vsub([x, y, z], vs(w, o)))
+                      flat_go_zz(xt, X.has0(f), yt, zt, wt, o, n)
+
+def flat_go(xs: List<&2, I.I>, ys: List<&2, I.I>, zs: List<&2, I.I>, ws: List<&2, I.I>, +o: List<&2, I.I>, +n: List<&2, I.I>) -> Bool:
+  flat_go_zz(xs, True{}, ys, zs, ws, o, n)
 
 def flat_rb(r: R.Rb, +o: List<&2, I.I>, +n: List<&2, I.I>) -> Bool:
   R.Rb{x, y, z, w} = r
@@ -275,10 +281,18 @@ def opp_side(l: Lg, +c: R.Cv) -> Bool:
     case L_tube{k, +x, +mq, cq, wq, wr, b}: U64.is_eq(sgn(X.vdot(radial(x, R.cv_box(c, I.I{0.0f64, 1.0f64})), mq)), 2u64)
     case _: False{}
 
-def flat_out(n: Nat, +c: R.Cv, +l: Lg, +lo: F64, +step: F64) -> Bool:
+def flat_out_zz(n: Nat, zz: Bool, +c: R.Cv, +l: Lg, +lo: F64, +step: F64) -> Bool:
   match n:
-    case 0n: True{}
-    case 1n+(+m): Bool.and(U64.is_eq(pred(l, R.cv_box(c, I.I{lo, F64.add(lo, step)})), 0u64), flat_out(m, c, l, F64.add(lo, step), step))
+    case 0n: zz
+    case 1n+(+m):
+      match zz:
+        case False{}: False{}
+        case True{}:
+          +hi = F64.add(lo, step)
+          flat_out_zz(m, U64.is_eq(pred(l, R.cv_box(c, I.I{lo, hi})), 0u64), c, l, hi, step)
+
+def flat_out(n: Nat, +c: R.Cv, +l: Lg, +lo: F64, +step: F64) -> Bool:
+  flat_out_zz(n, True{}, c, l, lo, step)
 
 def flat_skip(opp: Bool, +c: R.Cv, +l: Lg) -> Bool:
   match opp:

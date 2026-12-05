@@ -346,16 +346,25 @@ def s_split_n(+s: String, +sep: U32, +mx: Nat) -> SP:
 def up_c(+c: U32) -> U32:
   Bool.pick(U32, Bool.and(U32.is_le(97, c), U32.is_le(c, 122)), U32.sub(c, 32), c)
 
-def s_eq_ci(a: String, +b: String) -> Bool:
+def s_eq_ci_zz(a: String, zz: Bool, +b: String) -> Bool:
   match a:
     case SNil{}:
-      match b:
-        case SNil{}: True{}
-        case SCon{h2, t2}: False{}
+      match zz:
+        case False{}: False{}
+        case True{}:
+          match b:
+            case SNil{}: True{}
+            case SCon{h2, t2}: False{}
     case SCon{h, t}:
-      match b:
-        case SNil{}: False{}
-        case SCon{h2, t2}: Bool.and(U32.is_eq(up_c(N.chr_code(h)), up_c(N.chr_code(h2))), s_eq_ci(t, t2))
+      match zz:
+        case False{}: False{}
+        case True{}:
+          match b:
+            case SNil{}: False{}
+            case SCon{h2, t2}: s_eq_ci_zz(t, U32.is_eq(up_c(N.chr_code(h)), up_c(N.chr_code(h2))), t2)
+
+def s_eq_ci(a: String, +b: String) -> Bool:
+  s_eq_ci_zz(a, True{}, b)
 
 def take_go(+fuel: Nat, s: String, +acc: String) -> String:
   match fuel:
@@ -1598,10 +1607,16 @@ def ar_ver() -> String:
 def ar_units_ok(+u: String) -> Bool:
   String.eq(u, "mm")
 
-def ar_bar_go(s: String) -> Bool:
+def ar_bar_go_zz(s: String, zz: Bool) -> Bool:
   match s:
-    case SNil{}: False{}
-    case SCon{h, t}: Bool.or(U32.is_eq(N.chr_code(h), 124), ar_bar_go(t))
+    case SNil{}: zz
+    case SCon{h, t}:
+      match zz:
+        case True{}: True{}
+        case False{}: ar_bar_go_zz(t, U32.is_eq(N.chr_code(h), 124))
+
+def ar_bar_go(s: String) -> Bool:
+  ar_bar_go_zz(s, False{})
 
 def ar_bar(+s: String) -> Bool:
   ar_bar_go(s)

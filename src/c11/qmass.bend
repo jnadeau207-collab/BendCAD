@@ -115,12 +115,17 @@ def qx_hit(ov: Bool, +f: SO.Fd, +cell: List<&2, I.I>) -> Bool:
     case False{}: False{}
     case True{}: im_hit(SO.fd_im(f), cell)
 
-def qx_cross_go(fs: List<&2, SO.Fd>, +cell: List<&2, I.I>) -> Bool:
+def qx_cross_go_zz(fs: List<&2, SO.Fd>, zz: Bool, +cell: List<&2, I.I>) -> Bool:
   match fs:
-    case []: False{}
+    case []: zz
     case +f <> t:
-      Bool.or(qx_hit(QA.ab_overlap(QA.ab_of_iv(SO.fd_bx(f)), QA.ab_of_iv(cell)), f, cell),
-        qx_cross_go(t, cell))
+      match zz:
+        case True{}: True{}
+        case False{}:
+          qx_cross_go_zz(t, qx_hit(QA.ab_overlap(QA.ab_of_iv(SO.fd_bx(f)), QA.ab_of_iv(cell)), f, cell), cell)
+
+def qx_cross_go(fs: List<&2, SO.Fd>, +cell: List<&2, I.I>) -> Bool:
+  qx_cross_go_zz(fs, False{}, cell)
 
 def qx_cross(+fs: List<&2, SO.Fd>, +cell: List<&2, I.I>) -> Bool:
   qx_cross_go(fs, cell)

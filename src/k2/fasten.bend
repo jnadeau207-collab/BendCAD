@@ -101,12 +101,26 @@ def ths_it(ts: List<&2, M.Thr>, +n: U64, +b: M.Body, +o: V.Point, +d: V.Dir, +sz
     case []: acc
     case +h <> t: ths_it(t, n, b, o, d, sz, l, Bool.pick(It, U64.is_eq(KT.th_node(h), n), it_best(acc, th_it(h, b, o, d, sz), l), acc))
 
-def cyl_span(xs: List<&2, KSD.Cf>, +r: F64) -> V.Vec2:
+def cf_hit(h: KSD.Cf, +r: F64) -> Bool:
+  KSD.Cf{+c, +rr, o, nm, +lo, +hi} = h
+  Bool.and(Bool.not(c), KSD.near(rr, r))
+
+def cf_rng(h: KSD.Cf) -> V.Vec2:
+  KSD.Cf{+c, +rr, o, nm, +lo, +hi} = h
+  V.V2{lo, hi}
+
+def cyl_span_zz(xs: List<&2, KSD.Cf>, done: Bool, +acc: V.Vec2, +r: F64) -> V.Vec2:
   match xs:
-    case []: V.V2{1.0e300f64, F64.neg(1.0e300f64)}
+    case []: acc
     case +h <> t:
-      KSD.Cf{+c, +rr, o, nm, +lo, +hi} = h
-      Bool.pick(V.Vec2, Bool.and(Bool.not(c), KSD.near(rr, r)), V.V2{lo, hi}, cyl_span(t, r))
+      match done:
+        case True{}: acc
+        case False{}:
+          +hit = cf_hit(h, r)
+          cyl_span_zz(t, hit, Bool.pick(V.Vec2, hit, cf_rng(h), acc), r)
+
+def cyl_span(xs: List<&2, KSD.Cf>, +r: F64) -> V.Vec2:
+  cyl_span_zz(xs, False{}, V.V2{1.0e300f64, F64.neg(1.0e300f64)}, r)
 
 def en_it(+en: KSD.Ent, +b: M.Body, +o: V.Point, +d: V.Dir, +sz: String, +pn: U64) -> It:
   KSD.Ent{nd, i, +k, +h, +a, +rb, std, g} = en
@@ -121,10 +135,16 @@ def ens_it(es: List<&2, KSD.Ent>, +b: M.Body, +o: V.Point, +d: V.Dir, +sz: Strin
     case []: acc
     case +h <> t: ens_it(t, b, o, d, sz, l, pn, it_best(acc, en_it(h, b, o, d, sz, pn), l))
 
-def has_pre(+s: String, +ps: List<&2, String>) -> Bool:
+def has_pre_zz(ps: List<&2, String>, zz: Bool, +s: String) -> Bool:
   match ps:
-    case []: False{}
-    case +h <> t: Bool.or(String.starts_with(s, h), has_pre(s, t))
+    case []: zz
+    case +h <> t:
+      match zz:
+        case True{}: True{}
+        case False{}: has_pre_zz(t, String.starts_with(s, h), s)
+
+def has_pre(+s: String, +ps: List<&2, String>) -> Bool:
+  has_pre_zz(ps, False{}, s)
 
 def fam(+g: String) -> U64:
   Bool.pick(U64, has_pre(g, ["EN AW", "AW-", "1050", "2024", "5083", "5754", "6060", "6061", "6063", "6082", "7020", "7075", "AlMg", "AlSi", "AlCu", "AlZn"]), 2u64,
@@ -567,10 +587,18 @@ def pil_ck(+h: Hc, +nmax: F64) -> Ck:
     Bool.pick(String, hc_ok(h), " bore d=" ++ KSD.n_s(F64.mul(2.0f64, hc_r(h))) ++ " offset=" ++ KSD.n_s(hc_d(h)) ++ " radial-clearance=" ++ KSD.n_s(hc_m(h, F64.mul(0.5f64, nmax))),
       " no bore around the pilot") ++ " status=" ++ st_s(st) ++ "\n"}
 
-def nm_find(rs: List<&2, List<&2, F64>>, +nm: String) -> List<&2, F64>:
+def nm_find_zz(rs: List<&2, List<&2, F64>>, done: Bool, +acc: List<&2, F64>, +nm: String) -> List<&2, F64>:
   match rs:
-    case []: []
-    case +r <> t: Bool.pick(List<&2, F64>, String.eq(nm, "NEMA" ++ NU.f_show(SD.fv_go(r, 0n))), r, nm_find(t, nm))
+    case []: acc
+    case +r <> t:
+      match done:
+        case True{}: acc
+        case False{}:
+          +hit = String.eq(nm, "NEMA" ++ NU.f_show(SD.fv_go(r, 0n)))
+          nm_find_zz(t, hit, Bool.pick(List<&2, F64>, hit, r, acc), nm)
+
+def nm_find(rs: List<&2, List<&2, F64>>, +nm: String) -> List<&2, F64>:
+  nm_find_zz(rs, False{}, [], nm)
 
 def nm_keys(rs: List<&2, List<&2, F64>>) -> String:
   match rs:

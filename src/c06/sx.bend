@@ -146,19 +146,42 @@ def is_some(m: Maybe<&2, F64>) -> Bool:
 def some_v(m: Maybe<&2, F64>) -> F64:
   N.some_v(m)
 
-def ni_find(ns: List<&2, NI>, +s: String) -> U64:
+def ni_id_of(n: NI) -> U64:
+  NI{name, id} = n
+  id
+
+def ni_nm_of(n: NI) -> String:
+  NI{name, id} = n
+  name
+
+def ni_find_zz(ns: List<&2, NI>, done: Bool, +acc: U64, +s: String) -> U64:
   match ns:
-    case []: 0u64
-    case n <> t:
-      NI{name, id} = n
-      Bool.pick(U64, String.eq(name, s), id, ni_find(t, s))
+    case []: acc
+    case +n <> t:
+      match done:
+        case True{}: acc
+        case False{}:
+          +hit = String.eq(ni_nm_of(n), s)
+          ni_find_zz(t, hit, Bool.pick(U64, hit, ni_id_of(n), acc), s)
+
+def ni_find(ns: List<&2, NI>, +s: String) -> U64:
+  ni_find_zz(ns, False{}, 0u64, s)
+
+def ni_name_zz(ns: List<&2, NI>, done: Bool, +acc: String, +id: U64) -> String:
+  match ns:
+    case []:
+      match done:
+        case True{}: acc
+        case False{}: "p" ++ U64.show(id)
+    case +n <> t:
+      match done:
+        case True{}: acc
+        case False{}:
+          +hit = U64.is_eq(ni_id_of(n), id)
+          ni_name_zz(t, hit, Bool.pick(String, hit, ni_nm_of(n), acc), id)
 
 def ni_name(ns: List<&2, NI>, +id: U64) -> String:
-  match ns:
-    case []: "p" ++ U64.show(id)
-    case n <> t:
-      NI{name, i} = n
-      Bool.pick(String, U64.is_eq(i, id), name, ni_name(t, id))
+  ni_name_zz(ns, False{}, "", id)
 
 def xp_atom(+s: String, +ns: List<&2, NI>) -> X.Xp:
   Bool.pick(X.Xp, is_some(num(s)), X.X_k{some_v(num(s))}, X.X_p{ni_find(ns, s)})
@@ -258,10 +281,16 @@ def hss_of(xs: List<&2, Sx>, +ns: List<&2, NI>) -> List<&2, M.Hs>:
     case []: []
     case x <> t: hs_of(x, ns) <> hss_of(t, ns)
 
-def hs_plain(xs: List<&2, Sx>) -> Bool:
+def hs_plain_zz(xs: List<&2, Sx>, zz: Bool) -> Bool:
   match xs:
-    case []: True{}
-    case +x <> t: Bool.and(head_is(x, "hole"), hs_plain(t))
+    case []: zz
+    case +x <> t:
+      match zz:
+        case False{}: False{}
+        case True{}: hs_plain_zz(t, head_is(x, "hole"))
+
+def hs_plain(xs: List<&2, Sx>) -> Bool:
+  hs_plain_zz(xs, True{})
 
 def u64_m(m: Maybe<&2, U64>) -> U64:
   match m:
@@ -732,10 +761,16 @@ def gb_ok(+x: Sx) -> Bool:
   +h = sx_s(sx_nth(xs, 0n))
   Bool.and(Nat.is_eq(List.length(&2, Sx, xs), 3n), Bool.or(String.eq(h, "up"), String.eq(h, "down")))
 
-def gbs_ok(xs: List<&2, Sx>) -> Bool:
+def gbs_ok_zz(xs: List<&2, Sx>, zz: Bool) -> Bool:
   match xs:
-    case []: True{}
-    case +x <> +t: Bool.and(gb_ok(x), gbs_ok(t))
+    case []: zz
+    case +x <> +t:
+      match zz:
+        case False{}: False{}
+        case True{}: gbs_ok_zz(t, gb_ok(x))
+
+def gbs_ok(xs: List<&2, Sx>) -> Bool:
+  gbs_ok_zz(xs, True{})
 
 def gb_of(+x: Sx, +ns: List<&2, NI>) -> GSH.GB:
   +xs = sx_xs(x)
@@ -856,16 +891,30 @@ def naca_go(ok: Bool, +xs: List<&2, Sx>, +ns: List<&2, NI>) -> M.Op:
 def naca_op(+xs: List<&2, Sx>, +ns: List<&2, NI>) -> M.Op:
   naca_go(Nat.is_eq(List.length(&2, Sx, xs), 6n), xs, ns)
 
-def blade_us(xs: List<&2, Sx>, +k: Nat) -> List<&2, U64>:
+def blade_us(xs: List<&2, Sx>, k: Nat) -> List<&2, U64>:
   match xs:
     case []: []
-    case +h <> t: Bool.pick(List<&2, U64>, Nat.is_eq(k, 0n), [], u64_of(h) <> blade_us(t, Nat.sub(k, 1n)))
-
-def blade_nok(xs: List<&2, Sx>, +k: Nat) -> Bool:
-  match xs:
-    case []: Nat.is_eq(k, 0n)
     case +h <> t:
-      Bool.pick(Bool, Nat.is_eq(k, 0n), True{}, Bool.and(nat_ok(h), blade_nok(t, Nat.sub(k, 1n))))
+      match k:
+        case 0n: []
+        case 1n+m: u64_of(h) <> blade_us(t, m)
+
+def blade_nok_zz(xs: List<&2, Sx>, k: Nat, zz: Bool) -> Bool:
+  match xs:
+    case []:
+      match k:
+        case 0n: zz
+        case 1n+m: False{}
+    case +h <> t:
+      match k:
+        case 0n: zz
+        case 1n+m:
+          match zz:
+            case False{}: False{}
+            case True{}: blade_nok_zz(t, m, nat_ok(h))
+
+def blade_nok(xs: List<&2, Sx>, k: Nat) -> Bool:
+  blade_nok_zz(xs, k, True{})
 
 def blade_nat(ok: Bool, +xs: List<&2, Sx>, +ns: List<&2, NI>, +n: Nat) -> M.Op:
   match ok:

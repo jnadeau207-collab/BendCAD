@@ -712,13 +712,21 @@ def poly_near_zz(ps: List<&2, V.Vec2>, zz: Bool, +prev: V.Vec2, +q: V.Vec2) -> B
 def poly_near(ps: List<&2, V.Vec2>, +prev: V.Vec2, +q: V.Vec2) -> Bool:
   poly_near_zz(ps, False{}, prev, q)
 
-def polys_near(ls: List<&2, List<&2, V.Vec2>>, +q: V.Vec2) -> Bool:
-  match ls:
+def poly_one_near(h: List<&2, V.Vec2>, +q: V.Vec2) -> Bool:
+  match h:
     case []: False{}
+    case +a <> +r: poly_near(r, a, q)
+
+def polys_near_zz(ls: List<&2, List<&2, V.Vec2>>, zz: Bool, +q: V.Vec2) -> Bool:
+  match ls:
+    case []: zz
     case +h <> +t:
-      match h:
-        case []: polys_near(t, q)
-        case +a <> +r: Bool.or(poly_near(r, a, q), polys_near(t, q))
+      match zz:
+        case True{}: True{}
+        case False{}: polys_near_zz(t, poly_one_near(h, q), q)
+
+def polys_near(ls: List<&2, List<&2, V.Vec2>>, +q: V.Vec2) -> Bool:
+  polys_near_zz(ls, False{}, q)
 
 def pip_pq(near: Bool, +b: KB, +fi: Nat, +s: S.SF, +q: V.Vec2, +ps: List<&2, List<&2, V.Vec2>>) -> Bool:
   match near:

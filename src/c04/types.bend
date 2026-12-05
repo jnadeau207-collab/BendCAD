@@ -596,17 +596,34 @@ def brep_stamp(b: Brep) -> U64:
   Br{vs, es, ces, lps, fas, shs, sos, top, stamp} = b
   stamp
 
-def sh_in_cs(+shi: Nat, cs: List<&2, HShell>) -> Bool:
+def sh_in_cs_zz(cs: List<&2, HShell>, zz: Bool, +shi: Nat) -> Bool:
   match cs:
-    case []: False{}
-    case h <> t: Bool.or(Nat.is_eq(hsh_idx(h), shi), sh_in_cs(shi, t))
+    case []: zz
+    case h <> t:
+      match zz:
+        case True{}: True{}
+        case False{}: sh_in_cs_zz(t, Nat.is_eq(hsh_idx(h), shi), shi)
+
+def sh_in_cs(+shi: Nat, cs: List<&2, HShell>) -> Bool:
+  sh_in_cs_zz(cs, False{}, shi)
+
+def sh_owner_hit(eq: Bool, +shi: Nat, +cs: List<&2, HShell>) -> Bool:
+  match eq:
+    case True{}: True{}
+    case False{}: sh_in_cs(shi, cs)
+
+def sh_owner_zz(ss: List<&2, Solid>, done: Bool, +acc: Nat, +shi: Nat, +at: Nat, +nso: Nat) -> Nat:
+  match ss:
+    case []: Bool.pick(Nat, done, acc, nso)
+    case So{g, ou, cs} <> t:
+      match done:
+        case True{}: acc
+        case False{}:
+          +hit = sh_owner_hit(Nat.is_eq(hsh_idx(ou), shi), shi, cs)
+          sh_owner_zz(t, hit, Bool.pick(Nat, hit, at, acc), shi, Nat.add(at, 1n), nso)
 
 def sh_owner_n(ss: List<&2, Solid>, +shi: Nat, +at: Nat, +nso: Nat) -> Nat:
-  match ss:
-    case []: nso
-    case So{g, ou, cs} <> t:
-      Bool.pick(Nat, Bool.or(Nat.is_eq(hsh_idx(ou), shi), sh_in_cs(shi, cs)), at,
-        sh_owner_n(t, shi, Nat.add(at, 1n), nso))
+  sh_owner_zz(ss, False{}, nso, shi, at, nso)
 
 def shmap_go(rem: Nat, +ss: List<&2, Solid>, +nso: Nat, +at: Nat) -> List<&2, Nat>:
   match rem:
@@ -1046,11 +1063,16 @@ def u64_cmp_go(+a: U64, +b: U64) -> B.Sgn:
 def u64_cmp(a: U64, b: U64) -> B.Sgn:
   u64_cmp_go(a, b)
 
-def u64_adj_distinct(xs: List<&2, U64>, +prev: U64, first: Bool) -> Bool:
+def u64_adj_zz(xs: List<&2, U64>, zz: Bool, +prev: U64, first: Bool) -> Bool:
   match xs:
-    case Nil{}: True{}
+    case Nil{}: zz
     case +h <> t:
-      Bool.and(Bool.or(first, U64.is_ne(h, prev)), u64_adj_distinct(t, h, False{}))
+      match zz:
+        case False{}: False{}
+        case True{}: u64_adj_zz(t, Bool.or(first, U64.is_ne(h, prev)), h, False{})
+
+def u64_adj_distinct(xs: List<&2, U64>, +prev: U64, first: Bool) -> Bool:
+  u64_adj_zz(xs, True{}, prev, first)
 
 def so_u64(s: B.So<&2, U64>) -> List<&2, U64>:
   B.So{ok, xs} = s
@@ -1226,19 +1248,26 @@ def vx_resolve(xs: List<&2, Vertex>, h: HVertex,
   HV{idx, gen} = h
   vx_resolve_go(vx_at(xs, idx, fuel), gen)
 
-def vx_handle_of_go(xs: List<&2, Vertex>, +gen: U64, fuel: Nat,
+def vx_handle_of_zz(xs: List<&2, Vertex>, done: Bool, +acc: TRes, +gen: U64, fuel: Nat,
     +idx: Nat) -> TRes:
   match xs:
-    case Nil{}: terr(T.F_invalid{})
+    case Nil{}: Bool.pick(TRes, done, acc, terr(T.F_invalid{}))
     case h <> t:
-      match fuel:
-        case 0n:
-          Bool.pick(TRes, U64.is_eq(vx_gen(h), gen),
-            tok_hv(HV{idx, gen}), terr(T.F_exhausted{}))
-        case 1n+f:
-          Bool.pick(TRes, U64.is_eq(vx_gen(h), gen),
-            tok_hv(HV{idx, gen}),
-            vx_handle_of_go(t, gen, f, Nat.add(idx, 1n)))
+      match done:
+        case True{}: acc
+        case False{}:
+          match fuel:
+            case 0n:
+              Bool.pick(TRes, U64.is_eq(vx_gen(h), gen),
+                tok_hv(HV{idx, gen}), terr(T.F_exhausted{}))
+            case 1n+f:
+              +hit = U64.is_eq(vx_gen(h), gen)
+              vx_handle_of_zz(t, hit, Bool.pick(TRes, hit, tok_hv(HV{idx, gen}), acc),
+                gen, f, Nat.add(idx, 1n))
+
+def vx_handle_of_go(xs: List<&2, Vertex>, +gen: U64, fuel: Nat,
+    +idx: Nat) -> TRes:
+  vx_handle_of_zz(xs, False{}, terr(T.F_invalid{}), gen, fuel, idx)
 
 def vx_handle_of(xs: List<&2, Vertex>, gen: U64,
     fuel: Nat) -> TRes:
@@ -1323,19 +1352,26 @@ def ed_resolve(xs: List<&2, Edge>, h: HEdge,
   HE{idx, gen} = h
   ed_resolve_go(ed_at(xs, idx, fuel), gen)
 
-def ed_handle_of_go(xs: List<&2, Edge>, +gen: U64, fuel: Nat,
+def ed_handle_of_zz(xs: List<&2, Edge>, done: Bool, +acc: TRes, +gen: U64, fuel: Nat,
     +idx: Nat) -> TRes:
   match xs:
-    case Nil{}: terr(T.F_invalid{})
+    case Nil{}: Bool.pick(TRes, done, acc, terr(T.F_invalid{}))
     case h <> t:
-      match fuel:
-        case 0n:
-          Bool.pick(TRes, U64.is_eq(ed_gen(h), gen),
-            tok_he(HE{idx, gen}), terr(T.F_exhausted{}))
-        case 1n+f:
-          Bool.pick(TRes, U64.is_eq(ed_gen(h), gen),
-            tok_he(HE{idx, gen}),
-            ed_handle_of_go(t, gen, f, Nat.add(idx, 1n)))
+      match done:
+        case True{}: acc
+        case False{}:
+          match fuel:
+            case 0n:
+              Bool.pick(TRes, U64.is_eq(ed_gen(h), gen),
+                tok_he(HE{idx, gen}), terr(T.F_exhausted{}))
+            case 1n+f:
+              +hit = U64.is_eq(ed_gen(h), gen)
+              ed_handle_of_zz(t, hit, Bool.pick(TRes, hit, tok_he(HE{idx, gen}), acc),
+                gen, f, Nat.add(idx, 1n))
+
+def ed_handle_of_go(xs: List<&2, Edge>, +gen: U64, fuel: Nat,
+    +idx: Nat) -> TRes:
+  ed_handle_of_zz(xs, False{}, terr(T.F_invalid{}), gen, fuel, idx)
 
 def ed_handle_of(xs: List<&2, Edge>, gen: U64,
     fuel: Nat) -> TRes:
@@ -1424,19 +1460,26 @@ def ce_resolve(xs: List<&2, Coedge>, h: HCoedge,
   HC{idx, gen} = h
   ce_resolve_go(ce_at(xs, idx, fuel), gen)
 
-def ce_handle_of_go(xs: List<&2, Coedge>, +gen: U64, fuel: Nat,
+def ce_handle_of_zz(xs: List<&2, Coedge>, done: Bool, +acc: TRes, +gen: U64, fuel: Nat,
     +idx: Nat) -> TRes:
   match xs:
-    case Nil{}: terr(T.F_invalid{})
+    case Nil{}: Bool.pick(TRes, done, acc, terr(T.F_invalid{}))
     case h <> t:
-      match fuel:
-        case 0n:
-          Bool.pick(TRes, U64.is_eq(ce_gen(h), gen),
-            tok_hc(HC{idx, gen}), terr(T.F_exhausted{}))
-        case 1n+f:
-          Bool.pick(TRes, U64.is_eq(ce_gen(h), gen),
-            tok_hc(HC{idx, gen}),
-            ce_handle_of_go(t, gen, f, Nat.add(idx, 1n)))
+      match done:
+        case True{}: acc
+        case False{}:
+          match fuel:
+            case 0n:
+              Bool.pick(TRes, U64.is_eq(ce_gen(h), gen),
+                tok_hc(HC{idx, gen}), terr(T.F_exhausted{}))
+            case 1n+f:
+              +hit = U64.is_eq(ce_gen(h), gen)
+              ce_handle_of_zz(t, hit, Bool.pick(TRes, hit, tok_hc(HC{idx, gen}), acc),
+                gen, f, Nat.add(idx, 1n))
+
+def ce_handle_of_go(xs: List<&2, Coedge>, +gen: U64, fuel: Nat,
+    +idx: Nat) -> TRes:
+  ce_handle_of_zz(xs, False{}, terr(T.F_invalid{}), gen, fuel, idx)
 
 def ce_handle_of(xs: List<&2, Coedge>, gen: U64,
     fuel: Nat) -> TRes:
@@ -1524,19 +1567,26 @@ def lp_resolve(xs: List<&2, Loop>, h: HLoop,
   HL{idx, gen} = h
   lp_resolve_go(lp_at(xs, idx, fuel), gen)
 
-def lp_handle_of_go(xs: List<&2, Loop>, +gen: U64, fuel: Nat,
+def lp_handle_of_zz(xs: List<&2, Loop>, done: Bool, +acc: TRes, +gen: U64, fuel: Nat,
     +idx: Nat) -> TRes:
   match xs:
-    case Nil{}: terr(T.F_invalid{})
+    case Nil{}: Bool.pick(TRes, done, acc, terr(T.F_invalid{}))
     case h <> t:
-      match fuel:
-        case 0n:
-          Bool.pick(TRes, U64.is_eq(lp_gen(h), gen),
-            tok_hlp(HL{idx, gen}), terr(T.F_exhausted{}))
-        case 1n+f:
-          Bool.pick(TRes, U64.is_eq(lp_gen(h), gen),
-            tok_hlp(HL{idx, gen}),
-            lp_handle_of_go(t, gen, f, Nat.add(idx, 1n)))
+      match done:
+        case True{}: acc
+        case False{}:
+          match fuel:
+            case 0n:
+              Bool.pick(TRes, U64.is_eq(lp_gen(h), gen),
+                tok_hlp(HL{idx, gen}), terr(T.F_exhausted{}))
+            case 1n+f:
+              +hit = U64.is_eq(lp_gen(h), gen)
+              lp_handle_of_zz(t, hit, Bool.pick(TRes, hit, tok_hlp(HL{idx, gen}), acc),
+                gen, f, Nat.add(idx, 1n))
+
+def lp_handle_of_go(xs: List<&2, Loop>, +gen: U64, fuel: Nat,
+    +idx: Nat) -> TRes:
+  lp_handle_of_zz(xs, False{}, terr(T.F_invalid{}), gen, fuel, idx)
 
 def lp_handle_of(xs: List<&2, Loop>, gen: U64,
     fuel: Nat) -> TRes:
@@ -1625,19 +1675,26 @@ def fa_resolve(xs: List<&2, Face>, h: HFace,
   HF{idx, gen} = h
   fa_resolve_go(fa_at(xs, idx, fuel), gen)
 
-def fa_handle_of_go(xs: List<&2, Face>, +gen: U64, fuel: Nat,
+def fa_handle_of_zz(xs: List<&2, Face>, done: Bool, +acc: TRes, +gen: U64, fuel: Nat,
     +idx: Nat) -> TRes:
   match xs:
-    case Nil{}: terr(T.F_invalid{})
+    case Nil{}: Bool.pick(TRes, done, acc, terr(T.F_invalid{}))
     case h <> t:
-      match fuel:
-        case 0n:
-          Bool.pick(TRes, U64.is_eq(fa_gen(h), gen),
-            tok_hfa(HF{idx, gen}), terr(T.F_exhausted{}))
-        case 1n+f:
-          Bool.pick(TRes, U64.is_eq(fa_gen(h), gen),
-            tok_hfa(HF{idx, gen}),
-            fa_handle_of_go(t, gen, f, Nat.add(idx, 1n)))
+      match done:
+        case True{}: acc
+        case False{}:
+          match fuel:
+            case 0n:
+              Bool.pick(TRes, U64.is_eq(fa_gen(h), gen),
+                tok_hfa(HF{idx, gen}), terr(T.F_exhausted{}))
+            case 1n+f:
+              +hit = U64.is_eq(fa_gen(h), gen)
+              fa_handle_of_zz(t, hit, Bool.pick(TRes, hit, tok_hfa(HF{idx, gen}), acc),
+                gen, f, Nat.add(idx, 1n))
+
+def fa_handle_of_go(xs: List<&2, Face>, +gen: U64, fuel: Nat,
+    +idx: Nat) -> TRes:
+  fa_handle_of_zz(xs, False{}, terr(T.F_invalid{}), gen, fuel, idx)
 
 def fa_handle_of(xs: List<&2, Face>, gen: U64,
     fuel: Nat) -> TRes:
@@ -1726,19 +1783,26 @@ def sh_resolve(xs: List<&2, Shell>, h: HShell,
   HS{idx, gen} = h
   sh_resolve_go(sh_at(xs, idx, fuel), gen)
 
-def sh_handle_of_go(xs: List<&2, Shell>, +gen: U64, fuel: Nat,
+def sh_handle_of_zz(xs: List<&2, Shell>, done: Bool, +acc: TRes, +gen: U64, fuel: Nat,
     +idx: Nat) -> TRes:
   match xs:
-    case Nil{}: terr(T.F_invalid{})
+    case Nil{}: Bool.pick(TRes, done, acc, terr(T.F_invalid{}))
     case h <> t:
-      match fuel:
-        case 0n:
-          Bool.pick(TRes, U64.is_eq(sh_gen(h), gen),
-            tok_hsh(HS{idx, gen}), terr(T.F_exhausted{}))
-        case 1n+f:
-          Bool.pick(TRes, U64.is_eq(sh_gen(h), gen),
-            tok_hsh(HS{idx, gen}),
-            sh_handle_of_go(t, gen, f, Nat.add(idx, 1n)))
+      match done:
+        case True{}: acc
+        case False{}:
+          match fuel:
+            case 0n:
+              Bool.pick(TRes, U64.is_eq(sh_gen(h), gen),
+                tok_hsh(HS{idx, gen}), terr(T.F_exhausted{}))
+            case 1n+f:
+              +hit = U64.is_eq(sh_gen(h), gen)
+              sh_handle_of_zz(t, hit, Bool.pick(TRes, hit, tok_hsh(HS{idx, gen}), acc),
+                gen, f, Nat.add(idx, 1n))
+
+def sh_handle_of_go(xs: List<&2, Shell>, +gen: U64, fuel: Nat,
+    +idx: Nat) -> TRes:
+  sh_handle_of_zz(xs, False{}, terr(T.F_invalid{}), gen, fuel, idx)
 
 def sh_handle_of(xs: List<&2, Shell>, gen: U64,
     fuel: Nat) -> TRes:
@@ -1826,19 +1890,26 @@ def so_resolve(xs: List<&2, Solid>, h: HSolid,
   HSo{idx, gen} = h
   so_resolve_go(so_at(xs, idx, fuel), gen)
 
-def so_handle_of_go(xs: List<&2, Solid>, +gen: U64, fuel: Nat,
+def so_handle_of_zz(xs: List<&2, Solid>, done: Bool, +acc: TRes, +gen: U64, fuel: Nat,
     +idx: Nat) -> TRes:
   match xs:
-    case Nil{}: terr(T.F_invalid{})
+    case Nil{}: Bool.pick(TRes, done, acc, terr(T.F_invalid{}))
     case h <> t:
-      match fuel:
-        case 0n:
-          Bool.pick(TRes, U64.is_eq(so_gen(h), gen),
-            tok_hso(HSo{idx, gen}), terr(T.F_exhausted{}))
-        case 1n+f:
-          Bool.pick(TRes, U64.is_eq(so_gen(h), gen),
-            tok_hso(HSo{idx, gen}),
-            so_handle_of_go(t, gen, f, Nat.add(idx, 1n)))
+      match done:
+        case True{}: acc
+        case False{}:
+          match fuel:
+            case 0n:
+              Bool.pick(TRes, U64.is_eq(so_gen(h), gen),
+                tok_hso(HSo{idx, gen}), terr(T.F_exhausted{}))
+            case 1n+f:
+              +hit = U64.is_eq(so_gen(h), gen)
+              so_handle_of_zz(t, hit, Bool.pick(TRes, hit, tok_hso(HSo{idx, gen}), acc),
+                gen, f, Nat.add(idx, 1n))
+
+def so_handle_of_go(xs: List<&2, Solid>, +gen: U64, fuel: Nat,
+    +idx: Nat) -> TRes:
+  so_handle_of_zz(xs, False{}, terr(T.F_invalid{}), gen, fuel, idx)
 
 def so_handle_of(xs: List<&2, Solid>, gen: U64,
     fuel: Nat) -> TRes:

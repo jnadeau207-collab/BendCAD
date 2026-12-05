@@ -9,16 +9,29 @@ type Mo is Data:
 type Rf is Data:
   Rf{ n: List<&2, Mo>, d: List<&2, Mo> }
 
-def k_cmp(a: List<&2, U64>, b: List<&2, U64>) -> B.Sgn:
+def k_cmp_zz(a: List<&2, U64>, zz: B.Sgn, b: List<&2, U64>) -> B.Sgn:
   match a:
     case []:
-      match b:
-        case []: B.Sz{}
-        case y <> u: B.Sn{}
+      match zz:
+        case B.Sn{}: B.Sn{}
+        case B.Sp{}: B.Sp{}
+        case B.Su{}: B.Su{}
+        case B.Sz{}:
+          match b:
+            case []: B.Sz{}
+            case y <> u: B.Sn{}
     case +x <> t:
-      match b:
-        case []: B.Sp{}
-        case +y <> u: Bool.pick(B.Sgn, U64.is_lt(x, y), B.Sn{}, Bool.pick(B.Sgn, U64.is_lt(y, x), B.Sp{}, k_cmp(t, u)))
+      match zz:
+        case B.Sn{}: B.Sn{}
+        case B.Sp{}: B.Sp{}
+        case B.Su{}: B.Su{}
+        case B.Sz{}:
+          match b:
+            case []: B.Sp{}
+            case +y <> u: k_cmp_zz(t, B.sgn_pick(U64.is_lt(x, y), U64.is_lt(y, x)), u)
+
+def k_cmp(a: List<&2, U64>, b: List<&2, U64>) -> B.Sgn:
+  k_cmp_zz(a, B.Sz{}, b)
 
 def k_eq(+a: List<&2, U64>, +b: List<&2, U64>) -> Bool:
   B.sgn_is(k_cmp(a, b), B.Sz{})

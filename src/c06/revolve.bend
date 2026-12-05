@@ -57,24 +57,36 @@ def pc_p1ok(p: F.Pc) -> Bool:
     case F.P_ln{ax, ay, bx, by}: True{}
     case F.P_ar{ax, ay, px, py, w, bx, by}: F64.is_lt(0.0f64, px)
 
-def pcs_ax_code(ps: List<&2, F.Pc>, +hole: Bool) -> U64:
+def pcs_ax_code_zz(ps: List<&2, F.Pc>, done: Bool, +code: U64, +hole: Bool) -> U64:
   match ps:
-    case []: 0u64
+    case []: code
     case +p <> t:
-      +neg = F64.is_lt(pc_xmin(p), 0.0f64)
-      +touch = Bool.and(hole, F64.is_le(pc_xmin(p), 0.0f64))
-      +bad = Bool.or(neg, Bool.or(touch, Bool.not(pc_p1ok(p))))
-      Bool.pick(U64, bad, Bool.pick(U64, touch, 21u64, 20u64), pcs_ax_code(t, hole))
+      match done:
+        case True{}: code
+        case False{}:
+          +neg = F64.is_lt(pc_xmin(p), 0.0f64)
+          +touch = Bool.and(hole, F64.is_le(pc_xmin(p), 0.0f64))
+          +bad = Bool.or(neg, Bool.or(touch, Bool.not(pc_p1ok(p))))
+          pcs_ax_code_zz(t, bad, Bool.pick(U64, bad, Bool.pick(U64, touch, 21u64, 20u64), 0u64), hole)
+
+def pcs_ax_code(ps: List<&2, F.Pc>, +hole: Bool) -> U64:
+  pcs_ax_code_zz(ps, False{}, 0u64, hole)
+
+def pinch_go_zz(ps: List<&2, F.Pc>, done: Bool, +code: U64, +prev_ax: Bool, +first_ax: Bool) -> U64:
+  match ps:
+    case []: code
+    case +p <> t:
+      match done:
+        case True{}: code
+        case False{}:
+          +on = F64.is_eq(F.pc_ax(p), 0.0f64)
+          +ax = pc_axis(p)
+          +bad = Bool.and(on, Bool.and(Bool.not(prev_ax), Bool.not(ax)))
+          +both = Bool.and(prev_ax, ax)
+          pinch_go_zz(t, Bool.or(bad, both), Bool.pick(U64, bad, 22u64, Bool.pick(U64, both, 23u64, 0u64)), ax, first_ax)
 
 def pinch_go(ps: List<&2, F.Pc>, +prev_ax: Bool, +first_ax: Bool) -> U64:
-  match ps:
-    case []: 0u64
-    case +p <> t:
-      +on = F64.is_eq(F.pc_ax(p), 0.0f64)
-      +ax = pc_axis(p)
-      +bad = Bool.and(on, Bool.and(Bool.not(prev_ax), Bool.not(ax)))
-      +both = Bool.and(prev_ax, ax)
-      Bool.pick(U64, bad, 22u64, Bool.pick(U64, both, 23u64, pinch_go(t, ax, first_ax)))
+  pinch_go_zz(ps, False{}, 0u64, prev_ax, first_ax)
 
 def last_ax(ps: List<&2, F.Pc>, +d: Bool) -> Bool:
   match ps:
@@ -459,16 +471,28 @@ def lps_prep(ls: List<&2, F.Lp>, hs: List<&2, Bool>) -> List<&2, F.Lp>:
           +p = as_path(l)
           Bool.pick(F.Lp, h, F.lp_rev(p), p) <> lps_prep(t, u)
 
-def ax_codes(ls: List<&2, F.Lp>, hs: List<&2, Bool>, +i: Nat) -> F.Er:
+def ax_ssok(ok: Bool, +l: F.Lp, +c: U64) -> U64:
+  match ok:
+    case False{}: c
+    case True{}: Bool.pick(U64, sgs_ssok(lp_sgs(l)), 0u64, 24u64)
+
+def ax_codes_zz(ls: List<&2, F.Lp>, hs: List<&2, Bool>, done: Bool, acc: F.Er, +i: Nat) -> F.Er:
   match ls:
-    case []: F.er(0u64, 0n, 0n)
+    case []: acc
     case +l <> t:
       match hs:
-        case []: F.er(0u64, 0n, 0n)
+        case []: acc
         case +h <> u:
-          +c = ax_code(l, h)
-          +c2 = Bool.pick(U64, U64.is_eq(c, 0u64), Bool.pick(U64, sgs_ssok(lp_sgs(l)), 0u64, 24u64), c)
-          Bool.pick(F.Er, U64.is_eq(c2, 0u64), ax_codes(t, u, Nat.add(i, 1n)), F.er(c2, i, 0n))
+          match done:
+            case True{}: acc
+            case False{}:
+              +c = ax_code(l, h)
+              +c2 = ax_ssok(U64.is_eq(c, 0u64), l, c)
+              +ok = U64.is_eq(c2, 0u64)
+              ax_codes_zz(t, u, Bool.not(ok), Bool.pick(F.Er, ok, F.er(0u64, 0n, 0n), F.er(c2, i, 0n)), Nat.add(i, 1n))
+
+def ax_codes(ls: List<&2, F.Lp>, hs: List<&2, Bool>, +i: Nat) -> F.Er:
+  ax_codes_zz(ls, hs, False{}, F.er(0u64, 0n, 0n), i)
 
 def sec_mod4(+n: Nat) -> Nat:
   Nat.sub(n, Nat.mul(Nat.div(n, 4n), 4n))

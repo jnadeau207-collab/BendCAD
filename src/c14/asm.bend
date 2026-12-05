@@ -236,14 +236,30 @@ def mate_axis(+xs: List<&2, S.Sx>) -> ER:
   Bool.pick(ER, ok, ER_mate{Mate{uval(S.sx_nth(xs, 1n)), 4u64, "", b, p}},
     ER_err{"bad-mate", "write (axis ID INST BX BY BZ PX PY PZ DX DY DZ) with finite numbers and a nonzero direction"})
 
+def mate_of_4(is_ax: Bool, +xs: List<&2, S.Sx>) -> ER:
+  match is_ax:
+    case True{}: mate_axis(xs)
+    case False{}: ER_err{"unknown-mate", "use fix, coinc, plane or axis"}
+
+def mate_of_3(is_pl: Bool, +h: String, +xs: List<&2, S.Sx>) -> ER:
+  match is_pl:
+    case True{}: mate_plane(xs)
+    case False{}: mate_of_4(String.eq(h, "axis"), xs)
+
+def mate_of_2(is_co: Bool, +h: String, +xs: List<&2, S.Sx>) -> ER:
+  match is_co:
+    case True{}: mate_coinc(xs)
+    case False{}: mate_of_3(String.eq(h, "plane"), h, xs)
+
+def mate_of_1(is_fx: Bool, +h: String, +xs: List<&2, S.Sx>) -> ER:
+  match is_fx:
+    case True{}: mate_fix(xs)
+    case False{}: mate_of_2(String.eq(h, "coinc"), h, xs)
+
 def mate_of(+x: S.Sx) -> ER:
   +xs = S.sx_xs(x)
   +h = S.sx_s(S.sx_nth(xs, 0n))
-  Bool.pick(ER, String.eq(h, "fix"), mate_fix(xs),
-    Bool.pick(ER, String.eq(h, "coinc"), mate_coinc(xs),
-      Bool.pick(ER, String.eq(h, "plane"), mate_plane(xs),
-        Bool.pick(ER, String.eq(h, "axis"), mate_axis(xs),
-          ER_err{"unknown-mate", "use fix, coinc, plane or axis"}))))
+  mate_of_1(String.eq(h, "fix"), h, xs)
 
 def inst_has_zz(+il: List<&2, Inst>, zz: Bool, +nm: String) -> Bool:
   match il:
@@ -256,15 +272,31 @@ def inst_has_zz(+il: List<&2, Inst>, zz: Bool, +nm: String) -> Bool:
 def inst_has(+il: List<&2, Inst>, +nm: String) -> Bool:
   inst_has_zz(il, False{}, nm)
 
-def inst_at(+il: List<&2, Inst>, +nm: String) -> Inst:
+def inst_at_zz(+il: List<&2, Inst>, done: Bool, +acc: Inst, +nm: String) -> Inst:
   match il:
-    case []: Inst{"", 0u64, 0.0f64, 0.0f64, 0.0f64, 0u64}
-    case +i <> t: Bool.pick(Inst, String.eq(inst_name(i), nm), i, inst_at(t, nm))
+    case []: acc
+    case +i <> t:
+      match done:
+        case True{}: acc
+        case False{}:
+          +hit = String.eq(inst_name(i), nm)
+          inst_at_zz(t, hit, Bool.pick(Inst, hit, i, acc), nm)
 
-def inst_idx(+il: List<&2, Inst>, +nm: String, +k: Nat) -> Nat:
+def inst_at(+il: List<&2, Inst>, +nm: String) -> Inst:
+  inst_at_zz(il, False{}, Inst{"", 0u64, 0.0f64, 0.0f64, 0.0f64, 0u64}, nm)
+
+def inst_idx_zz(+il: List<&2, Inst>, done: Bool, +k: Nat, +nm: String) -> Nat:
   match il:
     case []: k
-    case i <> t: Bool.pick(Nat, String.eq(inst_name(i), nm), k, inst_idx(t, nm, Nat.add(k, 1n)))
+    case i <> t:
+      match done:
+        case True{}: k
+        case False{}:
+          +hit = String.eq(inst_name(i), nm)
+          inst_idx_zz(t, hit, Bool.pick(Nat, hit, k, Nat.add(k, 1n)), nm)
+
+def inst_idx(+il: List<&2, Inst>, +nm: String, +k: Nat) -> Nat:
+  inst_idx_zz(il, False{}, k, nm)
 
 def insts_wrap_dup(+d: Bool, +rec: IR) -> IR:
   match d:
@@ -648,11 +680,16 @@ def place_all(+il: List<&2, Inst>, +xs: List<&2, F64>, +cs: List<&2, M.CE>, +k: 
       IN{i, inst_nr(cs, i, M.f_nth(xs, bx), M.f_nth(xs, Nat.add(bx, 1n)),
         M.f_nth(xs, Nat.add(bx, 2n)))} <> place_all(t, xs, cs, Nat.add(k, 1n))
 
+def pairs_body(cl: Bool, +x: IN, +y: IN) -> String:
+  match cl:
+    case True{}: QD.clear_s(in_nr(x), in_nr(y))
+    case False{}: QI.rel_s(in_nr(x), in_nr(y))
+
 def pairs_inner(+x: IN, +ys: List<&2, IN>, +cl: Bool) -> String:
   match ys:
     case []: ""
     case +y <> t: "pair " ++ in_name(x) ++ " " ++ in_name(y) ++ "\n" ++
-      Bool.pick(String, cl, QD.clear_s(in_nr(x), in_nr(y)), QI.rel_s(in_nr(x), in_nr(y))) ++
+      pairs_body(cl, x, y) ++
       "\n" ++ pairs_inner(x, t, cl)
 
 def pairs_go(+xs: List<&2, IN>, +cl: Bool) -> String:

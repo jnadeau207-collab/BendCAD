@@ -839,16 +839,25 @@ def lb_c(ok: Bool, +x: Cb) -> F64:
 def same_iv(+a: I.I, +b: I.I) -> Bool:
   Bool.and(F64.is_eq(I.i_lo(a), I.i_lo(b)), F64.is_eq(I.i_hi(a), I.i_hi(b)))
 
-def same_v(xs: List<&2, I.I>, ys: List<&2, I.I>) -> Bool:
+def same_v_zz(xs: List<&2, I.I>, zz: Bool, ys: List<&2, I.I>) -> Bool:
   match xs:
     case []:
-      match ys:
-        case []: True{}
-        case y <> u: False{}
+      match zz:
+        case False{}: False{}
+        case True{}:
+          match ys:
+            case []: True{}
+            case y <> u: False{}
     case +x <> +t:
-      match ys:
-        case []: False{}
-        case +y <> +u: Bool.and(same_iv(x, y), same_v(t, u))
+      match zz:
+        case False{}: False{}
+        case True{}:
+          match ys:
+            case []: False{}
+            case +y <> +u: same_v_zz(t, same_iv(x, y), u)
+
+def same_v(xs: List<&2, I.I>, ys: List<&2, I.I>) -> Bool:
+  same_v_zz(xs, True{}, ys)
 
 def self_r(sa: Im.Im, +sb: Im.Im) -> F64:
   match sa:

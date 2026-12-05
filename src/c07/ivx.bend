@@ -114,29 +114,47 @@ def vpts(xs: List<&2, F64>) -> List<&2, I.I>:
     case []: []
     case +x <> t: I.ipt(x) <> vpts(t)
 
-def vin(xs: List<&2, I.I>, ys: List<&2, I.I>) -> Bool:
+def vin_zz(xs: List<&2, I.I>, zz: Bool, ys: List<&2, I.I>) -> Bool:
   match xs:
-    case []: True{}
+    case []: zz
     case x <> t:
-      match ys:
-        case []: False{}
-        case y <> u: Bool.and(iin(x, y), vin(t, u))
+      match zz:
+        case False{}: False{}
+        case True{}:
+          match ys:
+            case []: False{}
+            case y <> u: vin_zz(t, iin(x, y), u)
+
+def vin(xs: List<&2, I.I>, ys: List<&2, I.I>) -> Bool:
+  vin_zz(xs, True{}, ys)
+
+def vsub_of_zz(xs: List<&2, I.I>, zz: Bool, ys: List<&2, I.I>) -> Bool:
+  match xs:
+    case []: zz
+    case x <> t:
+      match zz:
+        case False{}: False{}
+        case True{}:
+          match ys:
+            case []: False{}
+            case y <> u: vsub_of_zz(t, isub_of(x, y), u)
 
 def vsub_of(xs: List<&2, I.I>, ys: List<&2, I.I>) -> Bool:
+  vsub_of_zz(xs, True{}, ys)
+
+def vdisj_zz(xs: List<&2, I.I>, zz: Bool, ys: List<&2, I.I>) -> Bool:
   match xs:
-    case []: True{}
+    case []: zz
     case x <> t:
-      match ys:
-        case []: False{}
-        case y <> u: Bool.and(isub_of(x, y), vsub_of(t, u))
+      match zz:
+        case True{}: True{}
+        case False{}:
+          match ys:
+            case []: False{}
+            case y <> u: vdisj_zz(t, idisj(x, y), u)
 
 def vdisj(xs: List<&2, I.I>, ys: List<&2, I.I>) -> Bool:
-  match xs:
-    case []: False{}
-    case x <> t:
-      match ys:
-        case []: False{}
-        case y <> u: Bool.or(idisj(x, y), vdisj(t, u))
+  vdisj_zz(xs, False{}, ys)
 
 def vmeet(xs: List<&2, I.I>, ys: List<&2, I.I>) -> List<&2, I.I>:
   match xs:

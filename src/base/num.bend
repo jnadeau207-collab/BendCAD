@@ -74,10 +74,18 @@ def dp_es(+ph: U64, +c: U32, es: Bool) -> Bool:
 def dp_e(+ph: U64, +c: U32, +e: U64) -> U64:
   Bool.pick(U64, Bool.and(Bool.and(is_dg(c), U64.is_le(2u64, ph)), U64.is_lt(e, 10000u64)), U64.add(U64.mul(e, 10u64), dg_v(c)), e)
 
-def p10(n: Nat, +p: U64) -> F64:
+def p10_zz(n: Nat, zz: Bool, +p: U64) -> F64:
   match n:
     case 0n: 1.0f64
-    case 1n+k: Bool.pick(F64, U64.is_eq(p, 0u64), 1.0f64, F64.mul(10.0f64, p10(k, U64.sub(p, 1u64))))
+    case 1n+k:
+      match zz:
+        case True{}: 1.0f64
+        case False{}:
+          +q = U64.sub(p, 1u64)
+          F64.mul(10.0f64, p10_zz(k, U64.is_eq(q, 0u64), q))
+
+def p10(n: Nat, +p: U64) -> F64:
+  p10_zz(n, U64.is_eq(p, 0u64), p)
 
 def dp_syn(+ph: U64, sd: Bool) -> Bool:
   Bool.and(sd, Bool.or(U64.is_le(ph, 1u64), U64.is_eq(ph, 4u64)))

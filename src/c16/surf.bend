@@ -310,10 +310,15 @@ def pc_is_ln(+p: F.Pc) -> Bool:
     case F.P_ar{+ax, +ay, +px, +py, +w, +bx, +by}: False{}
 def pc_axis_al(+p: F.Pc) -> Bool:
   Bool.or(F64.is_eq(F.pc_ax(p), F.pc_bx(p)), F64.is_eq(F.pc_ay(p), F.pc_by(p)))
-def pcs_ln_al(ps: List<&2, F.Pc>) -> Bool:
+def pcs_ln_al_zz(ps: List<&2, F.Pc>, zz: Bool) -> Bool:
   match ps:
-    case []: True{}
-    case +p <> t: Bool.and(Bool.and(pc_is_ln(p), pc_axis_al(p)), pcs_ln_al(t))
+    case []: zz
+    case +p <> t:
+      match zz:
+        case False{}: False{}
+        case True{}: pcs_ln_al_zz(t, Bool.and(pc_is_ln(p), pc_axis_al(p)))
+def pcs_ln_al(ps: List<&2, F.Pc>) -> Bool:
+  pcs_ln_al_zz(ps, True{})
 def pcs_minx(ps: List<&2, F.Pc>, +m: F64) -> F64:
   match ps:
     case []: m
@@ -332,18 +337,30 @@ def pcs_maxy(ps: List<&2, F.Pc>, +m: F64) -> F64:
     case +p <> t: pcs_maxy(t, F64.max(m, F64.max(F.pc_ay(p), F.pc_by(p))))
 def on_grid(+v: F64, +lo: F64, +hi: F64) -> Bool:
   Bool.or(F64.is_eq(v, lo), F64.is_eq(v, hi))
+def pcs_grid_zz(ps: List<&2, F.Pc>, zz: Bool, +x0: F64, +x1: F64, +y0: F64, +y1: F64) -> Bool:
+  match ps:
+    case []: zz
+    case +p <> t:
+      match zz:
+        case False{}: False{}
+        case True{}:
+          pcs_grid_zz(t,
+            Bool.and(Bool.and(on_grid(F.pc_ax(p), x0, x1), on_grid(F.pc_bx(p), x0, x1)),
+              Bool.and(on_grid(F.pc_ay(p), y0, y1), on_grid(F.pc_by(p), y0, y1))),
+            x0, x1, y0, y1)
 def pcs_grid(ps: List<&2, F.Pc>, +x0: F64, +x1: F64, +y0: F64, +y1: F64) -> Bool:
+  pcs_grid_zz(ps, True{}, x0, x1, y0, y1)
+def pcs_link_go_zz(ps: List<&2, F.Pc>, zz: Bool, +fx: F64, +fy: F64, +px: F64, +py: F64) -> Bool:
   match ps:
-    case []: True{}
+    case []: Bool.and(zz, Bool.and(F64.is_eq(px, fx), F64.is_eq(py, fy)))
     case +p <> t:
-      Bool.and(Bool.and(on_grid(F.pc_ax(p), x0, x1), on_grid(F.pc_bx(p), x0, x1)),
-        Bool.and(Bool.and(on_grid(F.pc_ay(p), y0, y1), on_grid(F.pc_by(p), y0, y1)), pcs_grid(t, x0, x1, y0, y1)))
+      match zz:
+        case False{}: False{}
+        case True{}:
+          pcs_link_go_zz(t, Bool.and(F64.is_eq(F.pc_ax(p), px), F64.is_eq(F.pc_ay(p), py)),
+            fx, fy, F.pc_bx(p), F.pc_by(p))
 def pcs_link_go(ps: List<&2, F.Pc>, +fx: F64, +fy: F64, +px: F64, +py: F64) -> Bool:
-  match ps:
-    case []: Bool.and(F64.is_eq(px, fx), F64.is_eq(py, fy))
-    case +p <> t:
-      Bool.and(Bool.and(F64.is_eq(F.pc_ax(p), px), F64.is_eq(F.pc_ay(p), py)),
-        pcs_link_go(t, fx, fy, F.pc_bx(p), F.pc_by(p)))
+  pcs_link_go_zz(ps, True{}, fx, fy, px, py)
 def pcs_link(ps: List<&2, F.Pc>) -> Bool:
   match ps:
     case []: False{}

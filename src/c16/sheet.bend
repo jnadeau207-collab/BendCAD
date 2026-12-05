@@ -636,46 +636,90 @@ def ft_l_xp(+f: FT) -> X.Xp:
   match f:
     case FT_bend{+n, +r, +deg}: x0()
     case FT_hem{+n, +l}: l
+def angs_ok_zz(fs: List<&2, FT>, zz: Bool) -> Bool:
+  match fs:
+    case []: zz
+    case +f <> t:
+      match zz:
+        case False{}: False{}
+        case True{}: angs_ok_zz(t, Bool.pick(Bool, ft_is_bend(f), ang_ok(ft_deg(f)), True{}))
 def angs_ok(fs: List<&2, FT>) -> Bool:
+  angs_ok_zz(fs, True{})
+def edges_ok_zz(fs: List<&2, FT>, zz: Bool) -> Bool:
   match fs:
-    case []: True{}
-    case +f <> t: Bool.and(Bool.pick(Bool, ft_is_bend(f), ang_ok(ft_deg(f)), True{}), angs_ok(t))
+    case []: zz
+    case +f <> t:
+      match zz:
+        case False{}: False{}
+        case True{}: edges_ok_zz(t, edge_ok(ft_n(f)))
 def edges_ok(fs: List<&2, FT>) -> Bool:
+  edges_ok_zz(fs, True{})
+def rts_one(f: FT, +e: X.Env, +th: F64) -> Bool:
+  match f:
+    case FT_bend{+n, +r, +deg}: rt_ok(X.xp_ev(r, e), th)
+    case FT_hem{+n, +l}: True{}
+def rts_ok_zz(fs: List<&2, FT>, zz: Bool, +e: X.Env, +th: F64) -> Bool:
   match fs:
-    case []: True{}
-    case +f <> t: Bool.and(edge_ok(ft_n(f)), edges_ok(t))
+    case []: zz
+    case +f <> t:
+      match zz:
+        case False{}: False{}
+        case True{}: rts_ok_zz(t, rts_one(f, e, th), e, th)
 def rts_ok(fs: List<&2, FT>, +e: X.Env, +th: F64) -> Bool:
+  rts_ok_zz(fs, True{}, e, th)
+def has_bend_zz(fs: List<&2, FT>, zz: Bool) -> Bool:
   match fs:
-    case []: True{}
-    case +f <> t: Bool.and(Bool.pick(Bool, ft_is_bend(f), rt_ok(ft_r_ev(f, e), th), True{}), rts_ok(t, e, th))
+    case []: zz
+    case +f <> t:
+      match zz:
+        case True{}: True{}
+        case False{}: has_bend_zz(t, ft_is_bend(f))
 def has_bend(fs: List<&2, FT>) -> Bool:
+  has_bend_zz(fs, False{})
+def has_hem_zz(fs: List<&2, FT>, zz: Bool) -> Bool:
   match fs:
-    case []: False{}
-    case +f <> t: Bool.or(ft_is_bend(f), has_bend(t))
+    case []: zz
+    case +f <> t:
+      match zz:
+        case True{}: True{}
+        case False{}: has_hem_zz(t, Bool.not(ft_is_bend(f)))
 def has_hem(fs: List<&2, FT>) -> Bool:
-  match fs:
-    case []: False{}
-    case +f <> t: Bool.or(Bool.not(ft_is_bend(f)), has_hem(t))
+  has_hem_zz(fs, False{})
 def first_r(fs: List<&2, FT>, +e: X.Env) -> F64:
   match fs:
     case []: 0.0f64
-    case +f <> t: Bool.pick(F64, ft_is_bend(f), ft_r_ev(f, e), first_r(t, e))
+    case f <> t:
+      match f:
+        case FT_bend{+n, +r, +deg}: X.xp_ev(r, e)
+        case FT_hem{+n, +l}: first_r(t, e)
 def first_lh(fs: List<&2, FT>, +e: X.Env) -> F64:
   match fs:
     case []: 0.0f64
-    case +f <> t: Bool.pick(F64, ft_is_bend(f), first_lh(t, e), ft_l_ev(f, e))
+    case f <> t:
+      match f:
+        case FT_bend{+n, +r, +deg}: first_lh(t, e)
+        case FT_hem{+n, +l}: X.xp_ev(l, e)
 def first_rx(fs: List<&2, FT>) -> X.Xp:
   match fs:
     case []: x0()
-    case +f <> t: Bool.pick(X.Xp, ft_is_bend(f), ft_r_xp(f), first_rx(t))
+    case f <> t:
+      match f:
+        case FT_bend{+n, +r, +deg}: r
+        case FT_hem{+n, +l}: first_rx(t)
 def first_lhx(fs: List<&2, FT>) -> X.Xp:
   match fs:
     case []: x0()
-    case +f <> t: Bool.pick(X.Xp, ft_is_bend(f), first_lhx(t), ft_l_xp(f))
+    case f <> t:
+      match f:
+        case FT_bend{+n, +r, +deg}: first_lhx(t)
+        case FT_hem{+n, +l}: l
 def first_deg(fs: List<&2, FT>) -> U64:
   match fs:
     case []: 90u64
-    case +f <> t: Bool.pick(U64, ft_is_bend(f), ft_deg(f), first_deg(t))
+    case f <> t:
+      match f:
+        case FT_bend{+n, +r, +deg}: deg
+        case FT_hem{+n, +l}: first_deg(t)
 def first_n(fs: List<&2, FT>) -> U64:
   match fs:
     case []: 0u64

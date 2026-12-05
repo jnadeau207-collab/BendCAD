@@ -22,7 +22,12 @@ fi
 t0=$(date +%s)
 if [ -n "$cin" ]; then cp "$cin" $tmp/cli.c; else
 ulimit -s unlimited; export BUN_JSC_maxPerThreadStackUsage=1073741824
-for try in 1 2 3 4 5; do BEND_NO_TELEMETRY=1 $HOME/.bend/bin/bend "$src" -o $tmp/cli.c && break; done; fi
+for try in 1 2 3 4 5; do
+  rc=0
+  BEND_NO_TELEMETRY=1 $HOME/.bend/bin/bend "$src" -o $tmp/cli.c || rc=$?
+  [ "$rc" -eq 0 ] && break
+  [ "$rc" -lt 128 ] && exit "$rc"
+done; fi
 test -s $tmp/cli.c
 if [ -n "$KEEPC" ]; then cp $tmp/cli.c "$KEEPC"; fi
 t1=$(date +%s)

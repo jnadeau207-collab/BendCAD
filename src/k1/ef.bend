@@ -634,10 +634,26 @@ def yh_go(hs: List<&2, Y.Hx>, +c: G.GVal, +gs: List<&2, G.GVal>, +lo: F64, +hi: 
 def eh_lt(+a: EH, +b: EH) -> Bool:
   F64.is_lt(eh_t(a), eh_t(b))
 
-def eh_ins(+x: EH, xs: List<&2, EH>) -> List<&2, EH>:
+def eh_ins_hit(hit: Bool, +pre: List<&2, EH>, +x: EH, +h: EH, +t: List<&2, EH>) -> List<&2, EH>:
+  match hit:
+    case True{}: List.append(&2, EH, List.reverse(&2, EH, pre), x <> h <> t)
+    case False{}: []
+
+def eh_ins_zz(xs: List<&2, EH>, done: Bool, +res: List<&2, EH>, +pre: List<&2, EH>, +x: EH) -> List<&2, EH>:
   match xs:
-    case []: [x]
-    case +h <> +t: Bool.pick(List<&2, EH>, eh_lt(x, h), x <> h <> t, h <> eh_ins(x, t))
+    case []:
+      match done:
+        case True{}: res
+        case False{}: List.reverse(&2, EH, x <> pre)
+    case +h <> +t:
+      match done:
+        case True{}: res
+        case False{}:
+          +hit = eh_lt(x, h)
+          eh_ins_zz(t, hit, eh_ins_hit(hit, pre, x, h, t), h <> pre, x)
+
+def eh_ins(+x: EH, xs: List<&2, EH>) -> List<&2, EH>:
+  eh_ins_zz(xs, False{}, [], [], x)
 
 def eh_sort(xs: List<&2, EH>) -> List<&2, EH>:
   match xs:

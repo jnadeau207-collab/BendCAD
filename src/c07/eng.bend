@@ -244,13 +244,19 @@ def half_hi(+x: List<&2, I.I>, +i: Nat) -> List<&2, I.I>:
 def f_same(+a: F64, +b: F64) -> Bool:
   Bool.and(F64.is_eq(a, b), F64.is_eq(F64.div(1.0f64, a), F64.div(1.0f64, b)))
 
-def v_same(xs: List<&2, I.I>, ys: List<&2, I.I>) -> Bool:
+def v_same_zz(xs: List<&2, I.I>, zz: Bool, ys: List<&2, I.I>) -> Bool:
   match xs:
-    case []: True{}
+    case []: zz
     case +x <> t:
-      match ys:
-        case []: False{}
-        case +y <> u: Bool.and(Bool.and(f_same(I.i_lo(x), I.i_lo(y)), f_same(I.i_hi(x), I.i_hi(y))), v_same(t, u))
+      match zz:
+        case False{}: False{}
+        case True{}:
+          match ys:
+            case []: False{}
+            case +y <> u: v_same_zz(t, Bool.and(f_same(I.i_lo(x), I.i_lo(y)), f_same(I.i_hi(x), I.i_hi(y))), u)
+
+def v_same(xs: List<&2, I.I>, ys: List<&2, I.I>) -> Bool:
+  v_same_zz(xs, True{}, ys)
 
 def refine_s(n: Nat, stop: Bool, +p: Pb, +x: List<&2, I.I>) -> List<&2, I.I>:
   match n:
@@ -286,12 +292,21 @@ def bbq(d: Nat, +w: U64, +c: U64, +p: Pb, +x: List<&2, I.I>) -> List<&2, Res>:
 def mk_fix(+p: Pb, +j: Nat, +c: F64) -> Pb:
   P_fix{p, j, c}
 
-def is_dup(accs: List<&2, Ac>, +k: List<&2, I.I>, +b: List<&2, I.I>) -> Bool:
+def is_dup_hit(hit: Bool, +k: List<&2, I.I>, +ab: List<&2, I.I>) -> Bool:
+  match hit:
+    case True{}: True{}
+    case False{}: X.vsub_of(k, ab)
+
+def is_dup_zz(accs: List<&2, Ac>, zz: Bool, +k: List<&2, I.I>, +b: List<&2, I.I>) -> Bool:
   match accs:
-    case []: False{}
-    case a <> t:
-      Ac{ak, ab} = a
-      Bool.or(Bool.or(X.vsub_of(ak, b), X.vsub_of(k, ab)), is_dup(t, k, b))
+    case []: zz
+    case Ac{ak, ab} <> t:
+      match zz:
+        case True{}: True{}
+        case False{}: is_dup_zz(t, is_dup_hit(X.vsub_of(ak, b), k, ab), k, b)
+
+def is_dup(accs: List<&2, Ac>, +k: List<&2, I.I>, +b: List<&2, I.I>) -> Bool:
+  is_dup_zz(accs, False{}, k, b)
 
 def accs_of(rs: List<&2, Res>) -> List<&2, Ac>:
   match rs:
@@ -408,10 +423,23 @@ def reg_k(+jx: List<&2, List<&2, I.I>>, +k: Nat, +m: Nat) -> Bool:
   +ym = L.inv(X.mmid(jz))
   Bool.and(Bool.not(Nat.is_eq(List.length(&2, List<&2, F64>, ym), 0n)), F64.is_lt(mnorm(X.id_minus(X.fmm(ym, X.cols(m, jz, 0n)), 0n)), 1.0f64))
 
-def reg_find(n: Nat, +jx: List<&2, List<&2, I.I>>, +k: Nat, +m: Nat) -> U64:
+def reg_pick(hit: Bool, +k: Nat, +acc: U64) -> U64:
+  match hit:
+    case True{}: U64.from_nat(k)
+    case False{}: acc
+
+def reg_find_zz(n: Nat, done: Bool, +acc: U64, +jx: List<&2, List<&2, I.I>>, +k: Nat, +m: Nat) -> U64:
   match n:
-    case 0n: 99u64
-    case 1n+r: Bool.pick(U64, reg_k(jx, k, m), U64.from_nat(k), reg_find(r, jx, Nat.add(k, 1n), m))
+    case 0n: acc
+    case 1n+r:
+      match done:
+        case True{}: acc
+        case False{}:
+          +hit = reg_k(jx, k, m)
+          reg_find_zz(r, hit, reg_pick(hit, k, acc), jx, Nat.add(k, 1n), m)
+
+def reg_find(n: Nat, +jx: List<&2, List<&2, I.I>>, +k: Nat, +m: Nat) -> U64:
+  reg_find_zz(n, False{}, 99u64, jx, k, m)
 
 def code_cv2(irr: Bool, +k: U64, +p: Pb, +x: List<&2, I.I>) -> U64:
   match irr:

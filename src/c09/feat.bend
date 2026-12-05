@@ -309,10 +309,16 @@ def quad_ok(+i: Nat, +pb: List<&2, F.Pc>, +pt: List<&2, F.Pc>, +n: Nat, +tw: Nat
       F64.sub(F64.mul(bax, F64.sub(dy, ay)), F64.mul(bay, F64.sub(dx, ax)))))
   Bool.and(F64.is_eq(trip, 0.0f64), F64.is_lt(0.0f64, crs))
 
-def quads(left: Nat, +i: Nat, +pb: List<&2, F.Pc>, +pt: List<&2, F.Pc>, +n: Nat, +tw: Nat, +z: F64) -> Bool:
+def quads_zz(left: Nat, zz: Bool, +i: Nat, +pb: List<&2, F.Pc>, +pt: List<&2, F.Pc>, +n: Nat, +tw: Nat, +z: F64) -> Bool:
   match left:
-    case 0n: True{}
-    case 1n+k: Bool.pick(Bool, quad_ok(i, pb, pt, n, tw, z), quads(k, Nat.add(i, 1n), pb, pt, n, tw, z), False{})
+    case 0n: zz
+    case 1n+k:
+      match zz:
+        case False{}: False{}
+        case True{}: quads_zz(k, quad_ok(i, pb, pt, n, tw, z), Nat.add(i, 1n), pb, pt, n, tw, z)
+
+def quads(left: Nat, +i: Nat, +pb: List<&2, F.Pc>, +pt: List<&2, F.Pc>, +n: Nat, +tw: Nat, +z: F64) -> Bool:
+  quads_zz(left, True{}, i, pb, pt, n, tw, z)
 
 def x_ij(+i: Nat, +j: Nat, +pb: List<&2, F.Pc>, +pt: List<&2, F.Pc>, +n: Nat, +tw: Nat) -> Bool:
   +a = pc_nth(pb, i)
@@ -321,15 +327,27 @@ def x_ij(+i: Nat, +j: Nat, +pb: List<&2, F.Pc>, +pt: List<&2, F.Pc>, +n: Nat, +t
   +d = top_at(pt, j, tw, n)
   proper4(F.pc_ax(a), F.pc_ay(a), F.pc_ax(b), F.pc_ay(b), F.pc_ax(c), F.pc_ay(c), F.pc_ax(d), F.pc_ay(d))
 
-def xing_j(left: Nat, +j: Nat, +i: Nat, +pb: List<&2, F.Pc>, +pt: List<&2, F.Pc>, +n: Nat, +tw: Nat) -> Bool:
+def xing_j_zz(left: Nat, zz: Bool, +j: Nat, +i: Nat, +pb: List<&2, F.Pc>, +pt: List<&2, F.Pc>, +n: Nat, +tw: Nat) -> Bool:
   match left:
-    case 0n: False{}
-    case 1n+k: Bool.pick(Bool, x_ij(i, j, pb, pt, n, tw), True{}, xing_j(k, Nat.add(j, 1n), i, pb, pt, n, tw))
+    case 0n: zz
+    case 1n+k:
+      match zz:
+        case True{}: True{}
+        case False{}: xing_j_zz(k, x_ij(i, j, pb, pt, n, tw), Nat.add(j, 1n), i, pb, pt, n, tw)
+
+def xing_j(left: Nat, +j: Nat, +i: Nat, +pb: List<&2, F.Pc>, +pt: List<&2, F.Pc>, +n: Nat, +tw: Nat) -> Bool:
+  xing_j_zz(left, False{}, j, i, pb, pt, n, tw)
+
+def xing_i_zz(left: Nat, zz: Bool, +i: Nat, +pb: List<&2, F.Pc>, +pt: List<&2, F.Pc>, +n: Nat, +tw: Nat) -> Bool:
+  match left:
+    case 0n: zz
+    case 1n+k:
+      match zz:
+        case True{}: True{}
+        case False{}: xing_i_zz(k, xing_j(Nat.sub(n, Nat.add(i, 1n)), Nat.add(i, 1n), i, pb, pt, n, tw), Nat.add(i, 1n), pb, pt, n, tw)
 
 def xing_i(left: Nat, +i: Nat, +pb: List<&2, F.Pc>, +pt: List<&2, F.Pc>, +n: Nat, +tw: Nat) -> Bool:
-  match left:
-    case 0n: False{}
-    case 1n+k: Bool.pick(Bool, xing_j(Nat.sub(n, Nat.add(i, 1n)), Nat.add(i, 1n), i, pb, pt, n, tw), True{}, xing_i(k, Nat.add(i, 1n), pb, pt, n, tw))
+  xing_i_zz(left, False{}, i, pb, pt, n, tw)
 
 def rect4(+p0: F.Pc, +p1: F.Pc, +p2: F.Pc, +p3: F.Pc) -> Bool:
   Bool.and(F64.is_eq(F.pc_ay(p0), F.pc_ay(p1)), Bool.and(F64.is_eq(F.pc_ax(p1), F.pc_ax(p2)),

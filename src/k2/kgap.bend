@@ -900,10 +900,16 @@ def zx_v2(+d: DI, +ta: List<&2, TR>, +tb: List<&2, TR>, +a: M.Body, +b: M.Body) 
 def zr_tol(+z0: F64, +z1: F64) -> F64:
   F64.mul(1.0e-6f64, F64.add(1.0f64, F64.max(F64.abs(z0), F64.abs(z1))))
 
-def zr_go(ts: List<&2, TR>, +z0: F64, +z1: F64) -> Bool:
+def zr_go_zz(ts: List<&2, TR>, zz: Bool, +z0: F64, +z1: F64) -> Bool:
   match ts:
-    case []: True{}
-    case +h <> +t: Bool.and(Bool.and(F64.is_le(F64.abs(F64.sub(tr_z0(h), z0)), zr_tol(z0, z1)), F64.is_le(F64.abs(F64.sub(tr_z1(h), z1)), zr_tol(z0, z1))), zr_go(t, z0, z1))
+    case []: zz
+    case +h <> +t:
+      match zz:
+        case False{}: False{}
+        case True{}: zr_go_zz(t, Bool.and(F64.is_le(F64.abs(F64.sub(tr_z0(h), z0)), zr_tol(z0, z1)), F64.is_le(F64.abs(F64.sub(tr_z1(h), z1)), zr_tol(z0, z1))), z0, z1)
+
+def zr_go(ts: List<&2, TR>, +z0: F64, +z1: F64) -> Bool:
+  zr_go_zz(ts, True{}, z0, z1)
 
 def tr_hd(ts: List<&2, TR>) -> V.Vec2:
   match ts:
@@ -949,12 +955,30 @@ type Sl is Data:
 type Sb is Data:
   Sb{ lo: F64, hi: F64, n: Nat, w: String }
 
-def ins_z(+z: F64, xs: List<&2, F64>) -> List<&2, F64>:
+def ins_z_hit(eq: Bool, lt: Bool, +pre: List<&2, F64>, +z: F64, +h: F64, +t: List<&2, F64>) -> List<&2, F64>:
+  match eq:
+    case True{}: List.append(&2, F64, List.reverse(&2, F64, pre), h <> t)
+    case False{}:
+      match lt:
+        case True{}: List.append(&2, F64, List.reverse(&2, F64, pre), z <> h <> t)
+        case False{}: []
+
+def ins_z_zz(xs: List<&2, F64>, done: Bool, +res: List<&2, F64>, +pre: List<&2, F64>, +z: F64) -> List<&2, F64>:
   match xs:
-    case []: [z]
+    case []:
+      match done:
+        case True{}: res
+        case False{}: List.reverse(&2, F64, z <> pre)
     case +h <> +t:
-      Bool.pick(List<&2, F64>, F64.is_le(F64.abs(F64.sub(z, h)), 1.0e-7f64), h <> t,
-        Bool.pick(List<&2, F64>, F64.is_lt(z, h), z <> h <> t, h <> ins_z(z, t)))
+      match done:
+        case True{}: res
+        case False{}:
+          +eq = F64.is_le(F64.abs(F64.sub(z, h)), 1.0e-7f64)
+          +lt = F64.is_lt(z, h)
+          ins_z_zz(t, Bool.or(eq, lt), ins_z_hit(eq, lt, pre, z, h, t), h <> pre, z)
+
+def ins_z(+z: F64, xs: List<&2, F64>) -> List<&2, F64>:
+  ins_z_zz(xs, False{}, [], [], z)
 
 def zs_go(ts: List<&2, TR>, +acc: List<&2, F64>) -> List<&2, F64>:
   match ts:

@@ -118,10 +118,18 @@ def seg_xs(+fs: List<&2, SO.Fd>, +p: V.Point, +d: V.Dir, +len: F64) -> LX:
   +r = faces_t(fs, p, d, len, sb, 0n, LX{True{}, 0u64, []})
   LX{lx_ok(r), lx_w(r), so_f(B.msort(~F64, ~fcmp, lx_ts(r)))}
 
-def below(ts: List<&2, F64>, +t: F64, +n: Nat) -> Nat:
+def below_zz(ts: List<&2, F64>, done: Bool, +t: F64, +n: Nat) -> Nat:
   match ts:
     case []: n
-    case +x <> r: Bool.pick(Nat, F64.is_lt(x, t), below(r, t, Nat.add(n, 1n)), n)
+    case +x <> r:
+      match done:
+        case True{}: n
+        case False{}:
+          +lt = F64.is_lt(x, t)
+          below_zz(r, Bool.not(lt), t, Bool.pick(Nat, lt, Nat.add(n, 1n), n))
+
+def below(ts: List<&2, F64>, +t: F64, +n: Nat) -> Nat:
+  below_zz(ts, False{}, t, n)
 
 def nat_f(+n: Nat) -> F64:
   U64.to_f64(U64.from_nat(n))
@@ -1268,7 +1276,10 @@ def px_of(+fs: List<&2, SO.Fd>, +pt: B.Tb<&2, V.Point>) -> PX:
 def n_at(xs: List<&2, Nat>, +k: Nat) -> Nat:
   match xs:
     case []: 0n
-    case +x <> +t: Bool.pick(Nat, Nat.is_eq(k, 0n), x, n_at(t, Nat.sub(k, 1n)))
+    case +x <> +t:
+      match k:
+        case 0n: x
+        case 1n+j: n_at(t, j)
 
 def common(xs: List<&2, Nat>, +ys: List<&2, Nat>) -> List<&2, Nat>:
   match xs:

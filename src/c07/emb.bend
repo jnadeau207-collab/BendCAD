@@ -509,18 +509,32 @@ def rev_go(xs: List<&2, List<&2, I.I>>, +acc: List<&2, List<&2, I.I>>) -> List<&
 def ord(+e: Bool, +xs: List<&2, List<&2, I.I>>) -> List<&2, List<&2, I.I>>:
   Bool.pick(List<&2, List<&2, I.I>>, e, rev_go(xs, []), xs)
 
-def same_iv(xs: List<&2, I.I>, ys: List<&2, I.I>) -> Bool:
+def same_iv_zz(xs: List<&2, I.I>, zz: Bool, ys: List<&2, I.I>) -> Bool:
   match xs:
-    case []: True{}
+    case []: zz
     case +x <> xt:
-      match ys:
-        case []: True{}
-        case +y <> yt: Bool.and(Bool.and(F64.is_eq(I.i_lo(x), I.i_lo(y)), F64.is_eq(I.i_hi(x), I.i_hi(y))), same_iv(xt, yt))
+      match zz:
+        case False{}: False{}
+        case True{}:
+          match ys:
+            case []: True{}
+            case +y <> yt: same_iv_zz(xt, Bool.and(F64.is_eq(I.i_lo(x), I.i_lo(y)), F64.is_eq(I.i_hi(x), I.i_hi(y))), yt)
+
+def same_iv(xs: List<&2, I.I>, ys: List<&2, I.I>) -> Bool:
+  same_iv_zz(xs, True{}, ys)
+
+def pre_eq_zz(xs: List<&2, List<&2, I.I>>, zz: Bool, +acc: Nat, +p: List<&2, I.I>) -> Nat:
+  match xs:
+    case []: acc
+    case +x <> t:
+      match zz:
+        case False{}: acc
+        case True{}:
+          +ok = same_iv(x, p)
+          pre_eq_zz(t, ok, Bool.pick(Nat, ok, 1n+acc, acc), p)
 
 def pre_eq(xs: List<&2, List<&2, I.I>>, +p: List<&2, I.I>) -> Nat:
-  match xs:
-    case []: 0n
-    case +x <> t: Bool.pick(Nat, same_iv(x, p), Nat.add(1n, pre_eq(t, p)), 0n)
+  pre_eq_zz(xs, True{}, 0n, p)
 
 def hd(xs: List<&2, List<&2, I.I>>) -> List<&2, I.I>:
   match xs:
@@ -597,10 +611,18 @@ def all_ok_zz(cs: List<&2, Cr>, zz: Bool, +ca: R.Cv, +cb: R.Cv, +dl: F64, +tol: 
 def all_ok(cs: List<&2, Cr>, +ca: R.Cv, +cb: R.Cv, +dl: F64, +tol: F64) -> Bool:
   all_ok_zz(cs, True{}, ca, cb, dl, tol)
 
-def pick_dl(ds: List<&2, F64>, +cs: List<&2, Cr>, +ca: R.Cv, +cb: R.Cv, +tol: F64) -> F64:
+def pick_dl_zz(ds: List<&2, F64>, done: Bool, +acc: F64, +cs: List<&2, Cr>, +ca: R.Cv, +cb: R.Cv, +tol: F64) -> F64:
   match ds:
-    case []: 6.103515625e-05f64
-    case +d <> t: Bool.pick(F64, all_ok(cs, ca, cb, d, tol), d, pick_dl(t, cs, ca, cb, tol))
+    case []: acc
+    case +d <> t:
+      match done:
+        case True{}: acc
+        case False{}:
+          +ok = all_ok(cs, ca, cb, d, tol)
+          pick_dl_zz(t, ok, Bool.pick(F64, ok, d, acc), cs, ca, cb, tol)
+
+def pick_dl(ds: List<&2, F64>, +cs: List<&2, Cr>, +ca: R.Cv, +cb: R.Cv, +tol: F64) -> F64:
+  pick_dl_zz(ds, False{}, 6.103515625e-05f64, cs, ca, cb, tol)
 
 def piece(+i: Nat, +dl: F64) -> I.I:
   Bool.pick(I.I, Nat.is_eq(i, 0n), I.I{0.0f64, dl}, Bool.pick(I.I, Nat.is_eq(i, 1n), I.I{dl, F64.sub(1.0f64, dl)}, I.I{F64.sub(1.0f64, dl), 1.0f64}))
@@ -608,12 +630,25 @@ def piece(+i: Nat, +dl: F64) -> I.I:
 def end_ix(+e: Bool) -> Nat:
   Bool.pick(Nat, e, 2n, 0n)
 
-def cut(cs: List<&2, Cr>, +ca: R.Cv, +cb: R.Cv, +dl: F64, +tol: F64, +i: Nat, +j: Nat) -> Bool:
+def cut_cone(hit: Bool, +ca: R.Cv, +cb: R.Cv, c: Cr, +dl: F64, +tol: F64) -> Bool:
+  match hit:
+    case False{}: False{}
+    case True{}: cone_ok(ca, cb, c, dl, tol)
+
+def cut_one(+c: Cr, +ca: R.Cv, +cb: R.Cv, +dl: F64, +tol: F64, +i: Nat, +j: Nat) -> Bool:
+  Cr{+sa, +sb} = c
+  cut_cone(Bool.and(Nat.is_eq(end_ix(sa), i), Nat.is_eq(end_ix(sb), j)), ca, cb, c, dl, tol)
+
+def cut_zz(cs: List<&2, Cr>, zz: Bool, +ca: R.Cv, +cb: R.Cv, +dl: F64, +tol: F64, +i: Nat, +j: Nat) -> Bool:
   match cs:
-    case []: False{}
+    case []: zz
     case +c <> t:
-      Cr{+sa, +sb} = c
-      Bool.or(Bool.and(Bool.and(Nat.is_eq(end_ix(sa), i), Nat.is_eq(end_ix(sb), j)), cone_ok(ca, cb, c, dl, tol)), cut(t, ca, cb, dl, tol, i, j))
+      match zz:
+        case True{}: True{}
+        case False{}: cut_zz(t, cut_one(c, ca, cb, dl, tol, i, j), ca, cb, dl, tol, i, j)
+
+def cut(cs: List<&2, Cr>, +ca: R.Cv, +cb: R.Cv, +dl: F64, +tol: F64, +i: Nat, +j: Nat) -> Bool:
+  cut_zz(cs, False{}, ca, cb, dl, tol, i, j)
 
 def cells(n: Nat, +cs: List<&2, Cr>, +ca: R.Cv, +cb: R.Cv, +dl: F64, +tol: F64) -> List<&2, List<&2, I.I>>:
   match n:
@@ -637,16 +672,25 @@ def eg_c_of(e: Eg) -> R.Cv:
   Eg{g, d, a, b, pa, pb, c, bx, u, so} = e
   c
 
-def iv_eq(xs: List<&2, I.I>, ys: List<&2, I.I>) -> Bool:
+def iv_eq_zz(xs: List<&2, I.I>, zz: Bool, ys: List<&2, I.I>) -> Bool:
   match xs:
     case []:
-      match ys:
-        case []: True{}
-        case _: False{}
+      match zz:
+        case False{}: False{}
+        case True{}:
+          match ys:
+            case []: True{}
+            case _: False{}
     case +x <> +xt:
-      match ys:
-        case []: False{}
-        case +y <> +yt: Bool.and(Bool.and(F64.is_eq(I.i_lo(x), I.i_lo(y)), F64.is_eq(I.i_hi(x), I.i_hi(y))), iv_eq(xt, yt))
+      match zz:
+        case False{}: False{}
+        case True{}:
+          match ys:
+            case []: False{}
+            case +y <> +yt: iv_eq_zz(xt, Bool.and(F64.is_eq(I.i_lo(x), I.i_lo(y)), F64.is_eq(I.i_hi(x), I.i_hi(y))), yt)
+
+def iv_eq(xs: List<&2, I.I>, ys: List<&2, I.I>) -> Bool:
+  iv_eq_zz(xs, True{}, ys)
 
 def vq(+i: Nat, +j: Nat, +p: List<&2, I.I>, +q: List<&2, I.I>) -> Bool:
   Bool.or(Nat.is_eq(i, j), iv_eq(p, q))
@@ -1755,12 +1799,18 @@ def un_seg(ts: List<&2, F64>, +u: List<&2, I.I>, +c: R.Cv) -> Bool:
     case []: False{}
     case +a <> rest: un_seg_go(rest, False{}, a, u, c)
 
-def un_near(+u: List<&2, I.I>, cs: List<&2, R.Cv>, +tol: F64) -> Bool:
+def un_near_zz(cs: List<&2, R.Cv>, zz: Bool, +u: List<&2, I.I>, +tol: F64) -> Bool:
   match cs:
-    case []: False{}
+    case []: zz
     case +c <> t:
-      Bool.or(un_seg([0.0f64, 0.125f64, 0.25f64, 0.375f64, 0.5f64, 0.625f64, 0.75f64, 0.875f64, 1.0f64],
-        un_widen(u, tol), c), un_near(u, t, tol))
+      match zz:
+        case True{}: True{}
+        case False{}:
+          un_near_zz(t, un_seg([0.0f64, 0.125f64, 0.25f64, 0.375f64, 0.5f64, 0.625f64, 0.75f64, 0.875f64, 1.0f64],
+            un_widen(u, tol), c), u, tol)
+
+def un_near(+u: List<&2, I.I>, cs: List<&2, R.Cv>, +tol: F64) -> Bool:
+  un_near_zz(cs, False{}, u, tol)
 
 def sh_cvs(xs: List<&2, Nat>, +ys: List<&2, Nat>, +te: B.Tb<&2, Eg>) -> List<&2, R.Cv>:
   match xs:

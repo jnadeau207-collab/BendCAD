@@ -5,28 +5,58 @@ import ../c06/model.bend as M
 import ../c06/sx.bend as S
 import ./std.bend as SD
 
-def mat_find(ms: List<&2, M.Grade>, +n: U64) -> Maybe<&2, M.Grade>:
-  match ms:
-    case []: None{}
-    case +h <> +t:
-      M.Gr{+nd, +g, +rho, +cte, +e, +nu} = h
-      Bool.pick(Maybe<&2, M.Grade>, U64.is_eq(nd, n), Some{M.Gr{nd, g, rho, cte, e, nu}}, mat_find(t, n))
-
 def mt_node(+m: M.Grade) -> U64:
   M.Gr{+n, g, rho, cte, e, nu} = m
   n
 
-def mat_set(ms: List<&2, M.Grade>, +m: M.Grade) -> List<&2, M.Grade>:
+def mat_find_zz(ms: List<&2, M.Grade>, done: Bool, +acc: Maybe<&2, M.Grade>, +n: U64) -> Maybe<&2, M.Grade>:
   match ms:
-    case []: [m]
-    case +h <> +t: Bool.pick(List<&2, M.Grade>, U64.is_eq(mt_node(h), mt_node(m)), m <> t, h <> mat_set(t, m))
+    case []: acc
+    case +h <> +t:
+      match done:
+        case True{}: acc
+        case False{}:
+          +hit = U64.is_eq(mt_node(h), n)
+          mat_find_zz(t, hit, Bool.pick(Maybe<&2, M.Grade>, hit, Some{h}, acc), n)
+
+def mat_find(ms: List<&2, M.Grade>, +n: U64) -> Maybe<&2, M.Grade>:
+  mat_find_zz(ms, False{}, None{}, n)
+
+def mat_set_hit(hit: Bool, +pre: List<&2, M.Grade>, +m: M.Grade, +t: List<&2, M.Grade>) -> List<&2, M.Grade>:
+  match hit:
+    case True{}: List.append(&2, M.Grade, List.reverse(&2, M.Grade, pre), m <> t)
+    case False{}: []
+
+def mat_set_zz(ms: List<&2, M.Grade>, done: Bool, +res: List<&2, M.Grade>, +pre: List<&2, M.Grade>, +m: M.Grade) -> List<&2, M.Grade>:
+  match ms:
+    case []:
+      match done:
+        case True{}: res
+        case False{}: List.reverse(&2, M.Grade, m <> pre)
+    case +h <> +t:
+      match done:
+        case True{}: res
+        case False{}:
+          +hit = U64.is_eq(mt_node(h), mt_node(m))
+          mat_set_zz(t, hit, mat_set_hit(hit, pre, m, t), h <> pre, m)
+
+def mat_set(ms: List<&2, M.Grade>, +m: M.Grade) -> List<&2, M.Grade>:
+  mat_set_zz(ms, False{}, [], [], m)
+
+def ce_is_nd(c: M.CE, +n: U64) -> Bool:
+  M.CE{+id, +k, +r} = c
+  U64.is_eq(id, n)
+
+def nd_known_zz(cs: List<&2, M.CE>, zz: Bool, +n: U64) -> Bool:
+  match cs:
+    case []: zz
+    case +c <> +t:
+      match zz:
+        case True{}: True{}
+        case False{}: nd_known_zz(t, ce_is_nd(c, n), n)
 
 def nd_known(+cs: List<&2, M.CE>, +n: U64) -> Bool:
-  match cs:
-    case []: False{}
-    case +c <> +t:
-      M.CE{+id, +k, +r} = c
-      Bool.or(U64.is_eq(id, n), nd_known(t, n))
+  nd_known_zz(cs, False{}, n)
 
 def err_line(+what: String, +why: String, +fix: String) -> String:
   "error invalid-input | " ++ what ++ " | why: " ++ why ++ " | fix: " ++ fix ++ "\n"

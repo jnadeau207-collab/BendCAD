@@ -122,10 +122,16 @@ def e3_z(n: E3) -> E.Ex:
 def bp_copl(+n: E3, +a: V.Point, +p: V.Point) -> Bool:
   sgn_zero(E.ex_sign(dot_ex(e3_x(n), e3_y(n), e3_z(n), pd_x(a, p), pd_y(a, p), pd_z(a, p))))
 
-def bp_all_copl(+n: E3, +a: V.Point, ps: List<&2, V.Point>) -> Bool:
+def bp_all_copl_zz(ps: List<&2, V.Point>, zz: Bool, +n: E3, +a: V.Point) -> Bool:
   match ps:
-    case []: True{}
-    case p <> t: Bool.and(bp_copl(n, a, p), bp_all_copl(n, a, t))
+    case []: zz
+    case p <> t:
+      match zz:
+        case False{}: False{}
+        case True{}: bp_all_copl_zz(t, bp_copl(n, a, p), n, a)
+
+def bp_all_copl(+n: E3, +a: V.Point, ps: List<&2, V.Point>) -> Bool:
+  bp_all_copl_zz(ps, True{}, n, a)
 
 def bp_try_go(+ok: Bool, +n: E3) -> Maybe<&2, E3>:
   match ok:
@@ -275,10 +281,21 @@ def pts_of(rs: List<&2, N.Res>) -> List<&2, List<&2, I.I>>:
         case N.R_pt{x}: x <> pts_of(t)
         case _: pts_of(t)
 
-def dup_in(ks: List<&2, List<&2, I.I>>, +b: List<&2, I.I>) -> U64:
+def dup_step(sub: Bool, +k: List<&2, I.I>, +b: List<&2, I.I>) -> U64:
+  match sub:
+    case True{}: 1u64
+    case False{}: Bool.pick(U64, X.vdisj(k, b), 0u64, 2u64)
+
+def dup_in_zz(ks: List<&2, List<&2, I.I>>, st: U64, +b: List<&2, I.I>) -> U64:
   match ks:
-    case []: 0u64
-    case +k <> t: Bool.pick(U64, X.vsub_of(k, b), 1u64, Bool.pick(U64, X.vdisj(k, b), dup_in(t, b), 2u64))
+    case []: st
+    case +k <> t:
+      match st:
+        case 0u64: dup_in_zz(t, dup_step(X.vsub_of(k, b), k, b), b)
+        case _: st
+
+def dup_in(ks: List<&2, List<&2, I.I>>, +b: List<&2, I.I>) -> U64:
+  dup_in_zz(ks, 0u64, b)
 
 def rescue(+p: N.Pb, +u: List<&2, I.I>) -> List<&2, I.I>:
   N.refine(12n, p, X.vinfl(u, 1.0f64))
@@ -306,13 +323,21 @@ def seam_go(hs: List<&2, Hit>, +first: Bool) -> List<&2, Hit>:
             Bool.pick(List<&2, Hit>, U64.is_eq(k, 1u64), H_pt{s, tt, p, U64.add(16u64, U64.sub(cls, k))} <> rest, H_pt{s, tt, p, cls} <> rest))
         case _: h <> seam_go(t, first)
 
-def has_cls(hs: List<&2, Hit>, +c: U64) -> Bool:
+def hit_is_cls(h: Hit, +c: U64) -> Bool:
+  match h:
+    case H_pt{s, tt, p, cls}: U64.is_eq(U64.and(cls, 31u64), c)
+    case _: False{}
+
+def has_cls_zz(hs: List<&2, Hit>, zz: Bool, +c: U64) -> Bool:
   match hs:
-    case []: False{}
+    case []: zz
     case h <> +t:
-      match h:
-        case H_pt{s, tt, p, cls}: Bool.or(U64.is_eq(U64.and(cls, 31u64), c), has_cls(t, c))
-        case _: has_cls(t, c)
+      match zz:
+        case True{}: True{}
+        case False{}: has_cls_zz(t, hit_is_cls(h, c), c)
+
+def has_cls(hs: List<&2, Hit>, +c: U64) -> Bool:
+  has_cls_zz(hs, False{}, c)
 
 def seam(+hs: List<&2, Hit>, closed: Bool) -> List<&2, Hit>:
   Bool.pick(List<&2, Hit>, Bool.and(closed, Bool.and(has_cls(hs, 1u64), has_cls(hs, 2u64))), seam_go(hs, True{}), hs)
@@ -790,13 +815,21 @@ def arc_hit(+ca: R.Cv, +a: I.I, +b: I.I, +lo: F64, +hi: F64, +ta: F64, +tb: F64)
     Bool.pick(List<&2, Hit>, F64.is_lt(I.i_hi(h), I.i_lo(l)), [],
       [H_pt{sp, b_of(sp, a, b, ta, tb), R.cv_box(ca, I.idiv(I.isub(sp, I.ipt(lo)), I.ipt(F64.sub(hi, lo)))), 0u64}]))
 
-def pt_in(+s: I.I, hs: List<&2, Hit>) -> Bool:
+def hit_in(h: Hit, +s: I.I) -> Bool:
+  match h:
+    case H_ov{+os, tt}: X.isub_of(s, os)
+    case _: False{}
+
+def pt_in_zz(hs: List<&2, Hit>, zz: Bool, +s: I.I) -> Bool:
   match hs:
-    case []: False{}
+    case []: zz
     case h <> t:
-      match h:
-        case H_ov{+os, tt}: Bool.or(X.isub_of(s, os), pt_in(s, t))
-        case _: pt_in(s, t)
+      match zz:
+        case True{}: True{}
+        case False{}: pt_in_zz(t, hit_in(h, s), s)
+
+def pt_in(+s: I.I, hs: List<&2, Hit>) -> Bool:
+  pt_in_zz(hs, False{}, s)
 
 def drop_in(hs: List<&2, Hit>, +all: List<&2, Hit>) -> List<&2, Hit>:
   match hs:

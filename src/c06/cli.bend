@@ -107,8 +107,13 @@ def hx_why(r: M.NR) -> Bool:
       String.starts_with(y, "modelled-thread-not-supported")
     case M.NR_ok{b, fx}: False{}
 
+def q_say_go(hx: Bool, +r: M.NR, +s: String) -> String:
+  match hx:
+    case True{}: nr_s(r)
+    case False{}: s
+
 def q_say(+r: M.NR, +s: String) -> String:
-  Bool.pick(String, hx_why(r), nr_s(r), s)
+  q_say_go(hx_why(r), r, s)
 
 def qv_classify_s(+r: M.NR, +x0: F64, +x1: F64, +x2: F64) -> String:
   q_say(r, QI.classify_s(r, x0, x1, x2))
@@ -135,12 +140,16 @@ def ces_s(cs: List<&2, M.CE>) -> String:
       M.CE{id, key, r} = c
       "node " ++ U64.show(id) ++ ": " ++ nr_s(r) ++ "\n" ++ ces_s(t)
 
-def ces_ok(cs: List<&2, M.CE>) -> Bool:
+def ces_ok_zz(cs: List<&2, M.CE>, zz: Bool) -> Bool:
   match cs:
-    case []: True{}
-    case c <> t:
-      M.CE{id, key, r} = c
-      Bool.and(M.nr_ok(r), ces_ok(t))
+    case []: zz
+    case M.CE{id, key, r} <> t:
+      match zz:
+        case False{}: False{}
+        case True{}: ces_ok_zz(t, M.nr_ok(r))
+
+def ces_ok(cs: List<&2, M.CE>) -> Bool:
+  ces_ok_zz(cs, True{})
 
 def diag_ce(c: M.CE) -> String:
   match c:
@@ -169,10 +178,23 @@ def max_id(ps: List<&2, M.Param>, +m: U64) -> U64:
     case []: m
     case p <> t: max_id(t, U64.max(m, pm_idv(p)))
 
-def pm_set(ps: List<&2, M.Param>, +name: String, +d: M.Dim, +c: String) -> List<&2, M.Param>:
+def rev_app_pm(rev: List<&2, M.Param>, +tail: List<&2, M.Param>) -> List<&2, M.Param>:
+  match rev:
+    case []: tail
+    case h <> t: rev_app_pm(t, h <> tail)
+
+def pm_set_zz(ps: List<&2, M.Param>, done: Bool, +rev: List<&2, M.Param>, +name: String, +d: M.Dim, +c: String) -> List<&2, M.Param>:
   match ps:
-    case []: []
-    case +p <> +t: Bool.pick(List<&2, M.Param>, String.eq(pm_name(p), name), M.Pm{pm_idv(p), name, d, c} <> t, p <> pm_set(t, name, d, c))
+    case []: rev_app_pm(rev, [])
+    case +p <> +t:
+      match done:
+        case True{}: rev_app_pm(rev, p <> t)
+        case False{}:
+          +hit = String.eq(pm_name(p), name)
+          pm_set_zz(t, hit, Bool.pick(M.Param, hit, M.Pm{pm_idv(p), name, d, c}, p) <> rev, name, d, c)
+
+def pm_set(ps: List<&2, M.Param>, +name: String, +d: M.Dim, +c: String) -> List<&2, M.Param>:
+  pm_set_zz(ps, False{}, [], name, d, c)
 
 def pm_has_zz(ps: List<&2, M.Param>, zz: Bool, +name: String) -> Bool:
   match ps:
@@ -189,15 +211,36 @@ def nd_idv(n: M.Node) -> U64:
   M.Nd{id, op, it} = n
   id
 
-def nd_set(ns: List<&2, M.Node>, +n: M.Node) -> List<&2, M.Node>:
+def rev_app_nd(rev: List<&2, M.Node>, +tail: List<&2, M.Node>) -> List<&2, M.Node>:
+  match rev:
+    case []: tail
+    case h <> t: rev_app_nd(t, h <> tail)
+
+def nd_set_zz(ns: List<&2, M.Node>, done: Bool, +rev: List<&2, M.Node>, +n: M.Node) -> List<&2, M.Node>:
   match ns:
-    case []: [n]
-    case +x <> +t: Bool.pick(List<&2, M.Node>, U64.is_eq(nd_idv(x), nd_idv(n)), n <> t, x <> nd_set(t, n))
+    case []: rev_app_nd(rev, Bool.pick(List<&2, M.Node>, done, [], [n]))
+    case +x <> +t:
+      match done:
+        case True{}: rev_app_nd(rev, x <> t)
+        case False{}:
+          +hit = U64.is_eq(nd_idv(x), nd_idv(n))
+          nd_set_zz(t, hit, Bool.pick(M.Node, hit, n, x) <> rev, n)
+
+def nd_set(ns: List<&2, M.Node>, +n: M.Node) -> List<&2, M.Node>:
+  nd_set_zz(ns, False{}, [], n)
+
+def nd_del_zz(ns: List<&2, M.Node>, done: Bool, +rev: List<&2, M.Node>, +id: U64) -> List<&2, M.Node>:
+  match ns:
+    case []: rev_app_nd(rev, [])
+    case +x <> +t:
+      match done:
+        case True{}: rev_app_nd(rev, x <> t)
+        case False{}:
+          +hit = U64.is_eq(nd_idv(x), id)
+          nd_del_zz(t, hit, Bool.pick(List<&2, M.Node>, hit, rev, x <> rev), id)
 
 def nd_del(ns: List<&2, M.Node>, +id: U64) -> List<&2, M.Node>:
-  match ns:
-    case []: []
-    case +x <> +t: Bool.pick(List<&2, M.Node>, U64.is_eq(nd_idv(x), id), t, x <> nd_del(t, id))
+  nd_del_zz(ns, False{}, [], id)
 
 def dim_of(+xs: List<&2, S.Sx>) -> M.Dim:
   +nom = S.some_v(S.num(S.sx_s(S.sx_nth(xs, 2n))))
@@ -245,11 +288,33 @@ def edit_thr(+p: M.Part, +x: S.Sx) -> M.Part:
   M.Pt{+ps, +ns, +ms, +ts} = p
   M.Pt{ps, ns, ms, KT.th_set(ts, S.th_of(x))}
 
+def edit_one_5(is_thr: Bool, +p: M.Part, +x: S.Sx) -> M.Part:
+  match is_thr:
+    case True{}: edit_thr(p, x)
+    case False{}: p
+
+def edit_one_4(is_mat: Bool, +p: M.Part, +x: S.Sx) -> M.Part:
+  match is_mat:
+    case True{}: edit_mat(p, x)
+    case False{}: edit_one_5(S.head_is(x, "thread"), p, x)
+
+def edit_one_3(is_del: Bool, +p: M.Part, +x: S.Sx, +xs: List<&2, S.Sx>) -> M.Part:
+  match is_del:
+    case True{}: edit_del(p, xs)
+    case False{}: edit_one_4(S.head_is(x, "material"), p, x)
+
+def edit_one_2(is_nd: Bool, +p: M.Part, +x: S.Sx, +xs: List<&2, S.Sx>) -> M.Part:
+  match is_nd:
+    case True{}: edit_node(p, x)
+    case False{}: edit_one_3(S.head_is(x, "delete"), p, x, xs)
+
+def edit_one_1(is_pm: Bool, +p: M.Part, +x: S.Sx, +xs: List<&2, S.Sx>) -> M.Part:
+  match is_pm:
+    case True{}: edit_param(p, xs)
+    case False{}: edit_one_2(S.head_is(x, "node"), p, x, xs)
+
 def edit_one(+p: M.Part, +x: S.Sx) -> M.Part:
-  +xs = S.sx_xs(x)
-  Bool.pick(M.Part, S.head_is(x, "param"), edit_param(p, xs),
-    Bool.pick(M.Part, S.head_is(x, "node"), edit_node(p, x), Bool.pick(M.Part, S.head_is(x, "delete"), edit_del(p, xs),
-      Bool.pick(M.Part, S.head_is(x, "material"), edit_mat(p, x), Bool.pick(M.Part, S.head_is(x, "thread"), edit_thr(p, x), p)))))
+  edit_one_1(S.head_is(x, "param"), p, x, S.sx_xs(x))
 
 def fin_of(m: Maybe<&2, F64>) -> F64:
   match m:
@@ -498,13 +563,18 @@ def mass_out(+p: M.Part, +n: U64, +arg: String, +old: List<&2, M.CE>) -> String:
   q_say(node_res(cs, n), QM.mass_s(node_res(cs, n), Bool.pick(Nat, lean, 0n, QM.mass_depth(arg))) ++ "
 " ++ mo ++ mat_r(node_res(cs, n), KM.mat_find(ms, n)))
 
-def pm_nom(ps: List<&2, M.Param>, +name: String) -> F64:
+def pm_nom_zz(ps: List<&2, M.Param>, done: Bool, +acc: F64, +name: String) -> F64:
   match ps:
-    case []: F64.nan()
-    case p <> t:
-      M.Pm{id, n, d, cls} = p
-      M.Dm{nom, lo, hi} = d
-      Bool.pick(F64, String.eq(n, name), nom, pm_nom(t, name))
+    case []: acc
+    case M.Pm{id, n, M.Dm{nom, lo, hi}, cls} <> t:
+      match done:
+        case True{}: acc
+        case False{}:
+          +hit = String.eq(n, name)
+          pm_nom_zz(t, hit, Bool.pick(F64, hit, nom, acc), name)
+
+def pm_nom(ps: List<&2, M.Param>, +name: String) -> F64:
+  pm_nom_zz(ps, False{}, F64.nan(), name)
 
 def pm_bump(ps: List<&2, M.Param>, +name: String, +dv: F64) -> List<&2, M.Param>:
   match ps:
@@ -526,11 +596,17 @@ def fd(xs: List<&2, F64>, ys: List<&2, F64>, +h2: F64) -> List<&2, F64>:
         case []: []
         case y <> u: F64.div(F64.sub(x, y), h2) <> fd(t, u, h2)
 
-def fns_eq(a: List<&2, BD.Fn>, b: List<&2, BD.Fn>) -> Bool:
+def fns_eq_zz(a: List<&2, BD.Fn>, b: List<&2, BD.Fn>, zz: Bool) -> Bool:
   match a b:
-    case Nil{} Nil{}: True{}
-    case Con{x, xt} Con{y, yt}: Bool.and(M.keq(M.fn_w(x), M.fn_w(y)), fns_eq(xt, yt))
+    case Nil{} Nil{}: zz
+    case Con{x, xt} Con{y, yt}:
+      match zz:
+        case False{}: False{}
+        case True{}: fns_eq_zz(xt, yt, M.keq(M.fn_w(x), M.fn_w(y)))
     case _ _: False{}
+
+def fns_eq(a: List<&2, BD.Fn>, b: List<&2, BD.Fn>) -> Bool:
+  fns_eq_zz(a, b, True{})
 
 def sens_lbl() -> List<&2, String>:
   ["d_volume", "d_area", "d_xmin", "d_xmax", "d_ymin", "d_ymax", "d_zmin", "d_zmax"]
@@ -543,6 +619,18 @@ def sens_lines(ls: List<&2, String>, vs: List<&2, F64>) -> String:
         case []: ""
         case v <> u: l ++ "=" ++ S.f_show(v) ++ " " ++ sens_lines(t, u)
 
+def sens_go_eq(same: Bool, +bb: M.Body, +bc: M.Body, +h: F64) -> String:
+  match same:
+    case True{}:
+      "estimated central difference h=" ++ S.f_show(h) ++ " " ++
+        sens_lines(sens_lbl(), fd(ms_vec(M.body_ms(bb)), ms_vec(M.body_ms(bc)), F64.mul(2.0f64, h)))
+    case False{}: "no derivative: topology changes within the step (h=" ++ S.f_show(h) ++ ")"
+
+def sens_go_ok(eq1: Bool, +ba: M.Body, +bb: M.Body, +bc: M.Body, +h: F64) -> String:
+  match eq1:
+    case False{}: "no derivative: topology changes within the step (h=" ++ S.f_show(h) ++ ")"
+    case True{}: sens_go_eq(fns_eq(M.bd_fns(ba), M.bd_fns(bc)), bb, bc, h)
+
 def sens_go(a: M.NR, b: M.NR, c: M.NR, +h: F64) -> String:
   match a:
     case M.NR_err{k, d}: "error: the nominal design fails at this node"
@@ -553,10 +641,7 @@ def sens_go(a: M.NR, b: M.NR, c: M.NR, +h: F64) -> String:
           match c:
             case M.NR_err{k, d}: "no derivative: the design fails within the step (h=" ++ S.f_show(h) ++ ")"
             case M.NR_ok{+bc, fc}:
-              Bool.pick(String, Bool.and(fns_eq(M.bd_fns(ba), M.bd_fns(bb)), fns_eq(M.bd_fns(ba), M.bd_fns(bc))),
-                "estimated central difference h=" ++ S.f_show(h) ++ " " ++
-                  sens_lines(sens_lbl(), fd(ms_vec(M.body_ms(bb)), ms_vec(M.body_ms(bc)), F64.mul(2.0f64, h))),
-                "no derivative: topology changes within the step (h=" ++ S.f_show(h) ++ ")")
+              sens_go_ok(fns_eq(M.bd_fns(ba), M.bd_fns(bb)), ba, bb, bc, h)
 
 def reuse_n(a: List<&2, M.CE>, b: List<&2, M.CE>) -> Nat:
   match a:
@@ -569,14 +654,21 @@ def reuse_n(a: List<&2, M.CE>, b: List<&2, M.CE>) -> Nat:
 def sens_rep(+s: String, +c0: List<&2, M.CE>, +cp: List<&2, M.CE>) -> String:
   s ++ "| reused " ++ Nat.show(reuse_n(cp, c0)) ++ " of " ++ Nat.show(List.length(&2, M.CE, cp)) ++ " nodes per step"
 
+def sens_run(fin: Bool, +p: M.Part, +ps: List<&2, M.Param>, +ns: List<&2, M.Node>, +ms: List<&2, M.Grade>,
+    +ts: List<&2, M.Thr>, +name: String, +id: U64, +nom: F64) -> String:
+  match fin:
+    case False{}: "error: unknown parameter " ++ name
+    case True{}:
+      +h = F64.mul(F64.max(F64.abs(nom), 1.0f64), 9.5367431640625e-07f64)
+      +c0 = M.ev_for(p, [id], [])
+      +cp = M.ev_for(M.Pt{pm_bump(ps, name, h), ns, ms, ts}, [id], c0)
+      +cm = M.ev_for(M.Pt{pm_bump(ps, name, F64.neg(h)), ns, ms, ts}, [id], c0)
+      sens_rep(sens_go(node_raw(c0, id), node_raw(cp, id), node_raw(cm, id), h), c0, cp)
+
 def sens(+p: M.Part, +name: String, +id: U64) -> String:
   M.Pt{+ps, +ns, +ms, +ts} = p
   +nom = pm_nom(ps, name)
-  +h = F64.mul(F64.max(F64.abs(nom), 1.0f64), 9.5367431640625e-07f64)
-  +c0 = M.ev_for(p, [id], [])
-  +cp = M.ev_for(M.Pt{pm_bump(ps, name, h), ns, ms, ts}, [id], c0)
-  +cm = M.ev_for(M.Pt{pm_bump(ps, name, F64.neg(h)), ns, ms, ts}, [id], c0)
-  Bool.pick(String, T.is_finite(nom), sens_rep(sens_go(node_raw(c0, id), node_raw(cp, id), node_raw(cm, id), h), c0, cp), "error: unknown parameter " ++ name)
+  sens_run(T.is_finite(nom), p, ps, ns, ms, ts, name, id, nom)
 
 def arg_drop(xs: List<&2, String>, +i: Nat) -> List<&2, String>:
   match xs:
@@ -1744,10 +1836,15 @@ def batch_split(xs: List<&2, String>, +cur: List<&2, String>, +acc: List<&2, Lis
       batch_split(t, Bool.pick(List<&2, String>, sep, [], h <> cur),
         Bool.pick(List<&2, List<&2, String>>, Bool.and(sep, Bool.not(Nat.is_eq(List.length(&2, String, cur), 0n))), List.reverse(&2, String, cur) <> acc, acc))
 
+def words_tail(t: List<&2, String>) -> String:
+  match t:
+    case []: ""
+    case h <> u: " " ++ h ++ words_tail(u)
+
 def words(xs: List<&2, String>) -> String:
   match xs:
     case []: ""
-    case +h <> +t: h ++ Bool.pick(String, Nat.is_eq(List.length(&2, String, t), 0n), "", " " ++ words(t))
+    case h <> t: h ++ words_tail(t)
 
 def batch_go(cs: List<&2, List<&2, String>>, +path: String, +p: M.Part, +old: List<&2, M.CE>) -> IO(Unit):
   match cs:
@@ -1795,27 +1892,52 @@ def run(+cmd: String, +path: String, +rest: List<&2, String>, +src: String, +cap
 type SE is Data:
   SE{ path: String, cs: List<&2, M.CE> }
 
-def sc_get(sc: List<&2, SE>, +path: String) -> List<&2, M.CE>:
+def sc_get_zz(sc: List<&2, SE>, done: Bool, +acc: List<&2, M.CE>, +path: String) -> List<&2, M.CE>:
   match sc:
-    case []: []
-    case +e <> +t:
-      SE{+p, +cs} = e
-      Bool.pick(List<&2, M.CE>, String.eq(p, path), cs, sc_get(t, path))
+    case []: acc
+    case SE{+p, +cs} <> +t:
+      match done:
+        case True{}: acc
+        case False{}:
+          +hit = String.eq(p, path)
+          sc_get_zz(t, hit, Bool.pick(List<&2, M.CE>, hit, cs, acc), path)
+
+def sc_get(sc: List<&2, SE>, +path: String) -> List<&2, M.CE>:
+  sc_get_zz(sc, False{}, [], path)
+
+def rev_app_se(rev: List<&2, SE>, +tail: List<&2, SE>) -> List<&2, SE>:
+  match rev:
+    case []: tail
+    case h <> t: rev_app_se(t, h <> tail)
+
+def sc_put_zz(sc: List<&2, SE>, done: Bool, +rev: List<&2, SE>, +path: String, +cs: List<&2, M.CE>) -> List<&2, SE>:
+  match sc:
+    case []: rev_app_se(rev, Bool.pick(List<&2, SE>, done, [], [SE{path, cs}]))
+    case SE{+p, +old} <> +t:
+      match done:
+        case True{}: rev_app_se(rev, SE{p, old} <> t)
+        case False{}:
+          +hit = String.eq(p, path)
+          sc_put_zz(t, hit, Bool.pick(SE, hit, SE{path, cs}, SE{p, old}) <> rev, path, cs)
 
 def sc_put(sc: List<&2, SE>, +path: String, +cs: List<&2, M.CE>) -> List<&2, SE>:
-  match sc:
-    case []: [SE{path, cs}]
-    case +e <> +t:
-      SE{+p, +old} = e
-      Bool.pick(List<&2, SE>, String.eq(p, path), SE{path, cs} <> t, SE{p, old} <> sc_put(t, path, cs))
+  sc_put_zz(sc, False{}, [], path, cs)
 
 def req_end() -> String:
   "<<end>>"
 
-def req_args(xs: List<&2, String>) -> List<&2, String>:
+def req_args_zz(xs: List<&2, String>, done: Bool, +rev: List<&2, String>) -> List<&2, String>:
   match xs:
-    case []: []
-    case +h <> +t: Bool.pick(List<&2, String>, String.eq(h, req_end()), [], h <> req_args(t))
+    case []: List.reverse(&2, String, rev)
+    case +h <> +t:
+      match done:
+        case True{}: List.reverse(&2, String, rev)
+        case False{}:
+          +stop = String.eq(h, req_end())
+          req_args_zz(t, stop, Bool.pick(List<&2, String>, stop, rev, h <> rev))
+
+def req_args(xs: List<&2, String>) -> List<&2, String>:
+  req_args_zz(xs, False{}, [])
 
 law srv_close:
   for m: Socket & Result<&1, &1, (U32 & String), Unit>

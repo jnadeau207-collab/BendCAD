@@ -341,13 +341,19 @@ def partner_of(cs: List<&2, CP>, +sd: U64, +fi: Nat) -> List<&2, CP>:
       +m = Bool.pick(Bool, U64.is_eq(sd, 0u64), Nat.is_eq(cp_fa(h), fi), Nat.is_eq(cp_fb(h), fi))
       Bool.pick(List<&2, CP>, m, h <> rest, rest)
 
-def on_code(cs: List<&2, CP>, +sd: U64, +ob: FB.KB, +p: V.Point) -> U64:
+def on_code_zz(cs: List<&2, CP>, done: Bool, +acc: U64, +sd: U64, +ob: FB.KB, +p: V.Point) -> U64:
   match cs:
-    case []: 0u64
+    case []: acc
     case +h <> +t:
-      +pf = Bool.pick(Nat, U64.is_eq(sd, 0u64), cp_fb(h), cp_fa(h))
-      +inn = FB.pt_in_face(ob, pf, p)
-      Bool.pick(U64, inn, Bool.pick(U64, cp_so(h), 4u64, 5u64), on_code(t, sd, ob, p))
+      match done:
+        case True{}: acc
+        case False{}:
+          +pf = Bool.pick(Nat, U64.is_eq(sd, 0u64), cp_fb(h), cp_fa(h))
+          +inn = FB.pt_in_face(ob, pf, p)
+          on_code_zz(t, inn, Bool.pick(U64, inn, Bool.pick(U64, cp_so(h), 4u64, 5u64), acc), sd, ob, p)
+
+def on_code(cs: List<&2, CP>, +sd: U64, +ob: FB.KB, +p: V.Point) -> U64:
+  on_code_zz(cs, False{}, 0u64, sd, ob, p)
 
 def all_fo(fs: List<&2, Nat>, +side: U64, +e: Nat, +t: F64, +p: V.Point, +v: Nat, +acc: List<&2, PX.HX>) -> List<&2, PX.HX>:
   match fs:

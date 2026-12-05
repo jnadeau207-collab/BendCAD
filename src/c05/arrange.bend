@@ -1271,12 +1271,20 @@ def rg_kvs(xs: List<&2, Comp>, ls: List<&2, LR>) -> List<&2, KV>:
         case Nil{}: []
         case l <> lt: rg_kv(h, l) <> rg_kvs(t, lt)
 
-def lrs_ok(xs: List<&2, LR>) -> Bool:
+def lr_ok(x: LR) -> Bool:
+  LR{ok, face} = x
+  ok
+
+def lrs_ok_zz(xs: List<&2, LR>, zz: Bool) -> Bool:
   match xs:
-    case Nil{}: True{}
+    case Nil{}: zz
     case h <> t:
-      LR{ok, face} = h
-      Bool.and(ok, lrs_ok(t))
+      match zz:
+        case False{}: False{}
+        case True{}: lrs_ok_zz(t, lr_ok(h))
+
+def lrs_ok(xs: List<&2, LR>) -> Bool:
+  lrs_ok_zz(xs, True{})
 
 type KC is Data:
   KC{ nx: P.Tb<&2, U32>, cy: P.Tb<&2, U32>, rg: P.Tb<&2, U32>, fuel: Nat }
@@ -1647,12 +1655,20 @@ def ws_go(xs: List<&2, WV>, +prev: U32, first: Bool) -> List<&2, WS>:
       WV{+o, i} = x
       WS{i, Bool.and(Bool.not(first), U32.is_eq(o, prev))} <> ws_go(t, o, False{})
 
-def ws_any(xs: List<&2, WS>) -> Bool:
+def ws_seen(x: WS) -> Bool:
+  WS{i, seen} = x
+  seen
+
+def ws_any_zz(xs: List<&2, WS>, zz: Bool) -> Bool:
   match xs:
-    case Nil{}: False{}
+    case Nil{}: zz
     case x <> t:
-      WS{i, seen} = x
-      Bool.or(seen, ws_any(t))
+      match zz:
+        case True{}: True{}
+        case False{}: ws_any_zz(t, ws_seen(x))
+
+def ws_any(xs: List<&2, WS>) -> Bool:
+  ws_any_zz(xs, False{})
 
 def ws_cmp_go(+a: WS, +b: WS) -> P.Sgn:
   WS{ai, sa} = a
@@ -1784,12 +1800,20 @@ def lps_of_go(+c: WC, s: ST) -> LS:
 def lps_of(c: WC, s: ST) -> LS:
   lps_of_go(c, s)
 
-def ls_ok(xs: List<&2, LS>) -> Bool:
+def ls_is_ok(x: LS) -> Bool:
+  LS{ok, ys} = x
+  ok
+
+def ls_ok_zz(xs: List<&2, LS>, zz: Bool) -> Bool:
   match xs:
-    case Nil{}: True{}
+    case Nil{}: zz
     case x <> t:
-      LS{ok, ys} = x
-      Bool.and(ok, ls_ok(t))
+      match zz:
+        case False{}: False{}
+        case True{}: ls_ok_zz(t, ls_is_ok(x))
+
+def ls_ok(xs: List<&2, LS>) -> Bool:
+  ls_ok_zz(xs, True{})
 
 def ls_cat(xs: List<&2, LS>) -> List<&2, LP>:
   match xs:

@@ -47,11 +47,18 @@ def box_lo(+c: V.Point, fs: List<&2, SO.Fd>, +best: F64) -> F64:
     case []: best
     case f <> t: box_lo(c, t, F64.min(best, QA.ab_lo(c, QA.ab_of_iv(SO.fd_bx(f)))))
 
-def near_at(+c: V.Point, ps: List<&2, V.Point>, +hi: F64) -> V.Point:
+def near_at_zz(ps: List<&2, V.Point>, done: Bool, acc: V.Point, +c: V.Point, +hi: F64) -> V.Point:
   match ps:
-    case []: c
+    case []: acc
     case +p <> t:
-      Bool.pick(V.Point, F64.is_eq(M10.pt_dist(c, p), hi), p, near_at(c, t, hi))
+      match done:
+        case True{}: acc
+        case False{}:
+          +hit = F64.is_eq(M10.pt_dist(c, p), hi)
+          near_at_zz(t, hit, Bool.pick(V.Point, hit, p, acc), c, hi)
+
+def near_at(+c: V.Point, ps: List<&2, V.Point>, +hi: F64) -> V.Point:
+  near_at_zz(ps, False{}, c, c, hi)
 
 def near_best(+c: V.Point, ps: List<&2, V.Point>, +best: F64) -> F64:
   match ps:
@@ -151,10 +158,23 @@ def pt_abs(ps: List<&2, V.Point>) -> List<&2, QA.Ab>:
 def fb_one(+f: SO.Fd, +bb: QA.Ab) -> QA.Ab:
   Bool.pick(QA.Ab, SO.fd_ok(f), QA.ab_of_iv(SO.fd_bx(f)), bb)
 
-def fb_at(fs: List<&2, SO.Fd>, +i: Nat, +bb: QA.Ab) -> QA.Ab:
+def fb_at_hit(hit: Bool, +f: SO.Fd, +acc: QA.Ab, +bb: QA.Ab) -> QA.Ab:
+  match hit:
+    case True{}: fb_one(f, bb)
+    case False{}: acc
+
+def fb_at_zz(fs: List<&2, SO.Fd>, done: Bool, +acc: QA.Ab, +i: Nat, +bb: QA.Ab) -> QA.Ab:
   match fs:
-    case []: bb
-    case +f <> t: Bool.pick(QA.Ab, Nat.is_eq(SO.fd_fi(f), i), fb_one(f, bb), fb_at(t, i, bb))
+    case []: acc
+    case +f <> t:
+      match done:
+        case True{}: acc
+        case False{}:
+          +hit = Nat.is_eq(SO.fd_fi(f), i)
+          fb_at_zz(t, hit, fb_at_hit(hit, f, acc, bb), i, bb)
+
+def fb_at(fs: List<&2, SO.Fd>, +i: Nat, +bb: QA.Ab) -> QA.Ab:
+  fb_at_zz(fs, False{}, bb, i, bb)
 
 def fb_align(+fs: List<&2, SO.Fd>, +bb: QA.Ab, +n: Nat, +i: Nat) -> List<&2, QA.Ab>:
   match n:

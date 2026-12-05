@@ -34,10 +34,18 @@ def place_pt(+b: M.Body, +p: V.Point) -> V.Point:
 def place_dr(+b: M.Body, +d: V.Dir) -> V.Dir:
   mx(M.pl_m(M.bd_pl(b)), d)
 
-def in_find(xs: List<&2, A4.IN>, +nm: String) -> Maybe<&2, A4.IN>:
+def in_find_zz(xs: List<&2, A4.IN>, done: Bool, +acc: Maybe<&2, A4.IN>, +nm: String) -> Maybe<&2, A4.IN>:
   match xs:
-    case []: None{}
-    case +h <> +t: Bool.pick(Maybe<&2, A4.IN>, String.eq(A4.in_name(h), nm), Some{h}, in_find(t, nm))
+    case []: acc
+    case +h <> +t:
+      match done:
+        case True{}: acc
+        case False{}:
+          +hit = String.eq(A4.in_name(h), nm)
+          in_find_zz(t, hit, Bool.pick(Maybe<&2, A4.IN>, hit, Some{h}, acc), nm)
+
+def in_find(xs: List<&2, A4.IN>, +nm: String) -> Maybe<&2, A4.IN>:
+  in_find_zz(xs, False{}, None{}, nm)
 
 def in_node(+x: A4.IN) -> U64:
   A4.IN{+i, +r} = x
@@ -70,10 +78,18 @@ def mass_fmt(+r: MS) -> String:
 def mass_rep(+xs: List<&2, A4.IN>, +ms: List<&2, M.Grade>) -> String:
   mass_fmt(mass_go(xs, ms, MS{True{}, "", I.ipt(0.0f64)}))
 
-def th_find(ts: List<&2, M.Thr>, +n: U64, +nm: String) -> Maybe<&2, M.Thr>:
+def th_find_zz(ts: List<&2, M.Thr>, done: Bool, +acc: Maybe<&2, M.Thr>, +n: U64, +nm: String) -> Maybe<&2, M.Thr>:
   match ts:
-    case []: None{}
-    case +h <> +t: Bool.pick(Maybe<&2, M.Thr>, Bool.and(U64.is_eq(KT.th_node(h), n), String.eq(KT.th_name(h), nm)), Some{h}, th_find(t, n, nm))
+    case []: acc
+    case +h <> +t:
+      match done:
+        case True{}: acc
+        case False{}:
+          +hit = Bool.and(U64.is_eq(KT.th_node(h), n), String.eq(KT.th_name(h), nm))
+          th_find_zz(t, hit, Bool.pick(Maybe<&2, M.Thr>, hit, Some{h}, acc), n, nm)
+
+def th_find(ts: List<&2, M.Thr>, +n: U64, +nm: String) -> Maybe<&2, M.Thr>:
+  th_find_zz(ts, False{}, None{}, n, nm)
 
 def axial_pt(+t: KT.TG, +z: F64) -> V.Point:
   +a = KT.tg_ax(t)
@@ -169,12 +185,22 @@ def part_ts(+p: M.Part) -> List<&2, M.Thr>:
   M.Pt{+ps, +ns, +ms, +ts} = p
   ts
 
+def sel_take_zz(xs: List<&2, String>, done: Bool, +rev: List<&2, String>) -> List<&2, String>:
+  match xs:
+    case []: List.reverse(&2, String, rev)
+    case +h <> +t:
+      match done:
+        case True{}: List.reverse(&2, String, rev)
+        case False{}:
+          +stop = U32.is_eq(KT.s_head(h), 40)
+          sel_take_zz(t, stop, Bool.pick(List<&2, String>, stop, rev, h <> rev))
+
 def sel_of(xs: List<&2, String>, +i: Nat) -> List<&2, String>:
   match xs:
     case []: []
     case +h <> +t:
       match i:
-        case 0n: Bool.pick(List<&2, String>, U32.is_eq(KT.s_head(h), 40), [], h <> sel_of(t, 0n))
+        case 0n: sel_take_zz(h <> t, False{}, [])
         case 1n+j: sel_of(t, j)
 
 def gap_go(ma: Maybe<&2, A4.IN>, mb: Maybe<&2, A4.IN>, +xs: List<&2, String>) -> String:
@@ -221,12 +247,17 @@ def k2_sol(+code: U64, +p: M.Part, +a: A4.Asm, +s: A4.AS, +cs: List<&2, M.CE>, +
     case A4.AS_conf{+ids, +res}: A4.conf_rep(a, ids, res)
     case A4.AS_ok{+sx, +dof, +red, +res}: k2_solved(code, p, a, A4.place_all(A4.asm_insts(a), sx, cs, 0n), xs)
 
+def k2_ar_err(ok: Bool, +e: String, +code: U64, +p: M.Part, +a: A4.Asm, +cs: List<&2, M.CE>, +xs: List<&2, String>) -> String:
+  match ok:
+    case True{}: k2_sol(code, p, a, A4.asm_solve(a, cs), cs, xs)
+    case False{}: e
+
 def k2_ar_go(hx: Bool, +code: U64, +p: M.Part, +a: A4.Asm, +cs: List<&2, M.CE>, +xs: List<&2, String>) -> String:
   match hx:
     case True{}: M.hx_asm_s()
     case False{}:
       +e = A4.nodes_err(A4.asm_insts(a), A4.asm_mates(a), cs)
-      Bool.pick(String, String.eq(e, ""), k2_sol(code, p, a, A4.asm_solve(a, cs), cs, xs), e)
+      k2_ar_err(String.eq(e, ""), e, code, p, a, cs, xs)
 
 def k2_ar(+code: U64, +p: M.Part, +ar: A4.AR, +xs: List<&2, String>, +old: List<&2, M.CE>) -> String:
   match ar:
@@ -240,10 +271,18 @@ def k2_code(+v: String) -> U64:
     Bool.pick(U64, String.eq(v, "gap"), 3u64, Bool.pick(U64, String.eq(v, "mesh"), 4u64,
       Bool.pick(U64, String.eq(v, "interf"), 6u64, Bool.pick(U64, String.eq(v, "clear"), 7u64, Bool.pick(U64, String.eq(v, "swing"), 8u64, 0u64)))))))
 
-def k2_skip(xs: List<&2, String>, +i: Nat) -> Nat:
+def k2_skip_zz(xs: List<&2, String>, done: Bool, +i: Nat) -> Nat:
   match xs:
     case []: i
-    case +h <> +t: Bool.pick(Nat, U32.is_eq(KT.s_head(h), 40), i, k2_skip(t, Nat.add(i, 1n)))
+    case +h <> +t:
+      match done:
+        case True{}: i
+        case False{}:
+          +hit = U32.is_eq(KT.s_head(h), 40)
+          k2_skip_zz(t, hit, Bool.pick(Nat, hit, i, Nat.add(i, 1n)))
+
+def k2_skip(xs: List<&2, String>, +i: Nat) -> Nat:
+  k2_skip_zz(xs, False{}, i)
 
 type PD is Data:
   PD{ name: String, a: String, fa: String, b: String, fb: String }
@@ -259,10 +298,18 @@ def pd_hit(+d: PD, +x: String, +y: String) -> Bool:
 def pd_none() -> PD:
   PD{"", "", "", "", ""}
 
-def pd_find(ds: List<&2, PD>, +x: String, +y: String) -> PD:
+def pd_find_zz(ds: List<&2, PD>, done: Bool, +acc: PD, +x: String, +y: String) -> PD:
   match ds:
-    case []: pd_none()
-    case +h <> +t: Bool.pick(PD, pd_hit(h, x, y), h, pd_find(t, x, y))
+    case []: acc
+    case +h <> +t:
+      match done:
+        case True{}: acc
+        case False{}:
+          +hit = pd_hit(h, x, y)
+          pd_find_zz(t, hit, Bool.pick(PD, hit, h, acc), x, y)
+
+def pd_find(ds: List<&2, PD>, +x: String, +y: String) -> PD:
+  pd_find_zz(ds, False{}, pd_none(), x, y)
 
 def fwa(+b: M.Body, +t: KT.TG) -> WA:
   +sp = KT.tg_span(t)
@@ -274,22 +321,42 @@ def fwa(+b: M.Body, +t: KT.TG) -> WA:
 def tg_at(+b: M.Body, +f: String) -> KT.TG:
   KT.tg_named(b, f)
 
+def inside_f(+fds: List<&2, SO.Fd>, +pl: M.Pl, +p: V.Point) -> Bool:
+  U64.is_eq(SO.classify(fds, QI.loc_pt(pl, V.pt_x(p), V.pt_y(p), V.pt_z(p))), 1u64)
+
 def inside(+b: M.Body, +p: V.Point) -> Bool:
-  U64.is_eq(SO.classify(SO.fds_of(M.bd_brep(b)), QI.loc_pt(M.bd_pl(b), V.pt_x(p), V.pt_y(p), V.pt_z(p))), 1u64)
+  inside_f(SO.fds_of(M.bd_brep(b)), M.bd_pl(b), p)
 
 def perp_of(+d: V.Dir) -> V.Dir:
   +x = KS.dr(1.0f64, 0.0f64, 0.0f64)
   +y = KS.dr(0.0f64, 1.0f64, 0.0f64)
   KS.dunit(KS.cross(d, Bool.pick(V.Dir, F64.is_lt(F64.abs(KS.dot(d, x)), 0.9f64), x, y)))
 
-def wit_go(n: Nat, +ba: M.Body, +bb: M.Body, +c: V.Point, +d: V.Dir, +e: V.Dir, +r: F64, +k: F64) -> Bool:
+def inside_both(in_a: Bool, +fdb: List<&2, SO.Fd>, +plb: M.Pl, +p: V.Point) -> Bool:
+  match in_a:
+    case False{}: False{}
+    case True{}: inside_f(fdb, plb, p)
+
+def wit_go_zz(n: Nat, zz: Bool, +fda: List<&2, SO.Fd>, +pla: M.Pl, +fdb: List<&2, SO.Fd>, +plb: M.Pl,
+    +c: V.Point, +d: V.Dir, +e: V.Dir, +r: F64, +k: F64) -> Bool:
   match n:
-    case 0n: False{}
+    case 0n: zz
     case 1n+m:
-      +th = F64.mul(k, F64.div(KS.two_pi(), 8.0f64))
-      +dir = KS.dadd(KS.dscale(KS.fcos(th), e), KS.fsin(th), KS.cross(d, e))
-      +p = KS.padd(c, r, dir)
-      Bool.or(Bool.and(inside(ba, p), inside(bb, p)), wit_go(m, ba, bb, c, d, e, r, F64.add(k, 1.0f64)))
+      match zz:
+        case True{}: True{}
+        case False{}:
+          +th = F64.mul(k, F64.div(KS.two_pi(), 8.0f64))
+          +dir = KS.dadd(KS.dscale(KS.fcos(th), e), KS.fsin(th), KS.cross(d, e))
+          +p = KS.padd(c, r, dir)
+          wit_go_zz(m, inside_both(inside_f(fda, pla, p), fdb, plb, p), fda, pla, fdb, plb, c, d, e, r, F64.add(k, 1.0f64))
+
+def wit_go(n: Nat, +ba: M.Body, +bb: M.Body, +c: V.Point, +d: V.Dir, +e: V.Dir, +r: F64, +k: F64) -> Bool:
+  wit_go_zz(n, False{}, SO.fds_of(M.bd_brep(ba)), M.bd_pl(ba), SO.fds_of(M.bd_brep(bb)), M.bd_pl(bb), c, d, e, r, k)
+
+def press_wit_go(ok: Bool, +ba: M.Body, +bb: M.Body, +c: V.Point, +d: V.Dir, +rh: F64, +rs: F64) -> F64:
+  match ok:
+    case False{}: F64.neg(1.0f64)
+    case True{}: Bool.pick(F64, wit_go(8n, ba, bb, c, d, perp_of(d), F64.mul(0.5f64, F64.add(rh, rs)), 0.0f64), F64.sub(rs, rh), F64.neg(1.0f64))
 
 def press_wit(+ba: M.Body, +ta: KT.TG, +bb: M.Body, +tb: KT.TG) -> F64:
   +wa = fwa(ba, ta)
@@ -305,7 +372,7 @@ def press_wit(+ba: M.Body, +ta: KT.TG, +bb: M.Body, +tb: KT.TG) -> F64:
   +c = KS.padd(o, F64.sub(F64.mul(0.5f64, F64.add(zlo, zhi)), KS.dot(KS.psub(o, KS.pt(0.0f64, 0.0f64, 0.0f64)), d)), d)
   +ok = Bool.and(Bool.and(coaxial(wa, wb), Bool.xor(KT.tg_inner(ta), KT.tg_inner(tb))),
     Bool.and(F64.is_lt(zlo, zhi), F64.is_lt(rh, rs)))
-  Bool.pick(F64, Bool.and(ok, wit_go(8n, ba, bb, c, d, perp_of(d), F64.mul(0.5f64, F64.add(rh, rs)), 0.0f64)), F64.sub(rs, rh), F64.neg(1.0f64))
+  press_wit_go(ok, ba, bb, c, d, rh, rs)
 
 def is_press(+x: S.Sx) -> Bool:
   String.eq(S.sx_s(S.sx_nth(S.sx_xs(x), 0n)), "press")
@@ -323,17 +390,29 @@ def presses(xs: List<&2, S.Sx>) -> List<&2, PD>:
       +r = presses(t)
       Bool.pick(List<&2, PD>, is_press(h), pd_of(h) <> r, r)
 
-def s_pre(a: String, b: String) -> Bool:
+def s_pre_zz(a: String, b: String, zz: Bool) -> Bool:
   match a b:
-    case SNil{} SNil{}: True{}
+    case SNil{} SNil{}: zz
     case SNil{} SCon{bh, bt}: False{}
-    case SCon{ah, at} SNil{}: True{}
-    case SCon{ah, at} SCon{bh, bt}: Bool.and(U32.is_eq(S.chr_code(ah), S.chr_code(bh)), s_pre(at, bt))
+    case SCon{ah, at} SNil{}: zz
+    case SCon{ah, at} SCon{bh, bt}:
+      match zz:
+        case False{}: False{}
+        case True{}: s_pre_zz(at, bt, U32.is_eq(S.chr_code(ah), S.chr_code(bh)))
+
+def s_pre(a: String, b: String) -> Bool:
+  s_pre_zz(a, b, True{})
+
+def s_has_zz(a: String, zz: Bool, +b: String) -> Bool:
+  match a:
+    case SNil{}: zz
+    case SCon{+h, +t}:
+      match zz:
+        case True{}: True{}
+        case False{}: s_has_zz(t, s_pre(SCon{h, t}, b), b)
 
 def s_has(a: String, +b: String) -> Bool:
-  match a:
-    case SNil{}: False{}
-    case SCon{+h, +t}: Bool.or(s_pre(SCon{h, t}, b), s_has(t, b))
+  s_has_zz(a, False{}, b)
 
 def press_bad(+v: String, +nm: String, +x: String, +y: String) -> String:
   "error invalid-input | " ++ v ++ " | why: declared-press-not-interfering " ++ nm ++ " between " ++ x ++ " and " ++ y ++
@@ -364,11 +443,14 @@ def pd_faces(+d: PD) -> Bool:
   PD{+n, +a, +fa, +b, +fb} = d
   Bool.and(Bool.not(String.eq(fa, "")), Bool.not(String.eq(fb, "")))
 
+def press_cert_w(faces: Bool, +d: PD, +x: A4.IN, +y: A4.IN) -> String:
+  match faces:
+    case True{}: "witness=press radial=" ++ S.f_show(press_wit_of(d, x, y)) ++ "\n"
+    case False{}: ""
+
 def press_cert(+faces: Bool, +d: PD, +x: A4.IN, +y: A4.IN) -> String:
-  Bool.pick(String, faces, "witness=press radial=" ++ S.f_show(press_wit_of(d, x, y)) ++ "
-", "") ++
-    "declared press-fit " ++ pd_name(d) ++ " status=declared
-"
+  press_cert_w(faces, d, x, y) ++
+    "declared press-fit " ++ pd_name(d) ++ " status=declared\n"
 
 def press_go(+code: U64, +d: PD, +rel: String, +x: A4.IN, +y: A4.IN) -> String:
   match code:
@@ -463,21 +545,39 @@ def is_some_in(m: Maybe<&2, A4.IN>) -> Bool:
     case None{}: False{}
     case Some{x}: True{}
 
-def pd_known(ds: List<&2, PD>, +ins: List<&2, A4.IN>) -> String:
+def pd_both_in(ok_a: Bool, +ins: List<&2, A4.IN>, +b: String) -> Bool:
+  match ok_a:
+    case False{}: False{}
+    case True{}: is_some_in(in_find(ins, b))
+
+def pd_known_err(bad: Bool, +n: String, +acc: String) -> String:
+  match bad:
+    case False{}: acc
+    case True{}: "error invalid-input | asm interf | why: press-names-unknown-instance " ++ n ++
+      " | fix: write (press NAME A AFACE B BFACE) with two instance names\n"
+
+def pd_known_zz(ds: List<&2, PD>, done: Bool, +acc: String, +ins: List<&2, A4.IN>) -> String:
   match ds:
-    case []: ""
-    case +h <> +t:
-      PD{+n, +a, +fa, +b, +fb} = h
-      +ok = Bool.and(is_some_in(in_find(ins, a)), is_some_in(in_find(ins, b)))
-      Bool.pick(String, ok, pd_known(t, ins), "error invalid-input | asm interf | why: press-names-unknown-instance " ++ n ++
-        " | fix: write (press NAME A AFACE B BFACE) with two instance names
-")
+    case []: acc
+    case PD{+n, +a, +fa, +b, +fb} <> +t:
+      match done:
+        case True{}: acc
+        case False{}:
+          +bad = Bool.not(pd_both_in(is_some_in(in_find(ins, a)), ins, b))
+          pd_known_zz(t, bad, pd_known_err(bad, n, acc), ins)
+
+def pd_known(ds: List<&2, PD>, +ins: List<&2, A4.IN>) -> String:
+  pd_known_zz(ds, False{}, "", ins)
+
+def ip_rep_go(ok: Bool, +e: String, +ins: List<&2, A4.IN>, +c: PX) -> String:
+  match ok:
+    case True{}: "assembly pairs ninst " ++ Nat.show(List.length(&2, A4.IN, ins)) ++ "\n" ++ ip_go(ins, c)
+    case False{}: e
 
 def ip_rep(+ins: List<&2, A4.IN>, +c: PX) -> String:
   PX{+ds, +cl} = c
   +e = pd_known(ds, ins)
-  Bool.pick(String, String.eq(e, ""), "assembly pairs ninst " ++ Nat.show(List.length(&2, A4.IN, ins)) ++ "
-" ++ ip_go(ins, PX{ds, cl}), e)
+  ip_rep_go(String.eq(e, ""), e, ins, PX{ds, cl})
 
 def ip_place(cl: Bool, +ins: List<&2, A4.IN>) -> List<&2, A4.IN>:
   match cl:

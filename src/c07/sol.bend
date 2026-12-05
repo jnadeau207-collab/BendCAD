@@ -207,18 +207,26 @@ def crit(+o: List<&2, I.I>, +k: Nat, +bigr: I.I, +r: I.I) -> List<&2, List<&2, I
   +q = I.isub(bigr, r)
   List.append(&2, List<&2, I.I>, crit_k(o, Nat.mod(Nat.add(k, 1n), 3n), p, q), crit_k(o, Nat.mod(Nat.add(k, 2n), 3n), p, q))
 
-def bx_same(xs: List<&2, I.I>, ys: List<&2, I.I>) -> Bool:
+def bx_same_zz(xs: List<&2, I.I>, zz: Bool, ys: List<&2, I.I>) -> Bool:
   match xs:
     case []:
-      match ys:
-        case []: True{}
-        case +y <> u: False{}
+      match zz:
+        case False{}: False{}
+        case True{}:
+          match ys:
+            case []: True{}
+            case +y <> u: False{}
     case +x <> t:
-      match ys:
-        case []: False{}
-        case +y <> u:
-          Bool.and(Bool.and(U64.is_eq(F64.bits(I.i_lo(x)), F64.bits(I.i_lo(y))), U64.is_eq(F64.bits(I.i_hi(x)), F64.bits(I.i_hi(y)))),
-            bx_same(t, u))
+      match zz:
+        case False{}: False{}
+        case True{}:
+          match ys:
+            case []: False{}
+            case +y <> u:
+              bx_same_zz(t, Bool.and(U64.is_eq(F64.bits(I.i_lo(x)), F64.bits(I.i_lo(y))), U64.is_eq(F64.bits(I.i_hi(x)), F64.bits(I.i_hi(y)))), u)
+
+def bx_same(xs: List<&2, I.I>, ys: List<&2, I.I>) -> Bool:
+  bx_same_zz(xs, True{}, ys)
 
 def cr_mem(m: U64, +p: List<&2, I.I>, +fc: Mm.Fc, +nf: M.Im, +ex: Bool) -> U64:
   match m:
@@ -1016,27 +1024,49 @@ def fk_x(x: Ty.Ix, j: FJ) -> KA:
 def fkeys(+b: Ty.Brep) -> List<&2, KA>:
   B.pmap_g(~FJ, ~Ty.Ix, ~KA, ~fk_x, 1, Ty.ix_of(b), fj_shs(Ty.brep_shs(b), 0n))
 
-def klt(a: List<&2, U64>, b: List<&2, U64>) -> Bool:
+def klt_zz(a: List<&2, U64>, zz: B.Sgn, b: List<&2, U64>) -> Bool:
   match a:
     case []:
-      match b:
-        case []: False{}
-        case +y <> yt: True{}
+      match zz:
+        case B.Sn{}: True{}
+        case B.Sp{}: False{}
+        case B.Su{}: False{}
+        case B.Sz{}:
+          match b:
+            case []: False{}
+            case +y <> yt: True{}
     case +x <> xt:
-      match b:
-        case []: False{}
-        case +y <> yt: Bool.or(U64.is_lt(x, y), Bool.and(U64.is_eq(x, y), klt(xt, yt)))
+      match zz:
+        case B.Sn{}: True{}
+        case B.Sp{}: False{}
+        case B.Su{}: False{}
+        case B.Sz{}:
+          match b:
+            case []: False{}
+            case +y <> yt: klt_zz(xt, B.sgn_pick(U64.is_lt(x, y), U64.is_lt(y, x)), yt)
+
+def klt(a: List<&2, U64>, b: List<&2, U64>) -> Bool:
+  klt_zz(a, B.Sz{}, b)
+
+def keq_zz(a: List<&2, U64>, zz: Bool, b: List<&2, U64>) -> Bool:
+  match a:
+    case []:
+      match zz:
+        case False{}: False{}
+        case True{}:
+          match b:
+            case []: True{}
+            case +y <> yt: False{}
+    case +x <> xt:
+      match zz:
+        case False{}: False{}
+        case True{}:
+          match b:
+            case []: False{}
+            case +y <> yt: keq_zz(xt, U64.is_eq(x, y), yt)
 
 def keq(a: List<&2, U64>, b: List<&2, U64>) -> Bool:
-  match a:
-    case []:
-      match b:
-        case []: True{}
-        case +y <> yt: False{}
-    case +x <> xt:
-      match b:
-        case []: False{}
-        case +y <> yt: Bool.and(U64.is_eq(x, y), keq(xt, yt))
+  keq_zz(a, True{}, b)
 
 def khash(xs: List<&2, U64>, +h: U64) -> U64:
   match xs:
@@ -1407,13 +1437,19 @@ def fds_rr(+b: Ty.Brep, +pool: B.Tb<&2, KF>, +rpool: B.Tb<&2, KF>) -> List<&2, F
 def pt_eq3(+a: V.Point, +b: V.Point) -> Bool:
   Bool.and(F64.is_eq(V.pt_x(a), V.pt_x(b)), Bool.and(F64.is_eq(V.pt_y(a), V.pt_y(b)), F64.is_eq(V.pt_z(a), V.pt_z(b))))
 
-def pts_eq(xs: List<&2, V.Point>, ys: List<&2, V.Point>) -> Bool:
+def pts_eq_zz(xs: List<&2, V.Point>, zz: Bool, ys: List<&2, V.Point>) -> Bool:
   match xs:
-    case []: True{}
+    case []: zz
     case +x <> xt:
-      match ys:
-        case []: False{}
-        case +y <> yt: Bool.and(pt_eq3(x, y), pts_eq(xt, yt))
+      match zz:
+        case False{}: False{}
+        case True{}:
+          match ys:
+            case []: False{}
+            case +y <> yt: pts_eq_zz(xt, pt_eq3(x, y), yt)
+
+def pts_eq(xs: List<&2, V.Point>, ys: List<&2, V.Point>) -> Bool:
+  pts_eq_zz(xs, True{}, ys)
 
 def bp_pts(+g: G.GVal) -> List<&2, V.Point>:
   match g:

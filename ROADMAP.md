@@ -58,7 +58,7 @@ All gates must pass on **ONE unified release binary** before declaring BendCAD c
 
 ## Phase 1 — Performance Track A: BendCAD Kernel `.bend` Fixes (`G-PERF-A`)
 
-- [ ] **`CP-1.1` Eliminate Strict-Evaluation Traps (`283 → 0` recursive)**
+- [x] **`CP-1.1` Eliminate Strict-Evaluation Traps (`283 → 0` recursive)**
   - Fix `bg_part` in `src/c06/model.bend:5535` (dispatch via `match`, cutting `(bearing 608 inner/outer)` from 5.2 s → < 0.05 s and 4-part bearings by 4×).
   - Fix `gr_mk` (`model.bend:5565`), `q_say` (`cli.bend:110`), `*_handle_of_go` (`c04/types.bend:1239–1839`), and all 14 recursive validators in `src/c04/ops.bend`.
   - Drive `tools/speed/strict_lint.py` recursive count from **283 → 0** and enforce `--max-rec 0` in CI.

@@ -67,9 +67,36 @@ def costly(nodes, edges):
 
 
 def args_of(text, i):
-    depth, cur, out, j = 0, '', [], i
+    depth, ang, cur, out, j = 0, 0, '', [], i
+    in_str = False
     while j < len(text):
         ch = text[j]
+        if in_str:
+            cur += ch
+            if ch == '\\' and j + 1 < len(text):
+                j += 1
+                cur += text[j]
+            elif ch == '"':
+                in_str = False
+            j += 1
+            continue
+        if ch == '"':
+            in_str = True
+            cur += ch
+            j += 1
+            continue
+        if ch == '#':
+            while j < len(text) and text[j] != '\n':
+                j += 1
+            continue
+        if ch == '<' and j + 1 < len(text) and text[j + 1] == '>':
+            cur += '<>'
+            j += 2
+            continue
+        if ch == '-' and j + 1 < len(text) and text[j + 1] == '>':
+            cur += '->'
+            j += 2
+            continue
         if ch in '([{':
             depth += 1
         elif ch in ')]}':
@@ -77,7 +104,11 @@ def args_of(text, i):
                 out.append(cur)
                 return out, j
             depth -= 1
-        if ch == ',' and depth == 0:
+        elif ch == '<':
+            ang += 1
+        elif ch == '>' and ang > 0:
+            ang -= 1
+        if ch == ',' and depth == 0 and ang == 0:
             out.append(cur)
             cur = ''
         else:
@@ -113,13 +144,21 @@ def scan(mods, hot, only):
             kind = m.group(1)
             arms = args[2:4] if kind == 'pick' else args[1:2]
             me = owner(t, m.start())
+            hit_call = None
+            hit_rec = False
             for a in arms:
                 c = arm_cost(a, p, al, hot)
                 if c:
-                    line = t.count('\n', 0, m.start()) + 1
                     rec = re.search(r'(?<![A-Za-z0-9_.])' + re.escape(me) + r'\(', a) is not None
-                    rows.append(dict(file=os.path.relpath(p, ROOT).replace('\\', '/'), line=line, comb=kind, callee=me if rec else c, self=rec))
-                    break
+                    if rec:
+                        hit_rec = True
+                        hit_call = me
+                        break
+                    if hit_call is None:
+                        hit_call = c
+            if hit_call is not None:
+                line = t.count('\n', 0, m.start()) + 1
+                rows.append(dict(file=os.path.relpath(p, ROOT).replace('\\', '/'), line=line, comb=kind, callee=hit_call, self=hit_rec))
     return rows
 
 

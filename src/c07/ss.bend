@@ -89,16 +89,24 @@ def ep_i(e: Ep) -> U32:
   Ep{k, c, z, i, s} = e
   i
 
-def zcmp(xs: List<&2, I.I>, ys: List<&2, I.I>) -> B.Sgn:
+def zcmp_zz(xs: List<&2, I.I>, zz: B.Sgn, ys: List<&2, I.I>) -> B.Sgn:
   match xs:
-    case []: B.Sz{}
+    case []: zz
     case +x <> t:
-      match ys:
-        case []: B.Sz{}
-        case +y <> u:
-          +a = I.imid(x)
-          +b = I.imid(y)
-          Bool.pick(B.Sgn, F64.is_lt(a, b), B.Sn{}, Bool.pick(B.Sgn, F64.is_lt(b, a), B.Sp{}, zcmp(t, u)))
+      match zz:
+        case B.Sn{}: B.Sn{}
+        case B.Sp{}: B.Sp{}
+        case B.Su{}: B.Su{}
+        case B.Sz{}:
+          match ys:
+            case []: B.Sz{}
+            case +y <> u:
+              +a = I.imid(x)
+              +b = I.imid(y)
+              zcmp_zz(t, B.sgn_pick(F64.is_lt(a, b), F64.is_lt(b, a)), u)
+
+def zcmp(xs: List<&2, I.I>, ys: List<&2, I.I>) -> B.Sgn:
+  zcmp_zz(xs, B.Sz{}, ys)
 
 def ep_cmp_go(+a: Ep, +b: Ep) -> B.Sgn:
   +ka = ep_k(a)
@@ -128,15 +136,37 @@ def mt_open(m: Mt) -> List<&2, Ep>:
 def same_kc(+a: Ep, +b: Ep) -> Bool:
   Bool.and(Nat.is_eq(ep_k(a), ep_k(b)), F64.is_eq(ep_c(a), ep_c(b)))
 
+def take_g_zz(xs: List<&2, Ep>, keep: Bool, e0: Ep, +h: Ep) -> List<&2, Ep>:
+  match xs:
+    case []:
+      match keep:
+        case True{}: [e0]
+        case False{}: []
+    case +e <> t:
+      match keep:
+        case False{}: []
+        case True{}: e0 <> take_g_zz(t, same_kc(h, e), e, h)
+
 def take_g(xs: List<&2, Ep>, +h: Ep) -> List<&2, Ep>:
   match xs:
     case []: []
-    case +e <> t: Bool.pick(List<&2, Ep>, same_kc(h, e), e <> take_g(t, h), [])
+    case +e <> t: take_g_zz(t, same_kc(h, e), e, h)
+
+def drop_g_zz(xs: List<&2, Ep>, drop: Bool, e0: Ep, +h: Ep) -> List<&2, Ep>:
+  match xs:
+    case []:
+      match drop:
+        case True{}: []
+        case False{}: [e0]
+    case +e <> t:
+      match drop:
+        case False{}: e0 <> (e <> t)
+        case True{}: drop_g_zz(t, same_kc(h, e), e, h)
 
 def drop_g(xs: List<&2, Ep>, +h: Ep) -> List<&2, Ep>:
   match xs:
     case []: []
-    case +e <> +t: Bool.pick(List<&2, Ep>, same_kc(h, e), drop_g(t, h), e <> t)
+    case +e <> t: drop_g_zz(t, same_kc(h, e), e, h)
 
 def has_ov_zz(xs: List<&2, Ep>, zz: Bool, +e: Ep) -> Bool:
   match xs:
@@ -152,10 +182,18 @@ def has_ov(xs: List<&2, Ep>, +e: Ep) -> Bool:
 def ep_dummy() -> Ep:
   Ep{0n, 0.0f64, [], 0, 0}
 
-def first_ov(xs: List<&2, Ep>, +e: Ep) -> Ep:
+def first_ov_zz(xs: List<&2, Ep>, done: Bool, acc: Ep, +e: Ep) -> Ep:
   match xs:
-    case []: ep_dummy()
-    case +x <> t: Bool.pick(Ep, Bool.not(X.vdisj(ep_z(x), ep_z(e))), x, first_ov(t, e))
+    case []: acc
+    case +x <> t:
+      match done:
+        case True{}: acc
+        case False{}:
+          +hit = Bool.not(X.vdisj(ep_z(x), ep_z(e)))
+          first_ov_zz(t, hit, Bool.pick(Ep, hit, x, acc), e)
+
+def first_ov(xs: List<&2, Ep>, +e: Ep) -> Ep:
+  first_ov_zz(xs, False{}, ep_dummy(), e)
 
 def rm_first_ov(xs: List<&2, Ep>, +e: Ep, +done: Bool) -> List<&2, Ep>:
   match xs:
@@ -189,10 +227,18 @@ def groups_go(n: Nat, +xs: List<&2, Ep>, +acc: Mt) -> Mt:
 def matches(+es: List<&2, Ep>) -> Mt:
   groups_go(List.length(&2, Ep, es), so_xs(B.msort(~Ep, ~ep_cmp, es)), Mt{[], []})
 
-def lab_at(ls: List<&2, U32>, +i: U32) -> U32:
+def lab_at_zz(ls: List<&2, U32>, done: Bool, +acc: U32, +i: U32) -> U32:
   match ls:
-    case []: 0
-    case l <> t: Bool.pick(U32, U32.is_eq(i, 0), l, lab_at(t, (i - 1 : U32)))
+    case []: acc
+    case +l <> t:
+      match done:
+        case True{}: acc
+        case False{}:
+          +hit = U32.is_eq(i, 0)
+          lab_at_zz(t, hit, Bool.pick(U32, hit, l, acc), (i - 1 : U32))
+
+def lab_at(ls: List<&2, U32>, +i: U32) -> U32:
+  lab_at_zz(ls, False{}, 0, i)
 
 def cc_ps(c: B.CC) -> List<&2, U32>:
   B.CC{ok, ps} = c
@@ -271,10 +317,18 @@ def walk(n: Nat, +nb: B.Tb<&2, List<&2, U32>>, +cur: U32, +prev: U32, +start: U3
 def deg(+nb: B.Tb<&2, List<&2, U32>>, +i: U32) -> Nat:
   List.length(&2, U32, B.tb_get(List<&2, U32>, nb, i))
 
-def start_of(ms: List<&2, U32>, +nb: B.Tb<&2, List<&2, U32>>, +d: U32) -> U32:
+def start_of_zz(ms: List<&2, U32>, done: Bool, +acc: U32, +nb: B.Tb<&2, List<&2, U32>>) -> U32:
   match ms:
-    case []: d
-    case +m <> t: Bool.pick(U32, Nat.is_lt(deg(nb, m), 2n), m, start_of(t, nb, d))
+    case []: acc
+    case +m <> t:
+      match done:
+        case True{}: acc
+        case False{}:
+          +hit = Nat.is_lt(deg(nb, m), 2n)
+          start_of_zz(t, hit, Bool.pick(U32, hit, m, acc), nb)
+
+def start_of(ms: List<&2, U32>, +nb: B.Tb<&2, List<&2, U32>>, +d: U32) -> U32:
+  start_of_zz(ms, False{}, d, nb)
 
 def ep_full(e: Ep) -> List<&2, I.I>:
   Ep{k, c, z, i, s} = e

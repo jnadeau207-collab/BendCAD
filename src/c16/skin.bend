@@ -326,9 +326,10 @@ def snap(ss: List<&2, List<&2, Q.H4>>) -> List<&2, List<&2, Q.H4>>:
 def pin_last(ss: List<&2, List<&2, Q.H4>>, +b: Q.H4) -> List<&2, List<&2, Q.H4>>:
   match ss:
     case []: []
-    case +s <> +t:
-      Bool.pick(List<&2, List<&2, Q.H4>>, Nat.is_eq(List.length(&2, List<&2, Q.H4>, t), 0n),
-        [List.append(&2, Q.H4, Q.take_h(3n, s), [b])], s <> pin_last(t, b))
+    case +s <> t:
+      match t:
+        case []: [List.append(&2, Q.H4, Q.take_h(3n, s), [b])]
+        case h <> u: s <> pin_last(h <> u, b)
 
 def pin(ss: List<&2, List<&2, Q.H4>>, +a: Q.H4, +b: Q.H4) -> List<&2, List<&2, Q.H4>>:
   match ss:
@@ -711,16 +712,25 @@ def lens(rs: List<&2, List<&2, V.Point>>) -> List<&2, Nat>:
     case []: []
     case +r <> t: List.length(&2, V.Point, r) <> lens(t)
 
-def nats_eq(xs: List<&2, Nat>, ys: List<&2, Nat>) -> Bool:
+def nats_eq_zz(xs: List<&2, Nat>, zz: Bool, ys: List<&2, Nat>) -> Bool:
   match xs:
     case []:
-      match ys:
-        case []: True{}
-        case _: False{}
+      match zz:
+        case False{}: False{}
+        case True{}:
+          match ys:
+            case []: True{}
+            case _: False{}
     case +x <> xt:
-      match ys:
-        case []: False{}
-        case +y <> yt: Bool.and(Nat.is_eq(x, y), nats_eq(xt, yt))
+      match zz:
+        case False{}: False{}
+        case True{}:
+          match ys:
+            case []: False{}
+            case +y <> yt: nats_eq_zz(xt, Nat.is_eq(x, y), yt)
+
+def nats_eq(xs: List<&2, Nat>, ys: List<&2, Nat>) -> Bool:
+  nats_eq_zz(xs, True{}, ys)
 
 def all2_zz(xs: List<&2, Nat>, zz: Bool) -> Bool:
   match xs:
@@ -894,46 +904,141 @@ def leaf_ok(+a: G.BezP, +b: G.BezP) -> Bool:
 def pt_ok(+a: G.BezP, +b: G.BezP, +tol: F64) -> Bool:
   Bool.or(box_dis(box_of(a), box_of(b), tol), Bool.or(SC.sep_pp(a, b, tol), leaf_ok(a, b)))
 
-def pr_rec(n: Nat, +k: U64, +a: G.BezP, +b: G.BezP, +tol: F64) -> Bool:
-  match n:
-    case 0n: Bool.or(U64.is_eq(k, 0u64), Bool.and(U64.is_eq(k, 2u64), leaf_ok(a, b)))
-    case 1n+(+m):
+type PrItem is Data:
+  PrI{k: U64, a: G.BezP, b: G.BezP}
+
+type PrStep is Data:
+  PrS{ok: Bool, next: List<&2, PrItem>}
+
+def pr_leaf1(k: U64, +a: G.BezP, +b: G.BezP) -> Bool:
+  match k:
+    case 0u64: True{}
+    case 1u64: False{}
+    case 2u64: leaf_ok(a, b)
+    case _: False{}
+
+def pr_leaf_item(item: PrItem) -> Bool:
+  match item:
+    case PrI{+k, +a, +b}: pr_leaf1(k, a, b)
+
+def pr_leaf_zz(ws: List<&2, PrItem>, zz: Bool) -> Bool:
+  match ws:
+    case []: zz
+    case +item <> t:
+      match zz:
+        case False{}: False{}
+        case True{}: pr_leaf_zz(t, pr_leaf_item(item))
+
+def pr_pt_both(ok1: Bool, +xa: List<&2, G.BezP>, +xb: List<&2, G.BezP>, +tol: F64) -> Bool:
+  match ok1:
+    case False{}: False{}
+    case True{}: pt_ok(bnth2(xa, 1n), bnth2(xb, 0n), tol)
+
+def pr_mk(+a: G.BezP, +b: G.BezP, +tol: F64) -> PrItem:
+  PrI{pr_kind(a, b, tol), a, b}
+
+def pr_mk_at(+xa: List<&2, G.BezP>, +xb: List<&2, G.BezP>, +i: Nat, +tol: F64) -> PrItem:
+  pr_mk(bnth2(xa, i), bnth2(xb, i), tol)
+
+def pr_cons_at(+xa: List<&2, G.BezP>, +xb: List<&2, G.BezP>, +i: Nat, +tol: F64, +acc: List<&2, PrItem>) -> List<&2, PrItem>:
+  pr_mk_at(xa, xb, i, tol) <> acc
+
+def pr_push(ok: Bool, +xa: List<&2, G.BezP>, +xb: List<&2, G.BezP>, +tol: F64, +acc: List<&2, PrItem>) -> List<&2, PrItem>:
+  match ok:
+    case False{}: []
+    case True{}: pr_cons_at(xa, xb, 0n, tol, pr_cons_at(xa, xb, 1n, tol, acc))
+
+def pr_step_item(item: PrItem, +tol: F64, +acc: List<&2, PrItem>) -> PrStep:
+  match item:
+    case PrI{+k, +a, +b}:
       match k:
-        case 0u64: True{}
-        case 1u64: SC.sep_rec(a, b, 4n, tol)
+        case 0u64: PrS{True{}, acc}
+        case 1u64: PrS{SC.sep_rec(a, b, 4n, tol), acc}
         case _:
           +vd = colv(a, shared_go(corners(a), corners(b)))
           +xa = hv(a, vd)
           +xb = hv(b, vd)
-          Bool.and(Bool.and(pr_rec(m, pr_k2(xa, xb, 0n, 0n, tol), bnth2(xa, 0n), bnth2(xb, 0n), tol),
-            pr_rec(m, pr_k2(xa, xb, 1n, 1n, tol), bnth2(xa, 1n), bnth2(xb, 1n), tol)),
-            Bool.and(pt_ok(bnth2(xa, 0n), bnth2(xb, 1n), tol), pt_ok(bnth2(xa, 1n), bnth2(xb, 0n), tol)))
+          +ok = pr_pt_both(pt_ok(bnth2(xa, 0n), bnth2(xb, 1n), tol), xa, xb, tol)
+          PrS{ok, pr_push(ok, xa, xb, tol, acc)}
+
+def pr_step(ws: List<&2, PrItem>, st: PrStep, +tol: F64) -> PrStep:
+  match ws:
+    case []: st
+    case +item <> t:
+      match st:
+        case PrS{ok, +acc}:
+          match ok:
+            case False{}: PrS{False{}, []}
+            case True{}: pr_step(t, pr_step_item(item, tol, acc), tol)
+
+def pr_lv(n: Nat, st: PrStep, +tol: F64) -> Bool:
+  match n:
+    case 0n:
+      match st:
+        case PrS{ok, ws}:
+          match ok:
+            case False{}: False{}
+            case True{}: pr_leaf_zz(ws, True{})
+    case 1n+(+m):
+      match st:
+        case PrS{ok, ws}:
+          match ok:
+            case False{}: False{}
+            case True{}:
+              match ws:
+                case []: True{}
+                case h <> t: pr_lv(m, pr_step(h <> t, PrS{True{}, []}, tol), tol)
+
+def pr_rec(n: Nat, +k: U64, +a: G.BezP, +b: G.BezP, +tol: F64) -> Bool:
+  pr_lv(n, PrS{True{}, [PrI{k, a, b}]}, tol)
 
 def pair_ok(+a: G.BezP, +b: G.BezP, +tol: F64) -> Bool:
   +sh = shared_go(corners(a), corners(b))
   Bool.or(box_dis(box_of(a), box_of(b), tol),
     Bool.pick(Bool, Nat.is_eq(List.length(&2, V.Point, sh), 0n), SC.sep_rec(a, b, 6n, tol), pr_rec(6n, 2u64, a, b, tol)))
 
-def pairs_j(ps: List<&2, G.BezP>, +a: G.BezP, +i: Nat, +j: Nat, +tol: F64) -> SC.Ck:
+def pairs_j_zz(ps: List<&2, G.BezP>, done: Bool, +acc: SC.Ck, +a: G.BezP, +i: Nat, +j: Nat, +tol: F64) -> SC.Ck:
   match ps:
-    case []: SC.Ck{True{}, 0n, 0n}
-    case +b <> t: Bool.pick(SC.Ck, pair_ok(a, b, tol), pairs_j(t, a, i, Nat.add(j, 1n), tol), SC.Ck{False{}, i, j})
+    case []: acc
+    case +b <> t:
+      match done:
+        case True{}: acc
+        case False{}:
+          +ok = pair_ok(a, b, tol)
+          pairs_j_zz(t, Bool.not(ok), Bool.pick(SC.Ck, ok, SC.Ck{True{}, 0n, 0n}, SC.Ck{False{}, i, j}), a, i, Nat.add(j, 1n), tol)
+
+def pairs_j(ps: List<&2, G.BezP>, +a: G.BezP, +i: Nat, +j: Nat, +tol: F64) -> SC.Ck:
+  pairs_j_zz(ps, False{}, SC.Ck{True{}, 0n, 0n}, a, i, j, tol)
 
 def ck_ok(+c: SC.Ck) -> Bool:
   SC.Ck{+ok, a, b} = c
   ok
 
-def pairs_i(ps: List<&2, G.BezP>, +i: Nat, +tol: F64) -> SC.Ck:
+def pairs_i_zz(ps: List<&2, G.BezP>, done: Bool, +acc: SC.Ck, +i: Nat, +tol: F64) -> SC.Ck:
   match ps:
-    case []: SC.Ck{True{}, 0n, 0n}
+    case []: acc
     case +a <> +t:
-      +r = pairs_j(t, a, i, Nat.add(i, 1n), tol)
-      Bool.pick(SC.Ck, ck_ok(r), pairs_i(t, Nat.add(i, 1n), tol), r)
+      match done:
+        case True{}: acc
+        case False{}:
+          +r = pairs_j(t, a, i, Nat.add(i, 1n), tol)
+          pairs_i_zz(t, Bool.not(ck_ok(r)), r, Nat.add(i, 1n), tol)
+
+def pairs_i(ps: List<&2, G.BezP>, +i: Nat, +tol: F64) -> SC.Ck:
+  pairs_i_zz(ps, False{}, SC.Ck{True{}, 0n, 0n}, i, tol)
+
+def regs_zz(ps: List<&2, G.BezP>, done: Bool, +acc: SC.Ck, +i: Nat) -> SC.Ck:
+  match ps:
+    case []: acc
+    case +p <> t:
+      match done:
+        case True{}: acc
+        case False{}:
+          +ok = SC.cone_ok(p, SC.ctr_n(p))
+          regs_zz(t, Bool.not(ok), Bool.pick(SC.Ck, ok, SC.Ck{True{}, 0n, 0n}, SC.Ck{False{}, i, i}), Nat.add(i, 1n))
 
 def regs(ps: List<&2, G.BezP>, +i: Nat) -> SC.Ck:
-  match ps:
-    case []: SC.Ck{True{}, 0n, 0n}
-    case +p <> t: Bool.pick(SC.Ck, SC.cone_ok(p, SC.ctr_n(p)), regs(t, Nat.add(i, 1n)), SC.Ck{False{}, i, i})
+  regs_zz(ps, False{}, SC.Ck{True{}, 0n, 0n}, i)
 
 def bz_pts(+b: G.Bez3) -> List<&2, V.Point>:
   G.Bz{+a, +c, +d, +e} = b
@@ -976,19 +1081,34 @@ def cq_go(bad: Bool, +q: SC.Pq, +o: V.Point, +m: V.Dir, +tol: F64, +cb: List<&2,
     case True{}: []
     case False{}: cq_split(cq_pass(cq_p(q), o, m, tol, cb), q, t)
 
-def cq_wl(n: Nat, +ws: List<&2, SC.Pq>, +o: V.Point, +m: V.Dir, +tol: F64, +cb: List<&2, F64>) -> Bool:
+def cq_wl_zz(n: Nat, zz: Bool, +ws: List<&2, SC.Pq>, +o: V.Point, +m: V.Dir, +tol: F64, +cb: List<&2, F64>) -> Bool:
   match n:
     case 0n: False{}
     case 1n+(+k):
-      match ws:
-        case []: True{}
-        case +q <> t: Bool.and(Bool.not(cq_bad(q, o, m, tol, cb)), cq_wl(k, cq_go(cq_bad(q, o, m, tol, cb), q, o, m, tol, cb, t), o, m, tol, cb))
+      match zz:
+        case False{}: False{}
+        case True{}:
+          match ws:
+            case []: True{}
+            case +q <> t:
+              +bad = cq_bad(q, o, m, tol, cb)
+              cq_wl_zz(k, Bool.not(bad), cq_go(bad, q, o, m, tol, cb, t), o, m, tol, cb)
+
+def cq_wl(n: Nat, +ws: List<&2, SC.Pq>, +o: V.Point, +m: V.Dir, +tol: F64, +cb: List<&2, F64>) -> Bool:
+  cq_wl_zz(n, True{}, ws, o, m, tol, cb)
+
+def cap_side_zz(ps: List<&2, G.BezP>, done: Bool, +acc: SC.Ck, +o: V.Point, +m: V.Dir, +tol: F64, +cb: List<&2, F64>, +i: Nat) -> SC.Ck:
+  match ps:
+    case []: acc
+    case +p <> t:
+      match done:
+        case True{}: acc
+        case False{}:
+          +ok = cq_wl(20000n, [SC.Pq{p, p, 5n}], o, m, tol, cb)
+          cap_side_zz(t, Bool.not(ok), Bool.pick(SC.Ck, ok, SC.Ck{True{}, 0n, 0n}, SC.Ck{False{}, i, 100000n}), o, m, tol, cb, Nat.add(i, 1n))
 
 def cap_side(ps: List<&2, G.BezP>, +o: V.Point, +m: V.Dir, +tol: F64, +cb: List<&2, F64>, +i: Nat) -> SC.Ck:
-  match ps:
-    case []: SC.Ck{True{}, 0n, 0n}
-    case +p <> t: Bool.pick(SC.Ck, cq_wl(20000n, [SC.Pq{p, p, 5n}], o, m, tol, cb),
-      cap_side(t, o, m, tol, cb, Nat.add(i, 1n)), SC.Ck{False{}, i, 100000n})
+  cap_side_zz(ps, False{}, SC.Ck{True{}, 0n, 0n}, o, m, tol, cb, i)
 
 def ck_then(+a: SC.Ck, +b: SC.Ck) -> SC.Ck:
   Bool.pick(SC.Ck, ck_ok(a), b, a)

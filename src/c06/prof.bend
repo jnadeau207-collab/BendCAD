@@ -357,10 +357,18 @@ def chain(rs: List<&2, RS>, +ax: F64, +ay: F64, +sx: F64, +sy: F64, +li: Nat, +s
     case +r <> t:
       sr_cat(sg_of(r, ax, ay, li, si), chain(t, rs_x(r), rs_y(r), sx, sy, li, Nat.add(si, 1n)))
 
-def rs_all_fin(rs: List<&2, RS>, +i: Nat) -> Nat:
+def rs_all_fin_zz(rs: List<&2, RS>, done: Bool, +acc: Nat, +i: Nat) -> Nat:
   match rs:
-    case []: 0n
-    case r <> t: Bool.pick(Nat, rs_fin(r), rs_all_fin(t, Nat.add(i, 1n)), Nat.add(i, 1n))
+    case []: acc
+    case r <> t:
+      match done:
+        case True{}: acc
+        case False{}:
+          +ok = rs_fin(r)
+          rs_all_fin_zz(t, Bool.not(ok), Bool.pick(Nat, ok, 0n, Nat.add(i, 1n)), Nat.add(i, 1n))
+
+def rs_all_fin(rs: List<&2, RS>, +i: Nat) -> Nat:
+  rs_all_fin_zz(rs, False{}, 0n, i)
 
 def rs_list(ss: List<&2, Seg>, +e: X.Env) -> List<&2, RS>:
   match ss:
@@ -579,26 +587,41 @@ def sw_go(xs: List<&2, It>) -> List<&2, Pr>:
 def sweep(+its: List<&2, It>) -> List<&2, Pr>:
   sw_go(so_it(B.msort(~It, ~it_cmp, its)))
 
-def pts_opp(pts: List<&2, V.Vec2>, +ax: F64, +ay: F64, +bx: F64, +by: F64, +sc: B.Sgn) -> Bool:
+def pt_opp(p: V.Vec2, +ax: F64, +ay: F64, +bx: F64, +by: F64, +sc: B.Sgn) -> Bool:
+  V.V2{+x, +y} = p
+  +s = ori(ax, ay, bx, by, x, y)
+  Bool.or(Bool.and(sgn_pos(sc), sgn_neg(s)), Bool.and(sgn_neg(sc), sgn_pos(s)))
+
+def pts_opp_zz(pts: List<&2, V.Vec2>, zz: Bool, +ax: F64, +ay: F64, +bx: F64, +by: F64, +sc: B.Sgn) -> Bool:
   match pts:
-    case []: True{}
+    case []: zz
     case p <> t:
-      V.V2{+x, +y} = p
-      +s = ori(ax, ay, bx, by, x, y)
-      Bool.and(Bool.or(Bool.and(sgn_pos(sc), sgn_neg(s)), Bool.and(sgn_neg(sc), sgn_pos(s))),
-        pts_opp(t, ax, ay, bx, by, sc))
+      match zz:
+        case False{}: False{}
+        case True{}: pts_opp_zz(t, pt_opp(p, ax, ay, bx, by, sc), ax, ay, bx, by, sc)
+
+def pts_opp(pts: List<&2, V.Vec2>, +ax: F64, +ay: F64, +bx: F64, +by: F64, +sc: B.Sgn) -> Bool:
+  pts_opp_zz(pts, True{}, ax, ay, bx, by, sc)
 
 def tri_edge_out(+ax: F64, +ay: F64, +bx: F64, +by: F64, +cx: F64, +cy: F64,
     pts: List<&2, V.Vec2>) -> Bool:
   +sc = ori(ax, ay, bx, by, cx, cy)
   Bool.and(Bool.not(sgn_zero(sc)), pts_opp(pts, ax, ay, bx, by, sc))
 
-def pts_side(pts: List<&2, V.Vec2>, +ax: F64, +ay: F64, +bx: F64, +by: F64, +want: B.Sgn) -> Bool:
+def pt_side(p: V.Vec2, +ax: F64, +ay: F64, +bx: F64, +by: F64, +want: B.Sgn) -> Bool:
+  V.V2{+x, +y} = p
+  B.sgn_is(ori(ax, ay, bx, by, x, y), want)
+
+def pts_side_zz(pts: List<&2, V.Vec2>, zz: Bool, +ax: F64, +ay: F64, +bx: F64, +by: F64, +want: B.Sgn) -> Bool:
   match pts:
-    case []: True{}
+    case []: zz
     case p <> t:
-      V.V2{+x, +y} = p
-      Bool.and(B.sgn_is(ori(ax, ay, bx, by, x, y), want), pts_side(t, ax, ay, bx, by, want))
+      match zz:
+        case False{}: False{}
+        case True{}: pts_side_zz(t, pt_side(p, ax, ay, bx, by, want), ax, ay, bx, by, want)
+
+def pts_side(pts: List<&2, V.Vec2>, +ax: F64, +ay: F64, +bx: F64, +by: F64, +want: B.Sgn) -> Bool:
+  pts_side_zz(pts, True{}, ax, ay, bx, by, want)
 
 def seg_sep(+ax: F64, +ay: F64, +bx: F64, +by: F64, +pts: List<&2, V.Vec2>) -> Bool:
   Bool.or(pts_side(pts, ax, ay, bx, by, B.Sp{}), pts_side(pts, ax, ay, bx, by, B.Sn{}))
@@ -634,12 +657,20 @@ def seg_dist_gt(+cx: F64, +cy: F64, +r: F64, +ax: F64, +ay: F64, +bx: F64, +by: 
     Bool.pick(Bool, Bool.not(sgn_neg(sl)), sgn_pos(E.ex_cmp(d2_ex(cx, cy, bx, by), rr)),
       sgn_pos(E.ex_cmp(E.ex_mul(cr, cr), E.ex_mul(rr, l)))))
 
-def in_disc(+cx: F64, +cy: F64, +r: F64, pts: List<&2, V.Vec2>) -> Bool:
+def pt_in_disc(p: V.Vec2, +cx: F64, +cy: F64, +r: F64) -> Bool:
+  V.V2{+x, +y} = p
+  sgn_neg(E.ex_cmp(d2_ex(cx, cy, x, y), sq_ex(r)))
+
+def in_disc_zz(pts: List<&2, V.Vec2>, zz: Bool, +cx: F64, +cy: F64, +r: F64) -> Bool:
   match pts:
-    case []: True{}
+    case []: zz
     case p <> t:
-      V.V2{+x, +y} = p
-      Bool.and(sgn_neg(E.ex_cmp(d2_ex(cx, cy, x, y), sq_ex(r))), in_disc(cx, cy, r, t))
+      match zz:
+        case False{}: False{}
+        case True{}: in_disc_zz(t, pt_in_disc(p, cx, cy, r), cx, cy, r)
+
+def in_disc(+cx: F64, +cy: F64, +r: F64, pts: List<&2, V.Vec2>) -> Bool:
+  in_disc_zz(pts, True{}, cx, cy, r)
 
 def tri_has(+ax: F64, +ay: F64, +px: F64, +py: F64, +bx: F64, +by: F64, +cx: F64, +cy: F64) -> Bool:
   +o = ori(ax, ay, px, py, bx, by)
@@ -780,10 +811,18 @@ def pr_code(c: Unit, p: Pr) -> Er:
   Pr{+a, +b} = p
   er(pair_ref(11n, 0u64, it_sh(a), it_sh(b)), it_lp(a), it_k(a))
 
-def first_er(es: List<&2, Er>) -> Er:
+def first_er_zz(es: List<&2, Er>, done: Bool, acc: Er) -> Er:
   match es:
-    case []: er(0u64, 0n, 0n)
-    case +e <> t: Bool.pick(Er, U64.is_eq(er_code(e), 0u64), first_er(t), e)
+    case []: acc
+    case +e <> t:
+      match done:
+        case True{}: acc
+        case False{}:
+          +ok = U64.is_eq(er_code(e), 0u64)
+          first_er_zz(t, Bool.not(ok), Bool.pick(Er, ok, acc, e))
+
+def first_er(es: List<&2, Er>) -> Er:
+  first_er_zz(es, False{}, er(0u64, 0n, 0n))
 
 def pairs_er(+prs: List<&2, Pr>) -> Er:
   first_er(B.pmap(~Pr, ~Unit, ~Er, ~pr_code, Unit{}, prs))
@@ -809,12 +848,20 @@ def ray_in(+vx: F64, +vy: F64, +dx: F64, +dy: F64, cone: List<&2, V.Vec2>) -> Bo
     case []: False{}
     case +e1 <> t: ray_rest(t, vx, vy, dx, dy, V.v2_x(e1), V.v2_y(e1))
 
-def rays_in(+vx: F64, +vy: F64, ds: List<&2, V.Vec2>, +cone: List<&2, V.Vec2>) -> Bool:
+def ray_in_pt(d: V.Vec2, +vx: F64, +vy: F64, +cone: List<&2, V.Vec2>) -> Bool:
+  V.V2{+dx, +dy} = d
+  ray_in(vx, vy, dx, dy, cone)
+
+def rays_in_zz(ds: List<&2, V.Vec2>, zz: Bool, +vx: F64, +vy: F64, +cone: List<&2, V.Vec2>) -> Bool:
   match ds:
-    case []: False{}
+    case []: zz
     case d <> t:
-      V.V2{+dx, +dy} = d
-      Bool.or(ray_in(vx, vy, dx, dy, cone), rays_in(vx, vy, t, cone))
+      match zz:
+        case True{}: True{}
+        case False{}: rays_in_zz(t, ray_in_pt(d, vx, vy, cone), vx, vy, cone)
+
+def rays_in(+vx: F64, +vy: F64, ds: List<&2, V.Vec2>, +cone: List<&2, V.Vec2>) -> Bool:
+  rays_in_zz(ds, False{}, vx, vy, cone)
 
 def cone_hit(+vx: F64, +vy: F64, +a: List<&2, V.Vec2>, +b: List<&2, V.Vec2>) -> Bool:
   Bool.or(rays_in(vx, vy, a, b), rays_in(vx, vy, b, a))
@@ -848,14 +895,23 @@ def two_ok(+x: Pc, +y: Pc) -> Bool:
     Bool.or(Bool.and(sgn_zero(sy), Bool.not(sgn_zero(sx))),
       Bool.or(Bool.and(sgn_pos(sx), sgn_neg(sy)), Bool.and(sgn_neg(sx), sgn_pos(sy)))))
 
-def adj_go(ps: List<&2, Pc>, +first: Pc, +li: Nat, +k: Nat) -> Er:
+def pc_hd_or(t: List<&2, Pc>, +d: Pc) -> Pc:
+  match t:
+    case []: d
+    case y <> u: y
+
+def adj_go_zz(ps: List<&2, Pc>, done: Bool, acc: Er, +first: Pc, +li: Nat, +k: Nat) -> Er:
   match ps:
-    case []: er(0u64, li, k)
-    case +x <> t:
-      match t:
-        case []: Bool.pick(Er, adj_ok(x, first), er(0u64, li, k), er(10u64, li, k))
-        case +y <> u:
-          Bool.pick(Er, adj_ok(x, y), adj_go(y <> u, first, li, Nat.add(k, 1n)), er(10u64, li, k))
+    case []: acc
+    case +x <> +t:
+      match done:
+        case True{}: acc
+        case False{}:
+          +ok = adj_ok(x, pc_hd_or(t, first))
+          adj_go_zz(t, Bool.not(ok), er(Bool.pick(U64, ok, 0u64, 10u64), li, k), first, li, Nat.add(k, 1n))
+
+def adj_go(ps: List<&2, Pc>, +first: Pc, +li: Nat, +k: Nat) -> Er:
+  adj_go_zz(ps, False{}, er(0u64, li, k), first, li, k)
 
 def pc_hd(ps: List<&2, Pc>) -> Pc:
   match ps:
@@ -1087,22 +1143,37 @@ def loop_er(+l: Lp, +li: Nat) -> Er:
   Bool.pick(Er, U64.is_eq(er_code(d), 0u64), Bool.pick(Er, Nat.is_eq(List.length(&2, Pc, ps), 0n),
     er(0u64, li, 0n), a), d)
 
-def lps_er(ls: List<&2, Lp>, +i: Nat) -> Er:
+def lps_er_zz(ls: List<&2, Lp>, done: Bool, acc: Er, +i: Nat) -> Er:
   match ls:
-    case []: er(0u64, 0n, 0n)
+    case []: acc
     case +l <> t:
-      +e = loop_er(l, i)
-      Bool.pick(Er, U64.is_eq(er_code(e), 0u64), lps_er(t, Nat.add(i, 1n)), e)
+      match done:
+        case True{}: acc
+        case False{}:
+          +e = loop_er(l, i)
+          +ok = U64.is_eq(er_code(e), 0u64)
+          lps_er_zz(t, Bool.not(ok), Bool.pick(Er, ok, acc, e), Nat.add(i, 1n))
+
+def lps_er(ls: List<&2, Lp>, +i: Nat) -> Er:
+  lps_er_zz(ls, False{}, er(0u64, 0n, 0n), i)
 
 def lps_its(ls: List<&2, Lp>, +i: Nat) -> List<&2, It>:
   match ls:
     case []: []
     case l <> t: List.append(&2, It, lp_its(l, i), lps_its(t, Nat.add(i, 1n)))
 
-def lps_ori(ls: List<&2, Lp>, +i: Nat) -> Nat:
+def lps_ori_zz(ls: List<&2, Lp>, done: Bool, +acc: Nat, +i: Nat) -> Nat:
   match ls:
-    case []: 0n
-    case l <> t: Bool.pick(Nat, U64.is_eq(orient_code(l), 0u64), Nat.add(i, 1n), lps_ori(t, Nat.add(i, 1n)))
+    case []: acc
+    case l <> t:
+      match done:
+        case True{}: acc
+        case False{}:
+          +bad = U64.is_eq(orient_code(l), 0u64)
+          lps_ori_zz(t, bad, Bool.pick(Nat, bad, Nat.add(i, 1n), 0n), Nat.add(i, 1n))
+
+def lps_ori(ls: List<&2, Lp>, +i: Nat) -> Nat:
+  lps_ori_zz(ls, False{}, 0n, i)
 
 def lps_ccw(ls: List<&2, Lp>) -> List<&2, Lp>:
   match ls:
@@ -1243,15 +1314,22 @@ def role_code(r: Rl, +p: Nat, +rs: List<&2, Rl>) -> U64:
         case 0n: 19u64
         case 1n+q: Bool.pick(U64, Nat.is_eq(q, c), 0u64, 19u64)
 
-def roles_er(rs: List<&2, Rl>, ps: List<&2, Nat>, +all: List<&2, Rl>, +i: Nat) -> Er:
+def roles_er_zz(rs: List<&2, Rl>, ps: List<&2, Nat>, done: Bool, acc: Er, +all: List<&2, Rl>, +i: Nat) -> Er:
   match rs:
-    case []: er(0u64, 0n, 0n)
+    case []: acc
     case r <> t:
       match ps:
-        case []: er(0u64, 0n, 0n)
+        case []: acc
         case p <> u:
-          +c = role_code(r, p, all)
-          Bool.pick(Er, U64.is_eq(c, 0u64), roles_er(t, u, all, Nat.add(i, 1n)), er(c, i, 0n))
+          match done:
+            case True{}: acc
+            case False{}:
+              +c = role_code(r, p, all)
+              +ok = U64.is_eq(c, 0u64)
+              roles_er_zz(t, u, Bool.not(ok), Bool.pick(Er, ok, acc, er(c, i, 0n)), all, Nat.add(i, 1n))
+
+def roles_er(rs: List<&2, Rl>, ps: List<&2, Nat>, +all: List<&2, Rl>, +i: Nat) -> Er:
+  roles_er_zz(rs, ps, False{}, er(0u64, 0n, 0n), all, i)
 
 def ck_roles(c: CK, +rs: List<&2, Rl>) -> CK:
   match c:

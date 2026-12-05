@@ -573,30 +573,54 @@ def se_at_sec(+ss: List<&2, Sec>) -> Sec:
 def na_n(+na: NA) -> U64:
   NA{+m, +p, +t, +c, +n} = na
   n
-def nas_np_ok(nas: List<&2, NA>) -> Bool:
+def nas_np_ok_zz(nas: List<&2, NA>, zz: Bool) -> Bool:
   match nas:
-    case []: True{}
-    case +h <> t: Bool.and(np_ok(na_n(h)), nas_np_ok(t))
+    case []: zz
+    case +h <> t:
+      match zz:
+        case False{}: False{}
+        case True{}: nas_np_ok_zz(t, np_ok(na_n(h)))
+def nas_np_ok(nas: List<&2, NA>) -> Bool:
+  nas_np_ok_zz(nas, True{})
+def secs_dg_ok_zz(ss: List<&2, Sec>, zz: Bool) -> Bool:
+  match ss:
+    case []: zz
+    case +h <> t:
+      match zz:
+        case False{}: False{}
+        case True{}: secs_dg_ok_zz(t, dg_ok(sec_m(h), sec_p(h), sec_t(h)))
 def secs_dg_ok(ss: List<&2, Sec>) -> Bool:
+  secs_dg_ok_zz(ss, True{})
+def secs_fin_ok_zz(ss: List<&2, Sec>, zz: Bool) -> Bool:
   match ss:
-    case []: True{}
-    case +h <> t: Bool.and(dg_ok(sec_m(h), sec_p(h), sec_t(h)), secs_dg_ok(t))
+    case []: zz
+    case +h <> t:
+      match zz:
+        case False{}: False{}
+        case True{}: secs_fin_ok_zz(t, Bool.and(T.is_finite(sec_c(h)), F64.is_lt(0.0f64, sec_c(h))))
 def secs_fin_ok(ss: List<&2, Sec>) -> Bool:
-  match ss:
-    case []: True{}
-    case +h <> t: Bool.and(Bool.and(T.is_finite(sec_c(h)), F64.is_lt(0.0f64, sec_c(h))), secs_fin_ok(t))
+  secs_fin_ok_zz(ss, True{})
 def sec_adm(+s: Sec) -> Bool:
   Bool.and(dg_ok(sec_m(s), sec_p(s), sec_t(s)),
     Bool.and(T.is_finite(sec_c(s)), F64.is_lt(0.0f64, sec_c(s))))
-def secs_adm(ss: List<&2, Sec>) -> Bool:
+def secs_adm_zz(ss: List<&2, Sec>, zz: Bool) -> Bool:
   match ss:
-    case []: True{}
-    case +h <> t: Bool.and(sec_adm(h), secs_adm(t))
-def ruled_go(ss: List<&2, Sec>, +k: Nat, +c: F64) -> Bool:
-  match ss:
-    case []: True{}
+    case []: zz
     case +h <> t:
-      Bool.and(Bool.and(Nat.is_eq(sec_k(h), k), F64.is_eq(sec_c(h), c)), ruled_go(t, k, c))
+      match zz:
+        case False{}: False{}
+        case True{}: secs_adm_zz(t, sec_adm(h))
+def secs_adm(ss: List<&2, Sec>) -> Bool:
+  secs_adm_zz(ss, True{})
+def ruled_go_zz(ss: List<&2, Sec>, zz: Bool, +k: Nat, +c: F64) -> Bool:
+  match ss:
+    case []: zz
+    case +h <> t:
+      match zz:
+        case False{}: False{}
+        case True{}: ruled_go_zz(t, Bool.and(Nat.is_eq(sec_k(h), k), F64.is_eq(sec_c(h), c)), k, c)
+def ruled_go(ss: List<&2, Sec>, +k: Nat, +c: F64) -> Bool:
+  ruled_go_zz(ss, True{}, k, c)
 def ruled_ok(+ss: List<&2, Sec>) -> Bool:
   match ss:
     case []: False{}

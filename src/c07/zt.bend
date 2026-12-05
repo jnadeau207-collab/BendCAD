@@ -258,13 +258,24 @@ def cut(+fwd: Bool, +bwd: Bool, +p: Pm, +q: Pm, +dl: F64, +i: Nat, +j: Nat) -> B
   +b = Bool.and(Bool.and(bwd, Bool.and(Nat.is_eq(i, 0n), Nat.is_eq(j, 2n))), cone(p, q, False{}, True{}, dl))
   Bool.or(f, b)
 
-def cells(n: Nat, +fwd: Bool, +bwd: Bool, +p: Pm, +q: Pm, +dl: F64) -> Bool:
+def cell_sep(c: Bool, +p: Pm, +q: Pm, +dl: F64, +i: Nat, +j: Nat) -> Bool:
+  match c:
+    case True{}: True{}
+    case False{}: sep_in(p, q, piece(i, dl), piece(j, dl))
+
+def cells_zz(n: Nat, zz: Bool, +fwd: Bool, +bwd: Bool, +p: Pm, +q: Pm, +dl: F64) -> Bool:
   match n:
-    case 0n: True{}
+    case 0n: zz
     case 1n+(+m):
-      +i = Nat.div(m, 3n)
-      +j = Nat.mod(m, 3n)
-      Bool.and(Bool.or(cut(fwd, bwd, p, q, dl, i, j), sep_in(p, q, piece(i, dl), piece(j, dl))), cells(m, fwd, bwd, p, q, dl))
+      match zz:
+        case False{}: False{}
+        case True{}:
+          +i = Nat.div(m, 3n)
+          +j = Nat.mod(m, 3n)
+          cells_zz(m, cell_sep(cut(fwd, bwd, p, q, dl, i, j), p, q, dl, i, j), fwd, bwd, p, q, dl)
+
+def cells(n: Nat, +fwd: Bool, +bwd: Bool, +p: Pm, +q: Pm, +dl: F64) -> Bool:
+  cells_zz(n, True{}, fwd, bwd, p, q, dl)
 
 def adj_go(ds: List<&2, F64>, +ok: Bool, +fwd: Bool, +bwd: Bool, +p: Pm, +q: Pm) -> Bool:
   match ds:
@@ -329,20 +340,32 @@ def stop_at(ys: List<&2, Ix>, +hi: F64) -> Bool:
     case []: True{}
     case y <> t: F64.is_lt(hi, ix_lo(y))
 
-def scan(ys: List<&2, Ix>, stop: Bool, +x: Ix, +hi: F64) -> Bool:
+def scan_zz(ys: List<&2, Ix>, zz: Bool, stop: Bool, +x: Ix, +hi: F64) -> Bool:
   match ys:
-    case []: True{}
+    case []: zz
     case +y <> +t:
-      match stop:
-        case True{}: True{}
-        case False{}: Bool.and(pair_ok(x, y), scan(t, stop_at(t, hi), x, hi))
+      match zz:
+        case False{}: False{}
+        case True{}:
+          match stop:
+            case True{}: True{}
+            case False{}: scan_zz(t, pair_ok(x, y), stop_at(t, hi), x, hi)
+
+def scan(ys: List<&2, Ix>, stop: Bool, +x: Ix, +hi: F64) -> Bool:
+  scan_zz(ys, True{}, stop, x, hi)
+
+def sweep_ok_zz(xs: List<&2, Ix>, zz: Bool) -> Bool:
+  match xs:
+    case []: zz
+    case +x <> +t:
+      match zz:
+        case False{}: False{}
+        case True{}:
+          +hi = ix_hi(x)
+          sweep_ok_zz(t, scan(t, stop_at(t, hi), x, hi))
 
 def sweep_ok(xs: List<&2, Ix>) -> Bool:
-  match xs:
-    case []: True{}
-    case +x <> +t:
-      +hi = ix_hi(x)
-      Bool.and(scan(t, stop_at(t, hi), x, hi), sweep_ok(t))
+  sweep_ok_zz(xs, True{})
 
 def lzs_ok_zz(ls: List<&2, Lz>, zz: Bool) -> Bool:
   match ls:
@@ -370,14 +393,32 @@ def x_code(+p: Pm, +s: I.I) -> U64:
   +x = V.vn(pbox(p, s), 0n)
   Bool.pick(U64, pos(x), 1u64, Bool.pick(U64, neg(x), 0u64, 2u64))
 
-def xpos_go(d: Nat, +k: U64, +p: Pm, +s: I.I) -> Bool:
+def xpos_code(zz: Bool, +p: Pm, +s: I.I) -> U64:
+  match zz:
+    case False{}: 0u64
+    case True{}: x_code(p, s)
+
+def xpos_go_zz(d: Nat, zz: Bool, +k: U64, +p: Pm, +s: I.I) -> Bool:
   match d:
-    case 0n: U64.is_eq(k, 1u64)
+    case 0n:
+      match zz:
+        case False{}: False{}
+        case True{}: U64.is_eq(k, 1u64)
     case 1n+(+e):
-      match k:
-        case 1u64: True{}
-        case 0u64: False{}
-        case _: Bool.and(xpos_go(e, x_code(p, half(s, True{})), p, half(s, True{})), xpos_go(e, x_code(p, half(s, False{})), p, half(s, False{})))
+      match zz:
+        case False{}: False{}
+        case True{}:
+          match k:
+            case 1u64: True{}
+            case 0u64: False{}
+            case _:
+              +lo = half(s, True{})
+              +hi = half(s, False{})
+              +ok = xpos_go_zz(e, True{}, x_code(p, lo), p, lo)
+              xpos_go_zz(e, ok, xpos_code(ok, p, hi), p, hi)
+
+def xpos_go(d: Nat, +k: U64, +p: Pm, +s: I.I) -> Bool:
+  xpos_go_zz(d, True{}, k, p, s)
 
 def pm_xa(p: Pm) -> X.Xp:
   match p:
@@ -425,10 +466,18 @@ def zd_n(z: Zd) -> Nat:
   Zd{ids, vs} = z
   List.length(&2, U64, ids)
 
-def find_ix(ids: List<&2, U64>, +id: U64, +i: Nat) -> Nat:
+def find_ix_zz(ids: List<&2, U64>, done: Bool, +i: Nat, +id: U64) -> Nat:
   match ids:
     case []: i
-    case x <> t: Bool.pick(Nat, U64.is_eq(x, id), i, find_ix(t, id, Nat.add(i, 1n)))
+    case x <> t:
+      match done:
+        case True{}: i
+        case False{}:
+          +hit = U64.is_eq(x, id)
+          find_ix_zz(t, hit, Bool.pick(Nat, hit, i, 1n+i), id)
+
+def find_ix(ids: List<&2, U64>, +id: U64, +i: Nat) -> Nat:
+  find_ix_zz(ids, False{}, i, id)
 
 def zd_var(+z: Zd, +id: U64) -> D.Dv:
   Zd{+ids, vs} = z

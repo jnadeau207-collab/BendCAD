@@ -164,15 +164,27 @@ def fsum(xs: List<&2, F64>, +acc: F64) -> F64:
     case []: acc
     case +x <> +r: fsum(r, F64.add(acc, x))
 
-def all_pos(xs: List<&2, F64>) -> Bool:
+def all_pos_zz(xs: List<&2, F64>, zz: Bool) -> Bool:
   match xs:
-    case []: True{}
-    case +x <> +r: Bool.and(Bool.and(F64.is_eq(x, x), Bool.and(F64.is_lt(0.0f64, x), F64.is_lt(x, 1.0e300f64))), all_pos(r))
+    case []: zz
+    case +x <> +r:
+      match zz:
+        case False{}: False{}
+        case True{}: all_pos_zz(r, Bool.and(F64.is_eq(x, x), Bool.and(F64.is_lt(0.0f64, x), F64.is_lt(x, 1.0e300f64))))
+
+def all_pos(xs: List<&2, F64>) -> Bool:
+  all_pos_zz(xs, True{})
+
+def all_rt_zz(xs: List<&2, F64>, zz: Bool, +t: F64) -> Bool:
+  match xs:
+    case []: zz
+    case +x <> +r:
+      match zz:
+        case False{}: False{}
+        case True{}: all_rt_zz(r, F64.is_le(F64.mul(SH.rt_min(), t), x), t)
 
 def all_rt(xs: List<&2, F64>, +t: F64) -> Bool:
-  match xs:
-    case []: True{}
-    case +x <> +r: Bool.and(F64.is_le(F64.mul(SH.rt_min(), t), x), all_rt(r, t))
+  all_rt_zz(xs, True{}, t)
 
 def bend_area(rs: List<&2, F64>, +t: F64, +acc: F64) -> F64:
   match rs:

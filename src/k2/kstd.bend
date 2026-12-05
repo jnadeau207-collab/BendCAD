@@ -277,12 +277,22 @@ def hfs(+b: M.Body, +a: Ax) -> List<&2, Hf>:
   +br = M.bd_brep(b)
   hfs_go(M.bd_fns(b), Ty.brep_fas(br), M.tl_of(br), M.tc_of(br), M.te_of(br), M.tv_of(br), M.bd_pl(b), a, [])
 
-def hf_band(xs: List<&2, Hf>, +r: F64) -> Maybe<&2, Hf>:
+def hf_band_hit(h: Hf, +r: F64) -> Bool:
+  Hf{+r0, +dr, dz, p, rh, nm, lo, hi} = h
+  Bool.and(F64.is_eq(dr, 0.0f64), near(r0, r))
+
+def hf_band_zz(xs: List<&2, Hf>, done: Bool, +acc: Maybe<&2, Hf>, +r: F64) -> Maybe<&2, Hf>:
   match xs:
-    case []: None{}
+    case []: acc
     case +h <> +t:
-      Hf{+r0, +dr, +dz, +p, +rh, +nm, +lo, +hi} = h
-      Bool.pick(Maybe<&2, Hf>, Bool.and(F64.is_eq(dr, 0.0f64), near(r0, r)), Some{Hf{r0, dr, dz, p, rh, nm, lo, hi}}, hf_band(t, r))
+      match done:
+        case True{}: acc
+        case False{}:
+          +hit = hf_band_hit(h, r)
+          hf_band_zz(t, hit, Bool.pick(Maybe<&2, Hf>, hit, Some{h}, acc), r)
+
+def hf_band(xs: List<&2, Hf>, +r: F64) -> Maybe<&2, Hf>:
+  hf_band_zz(xs, False{}, None{}, r)
 
 def hf_some(m: Maybe<&2, Hf>) -> Bool:
   match m:
@@ -324,12 +334,22 @@ def cfs(+b: M.Body, +a: Ax) -> List<&2, Cf>:
   +br = M.bd_brep(b)
   cfs_go(M.bd_fns(b), Ty.brep_fas(br), M.tl_of(br), M.tc_of(br), M.te_of(br), M.tv_of(br), M.bd_pl(b), a, [])
 
-def cf_find(xs: List<&2, Cf>, +cone: Bool, +r: F64) -> Maybe<&2, Cf>:
+def cf_find_hit(h: Cf, +cone: Bool, +r: F64) -> Bool:
+  Cf{+c, +rr, o, nm, lo, hi} = h
+  Bool.and(Bool.not(Bool.xor(c, cone)), near(rr, r))
+
+def cf_find_zz(xs: List<&2, Cf>, done: Bool, +acc: Maybe<&2, Cf>, +cone: Bool, +r: F64) -> Maybe<&2, Cf>:
   match xs:
-    case []: None{}
+    case []: acc
     case +h <> +t:
-      Cf{+c, +rr, +o, +nm, +lo, +hi} = h
-      Bool.pick(Maybe<&2, Cf>, Bool.and(Bool.not(Bool.xor(c, cone)), near(rr, r)), Some{Cf{c, rr, o, nm, lo, hi}}, cf_find(t, cone, r))
+      match done:
+        case True{}: acc
+        case False{}:
+          +hit = cf_find_hit(h, cone, r)
+          cf_find_zz(t, hit, Bool.pick(Maybe<&2, Cf>, hit, Some{h}, acc), cone, r)
+
+def cf_find(xs: List<&2, Cf>, +cone: Bool, +r: F64) -> Maybe<&2, Cf>:
+  cf_find_zz(xs, False{}, None{}, cone, r)
 
 def cf_span(xs: List<&2, Cf>, +r: F64, +acc: V.Vec2) -> V.Vec2:
   match xs:
@@ -378,12 +398,22 @@ def pfs_go(fas: List<&2, Ty.Face>, +pl: M.Pl, +acc: List<&2, Pf>) -> List<&2, Pf
       Ty.Fa{g, +sf, +ls, same, slv, sla} = fa
       pfs_go(u, pl, pf_of(sf, ls, pl, acc))
 
-def pf_find(xs: List<&2, Pf>, +p: V.Point, +d: V.Dir, +off: F64) -> Maybe<&2, Pf>:
+def pf_find_hit(h: Pf, +p: V.Point, +d: V.Dir, +off: F64) -> Bool:
+  Pf{+o, +n, ls} = h
+  Bool.and(par(n, d), near(ddot(dsub(o, p), d), off))
+
+def pf_find_zz(xs: List<&2, Pf>, done: Bool, +acc: Maybe<&2, Pf>, +p: V.Point, +d: V.Dir, +off: F64) -> Maybe<&2, Pf>:
   match xs:
-    case []: None{}
+    case []: acc
     case +h <> +t:
-      Pf{+o, +n, +ls} = h
-      Bool.pick(Maybe<&2, Pf>, Bool.and(par(n, d), near(ddot(dsub(o, p), d), off)), Some{Pf{o, n, ls}}, pf_find(t, p, d, off))
+      match done:
+        case True{}: acc
+        case False{}:
+          +hit = pf_find_hit(h, p, d, off)
+          pf_find_zz(t, hit, Bool.pick(Maybe<&2, Pf>, hit, Some{h}, acc), p, d, off)
+
+def pf_find(xs: List<&2, Pf>, +p: V.Point, +d: V.Dir, +off: F64) -> Maybe<&2, Pf>:
+  pf_find_zz(xs, False{}, None{}, p, d, off)
 
 def pf_some(m: Maybe<&2, Pf>) -> Bool:
   match m:

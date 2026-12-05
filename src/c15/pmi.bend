@@ -180,12 +180,18 @@ def bt_of(+b: M.Body) -> BT:
   BT{M.bd_fns(b), Ty.brep_fas(br), B.tb_of(Ty.Vertex, vs, QD.vx_dflt()),
     B.tb_of(Ty.Edge, es, QD.ed_dflt()), B.tb_of(Ty.Coedge, ces, QD.ce_dflt()),
     B.tb_of(Ty.Loop, lps, QD.lp_dflt())}
-def pm_dim(ps: List<&2, M.Param>, +nm: String) -> Maybe<&2, M.Dim>:
+def pm_dim_zz(ps: List<&2, M.Param>, done: Bool, acc: Maybe<&2, M.Dim>, +nm: String) -> Maybe<&2, M.Dim>:
   match ps:
-    case []: None{}
-    case p <> t:
-      M.Pm{+id, +n, +d, cls} = p
-      Bool.pick(Maybe<&2, M.Dim>, String.eq(n, nm), Some{d}, pm_dim(t, nm))
+    case []: acc
+    case M.Pm{+id, +n, +d, cls} <> t:
+      match done:
+        case True{}: acc
+        case False{}:
+          +hit = String.eq(n, nm)
+          pm_dim_zz(t, hit, Bool.pick(Maybe<&2, M.Dim>, hit, Some{d}, acc), nm)
+
+def pm_dim(ps: List<&2, M.Param>, +nm: String) -> Maybe<&2, M.Dim>:
+  pm_dim_zz(ps, False{}, None{}, nm)
 def dim_par_m(m: Maybe<&2, M.Dim>, +nm: String, +pnm: String) -> ER:
   match m:
     case None{}: ER_err{"unknown-param " ++ pnm, "name a parameter from the design (show)"}
@@ -224,10 +230,16 @@ def st_go(+ok: Bool, +nm: String, +g: F64) -> ER:
   match ok:
     case False{}: ER_err{"bad-state", "write (state NAME GROW) with finite GROW > 0"}
     case True{}: ER_st{State{nm, g}}
-def dims_ok(xs: List<&2, String>) -> Bool:
+def dims_ok_zz(xs: List<&2, String>, zz: Bool) -> Bool:
   match xs:
-    case []: True{}
-    case h <> t: Bool.and(Bool.not(String.eq(h, "")), dims_ok(t))
+    case []: zz
+    case h <> t:
+      match zz:
+        case False{}: False{}
+        case True{}: dims_ok_zz(t, Bool.not(String.eq(h, "")))
+
+def dims_ok(xs: List<&2, String>) -> Bool:
+  dims_ok_zz(xs, True{})
 def nd_of(+x: S.Sx) -> ND:
   +xs = S.sx_xs(x)
   +n = List.length(&2, S.Sx, xs)
@@ -374,18 +386,30 @@ def pt_rev(+pt: PT) -> PT:
 def scan_fin(+pt: PT, +ers: List<&2, ER>, +nd: Nodes) -> PR:
   PT{+dts, +dms, +tls, +sts, +sks} = pt
   PR_ok{PMI{nd, dts, dms, tls, sts, sks, ers}}
+def dt_find_zz(ds: List<&2, Datum>, done: Bool, acc: Maybe<&2, Datum>, +nm: String) -> Maybe<&2, Datum>:
+  match ds:
+    case []: acc
+    case Datum{+name, +sel} <> t:
+      match done:
+        case True{}: acc
+        case False{}:
+          +hit = String.eq(name, nm)
+          dt_find_zz(t, hit, Bool.pick(Maybe<&2, Datum>, hit, Some{Datum{name, sel}}, acc), nm)
+
 def dt_find(ds: List<&2, Datum>, +nm: String) -> Maybe<&2, Datum>:
+  dt_find_zz(ds, False{}, None{}, nm)
+def dm_find_zz(ds: List<&2, Dim>, done: Bool, acc: Maybe<&2, Dim>, +nm: String) -> Maybe<&2, Dim>:
   match ds:
-    case []: None{}
-    case h <> t:
-      Datum{+name, +sel} = h
-      Bool.pick(Maybe<&2, Datum>, String.eq(name, nm), Some{h}, dt_find(t, nm))
+    case []: acc
+    case Dim{+name, +nom, +lo, +hi} <> t:
+      match done:
+        case True{}: acc
+        case False{}:
+          +hit = String.eq(name, nm)
+          dm_find_zz(t, hit, Bool.pick(Maybe<&2, Dim>, hit, Some{Dim{name, nom, lo, hi}}, acc), nm)
+
 def dm_find(ds: List<&2, Dim>, +nm: String) -> Maybe<&2, Dim>:
-  match ds:
-    case []: None{}
-    case h <> t:
-      Dim{+name, +nom, +lo, +hi} = h
-      Bool.pick(Maybe<&2, Dim>, String.eq(name, nm), Some{h}, dm_find(t, nm))
+  dm_find_zz(ds, False{}, None{}, nm)
 def gplane(s: G.GVal) -> MP:
   match s:
     case G.GV_pl{w}: MP_yes{w}
@@ -753,13 +777,21 @@ def ch_at(xs: List<&2, Char>, +i: Nat) -> U32:
       match i:
         case 0n: S.chr_code(h)
         case 1n+j: ch_at(t, j)
-def rw_ix(+rs: List<&2, Char>, +ps: List<&2, Char>, +k: Nat, +i: Nat, +lr: Nat) -> Bool:
+def rw_ch(inb: Bool, +rs: List<&2, Char>, +ps: List<&2, Char>, +i: Nat) -> Bool:
+  match inb:
+    case False{}: False{}
+    case True{}: U32.is_eq(ch_at(rs, i), ch_at(ps, i))
+
+def rw_ix_zz(k: Nat, zz: Bool, +rs: List<&2, Char>, +ps: List<&2, Char>, +i: Nat, +lr: Nat) -> Bool:
   match k:
-    case 0n: True{}
+    case 0n: zz
     case 1n+j:
-      Bool.pick(Bool, Nat.is_lt(i, lr),
-        Bool.and(U32.is_eq(ch_at(rs, i), ch_at(ps, i)), rw_ix(rs, ps, j, Nat.add(i, 1n), lr)),
-        False{})
+      match zz:
+        case False{}: False{}
+        case True{}: rw_ix_zz(j, rw_ch(Nat.is_lt(i, lr), rs, ps, i), rs, ps, Nat.add(i, 1n), lr)
+
+def rw_ix(+rs: List<&2, Char>, +ps: List<&2, Char>, +k: Nat, +i: Nat, +lr: Nat) -> Bool:
+  rw_ix_zz(k, True{}, rs, ps, i, lr)
 def rw_pre(+r: String, +pre: String) -> Bool:
   rw_ix(chs_of(r), chs_of(pre), List.length(&2, Char, chs_of(pre)), 0n,
     List.length(&2, Char, chs_of(r)))
@@ -916,12 +948,18 @@ def pmi_file_em(+em: EM, +r: SW.ER2) -> FR:
 def verb_code(+v: String) -> U64:
   Bool.pick(U64, String.eq(v, "check"), 1u64, Bool.pick(U64, String.eq(v, "stack"), 2u64,
     Bool.pick(U64, String.eq(v, "toler"), 3u64, Bool.pick(U64, String.eq(v, "step42"), 4u64, 0u64))))
-def nm_go(s: String) -> Bool:
+def nm_go_zz(s: String, zz: Bool) -> Bool:
   match s:
-    case SNil{}: False{}
+    case SNil{}: zz
     case SCon{h, t}:
-      +c = S.chr_code(h)
-      Bool.or(Bool.or(U32.is_eq(c, 39), U32.is_eq(c, 92)), nm_go(t))
+      match zz:
+        case True{}: True{}
+        case False{}:
+          +c = S.chr_code(h)
+          nm_go_zz(t, Bool.or(U32.is_eq(c, 39), U32.is_eq(c, 92)))
+
+def nm_go(s: String) -> Bool:
+  nm_go_zz(s, False{})
 def nm_bad(+s: String) -> Bool:
   nm_go(s)
 def datum_of(+x: S.Sx) -> ER:
@@ -1054,12 +1092,18 @@ def esc_go(s: String, +acc: String) -> String:
     case SCon{+h, t}: esc_go(t, esc_add(S.chr_code(h), h, acc))
 def st_esc(+s: String) -> String:
   esc_go(s, "")
-def dt_id(ds: List<&2, DI>, +s: String) -> Nat:
+def dt_id_zz(ds: List<&2, DI>, done: Bool, +acc: Nat, +s: String) -> Nat:
   match ds:
-    case []: 0n
-    case h <> t:
-      DI{+nm, +id} = h
-      Bool.pick(Nat, String.eq(nm, s), id, dt_id(t, s))
+    case []: acc
+    case DI{+nm, +id} <> t:
+      match done:
+        case True{}: acc
+        case False{}:
+          +hit = String.eq(nm, s)
+          dt_id_zz(t, hit, Bool.pick(Nat, hit, id, acc), s)
+
+def dt_id(ds: List<&2, DI>, +s: String) -> Nat:
+  dt_id_zz(ds, False{}, 0n, s)
 def em_bad(+em: EM, +why: String) -> EM:
   EM{+ok, +w, +s, +next, +n, +dm} = em
   EM{False{}, why, s, next, n, dm}

@@ -262,10 +262,16 @@ def cov_t(+o: Oc, +ti: Nat, +q: V.Point) -> Bool:
   +t = B.tb_get(TS.Tri, tt, U32.from_nat(ti))
   Bool.and(Bool.not(cov_q(sk, hx, ti)), covers(pt2(pt, TS.ta(t)), pt2(pt, TS.tb(t)), pt2(pt, TS.tc(t)), q, eps, mg))
 
-def cov_l(xs: List<&2, Nat>, +o: Oc, +q: V.Point) -> Bool:
+def cov_l_zz(xs: List<&2, Nat>, zz: Bool, +o: Oc, +q: V.Point) -> Bool:
   match xs:
-    case []: False{}
-    case +i <> t: Bool.or(cov_t(o, i, q), cov_l(t, o, q))
+    case []: zz
+    case +i <> t:
+      match zz:
+        case True{}: True{}
+        case False{}: cov_l_zz(t, cov_t(o, i, q), o, q)
+
+def cov_l(xs: List<&2, Nat>, +o: Oc, +q: V.Point) -> Bool:
+  cov_l_zz(xs, False{}, o, q)
 
 def hid(+o: Oc, +q: V.Point) -> Bool:
   Oc{+g, pt, tt, hx, sk, eps, mg} = o
@@ -476,10 +482,16 @@ def hr_ok(+h: Hr) -> Bool:
   Hr{o, a, c, +r0, +r1, z0, z1, +e} = h
   Bool.and(Nat.is_lt(0n, e), F64.is_lt(1.0e-9f64, F64.sub(r1, r0)))
 
-def hrs_ok(xs: List<&2, Hr>) -> Bool:
+def hrs_ok_zz(xs: List<&2, Hr>, zz: Bool) -> Bool:
   match xs:
-    case []: True{}
-    case +h <> t: Bool.and(hr_ok(h), hrs_ok(t))
+    case []: zz
+    case +h <> t:
+      match zz:
+        case False{}: False{}
+        case True{}: hrs_ok_zz(t, hr_ok(h))
+
+def hrs_ok(xs: List<&2, Hr>) -> Bool:
+  hrs_ok_zz(xs, True{})
 
 def hr_th(+h: Hr) -> Th:
   Hr{+o, +a, c, +r0, +r1, +z0, +z1, +e} = h
@@ -694,10 +706,16 @@ def ecl_fp(+r: Ecl) -> List<&2, U64>:
 def fj_of(+fp: List<&2, U64>, +nf: Nat) -> B.Tb<&2, List<&2, Nat>>:
   B.tb_of(List<&2, Nat>, List.reverse(&2, List<&2, Nat>, gr_run(so_u(B.msort(~U64, ~u_lt, fp)), nf)), [])
 
-def nat_in(xs: List<&2, Nat>, +b: Nat) -> Bool:
+def nat_in_zz(xs: List<&2, Nat>, zz: Bool, +b: Nat) -> Bool:
   match xs:
-    case []: False{}
-    case +h <> t: Bool.or(Nat.is_eq(h, b), nat_in(t, b))
+    case []: zz
+    case +h <> t:
+      match zz:
+        case True{}: True{}
+        case False{}: nat_in_zz(t, Nat.is_eq(h, b), b)
+
+def nat_in(xs: List<&2, Nat>, +b: Nat) -> Bool:
+  nat_in_zz(xs, False{}, b)
 
 def f_join(+fj: B.Tb<&2, List<&2, Nat>>, +a: Nat, +b: Nat) -> Bool:
   Bool.or(Nat.is_eq(a, b), nat_in(B.tb_get(List<&2, Nat>, fj, U32.from_nat(a)), b))

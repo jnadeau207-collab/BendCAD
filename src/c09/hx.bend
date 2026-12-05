@@ -237,19 +237,29 @@ def tl_of(+br: Ty.Brep) -> B.Tb<&2, Ty.Loop>:
 def tc_of(+br: Ty.Brep) -> B.Tb<&2, Ty.Coedge>:
   B.tb_of(Ty.Coedge, Ty.brep_ces(br), Ty.Ce{0u64, Ty.HE{0n, 0u64}, True{}, G.GV_f{0.0f64}})
 
-def us_has(xs: List<&2, BD.Use>, +e: Nat) -> Bool:
+def us_has_zz(xs: List<&2, BD.Use>, zz: Bool, +e: Nat) -> Bool:
   match xs:
-    case []: False{}
-    case +h <> +t:
-      BD.Us{+x, f, a, b} = h
-      Bool.or(Nat.is_eq(x, e), us_has(t, e))
+    case []: zz
+    case BD.Us{+x, f, a, b} <> t:
+      match zz:
+        case True{}: True{}
+        case False{}: us_has_zz(t, Nat.is_eq(x, e), e)
+
+def us_has(xs: List<&2, BD.Use>, +e: Nat) -> Bool:
+  us_has_zz(xs, False{}, e)
+
+def us_fwd_zz(xs: List<&2, BD.Use>, done: Bool, +acc: Bool, +e: Nat) -> Bool:
+  match xs:
+    case []: acc
+    case BD.Us{+x, +f, a, b} <> t:
+      match done:
+        case True{}: acc
+        case False{}:
+          +hit = Nat.is_eq(x, e)
+          us_fwd_zz(t, hit, Bool.pick(Bool, hit, f, acc), e)
 
 def us_fwd(xs: List<&2, BD.Use>, +e: Nat) -> Bool:
-  match xs:
-    case []: True{}
-    case +h <> +t:
-      BD.Us{+x, +f, a, b} = h
-      Bool.pick(Bool, Nat.is_eq(x, e), f, us_fwd(t, e))
+  us_fwd_zz(xs, False{}, True{}, e)
 
 def rm2(+x: Nat, +a: Nat, +b: Nat) -> Nat:
   Nat.sub(Nat.sub(x, Bool.pick(Nat, Nat.is_lt(a, x), 1n, 0n)), Bool.pick(Nat, Nat.is_lt(b, x), 1n, 0n))

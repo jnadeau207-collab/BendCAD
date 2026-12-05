@@ -300,20 +300,34 @@ def tshift_go(n: Nat, +ps: List<&2, I.I>, +a: I.I, +h: I.I, +j: F64, +hp: I.I, +
 def tshift(+ps: List<&2, I.I>, +a: F64, +b: F64) -> List<&2, I.I>:
   tshift_go(List.length(&2, I.I, ps), ps, I.ipt(a), I.isub(I.ipt(b), I.ipt(a)), 0.0f64, I.ipt(1.0f64), 1.0f64)
 
-def binom_go(n: Nat, +nn: F64, +k: F64, +i: F64, +acc: F64) -> F64:
+def binom_go_zz(n: Nat, done: Bool, +nn: F64, +k: F64, +i: F64, +acc: F64) -> F64:
   match n:
     case 0n: acc
     case 1n+m:
-      Bool.pick(F64, F64.is_lt(k, i), acc, binom_go(m, nn, k, F64.add(i, 1.0f64), F64.div(F64.mul(acc, F64.add(F64.sub(nn, k), i)), i)))
+      match done:
+        case True{}: acc
+        case False{}:
+          +ni = F64.add(i, 1.0f64)
+          binom_go_zz(m, F64.is_lt(k, ni), nn, k, ni, F64.div(F64.mul(acc, F64.add(F64.sub(nn, k), i)), i))
+
+def binom_go(n: Nat, +nn: F64, +k: F64, +i: F64, +acc: F64) -> F64:
+  binom_go_zz(n, F64.is_lt(k, i), nn, k, i, acc)
 
 def binom(+n: F64, +k: F64) -> F64:
   binom_go(64n, n, k, 1.0f64, 1.0f64)
 
-def bz_coef_go(qs: List<&2, I.I>, +i: F64, +d: F64, +j: F64) -> I.I:
+def bz_coef_go_zz(qs: List<&2, I.I>, ok: Bool, +i: F64, +d: F64, +j: F64) -> I.I:
   match qs:
     case []: I.ipt(0.0f64)
     case q <> u:
-      Bool.pick(I.I, F64.is_le(j, i), I.iadd(I.imul(X.ik(binom(i, j), binom(d, j)), q), bz_coef_go(u, i, d, F64.add(j, 1.0f64))), I.ipt(0.0f64))
+      match ok:
+        case False{}: I.ipt(0.0f64)
+        case True{}:
+          +nj = F64.add(j, 1.0f64)
+          I.iadd(I.imul(X.ik(binom(i, j), binom(d, j)), q), bz_coef_go_zz(u, F64.is_le(nj, i), i, d, nj))
+
+def bz_coef_go(qs: List<&2, I.I>, +i: F64, +d: F64, +j: F64) -> I.I:
+  bz_coef_go_zz(qs, F64.is_le(j, i), i, d, j)
 
 def p2b_go(n: Nat, +qs: List<&2, I.I>, +d: F64, +i: F64) -> List<&2, I.I>:
   match n:

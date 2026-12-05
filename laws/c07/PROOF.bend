@@ -31,7 +31,7 @@ def Laws.key_order_reflexive(a):
     case []:
       {==}
     case +x <> +t:
-      %lt_irrefl(x) : {Bool.pick(B.Sgn, _, B.Sn{}, Bool.pick(B.Sgn, _, B.Sp{}, Y.k_cmp(t, t))) == B.Sz{} : B.Sgn}
+      %lt_irrefl(x) : {Y.k_cmp_zz(t, B.sgn_pick(_, _), t) == B.Sz{} : B.Sgn}
       Laws.key_order_reflexive(t)
 
 def Laws.key_equal_reflexive(a):
@@ -93,13 +93,31 @@ def u64_anti(+x: U64, +y: U64) -> {U64.cmp(y, x) == Laws.flip(U64.cmp(x, y)) : C
     case U64{+xl, +xh} U64{+yl, +yh}:
       u64w(xl, xh, yl, yh)
 
-def step_anti(c: Cmp, +r1: B.Sgn, +r2: B.Sgn, h: {r2 == B.sgn_neg(r1) : B.Sgn}) -> {Bool.pick(B.Sgn, Cmp.is_lt(Laws.flip(c)), B.Sn{}, Bool.pick(B.Sgn, Cmp.is_lt(c), B.Sp{}, r2)) == B.sgn_neg(Bool.pick(B.Sgn, Cmp.is_lt(c), B.Sn{}, Bool.pick(B.Sgn, Cmp.is_lt(Laws.flip(c)), B.Sp{}, r1))) : B.Sgn}:
+def zz_sn(a: List<&2, U64>, b: List<&2, U64>) -> {Y.k_cmp_zz(a, B.Sn{}, b) == B.Sn{} : B.Sgn}:
+  match a:
+    case []:
+      {==}
+    case x <> t:
+      {==}
+
+def zz_sp(a: List<&2, U64>, b: List<&2, U64>) -> {Y.k_cmp_zz(a, B.Sp{}, b) == B.Sp{} : B.Sgn}:
+  match a:
+    case []:
+      {==}
+    case x <> t:
+      {==}
+
+def step_anti(c: Cmp, +t: List<&2, U64>, +u: List<&2, U64>, h: {Y.k_cmp(u, t) == B.sgn_neg(Y.k_cmp(t, u)) : B.Sgn}) -> {Y.k_cmp_zz(u, B.sgn_pick(Cmp.is_lt(Laws.flip(c)), Cmp.is_lt(c)), t) == B.sgn_neg(Y.k_cmp_zz(t, B.sgn_pick(Cmp.is_lt(c), Cmp.is_lt(Laws.flip(c))), u)) : B.Sgn}:
   match c:
     case LT{}:
+      %Equal.sym(B.Sgn, Y.k_cmp_zz(u, B.Sp{}, t), B.Sp{}, zz_sp(u, t)) : {_ == B.sgn_neg(Y.k_cmp_zz(t, B.Sn{}, u)) : B.Sgn}
+      %Equal.sym(B.Sgn, Y.k_cmp_zz(t, B.Sn{}, u), B.Sn{}, zz_sn(t, u)) : {B.Sp{} == B.sgn_neg(_) : B.Sgn}
       {==}
     case EQ{}:
       h
     case GT{}:
+      %Equal.sym(B.Sgn, Y.k_cmp_zz(u, B.Sn{}, t), B.Sn{}, zz_sn(u, t)) : {_ == B.sgn_neg(Y.k_cmp_zz(t, B.Sp{}, u)) : B.Sgn}
+      %Equal.sym(B.Sgn, Y.k_cmp_zz(t, B.Sp{}, u), B.Sp{}, zz_sp(t, u)) : {B.Sn{} == B.sgn_neg(_) : B.Sgn}
       {==}
 
 def Laws.key_order_antisymmetric(a, b):
@@ -111,5 +129,5 @@ def Laws.key_order_antisymmetric(a, b):
     case x <> t Nil{}:
       {==}
     case +x <> +t +y <> +u:
-      %Equal.sym(Cmp, U64.cmp(y, x), Laws.flip(U64.cmp(x, y)), u64_anti(x, y)) : {Bool.pick(B.Sgn, Cmp.is_lt(_), B.Sn{}, Bool.pick(B.Sgn, U64.is_lt(x, y), B.Sp{}, Y.k_cmp(u, t))) == B.sgn_neg(Bool.pick(B.Sgn, U64.is_lt(x, y), B.Sn{}, Bool.pick(B.Sgn, Cmp.is_lt(_), B.Sp{}, Y.k_cmp(t, u)))) : B.Sgn}
-      step_anti(U64.cmp(x, y), Y.k_cmp(t, u), Y.k_cmp(u, t), Laws.key_order_antisymmetric(t, u))
+      %Equal.sym(Cmp, U64.cmp(y, x), Laws.flip(U64.cmp(x, y)), u64_anti(x, y)) : {Y.k_cmp_zz(u, B.sgn_pick(Cmp.is_lt(_), U64.is_lt(x, y)), t) == B.sgn_neg(Y.k_cmp_zz(t, B.sgn_pick(U64.is_lt(x, y), Cmp.is_lt(_)), u)) : B.Sgn}
+      step_anti(U64.cmp(x, y), t, u, Laws.key_order_antisymmetric(t, u))

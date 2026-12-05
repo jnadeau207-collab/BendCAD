@@ -1131,18 +1131,32 @@ def surf_why(+c: U64) -> String:
     case 2u64: "nurbs-operand"
     case _: "face-kind-not-supported"
 
-def admit_fas(fs: List<&2, Ty.Face>, +at: Nat) -> U64:
+def admit_fas_zz(fs: List<&2, Ty.Face>, done: Bool, +acc: U64, +at: Nat) -> U64:
   match fs:
-    case []: 0u64
+    case []: acc
     case Ty.Fa{g, s, ls, same, slv, sla} <> t:
-      +c = surf_admit(s)
-      Bool.pick(U64, U64.is_eq(c, 0u64), admit_fas(t, Nat.add(at, 1n)), c)
+      match done:
+        case True{}: acc
+        case False{}:
+          +c = surf_admit(s)
+          +bad = Bool.not(U64.is_eq(c, 0u64))
+          admit_fas_zz(t, bad, Bool.pick(U64, bad, c, acc), Nat.add(at, 1n))
+
+def admit_fas(fs: List<&2, Ty.Face>, +at: Nat) -> U64:
+  admit_fas_zz(fs, False{}, 0u64, at)
+
+def admit_fas_at_zz(fs: List<&2, Ty.Face>, done: Bool, +acc: Nat, +at: Nat) -> Nat:
+  match fs:
+    case []: acc
+    case Ty.Fa{g, s, ls, same, slv, sla} <> t:
+      match done:
+        case True{}: acc
+        case False{}:
+          +bad = Bool.not(U64.is_eq(surf_admit(s), 0u64))
+          admit_fas_at_zz(t, bad, Bool.pick(Nat, bad, at, acc), Nat.add(at, 1n))
 
 def admit_fas_at(fs: List<&2, Ty.Face>, +at: Nat) -> Nat:
-  match fs:
-    case []: 0n
-    case Ty.Fa{g, s, ls, same, slv, sla} <> t:
-      Bool.pick(Nat, U64.is_eq(surf_admit(s), 0u64), admit_fas_at(t, Nat.add(at, 1n)), at)
+  admit_fas_at_zz(fs, False{}, 0n, at)
 
 def edge_code(+k: Ty.EdgeKind) -> U64:
   match k:
@@ -1153,28 +1167,47 @@ def edge_code(+k: Ty.EdgeKind) -> U64:
     case Ty.EK_curve{G.GV_rq{w}, d}: 0u64
     case _: 1u64
 
-def admit_eds(es: List<&2, Ty.Edge>) -> U64:
+def admit_eds_zz(es: List<&2, Ty.Edge>, done: Bool, +acc: U64) -> U64:
   match es:
-    case []: 0u64
+    case []: acc
     case Ty.Ed{g, v0, v1, k} <> t:
-      Bool.pick(U64, U64.is_eq(edge_code(k), 0u64), admit_eds(t), 1u64)
+      match done:
+        case True{}: acc
+        case False{}:
+          +bad = Bool.not(U64.is_eq(edge_code(k), 0u64))
+          admit_eds_zz(t, bad, Bool.pick(U64, bad, 1u64, acc))
+
+def admit_eds(es: List<&2, Ty.Edge>) -> U64:
+  admit_eds_zz(es, False{}, 0u64)
+
+def admit_eds_at_zz(es: List<&2, Ty.Edge>, done: Bool, +acc: Nat, +at: Nat) -> Nat:
+  match es:
+    case []: acc
+    case Ty.Ed{g, v0, v1, k} <> t:
+      match done:
+        case True{}: acc
+        case False{}:
+          +bad = Bool.not(U64.is_eq(edge_code(k), 0u64))
+          admit_eds_at_zz(t, bad, Bool.pick(Nat, bad, at, acc), Nat.add(at, 1n))
 
 def admit_eds_at(es: List<&2, Ty.Edge>, +at: Nat) -> Nat:
-  match es:
-    case []: 0n
-    case Ty.Ed{g, v0, v1, k} <> t:
-      Bool.pick(Nat, U64.is_eq(edge_code(k), 0u64), admit_eds_at(t, Nat.add(at, 1n)), at)
+  admit_eds_at_zz(es, False{}, 0n, at)
 
 def shell_open(+k: Ty.ShellKind) -> Bool:
   match k:
     case Ty.SK_open{}: True{}
     case _: False{}
 
-def admit_shs(ss: List<&2, Ty.Shell>) -> Bool:
+def admit_shs_zz(ss: List<&2, Ty.Shell>, zz: Bool) -> Bool:
   match ss:
-    case []: False{}
+    case []: zz
     case Ty.Sh{g, fs, k} <> t:
-      Bool.or(shell_open(k), admit_shs(t))
+      match zz:
+        case True{}: True{}
+        case False{}: admit_shs_zz(t, shell_open(k))
+
+def admit_shs(ss: List<&2, Ty.Shell>) -> Bool:
+  admit_shs_zz(ss, False{})
 
 def ce_v0(+b: Ty.Brep, +h: Ty.HCoedge) -> V.Point:
   Ty.HC{+ci, g} = h
@@ -1265,11 +1298,16 @@ def sm_of(+b: Ty.Brep, ss: List<&2, Ty.Solid>, +at: Nat) -> List<&2, SM>:
     case Ty.So{g, ou, cs} <> t:
       List.append(&2, SM, sm_tag(solid_pts(b, ou), at), sm_of(b, t, Nat.add(at, 1n)))
 
-def sm_has(ps: List<&2, SM>, +p: V.Point, +s: Nat) -> Bool:
+def sm_has_zz(ps: List<&2, SM>, zz: Bool, +p: V.Point, +s: Nat) -> Bool:
   match ps:
-    case []: False{}
+    case []: zz
     case SM{+q, +r} <> t:
-      Bool.or(Bool.and(Nat.is_eq(r, s), pt_eq3(p, q)), sm_has(t, p, s))
+      match zz:
+        case True{}: True{}
+        case False{}: sm_has_zz(t, Bool.and(Nat.is_eq(r, s), pt_eq3(p, q)), p, s)
+
+def sm_has(ps: List<&2, SM>, +p: V.Point, +s: Nat) -> Bool:
+  sm_has_zz(ps, False{}, p, s)
 
 def ag_masks(+n: Nat) -> List<&2, U64>:
   match n:
@@ -1295,10 +1333,16 @@ def ag_agg(+m: U64) -> U64:
     Bool.pick(U64, U64.is_eq(U64.and(m, 1u64), 1u64), agg_in(),
       Bool.pick(U64, U64.is_eq(U64.and(m, 2u64), 2u64), agg_out(), 0u64)))
 
-def fd_in_shs(+sh: Nat, hs: List<&2, Nat>) -> Bool:
+def fd_in_shs_zz(hs: List<&2, Nat>, zz: Bool, +sh: Nat) -> Bool:
   match hs:
-    case []: False{}
-    case h <> t: Bool.or(Nat.is_eq(h, sh), fd_in_shs(sh, t))
+    case []: zz
+    case h <> t:
+      match zz:
+        case True{}: True{}
+        case False{}: fd_in_shs_zz(t, Nat.is_eq(h, sh), sh)
+
+def fd_in_shs(+sh: Nat, hs: List<&2, Nat>) -> Bool:
+  fd_in_shs_zz(hs, False{}, sh)
 
 def fds_sub(fs: List<&2, SO.Fd>, +hs: List<&2, Nat>) -> List<&2, SO.Fd>:
   match fs:
@@ -1325,13 +1369,19 @@ def sm_int_fd(fs: List<&2, SO.Fd>, +at: Nat) -> List<&2, SM>:
     case []: []
     case +f <> t: List.append(&2, SM, sm_mid_pt(SO.interior(f), at), sm_int_fd(t, at))
 
-def container_go(ss: List<&2, Ty.Solid>, +fs: List<&2, SO.Fd>, +p: V.Point, +at: Nat, +nso: Nat) -> Nat:
+def container_zz(ss: List<&2, Ty.Solid>, done: Bool, +acc: Nat, +fs: List<&2, SO.Fd>, +p: V.Point, +at: Nat, +nso: Nat) -> Nat:
   match ss:
-    case []: nso
+    case []: acc
     case Ty.So{g, ou, cs} <> t:
-      +sub = fds_sub(fs, sh_ids(ou, cs))
-      Bool.pick(Nat, U64.is_eq(SO.classify_in(sub, SO.bbox(sub, []), p), 1u64), at,
-        container_go(t, fs, p, Nat.add(at, 1n), nso))
+      match done:
+        case True{}: acc
+        case False{}:
+          +sub = fds_sub(fs, sh_ids(ou, cs))
+          +hit = U64.is_eq(SO.classify_in(sub, SO.bbox(sub, []), p), 1u64)
+          container_zz(t, hit, Bool.pick(Nat, hit, at, acc), fs, p, Nat.add(at, 1n), nso)
+
+def container_go(ss: List<&2, Ty.Solid>, +fs: List<&2, SO.Fd>, +p: V.Point, +at: Nat, +nso: Nat) -> Nat:
+  container_zz(ss, False{}, nso, fs, p, at, nso)
 
 def container_of(+m: Ty.Brep, +fs: List<&2, SO.Fd>, +p: V.Point) -> Nat:
   container_go(Ty.brep_sos(m), fs, p, 0n, nsolids(m))
@@ -1412,10 +1462,18 @@ def n_has_zz(xs: List<&2, Nat>, zz: Bool, +i: Nat) -> Bool:
 def n_has(xs: List<&2, Nat>, +i: Nat) -> Bool:
   n_has_zz(xs, False{}, i)
 
-def n_pos(xs: List<&2, Nat>, +i: Nat, +at: Nat, +dflt: Nat) -> Nat:
+def n_pos_zz(xs: List<&2, Nat>, done: Bool, +acc: Nat, +i: Nat, +at: Nat, +dflt: Nat) -> Nat:
   match xs:
-    case []: dflt
-    case x <> t: Bool.pick(Nat, Nat.is_eq(x, i), at, n_pos(t, i, Nat.add(at, 1n), dflt))
+    case []: acc
+    case x <> t:
+      match done:
+        case True{}: acc
+        case False{}:
+          +hit = Nat.is_eq(x, i)
+          n_pos_zz(t, hit, Bool.pick(Nat, hit, at, acc), i, Nat.add(at, 1n), dflt)
+
+def n_pos(xs: List<&2, Nat>, +i: Nat, +at: Nat, +dflt: Nat) -> Nat:
+  n_pos_zz(xs, False{}, dflt, i, at, dflt)
 
 def pos_vol(+v: I.I) -> Bool:
   F64.is_lt(0.0f64, I.i_lo(v))
@@ -1431,18 +1489,29 @@ def bool_mat(+op: U64, +outc: U64, +va: I.I, +vb: I.I, +tool: U64) -> U64:
 def bake_lin(+la: F64, +lb: F64, +bb: BX) -> F64:
   F64.add(F64.max(la, lb), F64.mul(F64.add(bx_diag(bb), 1.0f64), 2.220446049250313e-16f64))
 
-def ow_in(+j: Nat, hs: List<&2, Ty.HFace>) -> Bool:
+def ow_in_zz(hs: List<&2, Ty.HFace>, zz: Bool, +j: Nat) -> Bool:
   match hs:
-    case []: False{}
+    case []: zz
     case Ty.HF{+fi, g} <> t:
-      Bool.or(Nat.is_eq(fi, j), ow_in(j, t))
+      match zz:
+        case True{}: True{}
+        case False{}: ow_in_zz(t, Nat.is_eq(fi, j), j)
+
+def ow_in(+j: Nat, hs: List<&2, Ty.HFace>) -> Bool:
+  ow_in_zz(hs, False{}, j)
+
+def cav_sample_zz(ps: List<&2, V.Point>, done: Bool, +acc: Maybe<&2, V.Point>, +mfds: List<&2, SO.Fd>, +mbb: List<&2, I.I>) -> Maybe<&2, V.Point>:
+  match ps:
+    case []: acc
+    case +p <> t:
+      match done:
+        case True{}: acc
+        case False{}:
+          +hit = U64.is_eq(SO.classify_in(mfds, mbb, p), 1u64)
+          cav_sample_zz(t, hit, Bool.pick(Maybe<&2, V.Point>, hit, Some{p}, acc), mfds, mbb)
 
 def cav_sample_go(ps: List<&2, V.Point>, +mfds: List<&2, SO.Fd>, +mbb: List<&2, I.I>) -> Maybe<&2, V.Point>:
-  match ps:
-    case []: None{}
-    case +p <> t:
-      Bool.pick(Maybe<&2, V.Point>, U64.is_eq(SO.classify_in(mfds, mbb, p), 1u64), Some{p},
-        cav_sample_go(t, mfds, mbb))
+  cav_sample_zz(ps, False{}, None{}, mfds, mbb)
 
 def cav_cont_hit(+m: Ty.Brep, +mfds: List<&2, SO.Fd>, mp: Maybe<&2, V.Point>) -> Nat:
   match mp:
@@ -1472,12 +1541,18 @@ def cav_outs(+t: Ty.Brep, ss: List<&2, Ty.Solid>) -> List<&2, Nat>:
 type OW is Data:
   OW{ ti: Nat, sh: Nat, out: Bool, hit: Bool }
 
-def ow_cav(+t: Ty.Brep, +j: Nat, cs: List<&2, Ty.HShell>, +ti: Nat) -> OW:
+def ow_cav_zz(cs: List<&2, Ty.HShell>, done: Bool, +acc: OW, +t: Ty.Brep, +j: Nat, +ti: Nat) -> OW:
   match cs:
-    case []: OW{ti, 0n, False{}, False{}}
+    case []: acc
     case +h <> +u:
-      Bool.pick(OW, ow_in(j, Ty.sh_faces(nth_sh(Ty.brep_shs(t), Ty.hsh_idx(h)))),
-        OW{ti, Ty.hsh_idx(h), False{}, True{}}, ow_cav(t, j, u, ti))
+      match done:
+        case True{}: acc
+        case False{}:
+          +hit = ow_in(j, Ty.sh_faces(nth_sh(Ty.brep_shs(t), Ty.hsh_idx(h))))
+          ow_cav_zz(u, hit, Bool.pick(OW, hit, OW{ti, Ty.hsh_idx(h), False{}, True{}}, acc), t, j, ti)
+
+def ow_cav(+t: Ty.Brep, +j: Nat, cs: List<&2, Ty.HShell>, +ti: Nat) -> OW:
+  ow_cav_zz(cs, False{}, OW{ti, 0n, False{}, False{}}, t, j, ti)
 
 def cav_flip_fas(xs: List<&2, Ty.Face>, +nf: Nat, +at: Nat) -> List<&2, Ty.Face>:
   match xs:
@@ -1733,14 +1808,24 @@ def OW_hit(w: OW) -> Bool:
   OW{ti, sh, out, hit} = w
   hit
 
-def ow_go(+t: Ty.Brep, +j: Nat, ss: List<&2, Ty.Solid>, +ti: Nat) -> OW:
+def ow_so_step(in_ou: Bool, +t: Ty.Brep, +j: Nat, +ou: Ty.HShell, +cs: List<&2, Ty.HShell>, +ti: Nat) -> OW:
+  match in_ou:
+    case True{}: OW{ti, Ty.hsh_idx(ou), True{}, True{}}
+    case False{}: ow_cav(t, j, cs, ti)
+
+def ow_go_zz(ss: List<&2, Ty.Solid>, done: Bool, +acc: OW, +t: Ty.Brep, +j: Nat, +ti: Nat) -> OW:
   match ss:
-    case []: OW{ti, 0n, True{}, False{}}
-    case Ty.So{g, +ou, cs} <> s:
-      +w = ow_cav(t, j, cs, ti)
-      Bool.pick(OW, ow_in(j, Ty.sh_faces(nth_sh(Ty.brep_shs(t), Ty.hsh_idx(ou)))),
-        OW{ti, Ty.hsh_idx(ou), True{}, True{}},
-        Bool.pick(OW, OW_hit(w), w, ow_go(t, j, s, Nat.add(ti, 1n))))
+    case []: Bool.pick(OW, done, acc, OW{ti, 0n, True{}, False{}})
+    case Ty.So{g, +ou, +cs} <> s:
+      match done:
+        case True{}: acc
+        case False{}:
+          +w = ow_so_step(ow_in(j, Ty.sh_faces(nth_sh(Ty.brep_shs(t), Ty.hsh_idx(ou)))), t, j, ou, cs, ti)
+          +hit = OW_hit(w)
+          ow_go_zz(s, hit, Bool.pick(OW, hit, w, acc), t, j, Nat.add(ti, 1n))
+
+def ow_go(+t: Ty.Brep, +j: Nat, ss: List<&2, Ty.Solid>, +ti: Nat) -> OW:
+  ow_go_zz(ss, False{}, OW{ti, 0n, True{}, False{}}, t, j, ti)
 
 def cav_fns_go(+t: Ty.Brep, +nd: U64, +tool: U64, +conts: List<&2, Nat>, +cavs: List<&2, Nat>,
     +nso: Nat, rem: Nat, +at: Nat) -> List<&2, BD.Fn>:
@@ -1773,11 +1858,16 @@ def cav_build(+m: Ty.Brep, +mfns: List<&2, BD.Fn>, +t: Ty.Brep, +nd: U64, +tool:
     List.append(&2, BD.Fn, mfns,
       cav_fns_go(t, nd, tool, conts, cavs, nso, List.length(&2, Ty.Face, Ty.brep_fas(t)), 0n))}
 
+def cavity_go(ok: Bool, +m: Ty.Brep, +mfns: List<&2, BD.Fn>, +t: Ty.Brep, +nd: U64, +tool: U64,
+    +conts: List<&2, Nat>) -> CV:
+  match ok:
+    case True{}: cav_build(m, mfns, t, nd, tool, conts)
+    case False{}: CV{False{}, Ty.brep_empty(), []}
+
 def cavity(+m: Ty.Brep, +mfns: List<&2, BD.Fn>, +t: Ty.Brep, +mfds: List<&2, SO.Fd>,
     +mbb: List<&2, I.I>, +nd: U64, +tool: U64) -> CV:
   +conts = cav_conts(t, Ty.brep_sos(t), mfds, mbb, m)
-  Bool.pick(CV, cav_ok_conts(conts, nsolids(m)), cav_build(m, mfns, t, nd, tool, conts),
-    CV{False{}, Ty.brep_empty(), []})
+  cavity_go(cav_ok_conts(conts, nsolids(m)), m, mfns, t, nd, tool, conts)
 
 def VR_stage(v: VR) -> U64:
   VR{ok, stage, nc, code, a, b} = v
@@ -2041,12 +2131,18 @@ def out_carry_nct(x: In, +side: U64, +nc: Nat, +proof: String, +del: List<&2, De
 def op_carry_nm(+side: U64) -> String:
   Bool.pick(String, U64.is_eq(side, 1u64), "carry-A", "carry-B")
 
-def carry_check(x: In, +side: U64, +nd: U64, v: VR, +proof: String, +del: List<&2, Del>) -> Out:
+def carry_check_go(ok: Bool, +x: In, +side: U64, +nd: U64, +nc: Nat, +code: String, +a: Nat, +b: Nat,
+    +proof: String, +del: List<&2, Del>) -> Out:
+  match ok:
+    case True{}: out_carry_nct(x, side, nc, proof, del)
+    case False{}:
+      out_fail(fk_uncertain(), op_carry_nm(side), "node " ++ U64.show(nd),
+        "operand-failed-check: " ++ code ++ " " ++ Nat.show(a) ++ " " ++ Nat.show(b),
+        "fix the operand so it passes check, then retry the boolean")
+
+def carry_check(+x: In, +side: U64, +nd: U64, v: VR, +proof: String, +del: List<&2, Del>) -> Out:
   VR{+ok, +stage, +nc, +code, +a, +b} = v
-  Bool.pick(Out, ok, out_carry_nct(x, side, nc, proof, del),
-    out_fail(fk_uncertain(), op_carry_nm(side), "node " ++ U64.show(nd),
-      "operand-failed-check: " ++ code ++ " " ++ Nat.show(a) ++ " " ++ Nat.show(b),
-      "fix the operand so it passes check, then retry the boolean"))
+  carry_check_go(ok, x, side, nd, nc, code, a, b, proof, del)
 
 def carry_out_go(+bo: Bool, +x: In, +side: U64, +nd: U64, +proof: String, +del: List<&2, Del>) -> Out:
   match bo:
@@ -2309,6 +2405,23 @@ def k1_out_ok(+op: U64, a: In, b: In, +bc: Ty.Brep, +nd: U64, +nc: Nat, +wa: BX,
     bake_lin(lin, lin2, bbx), True{}, bool_mat(op, k1outc(op), vol, vol2, 1u64),
     fn_created_here(fn, nd), 0n, nsolids(bc), genus_of(bc), nc, proof, [], SO.kfs_of(bc, fdc)}
 
+def k1_out_f_fail(is_vl: Bool, +nd: U64, +v: VR) -> Out:
+  match is_vl:
+    case True{}:
+      out_fail(fk_unsupported(), "validate", "node " ++ U64.show(nd),
+        "non-manifold-result: the regularized result meets itself at isolated points",
+        "BendCAD solids are manifold; change a radius or offset an operand so the contact is not tangent")
+    case False{}:
+      out_fail(fk_uncertain(), "validate", "node " ++ U64.show(nd),
+        "validation-rejected: " ++ vcode(v), "report these operands")
+
+def k1_out_f_go(ok: Bool, +kr: K1.KR, +op: U64, +a: In, +b: In, +bc: Ty.Brep, +nd: U64, +v: VR,
+    +wa: BX, +wb: BX, +ba: Ty.Brep, +bb: Ty.Brep, +fdc: List<&2, SO.Fd>, +fda: List<&2, SO.Fd>,
+    +fdb: List<&2, SO.Fd>) -> Out:
+  match ok:
+    case True{}: k1_out_ok(op, a, b, bc, nd, VR_nc(v), wa, wb, k1proof(kr), ba, bb, fdc, fda, fdb)
+    case False{}: k1_out_f_fail(String.eq(vcode(v), "c04-vertex-link"), nd, v)
+
 def k1_out_f(+kr: K1.KR, +op: U64, +a: In, +b: In, +ba: Ty.Brep, +bb: Ty.Brep, +nd: U64, +fda: List<&2, SO.Fd>,
     +fdb: List<&2, SO.Fd>) -> Out:
   +wa = bx_meet(world_box_f(fda, in_lin(a)), in_bb(a))
@@ -2318,14 +2431,7 @@ def k1_out_f(+kr: K1.KR, +op: U64, +a: In, +b: In, +ba: Ty.Brep, +bb: Ty.Brep, +
     List.append(&2, SO.KF, SO.kfs_of(ba, fda), SO.kfs_of(bb, fdb)))))
   +v = vcore_t(bc, fdc, SO.tags_or(SO.rtags_of(bc, SO.vpool(ba, in_fk(a)), SO.vpool(bb, in_fk(b))), SO.ltags(bc, ba, bb)),
     SO.etags_of(bc, SO.epool(ba, in_fk(a)), SO.epool(bb, in_fk(b))))
-  Bool.pick(Out, VR_ok(v),
-    k1_out_ok(op, a, b, bc, nd, VR_nc(v), wa, wb, k1proof(kr), ba, bb, fdc, fda, fdb),
-    Bool.pick(Out, String.eq(vcode(v), "c04-vertex-link"),
-      out_fail(fk_unsupported(), "validate", "node " ++ U64.show(nd),
-        "non-manifold-result: the regularized result meets itself at isolated points",
-        "BendCAD solids are manifold; change a radius or offset an operand so the contact is not tangent"),
-      out_fail(fk_uncertain(), "validate", "node " ++ U64.show(nd),
-        "validation-rejected: " ++ vcode(v), "report these operands")))
+  k1_out_f_go(VR_ok(v), kr, op, a, b, bc, nd, v, wa, wb, ba, bb, fdc, fda, fdb)
 
 
 def k1_out(+kr: K1.KR, +op: U64, +a: In, +b: In, +ba: Ty.Brep, +bb: Ty.Brep, +nd: U64) -> Out:
@@ -2348,12 +2454,18 @@ def out_why_add(o: Out, +x: String) -> Out:
 def k1_note(+kr: K1.KR) -> String:
   " [k1 reason " ++ U64.show(K1.kr_why(kr)) ++ "]"
 
+def run_k1v_go(ok: Bool, +kr: K1.KR, +op: U64, +a: In, +b: In, +ba: Ty.Brep, +bb: Ty.Brep, +nd: U64,
+    +an: U64, +bn: U64, +v: VR) -> Out:
+  match ok:
+    case True{}: k1_out(kr, op, a, b, ba, bb, nd)
+    case False{}:
+      Bool.pick(Out, k1_curved(kr), k1_curved_out(nd, "intersect"),
+        out_why_add(intersect_fail(nd, an, bn, v), k1_note(kr)))
+
 def run_k1v(+op: U64, +a: In, +b: In, +ba: Ty.Brep, +bb: Ty.Brep, +nd: U64, +an: U64,
     +bn: U64, +v: VR) -> Out:
   +kr = GB.gbrun(op, ba, bb)
-  Bool.pick(Out, K1.kr_ok(kr), k1_out(kr, op, a, b, ba, bb, nd),
-    Bool.pick(Out, k1_curved(kr), k1_curved_out(nd, "intersect"),
-      out_why_add(intersect_fail(nd, an, bn, v), k1_note(kr))))
+  run_k1v_go(K1.kr_ok(kr), kr, op, a, b, ba, bb, nd, an, bn, v)
 
 def run_k1r_fb(+has3: Bool, +ra: List<&2, U64>, +rb: List<&2, U64>, +nd: U64, +an: U64,
     +bn: U64) -> Out:
@@ -2367,21 +2479,36 @@ def run_k1r_fb(+has3: Bool, +ra: List<&2, U64>, +rb: List<&2, U64>, +nd: U64, +a
         rel_why(ra, rb) ++ " between nodes " ++ U64.show(an) ++ " and " ++ U64.show(bn),
         "separate the operands or nest one strictly inside the other")
 
+def run_k1r_err(cv: Bool, +kr: K1.KR, +has3: Bool, +ra: List<&2, U64>, +rb: List<&2, U64>, +nd: U64,
+    +an: U64, +bn: U64) -> Out:
+  match cv:
+    case True{}: k1_curved_out(nd, "classify")
+    case False{}: out_why_add(run_k1r_fb(has3, ra, rb, nd, an, bn), k1_note(kr))
+
+def run_k1r_go(ok: Bool, +kr: K1.KR, +has3: Bool, +ra: List<&2, U64>, +rb: List<&2, U64>, +nd: U64,
+    +an: U64, +bn: U64, +op: U64, +a: In, +b: In, +ba: Ty.Brep, +bb: Ty.Brep) -> Out:
+  match ok:
+    case True{}: k1_out(kr, op, a, b, ba, bb, nd)
+    case False{}: run_k1r_err(k1_curved(kr), kr, has3, ra, rb, nd, an, bn)
+
 def run_k1r(+has3: Bool, +ra: List<&2, U64>, +rb: List<&2, U64>, +nd: U64, +an: U64,
     +bn: U64, +op: U64, +a: In, +b: In, +ba: Ty.Brep, +bb: Ty.Brep) -> Out:
   +kr = GB.gbrun(op, ba, bb)
-  Bool.pick(Out, K1.kr_ok(kr), k1_out(kr, op, a, b, ba, bb, nd),
-    Bool.pick(Out, k1_curved(kr), k1_curved_out(nd, "classify"),
-      out_why_add(run_k1r_fb(has3, ra, rb, nd, an, bn), k1_note(kr))))
+  run_k1r_go(K1.kr_ok(kr), kr, has3, ra, rb, nd, an, bn, op, a, b, ba, bb)
+
+def run_k1m_go(ok: Bool, +kr: K1.KR, +op: U64, +a: In, +b: In, +ba: Ty.Brep, +bb: Ty.Brep, +nd: U64) -> Out:
+  match ok:
+    case True{}: k1_out(kr, op, a, b, ba, bb, nd)
+    case False{}:
+      Bool.pick(Out, k1_curved(kr), k1_curved_out(nd, "classify"),
+        out_why_add(out_fail(fk_unsupported(), "classify", "node " ++ U64.show(nd),
+          "mixed-solid-relations: one operand has solids both inside and outside the other",
+          "boolean operands with mixed containment need per-solid measures (a C11 item)"), k1_note(kr)))
 
 def run_k1m(+op: U64, +a: In, +b: In, +ba: Ty.Brep, +bb: Ty.Brep, +nd: U64, +an: U64,
     +bn: U64) -> Out:
   +kr = GB.gbrun(op, ba, bb)
-  Bool.pick(Out, K1.kr_ok(kr), k1_out(kr, op, a, b, ba, bb, nd),
-    Bool.pick(Out, k1_curved(kr), k1_curved_out(nd, "classify"),
-      out_why_add(out_fail(fk_unsupported(), "classify", "node " ++ U64.show(nd),
-        "mixed-solid-relations: one operand has solids both inside and outside the other",
-        "boolean operands with mixed containment need per-solid measures (a C11 item)"), k1_note(kr))))
+  run_k1m_go(K1.kr_ok(kr), kr, op, a, b, ba, bb, nd)
 
 def append_out(+op: U64, a: In, b: In, +bc: Ty.Brep, +nd: U64, +nc: Nat, +wa: BX, +wb: BX,
     +proof: String, +fk: List<&2, SO.KF>) -> Out:
@@ -2395,13 +2522,19 @@ def append_out(+op: U64, a: In, b: In, +bc: Ty.Brep, +nd: U64, +nc: Nat, +wa: BX
     bake_lin(lin, lin2, bbx), True{}, bool_mat(op, 2u64, vol, vol2, 0u64),
     fn_created_here(fn, nd), 0n, nsolids(bc), genus_of(bc), nc, proof, [], fk}
 
+def append_valid_go(ok: Bool, +a: In, +b: In, +bc: Ty.Brep, +nd: U64, +wa: BX, +wb: BX, +proof: String,
+    +fdc: List<&2, SO.Fd>, +v: VR) -> Out:
+  match ok:
+    case True{}: append_out(tag_union(), a, b, bc, nd, VR_nc(v), wa, wb, proof, SO.kfs_of(bc, fdc))
+    case False{}:
+      out_fail(fk_uncertain(), "validate", "node " ++ U64.show(nd),
+        "validation-rejected: " ++ vcode(v), "report these operands")
+
 def append_valid(+a: In, +b: In, +bc: Ty.Brep, +ba: Ty.Brep, +bb: Ty.Brep, +nd: U64, +wa: BX, +wb: BX, +proof: String,
     +fdc: List<&2, SO.Fd>) -> Out:
   +v = vcore_t(bc, fdc, SO.tags_or(SO.rtags_of(bc, SO.vpool(ba, in_fk(a)), SO.vpool(bb, in_fk(b))), SO.ltags(bc, ba, bb)),
     SO.etags_of(bc, SO.epool(ba, in_fk(a)), SO.epool(bb, in_fk(b))))
-  Bool.pick(Out, VR_ok(v), append_out(tag_union(), a, b, bc, nd, VR_nc(v), wa, wb, proof, SO.kfs_of(bc, fdc)),
-    out_fail(fk_uncertain(), "validate", "node " ++ U64.show(nd),
-      "validation-rejected: " ++ vcode(v), "report these operands"))
+  append_valid_go(VR_ok(v), a, b, bc, nd, wa, wb, proof, fdc, v)
 
 def append_rebox(+op: U64, +a: In, +b: In, +bc: Ty.Brep, +ba: Ty.Brep, +bb: Ty.Brep, +nd: U64,
     +nc: Nat, +pool: B.Tb<&2, SO.KF>) -> Out:
@@ -2581,15 +2714,25 @@ def run_intersect_cls(ok: Bool, +o: Out, +op: U64, +a: In, +b: In, +ba: Ty.Brep,
       +v = vcore_s(bc, fdc, SO.tags_or(rt, l0), e0, k0)
       run_intersect_go(VR_ok(v), op, a, b, ba, bb, bc, nd, an, bn, v, fda, fdb, pool, apart)
 
-def sos_clear(ss: List<&2, Ty.Solid>, +own: List<&2, SO.Fd>, +fds: List<&2, SO.Fd>, +eps: F64) -> Bool:
+def sos_clear_zz(ss: List<&2, Ty.Solid>, zz: Bool, +own: List<&2, SO.Fd>, +fds: List<&2, SO.Fd>, +eps: F64) -> Bool:
   match ss:
-    case []: True{}
-    case Ty.So{g, +ou, +cs} <> t: Bool.and(sm_clear(fds_sub(own, sh_ids(ou, cs)), fds, eps), sos_clear(t, own, fds, eps))
+    case []: zz
+    case Ty.So{g, +ou, +cs} <> t:
+      match zz:
+        case False{}: False{}
+        case True{}: sos_clear_zz(t, sm_clear(fds_sub(own, sh_ids(ou, cs)), fds, eps), own, fds, eps)
+
+def sos_clear(ss: List<&2, Ty.Solid>, +own: List<&2, SO.Fd>, +fds: List<&2, SO.Fd>, +eps: F64) -> Bool:
+  sos_clear_zz(ss, True{}, own, fds, eps)
+
+def far_apart_go(ok3: Bool, +ba: Ty.Brep, +fda: List<&2, SO.Fd>, +fdb: List<&2, SO.Fd>, +bx: List<&2, I.I>) -> Bool:
+  match ok3:
+    case False{}: False{}
+    case True{}: sos_clear(Ty.brep_sos(ba), fda, fdb, F64.mul(F64.add(X.vwid(bx), 1.0f64), 1.0e-6f64))
 
 def far_apart(+ba: Ty.Brep, +fda: List<&2, SO.Fd>, +fdb: List<&2, SO.Fd>) -> Bool:
   +bx = SO.bbox(List.append(&2, SO.Fd, fda, fdb), [])
-  Bool.and(Nat.is_eq(List.length(&2, I.I, bx), 3n),
-    sos_clear(Ty.brep_sos(ba), fda, fdb, F64.mul(F64.add(X.vwid(bx), 1.0f64), 1.0e-6f64)))
+  far_apart_go(Nat.is_eq(List.length(&2, I.I, bx), 3n), ba, fda, fdb, bx)
 
 def run_intersect_k(far: Bool, +op: U64, +a: In, +b: In, +ba: Ty.Brep, +bb: Ty.Brep, +nd: U64, +an: U64,
     +bn: U64, +fda: List<&2, SO.Fd>, +fdb: List<&2, SO.Fd>) -> Out:

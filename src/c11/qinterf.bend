@@ -174,10 +174,16 @@ def fd_abs(fs: List<&2, SO.Fd>, +p: M.Pl) -> List<&2, QA.Ab>:
     case []: []
     case f <> t: QA.ab_world(QA.ab_of_iv(SO.fd_bx(f)), p) <> fd_abs(t, p)
 
-def any_ov(bs: List<&2, QA.Ab>, +t: QA.Bvh, +tb: B.Tb<&2, QA.Ab>) -> Bool:
+def any_ov_zz(bs: List<&2, QA.Ab>, zz: Bool, +t: QA.Bvh, +tb: B.Tb<&2, QA.Ab>) -> Bool:
   match bs:
-    case []: False{}
-    case b <> rest: Bool.pick(Bool, QA.bvh_has(t, b, tb), True{}, any_ov(rest, t, tb))
+    case []: zz
+    case b <> rest:
+      match zz:
+        case True{}: True{}
+        case False{}: any_ov_zz(rest, QA.bvh_has(t, b, tb), t, tb)
+
+def any_ov(bs: List<&2, QA.Ab>, +t: QA.Bvh, +tb: B.Tb<&2, QA.Ab>) -> Bool:
+  any_ov_zz(bs, False{}, t, tb)
 
 def shells_ov(+fa: List<&2, SO.Fd>, +pa: M.Pl, +fb: List<&2, SO.Fd>, +pb: M.Pl) -> Bool:
   +bb = fd_abs(fb, pb)
@@ -580,16 +586,22 @@ def sm_lw(xs: List<&2, BO.SM>, +ma: List<&2, I.I>, +ta: List<&2, I.I>, +pb: M.Pl
     case []: []
     case BO.SM{+q, +s} <> t: BO.SM{loc_v(pb, QA.ab_wpt(ma, ta, q)), s} <> sm_lw(t, ma, ta, pb)
 
-def cr_runs(xs: List<&2, BO.SM>, cs: List<&2, U64>, +s0: Nat, +hi: Bool, +ho: Bool) -> Bool:
+def cr_runs_zz(xs: List<&2, BO.SM>, zz: Bool, cs: List<&2, U64>, +s0: Nat, +hi: Bool, +ho: Bool) -> Bool:
   match xs:
-    case []: False{}
+    case []: zz
     case BO.SM{q, +s} <> t:
-      match cs:
-        case []: False{}
-        case +c <> ct:
-          +hi2 = Bool.or(Bool.and(Nat.is_eq(s, s0), hi), U64.is_eq(c, 1u64))
-          +ho2 = Bool.or(Bool.and(Nat.is_eq(s, s0), ho), U64.is_eq(c, 0u64))
-          Bool.pick(Bool, Bool.and(hi2, ho2), True{}, cr_runs(t, ct, s, hi2, ho2))
+      match zz:
+        case True{}: True{}
+        case False{}:
+          match cs:
+            case []: False{}
+            case +c <> ct:
+              +hi2 = Bool.or(Bool.and(Nat.is_eq(s, s0), hi), U64.is_eq(c, 1u64))
+              +ho2 = Bool.or(Bool.and(Nat.is_eq(s, s0), ho), U64.is_eq(c, 0u64))
+              cr_runs_zz(t, Bool.and(hi2, ho2), ct, s, hi2, ho2)
+
+def cr_runs(xs: List<&2, BO.SM>, cs: List<&2, U64>, +s0: Nat, +hi: Bool, +ho: Bool) -> Bool:
+  cr_runs_zz(xs, False{}, cs, s0, hi, ho)
 
 type Cd is Data:
   Cd{ hit: Bool, ag: Ag }
@@ -700,12 +712,25 @@ def rel_sample(+a: M.Body, +b: M.Body, +wa: QA.Ab, +wb: QA.Ab) -> String:
   wit_line(wit_go(True{}, a, b, wa, wb),
     rel_verdict(False{}, shells_overlap(a, b), box_in_box(wa, wb), box_in_box(wb, wa), ag_of(b, sms_of(a)), ag_of(a, sms_of(b))))
 
+def s_pre_zz(a: String, zz: Bool, b: String) -> Bool:
+  match a:
+    case SNil{}:
+      match zz:
+        case False{}: False{}
+        case True{}:
+          match b:
+            case SNil{}: True{}
+            case SCon{bh, bt}: False{}
+    case SCon{ah, at}:
+      match zz:
+        case False{}: False{}
+        case True{}:
+          match b:
+            case SNil{}: True{}
+            case SCon{bh, bt}: s_pre_zz(at, U32.is_eq(SX.chr_code(ah), SX.chr_code(bh)), bt)
+
 def s_pre(a: String, b: String) -> Bool:
-  match a b:
-    case SNil{} SNil{}: True{}
-    case SNil{} SCon{bh, bt}: False{}
-    case SCon{ah, at} SNil{}: True{}
-    case SCon{ah, at} SCon{bh, bt}: Bool.and(U32.is_eq(SX.chr_code(ah), SX.chr_code(bh)), s_pre(at, bt))
+  s_pre_zz(a, True{}, b)
 
 def iv_txt(+v: I.I) -> String:
   "[" ++ F64.show(I.i_lo(v)) ++ ", " ++ F64.show(I.i_hi(v)) ++ "]"
@@ -790,16 +815,25 @@ def rel_pair(+a: M.Body, +b: M.Body) -> String:
   +dis = QA.ab_disjoint(wa, wb)
   rel_pair_go(dis, a, b, wa, wb)
 
-def f_eqs(xs: List<&2, F64>, ys: List<&2, F64>) -> Bool:
+def f_eqs_zz(xs: List<&2, F64>, zz: Bool, ys: List<&2, F64>) -> Bool:
   match xs:
     case []:
-      match ys:
-        case []: True{}
-        case y <> t: False{}
+      match zz:
+        case False{}: False{}
+        case True{}:
+          match ys:
+            case []: True{}
+            case y <> t: False{}
     case +x <> xt:
-      match ys:
-        case []: False{}
-        case +y <> yt: Bool.and(F64.is_eq(x, y), f_eqs(xt, yt))
+      match zz:
+        case False{}: False{}
+        case True{}:
+          match ys:
+            case []: False{}
+            case +y <> yt: f_eqs_zz(xt, F64.is_eq(x, y), yt)
+
+def f_eqs(xs: List<&2, F64>, ys: List<&2, F64>) -> Bool:
+  f_eqs_zz(xs, True{}, ys)
 
 def iv_fs(xs: List<&2, I.I>) -> List<&2, F64>:
   match xs:

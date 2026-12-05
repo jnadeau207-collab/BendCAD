@@ -27,10 +27,18 @@ def subtops() -> List<&2, F64>:
   [3.0f64, 6.0f64, 10.0f64, 18.0f64, 30.0f64, 50.0f64, 65.0f64, 80.0f64, 100.0f64, 120.0f64, 140.0f64, 160.0f64, 180.0f64,
    200.0f64, 225.0f64, 250.0f64, 280.0f64, 315.0f64, 355.0f64, 400.0f64, 450.0f64, 500.0f64]
 
-def rng_go(ts: List<&2, F64>, +d: F64, +i: Nat) -> Nat:
+def rng_go_zz(ts: List<&2, F64>, done: Bool, +d: F64, +i: Nat) -> Nat:
   match ts:
     case []: i
-    case +h <> +t: Bool.pick(Nat, F64.is_le(d, h), i, rng_go(t, d, Nat.add(i, 1n)))
+    case +h <> +t:
+      match done:
+        case True{}: i
+        case False{}:
+          +hit = F64.is_le(d, h)
+          rng_go_zz(t, hit, d, Bool.pick(Nat, hit, i, Nat.add(i, 1n)))
+
+def rng_go(ts: List<&2, F64>, +d: F64, +i: Nat) -> Nat:
+  rng_go_zz(ts, False{}, d, i)
 
 def it_tab(+g: Nat) -> List<&2, F64>:
   match g:
@@ -61,19 +69,33 @@ def ei_sub(+l: String) -> List<&2, F64>:
     Bool.pick(List<&2, F64>, String.eq(l, "s"), [14.0f64, 19.0f64, 23.0f64, 28.0f64, 35.0f64, 43.0f64, 53.0f64, 59.0f64, 71.0f64, 79.0f64, 92.0f64, 100.0f64, 108.0f64,
       122.0f64, 130.0f64, 140.0f64, 158.0f64, 170.0f64, 190.0f64, 208.0f64, 232.0f64, 252.0f64], []))
 
-def s_letters(s: String, +acc: String) -> String:
+def s_letters_zz(s: String, done: Bool, +acc: String) -> String:
   match s:
     case SNil{}: acc
     case SCon{+h, +t}:
-      +c = S.chr_code(h)
-      Bool.pick(String, Bool.and(U32.is_le(48, c), U32.is_le(c, 57)), acc, s_letters(t, acc ++ SCon{h, ""}))
+      match done:
+        case True{}: acc
+        case False{}:
+          +c = S.chr_code(h)
+          +hit = Bool.and(U32.is_le(48, c), U32.is_le(c, 57))
+          s_letters_zz(t, hit, Bool.pick(String, hit, acc, acc ++ SCon{h, ""}))
+
+def s_letters(s: String, +acc: String) -> String:
+  s_letters_zz(s, False{}, acc)
+
+def s_digits_zz(s: String, done: Bool, +acc: String) -> String:
+  match s:
+    case SNil{}: acc
+    case SCon{+h, +t}:
+      match done:
+        case True{}: acc
+        case False{}:
+          +c = S.chr_code(h)
+          +hit = Bool.and(U32.is_le(48, c), U32.is_le(c, 57))
+          s_digits_zz(t, hit, Bool.pick(String, hit, SCon{h, t}, acc))
 
 def s_digits(s: String) -> String:
-  match s:
-    case SNil{}: ""
-    case SCon{+h, +t}:
-      +c = S.chr_code(h)
-      Bool.pick(String, Bool.and(U32.is_le(48, c), U32.is_le(c, 57)), SCon{h, t}, s_digits(t))
+  s_digits_zz(s, False{}, "")
 
 def nat_of(+s: String) -> Nat:
   +f = KT.f_of(s)
@@ -275,12 +297,20 @@ def face_known(+cs: List<&2, M.CE>, +n: U64, +nm: String) -> Bool:
   +b = M.nr_body(M.ce_r(M.ce_find(cs, n)))
   KT.ta_found(KT.tg_find(b, nm))
 
-def needs_mat(ts: List<&2, TE>) -> Bool:
+def te_non20(h: TE) -> Bool:
+  TE{+nm, +tt} = h
+  Bool.not(F64.is_eq(tt, 20.0f64))
+
+def needs_mat_zz(ts: List<&2, TE>, zz: Bool) -> Bool:
   match ts:
-    case []: False{}
+    case []: zz
     case +h <> +t:
-      TE{+nm, +tt} = h
-      Bool.or(Bool.not(F64.is_eq(tt, 20.0f64)), needs_mat(t))
+      match zz:
+        case True{}: True{}
+        case False{}: needs_mat_zz(t, te_non20(h))
+
+def needs_mat(ts: List<&2, TE>) -> Bool:
+  needs_mat_zz(ts, False{})
 
 def fit_ok(+f: FE, +fc: FC, +ms: List<&2, M.Grade>, +tes: List<&2, TE>, +d: F64) -> String:
   FE{+nm, +a, +hs, +b, +ss, +c, +k} = f

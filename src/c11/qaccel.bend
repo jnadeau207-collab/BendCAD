@@ -274,15 +274,27 @@ def n_dedup_go(xs: List<&2, Nat>, +prev: Nat, +first: Bool, +acc: List<&2, Nat>)
 def n_dedup(+xs: List<&2, Nat>) -> List<&2, Nat>:
   n_dedup_go(n_sort(xs), 0n, True{}, [])
 
-def n_mem(+x: Nat, ys: List<&2, Nat>) -> Bool:
+def n_mem_zz(ys: List<&2, Nat>, zz: Bool, +x: Nat) -> Bool:
   match ys:
-    case []: False{}
-    case y <> u: Bool.pick(Bool, Nat.is_eq(x, y), True{}, n_mem(x, u))
+    case []: zz
+    case y <> u:
+      match zz:
+        case True{}: True{}
+        case False{}: n_mem_zz(u, Nat.is_eq(x, y), x)
+
+def n_mem(+x: Nat, ys: List<&2, Nat>) -> Bool:
+  n_mem_zz(ys, False{}, x)
+
+def n_share_zz(xs: List<&2, Nat>, zz: Bool, +ys: List<&2, Nat>) -> Bool:
+  match xs:
+    case []: zz
+    case x <> t:
+      match zz:
+        case True{}: True{}
+        case False{}: n_share_zz(t, n_mem(x, ys), ys)
 
 def n_share(xs: List<&2, Nat>, +ys: List<&2, Nat>) -> Bool:
-  match xs:
-    case []: False{}
-    case x <> t: Bool.pick(Bool, n_mem(x, ys), True{}, n_share(t, ys))
+  n_share_zz(xs, False{}, ys)
 
 def fd_allok_zz(+fs: List<&2, SO.Fd>, zz: Bool) -> Bool:
   match fs:

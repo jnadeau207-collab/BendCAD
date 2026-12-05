@@ -1149,16 +1149,22 @@ def so_u(s: B.So<&2, U64>) -> List<&2, U64>:
   B.So{ok, xs} = s
   xs
 
-def u_same(xs: List<&2, U64>, ys: List<&2, U64>) -> Bool:
+def u_same_zz(xs: List<&2, U64>, ys: List<&2, U64>, zz: Bool) -> Bool:
   match xs:
     case []:
       match ys:
-        case []: True{}
+        case []: zz
         case _: False{}
     case +x <> +t:
       match ys:
         case []: False{}
-        case +y <> +u: Bool.and(U64.is_eq(x, y), u_same(t, u))
+        case +y <> +u:
+          match zz:
+            case False{}: False{}
+            case True{}: u_same_zz(t, u, U64.is_eq(x, y))
+
+def u_same(xs: List<&2, U64>, ys: List<&2, U64>) -> Bool:
+  u_same_zz(xs, ys, True{})
 
 def es_hd(xs: List<&2, List<&2, U64>>) -> List<&2, U64>:
   match xs:
@@ -1170,10 +1176,16 @@ def es_tl(xs: List<&2, List<&2, U64>>) -> List<&2, U64>:
     case []: []
     case x <> +t: es_hd(t)
 
-def u_uniq(xs: List<&2, U64>, +prev: U64, +first: Bool) -> Bool:
+def u_uniq_zz(xs: List<&2, U64>, zz: Bool, +prev: U64, +first: Bool) -> Bool:
   match xs:
-    case []: True{}
-    case +x <> +t: Bool.and(Bool.or(first, Bool.not(U64.is_eq(x, prev))), u_uniq(t, x, False{}))
+    case []: zz
+    case +x <> +t:
+      match zz:
+        case False{}: False{}
+        case True{}: u_uniq_zz(t, Bool.or(first, Bool.not(U64.is_eq(x, prev))), x, False{})
+
+def u_uniq(xs: List<&2, U64>, +prev: U64, +first: Bool) -> Bool:
+  u_uniq_zz(xs, True{}, prev, first)
 
 def closed_go(+fw: List<&2, U64>, +bk: List<&2, U64>) -> Bool:
   Bool.and(u_same(fw, bk), u_uniq(fw, 0u64, True{}))
@@ -2845,12 +2857,22 @@ def gl_cum(k: Nat, +i: Nat, +n: Nat, +w: G.BezP, +dir: Bool, +lo: F64, +hi: F64,
       +c2 = F64.add(F64.add(c, F64.div(4.0f64, nf(n))), gl_max(5n, w, dir, s0, F64.add(s0, ds), t0, F64.div(F64.sub(t1, t0), 4.0f64), an, ch, 0.0f64))
       c2 <> gl_cum(m, Nat.add(i, 1n), n, w, dir, lo, hi, t0, t1, an, ch, c2)
 
-def gl_find(cs: List<&2, F64>, +tg: F64, +k: Nat, +cp: F64, +lo: F64, +ds: F64) -> F64:
+def gl_find_zz(cs: List<&2, F64>, done: Bool, +acc: F64, +tg: F64, +k: Nat, +cp: F64, +lo: F64, +ds: F64) -> F64:
   match cs:
-    case []: F64.add(lo, F64.mul(nf(k), ds))
+    case []:
+      match done:
+        case True{}: acc
+        case False{}: F64.add(lo, F64.mul(nf(k), ds))
     case +c <> t:
-      +f = F64.div(F64.sub(tg, cp), F64.max(F64.sub(c, cp), 1.0e-300f64))
-      Bool.pick(F64, F64.is_le(tg, c), F64.add(lo, F64.mul(F64.add(nf(k), f), ds)), gl_find(t, tg, Nat.add(k, 1n), c, lo, ds))
+      match done:
+        case True{}: acc
+        case False{}:
+          +hit = F64.is_le(tg, c)
+          +f = F64.div(F64.sub(tg, cp), F64.max(F64.sub(c, cp), 1.0e-300f64))
+          gl_find_zz(t, hit, Bool.pick(F64, hit, F64.add(lo, F64.mul(F64.add(nf(k), f), ds)), acc), tg, Nat.add(k, 1n), c, lo, ds)
+
+def gl_find(cs: List<&2, F64>, +tg: F64, +k: Nat, +cp: F64, +lo: F64, +ds: F64) -> F64:
+  gl_find_zz(cs, False{}, 0.0f64, tg, k, cp, lo, ds)
 
 def gl_walk(k: Nat, +j: Nat, +m: Nat, +cs: List<&2, F64>, +tot: F64, +lo: F64, +ds: F64) -> List<&2, F64>:
   match k:
@@ -2977,10 +2999,16 @@ def t_sound(+t: Tri, +vt: B.Tb<&2, VX>) -> Bool:
   +m2 = F64.max(KS.dot(u, u), F64.max(KS.dot(v, v), KS.dot(w, w)))
   Bool.and(F64.is_lt(1.0e-10f64, l2), F64.is_lt(F64.mul(1.0e-12f64, m2), KS.dlen(KS.cross(u, v))))
 
-def ts_sound(ts: List<&2, Tri>, +vt: B.Tb<&2, VX>) -> Bool:
+def ts_sound_zz(ts: List<&2, Tri>, zz: Bool, +vt: B.Tb<&2, VX>) -> Bool:
   match ts:
-    case []: True{}
-    case +t <> r: Bool.and(t_sound(t, vt), ts_sound(r, vt))
+    case []: zz
+    case +t <> r:
+      match zz:
+        case False{}: False{}
+        case True{}: ts_sound_zz(r, t_sound(t, vt), vt)
+
+def ts_sound(ts: List<&2, Tri>, +vt: B.Tb<&2, VX>) -> Bool:
+  ts_sound_zz(ts, True{}, vt)
 
 def rf_sound(+r: RF) -> Bool:
   RF{+ts, +vt, nv} = r
@@ -3175,10 +3203,23 @@ def jmp(+a: F64, +b: F64, +ch: F64) -> F64:
   +d = KS.ang_diff(a, b)
   Bool.pick(F64, F64.is_lt(F64.sub(KS.pi(), 1.0e-6f64), F64.abs(d)), F64.mul(ch, KS.pi()), d)
 
-def nx_np(r: List<&2, TP>, +g: GS) -> V.Vec2:
+def nx_np_val(hit: Bool, +g: GS, +h: TP, +acc: V.Vec2) -> V.Vec2:
+  match hit:
+    case True{}: g_uv(g, tp_p(h))
+    case False{}: acc
+
+def nx_np_zz(r: List<&2, TP>, done: Bool, +acc: V.Vec2, +g: GS) -> V.Vec2:
   match r:
-    case []: V.V2{0.0f64, 0.0f64}
-    case +h <> t: Bool.pick(V.Vec2, is_pole(g, tp_p(h)), nx_np(t, g), g_uv(g, tp_p(h)))
+    case []: acc
+    case +h <> t:
+      match done:
+        case True{}: acc
+        case False{}:
+          +hit = Bool.not(is_pole(g, tp_p(h)))
+          nx_np_zz(t, hit, nx_np_val(hit, g, h, acc), g)
+
+def nx_np(r: List<&2, TP>, +g: GS) -> V.Vec2:
+  nx_np_zz(r, False{}, V.V2{0.0f64, 0.0f64}, g)
 
 def pole_w(pl: Bool, +first: Bool, +a: F64, t: List<&2, TP>, +g: GS, +ch: F64, +pi: Nat, +raw: V.Vec2, +prev: V.Vec2) -> V.Vec2:
   match pl:
@@ -4069,12 +4110,20 @@ def fr_ns(rs: List<&2, FR>) -> List<&2, Nat>:
       FR{+tg, k} = h
       gt_nt(tg) <> fr_ns(t)
 
-def fr_seeded(rs: List<&2, FR>) -> Bool:
+def fr_is_bicubic(h: FR) -> Bool:
+  FR{tg, +k} = h
+  String.eq(k, "bicubic")
+
+def fr_seeded_zz(rs: List<&2, FR>, zz: Bool) -> Bool:
   match rs:
-    case []: False{}
+    case []: zz
     case +h <> t:
-      FR{tg, +k} = h
-      Bool.or(String.eq(k, "bicubic"), fr_seeded(t))
+      match zz:
+        case True{}: True{}
+        case False{}: fr_seeded_zz(t, fr_is_bicubic(h))
+
+def fr_seeded(rs: List<&2, FR>) -> Bool:
+  fr_seeded_zz(rs, False{})
 
 def bad_cl(cl: Bool, +ts: List<&2, Tri>, +ns: List<&2, Nat>) -> List<&2, Nat>:
   match cl:
@@ -4090,10 +4139,16 @@ def bad_go(seeded: Bool, +ts: List<&2, Tri>, +ns: List<&2, Nat>) -> List<&2, Nat
 def bad_of(+rs: List<&2, FR>, +g0: Nat) -> List<&2, Nat>:
   bad_go(fr_seeded(rs), fr_ts(rs, g0, 0n), fr_ns(rs))
 
-def n_has(xs: List<&2, Nat>, +v: Nat) -> Bool:
+def n_has_zz(xs: List<&2, Nat>, zz: Bool, +v: Nat) -> Bool:
   match xs:
-    case []: False{}
-    case +h <> t: Bool.or(Nat.is_eq(h, v), n_has(t, v))
+    case []: zz
+    case +h <> t:
+      match zz:
+        case True{}: True{}
+        case False{}: n_has_zz(t, Nat.is_eq(h, v), v)
+
+def n_has(xs: List<&2, Nat>, +v: Nat) -> Bool:
+  n_has_zz(xs, False{}, v)
 
 def fi_idx(+x: FI) -> Nat:
   FI{f, bb, +i, w} = x
@@ -4193,10 +4248,23 @@ def wp_i(+a: WP) -> Nat:
   WP{k, x, y, z, +i} = a
   i
 
-def win_cut(ws: List<&2, WP>, +kmin: F64) -> List<&2, WP>:
+def win_cut_acc(stop: Bool, +w: WP, acc: List<&2, WP>) -> List<&2, WP>:
+  match stop:
+    case True{}: acc
+    case False{}: w <> acc
+
+def win_cut_zz(ws: List<&2, WP>, done: Bool, acc: List<&2, WP>, +kmin: F64) -> List<&2, WP>:
   match ws:
-    case []: []
-    case +w <> t: Bool.pick(List<&2, WP>, F64.is_lt(wp_k(w), kmin), [], w <> win_cut(t, kmin))
+    case []: List.reverse(&2, WP, acc)
+    case +w <> t:
+      match done:
+        case True{}: List.reverse(&2, WP, acc)
+        case False{}:
+          +stop = F64.is_lt(wp_k(w), kmin)
+          win_cut_zz(t, stop, win_cut_acc(stop, w, acc), kmin)
+
+def win_cut(ws: List<&2, WP>, +kmin: F64) -> List<&2, WP>:
+  win_cut_zz(ws, False{}, [], kmin)
 
 def win_rep(ws: List<&2, WP>, +x: WP, +eps: F64, +own: Nat) -> Nat:
   match ws:

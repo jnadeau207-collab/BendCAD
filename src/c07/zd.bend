@@ -10,10 +10,11 @@ def gz(n: Nat) -> List<&2, I.I>:
     case 0n: []
     case 1n+m: I.ipt(0.0f64) <> gz(m)
 
-def ge(n: Nat, +i: Nat) -> List<&2, I.I>:
-  match n:
-    case 0n: []
-    case 1n+(+m): Bool.pick(List<&2, I.I>, Nat.is_eq(i, 0n), I.ipt(1.0f64) <> gz(m), I.ipt(0.0f64) <> ge(m, Nat.sub(i, 1n)))
+def ge(n: Nat, i: Nat) -> List<&2, I.I>:
+  match n i:
+    case 0n _: []
+    case 1n+m 0n: I.ipt(1.0f64) <> gz(m)
+    case 1n+m 1n+j: I.ipt(0.0f64) <> ge(m, j)
 
 def dk(+n: Nat, +v: I.I) -> Dv:
   Dv{v, gz(n)}

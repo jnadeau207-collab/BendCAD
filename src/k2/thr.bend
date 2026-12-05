@@ -40,17 +40,35 @@ def coarse() -> List<&2, V.Vec2>:
    V.V2{20.0f64, 2.5f64}, V.V2{22.0f64, 2.5f64}, V.V2{24.0f64, 3.0f64}, V.V2{27.0f64, 3.0f64}, V.V2{30.0f64, 3.5f64},
    V.V2{33.0f64, 3.5f64}, V.V2{36.0f64, 4.0f64}]
 
-def coarse_p(cs: List<&2, V.Vec2>, +d: F64) -> F64:
+def coarse_p_zz(cs: List<&2, V.Vec2>, done: Bool, +acc: F64, +d: F64) -> F64:
   match cs:
-    case []: F64.nan()
-    case +h <> +t: Bool.pick(F64, F64.is_eq(V.v2_x(h), d), V.v2_y(h), coarse_p(t, d))
+    case []: acc
+    case +h <> +t:
+      match done:
+        case True{}: acc
+        case False{}:
+          +hit = F64.is_eq(V.v2_x(h), d)
+          coarse_p_zz(t, hit, Bool.pick(F64, hit, V.v2_y(h), acc), d)
+
+def coarse_p(cs: List<&2, V.Vec2>, +d: F64) -> F64:
+  coarse_p_zz(cs, False{}, F64.nan(), d)
+
+def pr_p(h: PR) -> F64:
+  PR{+pp, a, b, c} = h
+  pp
+
+def pr_find_zz(ps: List<&2, PR>, done: Bool, +acc: Maybe<&2, PR>, +p: F64) -> Maybe<&2, PR>:
+  match ps:
+    case []: acc
+    case +h <> +t:
+      match done:
+        case True{}: acc
+        case False{}:
+          +hit = F64.is_eq(pr_p(h), p)
+          pr_find_zz(t, hit, Bool.pick(Maybe<&2, PR>, hit, Some{h}, acc), p)
 
 def pr_find(ps: List<&2, PR>, +p: F64) -> Maybe<&2, PR>:
-  match ps:
-    case []: None{}
-    case +h <> +t:
-      PR{+pp, +a, +b, +c} = h
-      Bool.pick(Maybe<&2, PR>, F64.is_eq(pp, p), Some{PR{pp, a, b, c}}, pr_find(t, p))
+  pr_find_zz(ps, False{}, None{}, p)
 
 def f_at(xs: List<&2, F64>, +i: Nat) -> F64:
   match xs:
@@ -348,6 +366,11 @@ def ths_err(ts: List<&2, M.Thr>, +cs: List<&2, M.CE>) -> String:
     case []: ""
     case +h <> +t: th_err1(h, cs) ++ ths_err(t, cs)
 
+def th_side_lbl(inner: Bool) -> String:
+  match inner:
+    case True{}: " internal minor=["
+    case False{}: " external major=["
+
 def th_line(+th: M.Thr, +b: M.Body) -> String:
   +ds = desig(th_d(th))
   +k = cls_code(th_c(th))
@@ -355,7 +378,7 @@ def th_line(+th: M.Thr, +b: M.Body) -> String:
   +w = win(k, ds, pr_or(pr_find(pitches(), ds_p(ds))))
   +z = th_z(th)
   "thread " ++ th_name(th) ++ " " ++ ds_name(ds) ++ " " ++ th_c(th) ++ " z=[" ++ S.f_show(V.v2_x(z)) ++ ", " ++ S.f_show(V.v2_y(z)) ++
-    "] length=" ++ S.f_show(F64.sub(V.v2_y(z), V.v2_x(z))) ++ Bool.pick(String, tg_inner(tg), " internal minor=[", " external major=[") ++
+    "] length=" ++ S.f_show(F64.sub(V.v2_y(z), V.v2_x(z))) ++ th_side_lbl(tg_inner(tg)) ++
     S.f_show(r3(V.v2_x(w))) ++ ", " ++ S.f_show(r3(V.v2_y(w))) ++ "] model=" ++ S.f_show(F64.mul(2.0f64, tg_r(tg))) ++
     Bool.pick(String, F64.is_lt(F64.add(V.v2_y(w), 1.0e-9f64), F64.mul(2.0f64, tg_r(tg))), " basic",
       Bool.pick(String, Bool.and(Bool.not(tg_inner(tg)), F64.is_lt(F64.mul(2.0f64, tg_r(tg)), F64.sub(V.v2_x(w), 1.0e-9f64))), " root-core", "")) ++
@@ -367,11 +390,26 @@ def ths_of_node(ts: List<&2, M.Thr>, +n: U64, +b: M.Body) -> String:
     case []: ""
     case +h <> +t: Bool.pick(String, U64.is_eq(th_node(h), n), th_line(h, b), "") ++ ths_of_node(t, n, b)
 
-def th_set(ts: List<&2, M.Thr>, +x: M.Thr) -> List<&2, M.Thr>:
+def th_set_hit(hit: Bool, +pre: List<&2, M.Thr>, +x: M.Thr, +t: List<&2, M.Thr>) -> List<&2, M.Thr>:
+  match hit:
+    case True{}: List.append(&2, M.Thr, List.reverse(&2, M.Thr, pre), x <> t)
+    case False{}: []
+
+def th_set_zz(ts: List<&2, M.Thr>, done: Bool, +res: List<&2, M.Thr>, +pre: List<&2, M.Thr>, +x: M.Thr) -> List<&2, M.Thr>:
   match ts:
-    case []: [x]
+    case []:
+      match done:
+        case True{}: res
+        case False{}: List.reverse(&2, M.Thr, x <> pre)
     case +h <> +t:
-      Bool.pick(List<&2, M.Thr>, Bool.and(U64.is_eq(th_node(h), th_node(x)), String.eq(th_name(h), th_name(x))), x <> t, h <> th_set(t, x))
+      match done:
+        case True{}: res
+        case False{}:
+          +hit = Bool.and(U64.is_eq(th_node(h), th_node(x)), String.eq(th_name(h), th_name(x)))
+          th_set_zz(t, hit, th_set_hit(hit, pre, x, t), h <> pre, x)
+
+def th_set(ts: List<&2, M.Thr>, +x: M.Thr) -> List<&2, M.Thr>:
+  th_set_zz(ts, False{}, [], [], x)
 
 def th_any_zz(ts: List<&2, M.Thr>, zz: Bool, +n: U64) -> Bool:
   match ts:

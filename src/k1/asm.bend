@@ -245,10 +245,18 @@ def ek_idx(+e: EK) -> Nat:
   EK{+a, +b, +k, +s, +i, +x} = e
   x
 
-def ek_first(es: List<&2, EK>, +va: Nat, +vb: Nat, +kind: U64, +side: U64, +id: Nat, +dflt: Nat) -> Nat:
+def ek_first_zz(es: List<&2, EK>, done: Bool, +acc: Nat, +va: Nat, +vb: Nat, +kind: U64, +side: U64, +id: Nat) -> Nat:
   match es:
-    case []: dflt
-    case +h <> +t: Bool.pick(Nat, ek_match(h, va, vb, kind, side, id), ek_idx(h), ek_first(t, va, vb, kind, side, id, dflt))
+    case []: acc
+    case +h <> +t:
+      match done:
+        case True{}: acc
+        case False{}:
+          +hit = ek_match(h, va, vb, kind, side, id)
+          ek_first_zz(t, hit, Bool.pick(Nat, hit, ek_idx(h), acc), va, vb, kind, side, id)
+
+def ek_first(es: List<&2, EK>, +va: Nat, +vb: Nat, +kind: U64, +side: U64, +id: Nat, +dflt: Nat) -> Nat:
+  ek_first_zz(es, False{}, dflt, va, vb, kind, side, id)
 
 def ekx_find(+x: EKX, +va: Nat, +vb: Nat, +kind: U64, +side: U64, +id: Nat, +dflt: Nat) -> Nat:
   EKX{ls, +km, vm} = x
@@ -339,10 +347,16 @@ def faces_eis(fs: List<&2, Ty.Face>, +tl: B.Tb<&2, Ty.Loop>, +nl: Nat, +tc: B.Tb
     case []: []
     case +h <> +t: face_eis_go(Ty.fa_loops(h), tl, nl, tc, nc, []) <> faces_eis(t, tl, nl, tc, nc)
 
-def nat_mem(+x: Nat, xs: List<&2, Nat>) -> Bool:
+def nat_mem_zz(xs: List<&2, Nat>, zz: Bool, +x: Nat) -> Bool:
   match xs:
-    case []: False{}
-    case +h <> +t: Bool.or(Nat.is_eq(x, h), nat_mem(x, t))
+    case []: zz
+    case +h <> +t:
+      match zz:
+        case True{}: True{}
+        case False{}: nat_mem_zz(t, Nat.is_eq(x, h), x)
+
+def nat_mem(+x: Nat, xs: List<&2, Nat>) -> Bool:
+  nat_mem_zz(xs, False{}, x)
 
 def nat_nth(xs: List<&2, Nat>, +i: Nat) -> Nat:
   match xs:
@@ -438,12 +452,26 @@ def grp_fs(+r: GRP) -> List<&2, Nat>:
   GRP{r, fs} = r
   fs
 
-def gadd(g: List<&2, GRP>, +r: Nat, +f: Nat) -> List<&2, GRP>:
+def gadd_hit(hit: Bool, +pre: List<&2, GRP>, +h: GRP, +t: List<&2, GRP>, +r: Nat, +f: Nat) -> List<&2, GRP>:
+  match hit:
+    case True{}: List.append(&2, GRP, List.reverse(&2, GRP, pre), GRP{r, f <> grp_fs(h)} <> t)
+    case False{}: []
+
+def gadd_zz(g: List<&2, GRP>, done: Bool, +res: List<&2, GRP>, +pre: List<&2, GRP>, +r: Nat, +f: Nat) -> List<&2, GRP>:
   match g:
-    case []: [GRP{r, [f]}]
+    case []:
+      match done:
+        case True{}: res
+        case False{}: List.reverse(&2, GRP, GRP{r, [f]} <> pre)
     case +h <> +t:
-      Bool.pick(List<&2, GRP>, Nat.is_eq(grp_r(h), r), GRP{r, f <> grp_fs(h)} <> t,
-        h <> gadd(t, r, f))
+      match done:
+        case True{}: res
+        case False{}:
+          +hit = Nat.is_eq(grp_r(h), r)
+          gadd_zz(t, hit, gadd_hit(hit, pre, h, t, r, f), h <> pre, r, f)
+
+def gadd(g: List<&2, GRP>, +r: Nat, +f: Nat) -> List<&2, GRP>:
+  gadd_zz(g, False{}, [], [], r, f)
 
 def groups_go(fs: List<&2, Nat>, +p: B.Tb<&2, Nat>, +n: Nat,
     +acc: List<&2, GRP>) -> List<&2, GRP>:

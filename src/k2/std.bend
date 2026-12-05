@@ -18,12 +18,22 @@ def fas() -> List<&2, Fa>:
    Fa{"M16", [16.0f64, 2.0f64, 17.0f64, 17.5f64, 18.5f64, 14.0f64, 24.0f64, 16.0f64, 26.0f64, 16.8f64, 33.6f64, 8.8f64, 33.99f64, 24.0f64, 14.0f64, 8.0f64, 44.0f64]},
    Fa{"M20", [20.0f64, 2.5f64, 21.0f64, 22.0f64, 24.0f64, 17.5f64, 30.33f64, 20.0f64, 33.0f64, 21.0f64, 40.32f64, 10.16f64, 40.71f64, 30.0f64, 17.0f64, 10.0f64, 52.0f64]}]
 
-def fa_go(xs: List<&2, Fa>, +m: String) -> Fa:
+def fa_hit(h: Fa, +m: String) -> Bool:
+  Fa{+hm, +hv} = h
+  String.eq(hm, m)
+
+def fa_go_zz(xs: List<&2, Fa>, done: Bool, +acc: Fa, +m: String) -> Fa:
   match xs:
-    case []: Fa{"", []}
+    case []: acc
     case +h <> +t:
-      Fa{+hm, +hv} = h
-      Bool.pick(Fa, String.eq(hm, m), Fa{hm, hv}, fa_go(t, m))
+      match done:
+        case True{}: acc
+        case False{}:
+          +hit = fa_hit(h, m)
+          fa_go_zz(t, hit, Bool.pick(Fa, hit, h, acc), m)
+
+def fa_go(xs: List<&2, Fa>, +m: String) -> Fa:
+  fa_go_zz(xs, False{}, Fa{"", []}, m)
 
 def fa(+m: String) -> Fa:
   fa_go(fas(), m)
@@ -489,14 +499,20 @@ def t_radial_clearance() -> List<&2, List<&2, F64>>:
 def tab(+t: String) -> List<&2, List<&2, F64>>:
   Bool.pick(List<&2, List<&2, F64>>, String.eq(t, "ring_shaft"), t_ring_shaft(), Bool.pick(List<&2, List<&2, F64>>, String.eq(t, "ring_bore"), t_ring_bore(), Bool.pick(List<&2, List<&2, F64>>, String.eq(t, "key"), t_key(), Bool.pick(List<&2, List<&2, F64>>, String.eq(t, "drill"), t_drill(), Bool.pick(List<&2, List<&2, F64>>, String.eq(t, "endmill"), t_endmill(), Bool.pick(List<&2, List<&2, F64>>, String.eq(t, "csink"), t_csink(), Bool.pick(List<&2, List<&2, F64>>, String.eq(t, "tap"), t_tap(), Bool.pick(List<&2, List<&2, F64>>, String.eq(t, "groove_insert"), t_groove_insert(), Bool.pick(List<&2, List<&2, F64>>, String.eq(t, "thread_insert"), t_thread_insert(), Bool.pick(List<&2, List<&2, F64>>, String.eq(t, "endmill_reach"), t_endmill_reach(), Bool.pick(List<&2, List<&2, F64>>, String.eq(t, "bore_bar"), t_bore_bar(), Bool.pick(List<&2, List<&2, F64>>, String.eq(t, "bar_overhang"), t_bar_overhang(), Bool.pick(List<&2, List<&2, F64>>, String.eq(t, "igroove_insert"), t_igroove_insert(), Bool.pick(List<&2, List<&2, F64>>, String.eq(t, "fgroove_tool"), t_fgroove_tool(), Bool.pick(List<&2, List<&2, F64>>, String.eq(t, "slitting_saw"), t_slitting_saw(), Bool.pick(List<&2, List<&2, F64>>, String.eq(t, "tap_long"), t_tap_long(), Bool.pick(List<&2, List<&2, F64>>, String.eq(t, "nema_flange"), t_nema_flange(), Bool.pick(List<&2, List<&2, F64>>, String.eq(t, "iso898_1"), t_iso898_1(), Bool.pick(List<&2, List<&2, F64>>, String.eq(t, "c45_normalized"), t_c45_normalized(), Bool.pick(List<&2, List<&2, F64>>, String.eq(t, "clamp_basis"), t_clamp_basis(), Bool.pick(List<&2, List<&2, F64>>, String.eq(t, "shaft_flat"), t_shaft_flat(), Bool.pick(List<&2, List<&2, F64>>, String.eq(t, "heatset_insert"), t_heatset_insert(), Bool.pick(List<&2, List<&2, F64>>, String.eq(t, "as568_face"), t_as568_face(), Bool.pick(List<&2, List<&2, F64>>, String.eq(t, "face_gland"), t_face_gland(), Bool.pick(List<&2, List<&2, F64>>, String.eq(t, "en1092_01_pn16"), t_en1092_01_pn16(), Bool.pick(List<&2, List<&2, F64>>, String.eq(t, "iso492_bore"), t_iso492_bore(), Bool.pick(List<&2, List<&2, F64>>, String.eq(t, "radial_clearance"), t_radial_clearance(), [])))))))))))))))))))))))))))
 
-def row_go(rs: List<&2, List<&2, F64>>, +key: Bool, +d: F64) -> List<&2, F64>:
+def row_go_zz(rs: List<&2, List<&2, F64>>, done: Bool, +acc: List<&2, F64>, +key: Bool, +d: F64) -> List<&2, F64>:
   match rs:
-    case []: []
+    case []: acc
     case +r <> +t:
-      +a = fv_go(r, 0n)
-      +b = fv_go(r, 1n)
-      +hit = Bool.pick(Bool, key, Bool.and(F64.is_lt(a, d), F64.is_le(d, F64.add(b, 1.0e-9f64))), F64.is_le(F64.abs(F64.sub(a, d)), 1.0e-9f64))
-      Bool.pick(List<&2, F64>, hit, r, row_go(t, key, d))
+      match done:
+        case True{}: acc
+        case False{}:
+          +a = fv_go(r, 0n)
+          +b = fv_go(r, 1n)
+          +hit = Bool.pick(Bool, key, Bool.and(F64.is_lt(a, d), F64.is_le(d, F64.add(b, 1.0e-9f64))), F64.is_le(F64.abs(F64.sub(a, d)), 1.0e-9f64))
+          row_go_zz(t, hit, Bool.pick(List<&2, F64>, hit, r, acc), key, d)
+
+def row_go(rs: List<&2, List<&2, F64>>, +key: Bool, +d: F64) -> List<&2, F64>:
+  row_go_zz(rs, False{}, [], key, d)
 
 def row(+t: String, +d: F64) -> List<&2, F64>:
   row_go(tab(t), Bool.or(String.eq(t, "key"), Bool.or(String.eq(t, "drill"), Bool.or(String.eq(t, "tap"), Bool.or(String.eq(t, "tap_long"), Bool.or(String.eq(t, "iso492_bore"), Bool.or(String.eq(t, "radial_clearance"), Bool.or(String.eq(t, "c45_normalized"), String.eq(t, "shaft_flat")))))))), d)

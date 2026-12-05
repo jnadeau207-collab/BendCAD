@@ -120,12 +120,18 @@ def er2_cat_t(+w: Bool, +a: ER2, +b: ER2) -> ER2:
 def er2_cat_s(+a: ER2, +b: ER2) -> ER2:
   er2_cat_t(er2_ok_of(a), a, b)
 
-def st_has_dot(s: String) -> Bool:
+def st_has_dot_zz(s: String, zz: Bool) -> Bool:
   match s:
-    case SNil{}: False{}
+    case SNil{}: zz
     case SCon{h, t}:
-      +c = N.chr_code(h)
-      Bool.or(Bool.or(U32.is_eq(c, 46), U32.is_eq(c, 101)), Bool.or(U32.is_eq(c, 69), st_has_dot(t)))
+      match zz:
+        case True{}: True{}
+        case False{}:
+          +c = N.chr_code(h)
+          st_has_dot_zz(t, Bool.or(U32.is_eq(c, 46), Bool.or(U32.is_eq(c, 101), U32.is_eq(c, 69))))
+
+def st_has_dot(s: String) -> Bool:
+  st_has_dot_zz(s, False{})
 
 def st_fix_go(+dot: Bool, +s: String) -> String:
   match dot:
@@ -482,25 +488,41 @@ def hm_go(c: Nat, +w: G.SpiralHelix, +lo: F64, +h: F64, +acc: List<&2, V.Point>)
 def hm_pts(+w: G.SpiralHelix, +n: Nat, +lo: F64, +h: F64) -> List<&2, V.Point>:
   hm_go(n, w, lo, h, [HX.sh_at(w, F64.add(lo, F64.mul(h, nfl(n))))])
 
-def hp_ok(ps: List<&2, V.Point>, +pl: M.Pl) -> Bool:
+def hp_ok_zz(ps: List<&2, V.Point>, zz: Bool, +pl: M.Pl) -> Bool:
   match ps:
-    case []: True{}
-    case +p <> t: Bool.and(BL.es_ok_of(sw_pt(TS.pl_pt(p, pl))), hp_ok(t, pl))
+    case []: zz
+    case +p <> t:
+      match zz:
+        case False{}: False{}
+        case True{}: hp_ok_zz(t, BL.es_ok_of(sw_pt(TS.pl_pt(p, pl))), pl)
+
+def hp_ok(ps: List<&2, V.Point>, +pl: M.Pl) -> Bool:
+  hp_ok_zz(ps, True{}, pl)
 
 def hp_s(ps: List<&2, V.Point>, +pl: M.Pl, +ctr: Nat) -> String:
   match ps:
     case []: ""
     case +p <> t: sw_ent(ctr, "CARTESIAN_POINT(''," ++ BL.es_s(sw_pt(TS.pl_pt(p, pl))) ++ ")") ++ hp_s(t, pl, Nat.add(ctr, 1n))
 
+def hr_tail(c: Nat, +ctr: Nat) -> String:
+  match c:
+    case 0n: ""
+    case 1n+d: "," ++ sw_ref(ctr) ++ hr_tail(d, Nat.add(ctr, 1n))
+
 def hr_s(c: Nat, +ctr: Nat) -> String:
   match c:
     case 0n: ""
-    case 1n+(+d): Bool.pick(String, Nat.is_eq(d, 0n), sw_ref(ctr), sw_ref(ctr) ++ "," ++ hr_s(d, Nat.add(ctr, 1n)))
+    case 1n+d: sw_ref(ctr) ++ hr_tail(d, Nat.add(ctr, 1n))
+
+def hr2_tail(c: Nat, +ctr: Nat) -> String:
+  match c:
+    case 0n: ""
+    case 1n+d: ",(" ++ sw_ref(ctr) ++ "," ++ sw_ref(Nat.add(ctr, 1n)) ++ ")" ++ hr2_tail(d, Nat.add(ctr, 2n))
 
 def hr2_s(c: Nat, +ctr: Nat) -> String:
   match c:
     case 0n: ""
-    case 1n+(+d): "(" ++ sw_ref(ctr) ++ "," ++ sw_ref(Nat.add(ctr, 1n)) ++ ")" ++ Bool.pick(String, Nat.is_eq(d, 0n), "", "," ++ hr2_s(d, Nat.add(ctr, 2n)))
+    case 1n+d: "(" ++ sw_ref(ctr) ++ "," ++ sw_ref(Nat.add(ctr, 1n)) ++ ")" ++ hr2_tail(d, Nat.add(ctr, 2n))
 
 def hk_mu(c: Nat) -> String:
   match c:
@@ -510,15 +532,26 @@ def hk_mu(c: Nat) -> String:
 def hk_mults(+n: Nat) -> String:
   "4" ++ hk_mu(Nat.sub(n, 1n)) ++ ",4"
 
-def hk_ok(c: Nat, +lo: F64, +h: F64, +i: Nat) -> Bool:
+def hk_ok_zz(c: Nat, zz: Bool, +lo: F64, +h: F64, +i: Nat) -> Bool:
   match c:
-    case 0n: True{}
-    case 1n+d: Bool.and(BL.ns_ok(sw_f(F64.add(lo, F64.mul(h, nfl(i))))), hk_ok(d, lo, h, Nat.add(i, 1n)))
+    case 0n: zz
+    case 1n+d:
+      match zz:
+        case False{}: False{}
+        case True{}: hk_ok_zz(d, BL.ns_ok(sw_f(F64.add(lo, F64.mul(h, nfl(i))))), lo, h, Nat.add(i, 1n))
+
+def hk_ok(c: Nat, +lo: F64, +h: F64, +i: Nat) -> Bool:
+  hk_ok_zz(c, True{}, lo, h, i)
+
+def hk_tail(c: Nat, +lo: F64, +h: F64, +i: Nat) -> String:
+  match c:
+    case 0n: ""
+    case 1n+d: "," ++ BL.ns_s(sw_f(F64.add(lo, F64.mul(h, nfl(i))))) ++ hk_tail(d, lo, h, Nat.add(i, 1n))
 
 def hk_s(c: Nat, +lo: F64, +h: F64, +i: Nat) -> String:
   match c:
     case 0n: ""
-    case 1n+(+d): BL.ns_s(sw_f(F64.add(lo, F64.mul(h, nfl(i))))) ++ Bool.pick(String, Nat.is_eq(d, 0n), "", "," ++ hk_s(d, lo, h, Nat.add(i, 1n)))
+    case 1n+d: BL.ns_s(sw_f(F64.add(lo, F64.mul(h, nfl(i))))) ++ hk_tail(d, lo, h, Nat.add(i, 1n))
 
 def sw_bsc(+ps: List<&2, V.Point>, +n: Nat, +lo: F64, +h: F64, +pl: M.Pl, +ctr: Nat) -> ER2:
   +np = Nat.add(Nat.mul(3n, n), 1n)
@@ -1081,10 +1114,16 @@ def sw_vrefs(n: Nat, +k: Nat) -> String:
     case 0n: ""
     case 1n+m: sw_ref(k) ++ sw_vtail(m, Nat.add(k, 1n))
 
-def sw_cav_ok(hs: List<&2, Ty.HShell>, +nsh: Nat) -> Bool:
+def sw_cav_ok_zz(hs: List<&2, Ty.HShell>, zz: Bool, +nsh: Nat) -> Bool:
   match hs:
-    case []: True{}
-    case +h <> +t: Bool.and(Nat.is_lt(Ty.hsh_idx(h), nsh), sw_cav_ok(t, nsh))
+    case []: zz
+    case +h <> +t:
+      match zz:
+        case False{}: False{}
+        case True{}: sw_cav_ok_zz(t, Nat.is_lt(Ty.hsh_idx(h), nsh), nsh)
+
+def sw_cav_ok(hs: List<&2, Ty.HShell>, +nsh: Nat) -> Bool:
+  sw_cav_ok_zz(hs, True{}, nsh)
 
 def sw_solid_v(+w: Bool, +i: Nat, +nc: Nat, +shbase: Nat, +ob: Nat, +ctr: Nat) -> ER:
   match w:

@@ -234,13 +234,19 @@ def bp_pts(g: G.GVal) -> List<&2, V.Point>:
       [p00, p01, p02, p03, p10, p11, p12, p13, p20, p21, p22, p23, p30, p31, p32, p33]
     case _: []
 
-def pts_eq(xs: List<&2, V.Point>, ys: List<&2, V.Point>) -> Bool:
+def pts_eq_zz(xs: List<&2, V.Point>, zz: Bool, ys: List<&2, V.Point>) -> Bool:
   match xs:
-    case []: True{}
+    case []: zz
     case x <> t:
-      match ys:
-        case []: False{}
-        case y <> u: Bool.and(S.p_eq(x, y), pts_eq(t, u))
+      match zz:
+        case False{}: False{}
+        case True{}:
+          match ys:
+            case []: False{}
+            case y <> u: pts_eq_zz(t, S.p_eq(x, y), u)
+
+def pts_eq(xs: List<&2, V.Point>, ys: List<&2, V.Point>) -> Bool:
+  pts_eq_zz(xs, True{}, ys)
 
 def bp_on_plane(+gb: G.GVal, +gp: G.GVal) -> Bool:
   match gp:

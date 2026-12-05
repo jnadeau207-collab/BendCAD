@@ -371,14 +371,27 @@ def trip(xs: List<&2, F64>) -> List<&2, V.Dir>:
 def spmv(+rows: List<&2, List<&2, BE>>, +ks: F64, +ms: F64, +xs: List<&2, F64>) -> List<&2, F64>:
   flat(B.pmap_g(~List<&2, BE>, ~SX, ~V.Dir, ~row_f, 64, SX{B.tb_of(V.Dir, trip(xs), S.dr(0.0f64, 0.0f64, 0.0f64)), ks, ms}, rows))
 
-def row_dg(row: List<&2, BE>, +ks: F64, +ms: F64) -> V.Dir:
+def be_is_diag(be: BE) -> Bool:
+  BE{+rr, +c, k, m} = be
+  U32.is_eq(c, rr)
+
+def be_diag_val(be: BE, +ks: F64, +ms: F64) -> V.Dir:
+  BE{rr, c, +k, +m} = be
+  M9{+a, b, c2, d, +e, f, g, h, +i} = k
+  S.dr(F64.add(F64.mul(ks, a), F64.mul(ms, m)), F64.add(F64.mul(ks, e), F64.mul(ms, m)), F64.add(F64.mul(ks, i), F64.mul(ms, m)))
+
+def row_dg_zz(row: List<&2, BE>, done: Bool, +acc: V.Dir, +ks: F64, +ms: F64) -> V.Dir:
   match row:
-    case []: S.dr(0.0f64, 0.0f64, 0.0f64)
+    case []: acc
     case +be <> +t:
-      BE{+rr, +c, +k, +m} = be
-      M9{+a, b, c2, d, +e, f, g, h, +i} = k
-      Bool.pick(V.Dir, U32.is_eq(c, rr), S.dr(F64.add(F64.mul(ks, a), F64.mul(ms, m)), F64.add(F64.mul(ks, e), F64.mul(ms, m)), F64.add(F64.mul(ks, i), F64.mul(ms, m))),
-        row_dg(t, ks, ms))
+      match done:
+        case True{}: acc
+        case False{}:
+          +hit = be_is_diag(be)
+          row_dg_zz(t, hit, Bool.pick(V.Dir, hit, be_diag_val(be, ks, ms), acc), ks, ms)
+
+def row_dg(row: List<&2, BE>, +ks: F64, +ms: F64) -> V.Dir:
+  row_dg_zz(row, False{}, S.dr(0.0f64, 0.0f64, 0.0f64), ks, ms)
 
 def diag_rows(rs: List<&2, List<&2, BE>>, +ks: F64, +ms: F64) -> List<&2, V.Dir>:
   match rs:
@@ -562,9 +575,14 @@ def prestress(+fm: FM, +es: List<&2, EL>, +u: List<&2, F64>, +e: F64, +nu: F64, 
   +all = so_be(B.msort(~BE, ~be_cmp, List.append(&2, BE, rows_be(rows), extra)))
   FM{nn, merge_be(tl_be(all), MG{hd_be(all), [], []}), rho, sg}
 
+def apply_op_go(mass: Bool, +rows: List<&2, List<&2, BE>>, +rho: F64, +sg: F64, +xs: List<&2, F64>) -> List<&2, F64>:
+  match mass:
+    case True{}: spmv(rows, 0.0f64, rho, xs)
+    case False{}: spmv(rows, 1.0f64, F64.mul(sg, rho), xs)
+
 def apply_op(+fm: FM, +mass: Bool, +xs: List<&2, F64>) -> List<&2, F64>:
   FM{+nn, +rows, +rho, +sg} = fm
-  Bool.pick(List<&2, F64>, mass, spmv(rows, 0.0f64, rho, xs), spmv(rows, 1.0f64, F64.mul(sg, rho), xs))
+  apply_op_go(mass, rows, rho, sg, xs)
 def k_diag(+fm: FM) -> List<&2, F64>:
   FM{+nn, +rows, +rho, +sg} = fm
   flat(diag_rows(rows, 1.0f64, F64.mul(sg, rho)))
@@ -1709,9 +1727,14 @@ def gr_f(c: GC, p: P2) -> List<&2, List<&2, F64>>:
   P2{+a, +b} = p
   gr_sel(sym, a, b, m, k)
 
+def cb_gram_sym(sym: Bool, +g: List<&2, List<&2, F64>>) -> List<&2, List<&2, F64>>:
+  match sym:
+    case True{}: sym_go(g, [])
+    case False{}: g
+
 def cb_gram(+sym: Bool, +x: List<&2, List<&2, List<&2, V.Dir>>>, +y: List<&2, List<&2, List<&2, V.Dir>>>) -> List<&2, List<&2, F64>>:
   +g = sum_parts(B.pmap_g(~P2, ~GC, ~List<&2, List<&2, F64>>, ~gr_f, 1, GC{sym, cb_w(x), cb_w(y)}, p2z(x, y)))
-  Bool.pick(List<&2, List<&2, F64>>, sym, sym_go(g, []), g)
+  cb_gram_sym(sym, g)
 
 def lin_dir(xs: List<&2, V.Dir>, cs: List<&2, F64>, +acc: V.Dir) -> V.Dir:
   match xs:
@@ -1882,8 +1905,13 @@ def nb_res(+s: NB, +c: CX, +kw: Nat) -> F64:
 type NL is Data:
   NL{ s: NB, it: Nat, res: F64 }
 
+def nb_cat_go(empty: Bool, +ws: List<&2, List<&2, List<&2, V.Dir>>>, +ps: List<&2, List<&2, List<&2, V.Dir>>>) -> List<&2, List<&2, List<&2, V.Dir>>>:
+  match empty:
+    case True{}: ws
+    case False{}: cb_cat(ws, ps)
+
 def nb_cat(+ws: List<&2, List<&2, List<&2, V.Dir>>>, +ps: List<&2, List<&2, List<&2, V.Dir>>>) -> List<&2, List<&2, List<&2, V.Dir>>>:
-  Bool.pick(List<&2, List<&2, List<&2, V.Dir>>>, Nat.is_eq(cb_w(ps), 0n), ws, cb_cat(ws, ps))
+  nb_cat_go(Nat.is_eq(cb_w(ps), 0n), ws, ps)
 
 type DF is Data:
   DF{ on: Bool, q: QB }

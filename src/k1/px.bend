@@ -1242,12 +1242,26 @@ def reg_pts(ps: List<&2, V.Point>, +g: GV, +acc: List<&2, PP>) -> PV:
       +r = gv_add(g, h)
       reg_pts(t, vi_g(r), PP{gv_pt(vi_g(r), vi_i(r)), vi_i(r), False{}} <> acc)
 
-def rot_to_brk(xs: List<&2, PP>, +pre: List<&2, PP>) -> List<&2, PP>:
+def rot_hit(hit: Bool, +h: PP, +t: List<&2, PP>, +pre: List<&2, PP>) -> List<&2, PP>:
+  match hit:
+    case True{}: List.append(&2, PP, h <> t, List.reverse(&2, PP, pre))
+    case False{}: []
+
+def rot_to_brk_zz(xs: List<&2, PP>, done: Bool, +acc: List<&2, PP>, +pre: List<&2, PP>) -> List<&2, PP>:
   match xs:
-    case []: List.reverse(&2, PP, pre)
+    case []:
+      match done:
+        case True{}: acc
+        case False{}: List.reverse(&2, PP, pre)
     case +h <> +t:
-      Bool.pick(List<&2, PP>, pp_brk(h), List.append(&2, PP, h <> t, List.reverse(&2, PP, pre)),
-        rot_to_brk(t, h <> pre))
+      match done:
+        case True{}: acc
+        case False{}:
+          +hit = pp_brk(h)
+          rot_to_brk_zz(t, hit, rot_hit(hit, h, t, pre), h <> pre)
+
+def rot_to_brk(xs: List<&2, PP>, +pre: List<&2, PP>) -> List<&2, PP>:
+  rot_to_brk_zz(xs, False{}, [], pre)
 
 def L_pp0(xs: List<&2, PP>) -> PP:
   match xs:
@@ -1590,15 +1604,21 @@ def L_hd_pt(xs: List<&2, V.Point>, +d: V.Point) -> V.Point:
     case []: d
     case +h <> +t: h
 
-def axes_sep(es: List<&2, V.Point>, +first: V.Point, +ax: V.Dir, +pa: List<&2, V.Point>, +pb: List<&2, V.Point>, +e: F64) -> Bool:
+def axes_sep_zz(es: List<&2, V.Point>, zz: Bool, +first: V.Point, +ax: V.Dir, +pa: List<&2, V.Point>, +pb: List<&2, V.Point>, +e: F64) -> Bool:
   match es:
-    case []: False{}
+    case []: zz
     case +p <> +t:
-      +q = Bool.pick(V.Point, Nat.is_eq(List.length(&2, V.Point, t), 0n), first, L_hd_pt(t, first))
-      +n = S.cross(ax, S.psub(q, p))
-      +big = {1.0e300f64 : F64}
-      Bool.or(gap(proj_rng(pa, n, big, F64.neg(big)), proj_rng(pb, n, big, F64.neg(big)), F64.mul(e, F64.add(1.0f64, S.dlen(n)))),
-        axes_sep(t, first, ax, pa, pb, e))
+      match zz:
+        case True{}: True{}
+        case False{}:
+          +q = Bool.pick(V.Point, Nat.is_eq(List.length(&2, V.Point, t), 0n), first, L_hd_pt(t, first))
+          +n = S.cross(ax, S.psub(q, p))
+          +big = {1.0e300f64 : F64}
+          axes_sep_zz(t, gap(proj_rng(pa, n, big, F64.neg(big)), proj_rng(pb, n, big, F64.neg(big)), F64.mul(e, F64.add(1.0f64, S.dlen(n)))),
+            first, ax, pa, pb, e)
+
+def axes_sep(es: List<&2, V.Point>, +first: V.Point, +ax: V.Dir, +pa: List<&2, V.Point>, +pb: List<&2, V.Point>, +e: F64) -> Bool:
+  axes_sep_zz(es, False{}, first, ax, pa, pb, e)
 
 def par_ax(+a: V.Dir, +b: V.Dir) -> Bool:
   F64.is_lt(F64.sub(1.0f64, F64.abs(S.dot(a, b))), 1.0e-12f64)

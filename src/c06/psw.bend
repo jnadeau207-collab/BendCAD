@@ -221,12 +221,18 @@ def sn_sg(+s: SN) -> F64:
   SN{turn, cx, cy, rho, nx, ny, sg, px, py, w, ax, ay} = s
   sg
 
-def clear_ok(ss: List<&2, SN>, +lo: F64, +hi: F64) -> Bool:
+def clear_ok_zz(ss: List<&2, SN>, zz: Bool, +lo: F64, +hi: F64) -> Bool:
   match ss:
-    case []: True{}
+    case []: zz
     case +s <> t:
-      +ok = Bool.pick(Bool, F64.is_lt(0.0f64, sn_sg(s)), F64.is_lt(0.0f64, F64.add(sn_rho(s), lo)), F64.is_lt(0.0f64, F64.sub(sn_rho(s), hi)))
-      Bool.and(Bool.or(Bool.not(sn_turn(s)), ok), clear_ok(t, lo, hi))
+      match zz:
+        case False{}: False{}
+        case True{}:
+          +ok = Bool.pick(Bool, F64.is_lt(0.0f64, sn_sg(s)), F64.is_lt(0.0f64, F64.add(sn_rho(s), lo)), F64.is_lt(0.0f64, F64.sub(sn_rho(s), hi)))
+          clear_ok_zz(t, Bool.or(Bool.not(sn_turn(s)), ok), lo, hi)
+
+def clear_ok(ss: List<&2, SN>, +lo: F64, +hi: F64) -> Bool:
+  clear_ok_zz(ss, True{}, lo, hi)
 
 def sn_ax(+s: SN) -> F64:
   SN{turn, cx, cy, rho, nx, ny, sg, px, py, w, +ax, ay} = s
@@ -437,12 +443,20 @@ def g_real(g: G.GVal) -> Bool:
     case G.GV_f{x}: False{}
     case _: True{}
 
-def fs_ok(fs: List<&2, BD.FS>) -> Bool:
+def fs_real(f: BD.FS) -> Bool:
+  BD.FS{sh, g, same, lps, fn} = f
+  g_real(g)
+
+def fs_ok_zz(fs: List<&2, BD.FS>, zz: Bool) -> Bool:
   match fs:
-    case []: True{}
+    case []: zz
     case f <> t:
-      BD.FS{sh, g, same, lps, fn} = f
-      Bool.and(g_real(g), fs_ok(t))
+      match zz:
+        case False{}: False{}
+        case True{}: fs_ok_zz(t, fs_real(f))
+
+def fs_ok(fs: List<&2, BD.FS>) -> Bool:
+  fs_ok_zz(fs, True{})
 
 def starts(ps: List<&2, PP>) -> List<&2, V.Vec2>:
   match ps:

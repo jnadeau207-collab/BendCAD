@@ -420,10 +420,16 @@ def split_go(n: Nat, +i: U32, +lvl: P.Tb<&2, U32>, +mid: U32, +cut: Bool, p: Pt3
     case 0n: p
     case 1n+m: split_go(m, (i + 1 : U32), lvl, mid, cut, p3_add(side_of(P.tb_get(U32, lvl, i), mid, cut), i, p))
 
-def reached(n: Nat, +i: U32, +lvl: P.Tb<&2, U32>) -> Bool:
+def reached_zz(n: Nat, zz: Bool, +i: U32, +lvl: P.Tb<&2, U32>) -> Bool:
   match n:
-    case 0n: True{}
-    case 1n+m: Bool.and(Bool.not(U32.is_eq(P.tb_get(U32, lvl, i), P.inf())), reached(m, (i + 1 : U32), lvl))
+    case 0n: zz
+    case 1n+m:
+      match zz:
+        case False{}: False{}
+        case True{}: reached_zz(m, Bool.not(U32.is_eq(P.tb_get(U32, lvl, i), P.inf())), (i + 1 : U32), lvl)
+
+def reached(n: Nat, +i: U32, +lvl: P.Tb<&2, U32>) -> Bool:
+  reached_zz(n, True{}, i, lvl)
 
 type SG is Data:
   SG{ n: U32, adj: List<&2, List<&2, U32>>, gid: List<&2, U32> }
