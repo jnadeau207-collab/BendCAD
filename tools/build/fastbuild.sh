@@ -28,10 +28,20 @@ if [ -n "$KEEPC" ]; then cp $tmp/cli.c "$KEEPC"; fi
 t1=$(date +%s)
 python3 "$here/csplit.py" $tmp/cli.c $tmp ${UNITS:-32} > /dev/null
 t2=$(date +%s)
-ls $tmp/tu*.c | xargs -P ${JOBS:-$(nproc)} -I{} $CC -std=c11 -O3 ${XCFLAGS:-} -c {} -o {}.o
+export LC_ALL=C
+DBG="${DEBUG:+-g}"
+DBG="${DBG:--g0}"
+ls $tmp/tu*.c | sort | xargs -P ${JOBS:-$(nproc)} -I{} $CC -std=c11 -O3 $DBG -ffile-prefix-map=$tmp=. ${XCFLAGS:-} -c {} -o {}.o
 t3=$(date +%s)
-$CC ${LDX:-} $tmp/tu*.c.o -o $tmp/bendcad -lpthread -lm
+OBJS=$(ls $tmp/tu*.c.o | sort)
+$CC ${LDX:-} -Wl,--build-id=none $OBJS -o $tmp/bendcad -lpthread -lm
+if [ -z "${DEBUG:-}" ] && command -v strip >/dev/null 2>&1; then
+  strip --strip-debug $tmp/bendcad
+fi
 mkdir -p "$(dirname "$out")"
 mv $tmp/bendcad "$out"
+if [ "${UPDATE_DEFAULT:-0}" = "1" ] && [ "$out" != "$HOME/bc/bendcad" ]; then
+  ln -sfn "$out" "$HOME/bc/bendcad"
+fi
 echo "gen $((t1-t0))s split $((t2-t1))s cc $((t3-t2))s link $(($(date +%s)-t3))s"
 sha256sum "$out"

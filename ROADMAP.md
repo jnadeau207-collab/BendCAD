@@ -30,7 +30,7 @@ All gates must pass on **ONE unified release binary** before declaring BendCAD c
 
 ## Phase 0 — Immediate Hygiene, CI, Reproducibility & Correctness (`G0`)
 
-- [ ] **`CP-0.1` Canonical Binary Path & Reproducible Stripped Release Build (`C13-R2`)**
+- [x] **`CP-0.1` Canonical Binary Path & Reproducible Stripped Release Build (`C13-R2`)**
   - Update `tools/build/fastbuild.sh`: emit debug-stripped deterministic release binaries by default (`-g0`, `-ffile-prefix-map=$tmp=.`, `-Wl,--build-id=none`, `-Wl,--strip-debug`; allow `DEBUG=1` to keep symbols for `sample.py` profiling).
   - Point canonical `/home/jesse/bc/bendcad` to the latest verified binary (symlink/atomic update on build) so `tools/mcp/bendcad-mcp.mjs`, `viewer/live.mjs`, and `tests/k3/e2e.py` never silently execute a stale binary.
   - **Verify:** Build twice from clean state; confirm binary size drops from ~930 MB to < 80 MB and both builds produce identical `sha256sum`.

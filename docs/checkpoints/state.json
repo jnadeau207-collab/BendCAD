@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-05T00:42:00-05:00",
+  "updated_at": "2026-12-05T00:46:00-05:00",
   "repo_head_at_init": "b271e949dd5cccda67c387aa5e558f0268e9385e",
   "active_phase": "Phase 0",
-  "active_checkpoint": "CP-0.1",
+  "active_checkpoint": "CP-0.2",
   "canonical_binary": "/home/jesse/bc/bendcad",
   "latest_measured_binary": "/home/jesse/bc/bendcad-r138",
   "bend_pin": "jnadeau207-collab/bend@a4d17acecf79c71696610f0683d8d003bc392920",
@@ -28,8 +28,8 @@
     "mcp_missing_cli_verbs": ["batch", "scene", "std", "drawing", "make", "iface", "fan", "seal", "flange"]
   },
   "checkpoints": [
-    { "id": "CP-0.1", "gate": "G0", "phase": "Phase 0", "title": "Canonical binary path & reproducible stripped release build (C13-R2)", "status": "in_progress", "commit": null, "evidence": null },
-    { "id": "CP-0.2", "gate": "G0", "phase": "Phase 0", "title": "Fix broken GitHub Actions CI workflow", "status": "pending", "commit": null, "evidence": null },
+    { "id": "CP-0.1", "gate": "G0", "phase": "Phase 0", "title": "Canonical binary path & reproducible stripped release build (C13-R2)", "status": "done", "commit": "cp-0.1", "evidence": "fastbuild.sh: -g0 -ffile-prefix-map=$tmp=. -Wl,--build-id=none + strip --strip-debug + sorted TU link + optional UPDATE_DEFAULT=1. Verified on tests/c00/positive.bend: 2 independent builds produced identical sha256 c43d0b508a06e7fe3a7c6d62b3b6a45f95973198f4efd44d3ed4eea4e68798d2, 0 .debug sections, 103 WL_FID symtab symbols preserved, selfcheck fails=0. Symlinked /home/jesse/bc/bendcad -> /home/jesse/bc/bendcad-r138 (Nov 9 archived as bendcad-2026-11-09)." },
+    { "id": "CP-0.2", "gate": "G0", "phase": "Phase 0", "title": "Fix broken GitHub Actions CI workflow", "status": "in_progress", "commit": null, "evidence": null },
     { "id": "CP-0.3", "gate": "G0", "phase": "Phase 0", "title": "100% CLI to MCP verb parity & language reference sync", "status": "pending", "commit": null, "evidence": null },
     { "id": "CP-0.4", "gate": "G0", "phase": "Phase 0", "title": "Dead module audit & stale documentation cleanup", "status": "pending", "commit": null, "evidence": null },
     { "id": "CP-0.5", "gate": "G0", "phase": "Phase 0", "title": "Fix known kernel bugs (k3 load area, wall same-face lip, repro 26/26)", "status": "pending", "commit": null, "evidence": null },
