@@ -358,7 +358,7 @@ const tools = [
         if (i > 0) flat.push('::');
         flat.push(...a.commands[i].map(String));
       }
-      return cli([a.design, 'batch', ...flat]);
+      return call([a.design, 'batch', ...flat]);
     } },
   { name: 'iface', description: 'Check a NEMA C-flange mounting interface (NEMA ICS 16 Table 4: pilot bore and 4 bolt holes along +z) on a node at a given center point.',
     inputSchema: { type: 'object', properties: { design, frame: { type: 'string', description: 'NEMA frame name from nema_flange table (e.g. "NEMA17", "NEMA23")' },
@@ -388,6 +388,7 @@ function send(msg) { process.stdout.write(JSON.stringify(msg) + '\n'); }
 const rl = createInterface({ input: process.stdin });
 let busy = 0;
 let closed = false;
+let chain = Promise.resolve();
 rl.on('close', () => { closed = true; if (busy === 0) process.exit(0); });
 rl.on('line', line => {
   let m;
@@ -401,7 +402,7 @@ rl.on('line', line => {
     const t = tools.find(x => x.name === m.params?.name);
     if (!t) { send({ jsonrpc: '2.0', id: m.id, error: { code: -32602, message: 'unknown tool' } }); return; }
     busy++;
-    Promise.resolve(t.run(m.params.arguments || {})).then(r => {
+    chain = chain.then(() => t.run(m.params.arguments || {})).then(r => {
       send({ jsonrpc: '2.0', id: m.id, result: { content: [{ type: 'text', text: r.text }], isError: !r.ok, diagnostics: r.diags || [] } });
       if (--busy === 0 && closed) process.exit(0);
     });

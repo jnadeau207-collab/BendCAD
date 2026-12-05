@@ -371,8 +371,44 @@ def mo_crc_go(xs: List<&2, U32>, +crc: U32) -> U32:
     case []: U32.xor(crc, 4294967295)
     case +h <> t: mo_crc_go(t, mo_crc_bit(8n, U32.xor(crc, h)))
 
+def mo_crc_nib(i: U32) -> U32:
+  match i:
+    case 0: 0
+    case 1: 498536548
+    case 2: 997073096
+    case 3: 651767980
+    case 4: 1994146192
+    case 5: 1802195444
+    case 6: 1303535960
+    case 7: 1342533948
+    case 8: 3988292384
+    case 9: 4027552580
+    case 10: 3604390888
+    case 11: 3412177804
+    case 12: 2607071920
+    case 13: 2262029012
+    case 14: 2685067896
+    case _: 3183342108
+
+def mo_crc_byte(+crc: U32, +b: U32) -> U32:
+  +c1 = U32.xor(U32.div(crc, 16), mo_crc_nib(U32.and(U32.xor(crc, b), 15)))
+  U32.xor(U32.div(c1, 16), mo_crc_nib(U32.and(U32.xor(c1, U32.div(b, 16)), 15)))
+
+def mo_crc_step(xs: List<&2, U32>, +crc: U32) -> U32:
+  match xs:
+    case []: crc
+    case +h <> t: mo_crc_step(t, mo_crc_byte(crc, h))
+
+def mo_crc_chunks(cs: List<&2, List<&2, U32>>, +crc: U32) -> U32:
+  match cs:
+    case []: U32.xor(crc, 4294967295)
+    case +c <> t: mo_crc_chunks(t, mo_crc_step(c, crc))
+
+def mo_crc_fast(+xs: List<&2, U32>) -> U32:
+  U32.xor(mo_crc_step(xs, 4294967295), 4294967295)
+
 def mo_crc(+xs: List<&2, U32>) -> U32:
-  mo_crc_go(xs, 4294967295)
+  mo_crc_fast(xs)
 
 def mo_l2(+a: U32, +b: U32) -> List<&2, U32>:
   a <> b <> []
@@ -381,7 +417,7 @@ def mo_l4(+a: U32, +b: U32, +c: U32, +d: U32) -> List<&2, U32>:
   a <> b <> c <> d <> []
 
 def mo_shr8(+u: U32) -> U32:
-  U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(U32.shr(u))))))))
+  U32.div(u, 256)
 
 def mo_le16(+u: U32) -> List<&2, U32>:
   mo_l2(U32.and(u, 255), U32.and(mo_shr8(u), 255))
@@ -429,15 +465,18 @@ def mo_eocd(+cdsz: U32, +cdoff: U32) -> List<&2, U32>:
 
 def mo_zip_of(+m1: MO_BY, +m2: MO_BY, +m3: MO_BY, +f1: MO_BY, +f2: MO_BY, +f3: MO_BY) ->
     List<&2, U32>:
-  +h1 = mo_lh(mo_by_xs(m1), mo_by_n(m1), mo_crc(mo_by_xs(f1)), mo_by_n(f1))
+  +cr1 = mo_crc_fast(mo_by_xs(f1))
+  +cr2 = mo_crc_fast(mo_by_xs(f2))
+  +cr3 = mo_crc_fast(mo_by_xs(f3))
+  +h1 = mo_lh(mo_by_xs(m1), mo_by_n(m1), cr1, mo_by_n(f1))
   +o2 = U32.add(mo_len(h1), mo_by_n(f1))
-  +h2 = mo_lh(mo_by_xs(m2), mo_by_n(m2), mo_crc(mo_by_xs(f2)), mo_by_n(f2))
+  +h2 = mo_lh(mo_by_xs(m2), mo_by_n(m2), cr2, mo_by_n(f2))
   +o3 = U32.add(o2, U32.add(mo_len(h2), mo_by_n(f2)))
-  +h3 = mo_lh(mo_by_xs(m3), mo_by_n(m3), mo_crc(mo_by_xs(f3)), mo_by_n(f3))
+  +h3 = mo_lh(mo_by_xs(m3), mo_by_n(m3), cr3, mo_by_n(f3))
   +cdo = U32.add(o3, U32.add(mo_len(h3), mo_by_n(f3)))
-  +c1 = mo_ch(mo_by_xs(m1), mo_by_n(m1), mo_crc(mo_by_xs(f1)), mo_by_n(f1), 0)
-  +c2 = mo_ch(mo_by_xs(m2), mo_by_n(m2), mo_crc(mo_by_xs(f2)), mo_by_n(f2), o2)
-  +c3 = mo_ch(mo_by_xs(m3), mo_by_n(m3), mo_crc(mo_by_xs(f3)), mo_by_n(f3), o3)
+  +c1 = mo_ch(mo_by_xs(m1), mo_by_n(m1), cr1, mo_by_n(f1), 0)
+  +c2 = mo_ch(mo_by_xs(m2), mo_by_n(m2), cr2, mo_by_n(f2), o2)
+  +c3 = mo_ch(mo_by_xs(m3), mo_by_n(m3), cr3, mo_by_n(f3), o3)
   +cdsz = U32.add(U32.add(mo_len(c1), mo_len(c2)), mo_len(c3))
   mo_app(h1, mo_app(mo_by_xs(f1), mo_app(h2, mo_app(mo_by_xs(f2), mo_app(h3,
     mo_app(mo_by_xs(f3), mo_app(c1, mo_app(c2, mo_app(c3, mo_eocd(cdsz, cdo))))))))))
@@ -495,3 +534,335 @@ def mo_threemf_t(+w: Bool, +g: MO_G) -> MO_B:
 def mo_threemf(+obj: String) -> MO_B:
   +g = mo_mesh(obj)
   mo_threemf_t(mo_g_ok(g), g)
+
+# --- Fast parallel direct STL, 3MF (chunked), and binary .bmesh emitters ---
+
+type MO_VP is Data:
+  MO_VP{ p: V.Point, s: String }
+
+type MO_P1 is Data:
+  MO_P1{ ch: List<&2, V.Point>, rest: List<&2, V.Point> }
+
+type MO_F1 is Data:
+  MO_F1{ ch: List<&2, MO_F>, rest: List<&2, MO_F> }
+
+type MO_BS is Data:
+  MO_BS{ chunks: List<&2, List<&2, MO_F>>, rest: List<&2, MO_F> }
+
+type MO_BC is Data:
+  MO_BC{ ok: Bool, chunks: List<&2, List<&2, U32>>, nv: Nat, nt: Nat, why: String }
+
+def mo_bc_ok(+r: MO_BC) -> Bool:
+  MO_BC{ok, cs, nv, nt, why} = r
+  ok
+
+def mo_bc_chunks(+r: MO_BC) -> List<&2, List<&2, U32>>:
+  MO_BC{ok, cs, nv, nt, why} = r
+  cs
+
+def mo_bc_nv(+r: MO_BC) -> Nat:
+  MO_BC{ok, cs, nv, nt, why} = r
+  nv
+
+def mo_bc_nt(+r: MO_BC) -> Nat:
+  MO_BC{ok, cs, nv, nt, why} = r
+  nt
+
+def mo_bc_why(+r: MO_BC) -> String:
+  MO_BC{ok, cs, nv, nt, why} = r
+  why
+
+def mo_vp_p(+v: MO_VP) -> V.Point:
+  MO_VP{p, s} = v
+  p
+
+def mo_vp_s(+v: MO_VP) -> String:
+  MO_VP{p, s} = v
+  s
+
+def mo_f3s_push(+p: V.Point, +tail: String) -> String:
+  N.f_show(V.pt_x(p)) ++ (" " ++ (N.f_show(V.pt_y(p)) ++ (" " ++ (N.f_show(V.pt_z(p)) ++ tail))))
+
+def mo_vp_one(+p: V.Point) -> MO_VP:
+  MO_VP{p, "\n   vertex " ++ mo_f3s_push(p, "")}
+
+def mo_vp_list(ps: List<&2, V.Point>, +acc: List<&2, MO_VP>) -> List<&2, MO_VP>:
+  match ps:
+    case []: List.reverse(&2, MO_VP, acc)
+    case +h <> t: mo_vp_list(t, mo_vp_one(h) <> acc)
+
+def mo_vp_chunk(u: U32, ps: List<&2, V.Point>) -> List<&2, MO_VP>:
+  mo_vp_list(ps, [])
+
+def mo_p1_ch(+r: MO_P1) -> List<&2, V.Point>:
+  MO_P1{ch, rest} = r
+  ch
+
+def mo_p1_rest(+r: MO_P1) -> List<&2, V.Point>:
+  MO_P1{ch, rest} = r
+  rest
+
+def mo_f1_ch(+r: MO_F1) -> List<&2, MO_F>:
+  MO_F1{ch, rest} = r
+  ch
+
+def mo_f1_rest(+r: MO_F1) -> List<&2, MO_F>:
+  MO_F1{ch, rest} = r
+  rest
+
+def mo_pt_take(n: Nat, xs: List<&2, V.Point>, +acc: List<&2, V.Point>) -> MO_P1:
+  match n:
+    case 0n: MO_P1{List.reverse(&2, V.Point, acc), xs}
+    case 1n+m:
+      match xs:
+        case []: MO_P1{List.reverse(&2, V.Point, acc), []}
+        case +h <> t: mo_pt_take(m, t, h <> acc)
+
+def mo_pt_split_go(fuel: Nat, xs: List<&2, V.Point>, +sz: Nat, +acc: List<&2, List<&2, V.Point>>) -> List<&2, List<&2, V.Point>>:
+  match fuel:
+    case 0n: List.reverse(&2, List<&2, V.Point>, acc)
+    case 1n+m:
+      match xs:
+        case []: List.reverse(&2, List<&2, V.Point>, acc)
+        case +h <> t:
+          +r = mo_pt_take(sz, h <> t, [])
+          mo_pt_split_go(m, mo_p1_rest(r), sz, mo_p1_ch(r) <> acc)
+
+def mo_pt_split(+xs: List<&2, V.Point>, +sz: Nat) -> List<&2, List<&2, V.Point>>:
+  mo_pt_split_go(Nat.add(Nat.div(List.length(&2, V.Point, xs), sz), 2n), xs, sz, [])
+
+def mo_rev_app_vp(rev: List<&2, MO_VP>, +tail: List<&2, MO_VP>) -> List<&2, MO_VP>:
+  match rev:
+    case []: tail
+    case h <> t: mo_rev_app_vp(t, h <> tail)
+
+def mo_vp_cat(cs: List<&2, List<&2, MO_VP>>, +acc: List<&2, MO_VP>) -> List<&2, MO_VP>:
+  match cs:
+    case []: List.reverse(&2, MO_VP, acc)
+    case c <> t: mo_vp_cat(t, mo_rev_app_vp(c, acc))
+
+def mo_vp_tb(+vs: List<&2, V.Point>) -> B.Tb<&2, MO_VP>:
+  +pcs = mo_pt_split(vs, 512n)
+  +vps = mo_vp_cat(B.pmap_g(~List<&2, V.Point>, ~U32, ~List<&2, MO_VP>, ~mo_vp_chunk, 1, 0, pcs), [])
+  B.tb_of(MO_VP, vps, MO_VP{V.Pt{0.0f64, 0.0f64, 0.0f64}, "\n   vertex 0 0 0"})
+
+def mo_facet_push(+a: MO_VP, +b: MO_VP, +c: MO_VP, +tail: String) -> String:
+  " facet normal " ++ mo_f3s_push(mo_nr(mo_vp_p(a), mo_vp_p(b), mo_vp_p(c)),
+    "\n  outer loop" ++ (mo_vp_s(a) ++ (mo_vp_s(b) ++ (mo_vp_s(c) ++ ("\n  endloop\n endfacet\n" ++ tail)))))
+
+def mo_stl_ch_rev(ts: List<&2, MO_F>, +tb: B.Tb<&2, MO_VP>, +acc: String) -> String:
+  match ts:
+    case []: acc
+    case +h <> t:
+      +va = B.tb_get(MO_VP, tb, mo_ux(mo_f_a(h)))
+      +vb = B.tb_get(MO_VP, tb, mo_ux(mo_f_b(h)))
+      +vc = B.tb_get(MO_VP, tb, mo_ux(mo_f_c(h)))
+      mo_stl_ch_rev(t, tb, mo_facet_push(va, vb, vc, acc))
+
+def mo_stl_ch_f(tb: B.Tb<&2, MO_VP>, ts: List<&2, MO_F>) -> String:
+  mo_stl_ch_rev(List.reverse(&2, MO_F, ts), tb, "")
+
+def mo_f_take(n: Nat, xs: List<&2, MO_F>, +acc: List<&2, MO_F>) -> MO_F1:
+  match n:
+    case 0n: MO_F1{List.reverse(&2, MO_F, acc), xs}
+    case 1n+m:
+      match xs:
+        case []: MO_F1{List.reverse(&2, MO_F, acc), []}
+        case +h <> t: mo_f_take(m, t, h <> acc)
+
+def mo_f_batch_go(k: Nat, xs: List<&2, MO_F>, +sz: Nat, +acc: List<&2, List<&2, MO_F>>) -> MO_BS:
+  match k:
+    case 0n: MO_BS{List.reverse(&2, List<&2, MO_F>, acc), xs}
+    case 1n+m:
+      match xs:
+        case []: MO_BS{List.reverse(&2, List<&2, MO_F>, acc), []}
+        case +h <> t:
+          +r = mo_f_take(sz, h <> t, [])
+          mo_f_batch_go(m, mo_f1_rest(r), sz, mo_f1_ch(r) <> acc)
+
+def mo_stl_batch(+ts: List<&2, MO_F>) -> MO_BS:
+  mo_f_batch_go(64n, ts, 512n, [])
+
+def mo_bs_chunks(+b: MO_BS) -> List<&2, List<&2, MO_F>>:
+  MO_BS{cs, rest} = b
+  cs
+
+def mo_bs_rest(+b: MO_BS) -> List<&2, MO_F>:
+  MO_BS{cs, rest} = b
+  rest
+
+def mo_stl_fmt_batch(+cs: List<&2, List<&2, MO_F>>, +tb: B.Tb<&2, MO_VP>) -> List<&2, String>:
+  B.pmap_g(~List<&2, MO_F>, ~B.Tb<&2, MO_VP>, ~String, ~mo_stl_ch_f, 1, tb, cs)
+
+def mo_f_split(+xs: List<&2, MO_F>, +sz: Nat) -> List<&2, List<&2, MO_F>>:
+  mo_bs_chunks(mo_f_batch_go(Nat.add(Nat.div(List.length(&2, MO_F, xs), sz), 2n), xs, sz, []))
+
+def mo_xml_v_push(+p: V.Point, +tail: String) -> String:
+  "    <vertex x=\"" ++ (N.f_show(V.pt_x(p)) ++ ("\" y=\"" ++ (N.f_show(V.pt_y(p)) ++ ("\" z=\"" ++ (N.f_show(V.pt_z(p)) ++ ("\" />\n" ++ tail))))))
+
+def mo_xml_t_push(+f: MO_F, +tail: String) -> String:
+  "    <triangle v1=\"" ++ (Nat.show(mo_f_a(f)) ++ ("\" v2=\"" ++ (Nat.show(mo_f_b(f)) ++ ("\" v3=\"" ++ (Nat.show(mo_f_c(f)) ++ ("\" />\n" ++ tail))))))
+
+def mo_xml_vs_push(ps: List<&2, V.Point>, +acc: String) -> String:
+  match ps:
+    case []: acc
+    case h <> t: mo_xml_vs_push(t, mo_xml_v_push(h, acc))
+
+def mo_xml_ts_push(ts: List<&2, MO_F>, +acc: String) -> String:
+  match ts:
+    case []: acc
+    case h <> t: mo_xml_ts_push(t, mo_xml_t_push(h, acc))
+
+type MO_BYC is Data:
+  MO_BYC{ xs: List<&2, U32>, n: U32, crc: U32 }
+
+def mo_byc_xs(+r: MO_BYC) -> List<&2, U32>:
+  MO_BYC{xs, n, crc} = r
+  xs
+
+def mo_byc_n(+r: MO_BYC) -> U32:
+  MO_BYC{xs, n, crc} = r
+  n
+
+def mo_byc_crc(+r: MO_BYC) -> U32:
+  MO_BYC{xs, n, crc} = r
+  crc
+
+def mo_bytes_crc_go(s: String, +acc: List<&2, U32>, +n: U32, +crc: U32) -> MO_BYC:
+  match s:
+    case SNil{}: MO_BYC{List.reverse(&2, U32, acc), n, U32.xor(crc, 4294967295)}
+    case SCon{+h, t}:
+      +b = N.chr_code(h)
+      mo_bytes_crc_go(t, b <> acc, U32.add(n, 1), mo_crc_byte(crc, b))
+
+def mo_bytes_crc(+s: String) -> MO_BYC:
+  mo_bytes_crc_go(s, [], 0, 4294967295)
+
+def mo_gf2_times(mat: List<&2, U32>, +vec: U32, +acc: U32) -> U32:
+  match mat:
+    case []: acc
+    case +m <> t:
+      mo_gf2_times(t, U32.shr(vec), U32.xor(acc, Bool.pick(U32, U32.is_eq(U32.and(vec, 1), 1), m, 0)))
+
+def mo_gf2_sq_go(rows: List<&2, U32>, +mat: List<&2, U32>, +acc: List<&2, U32>) -> List<&2, U32>:
+  match rows:
+    case []: List.reverse(&2, U32, acc)
+    case +r <> t: mo_gf2_sq_go(t, mat, mo_gf2_times(mat, r, 0) <> acc)
+
+def mo_gf2_sq(+mat: List<&2, U32>) -> List<&2, U32>:
+  mo_gf2_sq_go(mat, mat, [])
+
+def mo_gf2_odd0() -> List<&2, U32>:
+  [3988292384, 1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024, 2048, 4096, 8192, 16384,
+    32768, 65536, 131072, 262144, 524288, 1048576, 2097152, 4194304, 8388608, 16777216,
+    33554432, 67108864, 134217728, 268435456, 536870912, 1073741824]
+
+def mo_crc_comb_go(fuel: Nat, zero: Bool, +crc1: U32, +len2: U32, +mat: List<&2, U32>) -> U32:
+  match fuel:
+    case 0n: crc1
+    case 1n+f:
+      match zero:
+        case True{}: crc1
+        case False{}:
+          +sq = mo_gf2_sq(mat)
+          +c2 = Bool.pick(U32, U32.is_eq(U32.and(len2, 1), 1), mo_gf2_times(sq, crc1, 0), crc1)
+          +l2 = U32.shr(len2)
+          mo_crc_comb_go(f, U32.is_eq(l2, 0), c2, l2, sq)
+
+def mo_crc_combine(+crc1: U32, +crc2: U32, +len2: U32, +m4: List<&2, U32>) -> U32:
+  U32.xor(mo_crc_comb_go(32n, U32.is_eq(len2, 0), crc1, len2, m4), crc2)
+
+def mo_bycs_crc(bs: List<&2, MO_BYC>, +acc: U32, +m4: List<&2, U32>) -> U32:
+  match bs:
+    case []: acc
+    case +b <> t: mo_bycs_crc(t, mo_crc_combine(acc, mo_byc_crc(b), mo_byc_n(b), m4), m4)
+
+def mo_bycs_len(bs: List<&2, MO_BYC>, +acc: U32) -> U32:
+  match bs:
+    case []: acc
+    case +b <> t: mo_bycs_len(t, U32.add(acc, mo_byc_n(b)))
+
+def mo_bycs_xs(bs: List<&2, MO_BYC>) -> List<&2, List<&2, U32>>:
+  match bs:
+    case []: []
+    case b <> t: mo_byc_xs(b) <> mo_bycs_xs(t)
+
+def mo_xml_vb_f(u: U32, ps: List<&2, V.Point>) -> MO_BYC:
+  mo_bytes_crc(mo_xml_vs_push(List.reverse(&2, V.Point, ps), ""))
+
+def mo_xml_tb_f(u: U32, ts: List<&2, MO_F>) -> MO_BYC:
+  mo_bytes_crc(mo_xml_ts_push(List.reverse(&2, MO_F, ts), ""))
+
+def mo_zip_chunks(+m1: MO_BY, +m2: MO_BY, +m3: MO_BY, +f1: MO_BY, +f2: MO_BY, +f3s: List<&2, MO_BYC>) -> List<&2, List<&2, U32>>:
+  +m4 = mo_gf2_sq(mo_gf2_sq(mo_gf2_odd0()))
+  +f3cs = mo_bycs_xs(f3s)
+  +f3n = mo_bycs_len(f3s, 0)
+  +cr1 = mo_crc_fast(mo_by_xs(f1))
+  +cr2 = mo_crc_fast(mo_by_xs(f2))
+  +cr3 = mo_bycs_crc(f3s, 0, m4)
+  +h1 = mo_lh(mo_by_xs(m1), mo_by_n(m1), cr1, mo_by_n(f1))
+  +o2 = U32.add(mo_len(h1), mo_by_n(f1))
+  +h2 = mo_lh(mo_by_xs(m2), mo_by_n(m2), cr2, mo_by_n(f2))
+  +o3 = U32.add(o2, U32.add(mo_len(h2), mo_by_n(f2)))
+  +h3 = mo_lh(mo_by_xs(m3), mo_by_n(m3), cr3, f3n)
+  +cdo = U32.add(o3, U32.add(mo_len(h3), f3n))
+  +c1 = mo_ch(mo_by_xs(m1), mo_by_n(m1), cr1, mo_by_n(f1), 0)
+  +c2 = mo_ch(mo_by_xs(m2), mo_by_n(m2), cr2, mo_by_n(f2), o2)
+  +c3 = mo_ch(mo_by_xs(m3), mo_by_n(m3), cr3, f3n, o3)
+  +cdsz = U32.add(U32.add(mo_len(c1), mo_len(c2)), mo_len(c3))
+  h1 <> mo_by_xs(f1) <> h2 <> mo_by_xs(f2) <> h3 <> List.append(&2, List<&2, U32>, f3cs, [c1, c2, c3, mo_eocd(cdsz, cdo)])
+
+def mo_threemf_g(+vs: List<&2, V.Point>, +ts: List<&2, MO_F>) -> MO_BC:
+  +vbs = B.pmap_g(~List<&2, V.Point>, ~U32, ~MO_BYC, ~mo_xml_vb_f, 1, 0, mo_pt_split(vs, 512n))
+  +tbs = B.pmap_g(~List<&2, MO_F>, ~U32, ~MO_BYC, ~mo_xml_tb_f, 1, 0, mo_f_split(ts, 1024n))
+  +f3s = {mo_bytes_crc(mo_xml_hd()) <> List.append(&2, MO_BYC, vbs, mo_bytes_crc(mo_xml_mid()) <> List.append(&2, MO_BYC, tbs, [mo_bytes_crc(mo_xml_ft())])) : List<&2, MO_BYC>}
+  MO_BC{True{}, mo_zip_chunks(mo_bytes(mo_nm_ct()), mo_bytes(mo_nm_rels()), mo_bytes(mo_nm_model()),
+    mo_bytes(mo_ct()), mo_bytes(mo_rels()), f3s),
+    List.length(&2, V.Point, vs), List.length(&2, MO_F, ts), ""}
+
+def mo_le64_go(+w: U64, +tail: List<&2, U32>) -> List<&2, U32>:
+  +w1 = U64.div(w, 256u64)
+  +w2 = U64.div(w1, 256u64)
+  +w3 = U64.div(w2, 256u64)
+  +w4 = U64.div(w3, 256u64)
+  +w5 = U64.div(w4, 256u64)
+  +w6 = U64.div(w5, 256u64)
+  +w7 = U64.div(w6, 256u64)
+  U64.to_u32(U64.and(w, 255u64)) <> U64.to_u32(U64.and(w1, 255u64)) <>
+    U64.to_u32(U64.and(w2, 255u64)) <> U64.to_u32(U64.and(w3, 255u64)) <>
+    U64.to_u32(U64.and(w4, 255u64)) <> U64.to_u32(U64.and(w5, 255u64)) <>
+    U64.to_u32(U64.and(w6, 255u64)) <> U64.to_u32(U64.and(w7, 255u64)) <> tail
+
+def mo_le32_go(+u: U32, +tail: List<&2, U32>) -> List<&2, U32>:
+  +u1 = U32.div(u, 256)
+  +u2 = U32.div(u1, 256)
+  +u3 = U32.div(u2, 256)
+  U32.and(u, 255) <> U32.and(u1, 255) <> U32.and(u2, 255) <> U32.and(u3, 255) <> tail
+
+def mo_bm_vs_rev(ps: List<&2, V.Point>, +acc: List<&2, U32>) -> List<&2, U32>:
+  match ps:
+    case []: acc
+    case h <> t:
+      V.Pt{+x, +y, +z} = h
+      mo_bm_vs_rev(t, mo_le64_go(F64.bits(x), mo_le64_go(F64.bits(y), mo_le64_go(F64.bits(z), acc))))
+
+def mo_bm_v_f(u: U32, ps: List<&2, V.Point>) -> List<&2, U32>:
+  mo_bm_vs_rev(List.reverse(&2, V.Point, ps), [])
+
+def mo_bm_ts_rev(ts: List<&2, MO_F>, +acc: List<&2, U32>) -> List<&2, U32>:
+  match ts:
+    case []: acc
+    case h <> t:
+      MO_F{ok, +a, +b, +c} = h
+      mo_bm_ts_rev(t, mo_le32_go(U32.from_nat(a), mo_le32_go(U32.from_nat(b), mo_le32_go(U32.from_nat(c), acc))))
+
+def mo_bm_t_f(u: U32, ts: List<&2, MO_F>) -> List<&2, U32>:
+  mo_bm_ts_rev(List.reverse(&2, MO_F, ts), [])
+
+def mo_bmesh_chunks(+vs: List<&2, V.Point>, +ts: List<&2, MO_F>) -> List<&2, List<&2, U32>>:
+  +nv = List.length(&2, V.Point, vs)
+  +nt = List.length(&2, MO_F, ts)
+  +hdr = {66 <> 77 <> 83 <> 72 <> mo_le32_go(1, mo_le32_go(U32.from_nat(nv), mo_le32_go(U32.from_nat(nt), []))) : List<&2, U32>}
+  +vcs = B.pmap_g(~List<&2, V.Point>, ~U32, ~List<&2, U32>, ~mo_bm_v_f, 1, 0, mo_pt_split(vs, 512n))
+  +tcs = B.pmap_g(~List<&2, MO_F>, ~U32, ~List<&2, U32>, ~mo_bm_t_f, 1, 0, mo_f_split(ts, 1024n))
+  hdr <> List.append(&2, List<&2, U32>, vcs, tcs)

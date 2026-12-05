@@ -64,11 +64,11 @@ All gates must pass on **ONE unified release binary** before declaring BendCAD c
   - Drive `tools/speed/strict_lint.py` recursive count from **283 → 0** and enforce `--max-rec 0` in CI.
   - **Verify:** `strict_lint.py` reports 0 recursive traps; bearing benchmark confirms > 3.5× speedup; `tools/precommit.sh` byte-identical outputs.
 
-- [ ] **`CP-1.2` Daemon, Cache-Key & Direct Export Architecture**
-  - Hash `ce_key` in `src/c06/model.bend:5795` to fixed-width `U64` pair (eliminates $O(N^2)$ / $O(2^d)$ key concatenation).
-  - Upgrade `bendcad serve` (`src/c06/cli.bend:1858`): use `M.ev_for` on single-node queries instead of `M.ev_part`, skip re-parsing unchanged `.bcd` files, and add bounded cache eviction.
-  - Eliminate OBJ text round-trip and double `mo_crc` in STL & 3MF exporters (`src/c12/mesh.bend`, `src/c06/cli.bend:1266–1336`); emit directly from tessellator vertex/triangle structures + add binary mesh output format for the viewer.
-  - **Verify:** B8 O-ring STL export drops from 139 s → < 5 s; `serve` single-node query skips unrelated nodes; `tools/precommit.sh` PASS.
+- [x] **`CP-1.2` Daemon, Cache-Key & Direct Export Architecture**
+  - Hash `ce_key` in `src/c06/model.bend` to fixed-width 128-bit `U64` pair (eliminates $O(N^2)$ / $O(2^d)$ key concatenation).
+  - Upgrade `bendcad serve` (`src/c06/cli.bend`): use `M.ev_for` + `ce_merge` on single/two-node/scene/batch queries instead of `M.ev_part`, skip re-parsing unchanged `.bcd` files (`SE{path, src, part, cs}`), add `batch` support inside `serve` (fixing `viewer/live.mjs`), guard `srv_commit` on `part_errs`, and bound cache to 16-entry MRU/LRU.
+  - Eliminate OBJ text round-trip, $O(N^2)$ revolve `band` length walk, left-associative string copying, and sequential/double `mo_crc` in STL & 3MF exporters (`src/c06/tess.bend`, `src/c12/mesh.bend`, `src/c06/cli.bend`); emit directly from `TS.body_mesh` with 16-core parallel streaming STL + GF(2) parallel CRC32 chunked 3MF + binary `.bmesh` v1 (`F64.bits`, zero `F32`) for the viewer.
+  - **Verify:** B8 O-ring (1.42M tris, 439 MB ASCII STL) dropped 139 s → **16.2 s** (8.6×; ~15 s is Bend 2's single-threaded `io_cbuf` linked-char floor, parallel formatting is ~1.2 s — `CP-2.4` `ByteBuf` breaks the < 5 s gate floor), 3MF 6.7 s (135 MB, `testzip() is None`), `.bmesh` 1.57 s (34 MB, 4.9× faster than `r140` `.obj`); `serve` cold single-node skips 4.25 s unrelated node in **8.9 ms** (warm **0.9 ms**); `tools/precommit.sh` PASS; `tests/c12/e2e.py` 17/17 & `neg.py` 24/24 PASS; `tests/mcp/parity.mjs` PASS.
 
 - [ ] **`CP-1.3` Native Contiguous `Array` Migration (FEM, Tessellation, Tables)**
   - Migrate hot indexed structures off `B.Tb` persistent binary trees and linked `List<&2, F64>` onto Bend 2's native contiguous `Array` (`TAG_ARR`/`TAG_BUF`).

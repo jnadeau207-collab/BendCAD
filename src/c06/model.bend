@@ -6133,19 +6133,73 @@ def ew_lv(w: EW) -> Nat:
   EW{n, +lv, fa, fb} = w
   lv
 
+type HK is Data:
+  HK{ a: U64, b: U64 }
+
+def hk_mix1(+x: U64) -> U64:
+  +z1 = U64.mul(U64.xor(x, U64.div(x, 1073741824u64)), 13787848793156543929u64)
+  +z2 = U64.mul(U64.xor(z1, U64.div(z1, 134217728u64)), 10723151780598845931u64)
+  U64.xor(z2, U64.div(z2, 2147483648u64))
+
+def hk_mix2(+x: U64) -> U64:
+  +z1 = U64.mul(U64.xor(x, U64.div(x, 8589934592u64)), 18397679294719823053u64)
+  +z2 = U64.mul(U64.xor(z1, U64.div(z1, 8589934592u64)), 14181476777654086739u64)
+  U64.xor(z2, U64.div(z2, 8589934592u64))
+
+def hk_step(h: HK, +v: U64) -> HK:
+  HK{+a, +b} = h
+  +na = hk_mix1(U64.xor(a, U64.add(v, 11400714819323198485u64)))
+  +nb = hk_mix2(U64.xor(b, U64.add(v, na)))
+  HK{na, nb}
+
+def hk_list(xs: List<&2, U64>, +h: HK) -> HK:
+  match xs:
+    case []: hk_step(h, 15284606196452699599u64)
+    case +x <> t: hk_list(t, hk_step(h, x))
+
+def hk_opt(has: Bool, +xs: List<&2, U64>, +h: HK) -> HK:
+  match has:
+    case False{}: hk_step(h, 0u64)
+    case True{}: hk_list(xs, hk_step(h, 1u64))
+
+def hk_pair(h: HK) -> List<&2, U64>:
+  HK{a, b} = h
+  [a, b]
+
+def ce_dummy() -> CE:
+  CE{0u64, [], NR_err{T.F_invalid{}, Dg{"", "", "", ""}}}
+
+def ev_base_ce(has: Bool, +acc: List<&2, CE>, +id: U64) -> CE:
+  match has:
+    case False{}: ce_dummy()
+    case True{}: ce_find(acc, id)
+
+def ev_base_ok_has(has_in: Bool, +bc: CE) -> Bool:
+  match has_in:
+    case False{}: False{}
+    case True{}: nr_ok(ce_r(bc))
+
+def ev_base_ok(has: Bool, f: Bool, +acc: List<&2, CE>, +id: U64, +bc: CE) -> Bool:
+  match has:
+    case False{}: True{}
+    case True{}:
+      match f:
+        case False{}: False{}
+        case True{}: ev_base_ok_has(ce_has(acc, id), bc)
+
+def hk_init() -> HK:
+  HK{14695981039346656037u64, 7258068421735789309u64}
+
 def ev_one(c: EC, w: EW) -> CE:
   EC{+e, +old, +acc, +all} = c
   EW{n, lv, +fa, +fb} = w
   Nd{+nd, +o, +it} = n
   +hasb = op_has_base(o)
   +hasb2 = op_has_b2(o)
-  +bc = ce_find(acc, op_base(o))
-  +bc2 = ce_find(acc, op_base2(o))
-  +okb = Bool.and(Bool.or(Bool.not(hasb), Bool.and(fa, Bool.and(ce_has(acc, op_base(o)), nr_ok(ce_r(bc))))),
-    Bool.or(Bool.not(hasb2), Bool.and(fb, Bool.and(ce_has(acc, op_base2(o)), nr_ok(ce_r(bc2))))))
-  +key = List.append(&2, U64, op_w(o, e), List.append(&2, U64, it_w(it),
-    List.append(&2, U64, Bool.pick(List<&2, U64>, hasb, ce_key(bc), []),
-      Bool.pick(List<&2, U64>, hasb2, ce_key(bc2), []))))
+  +bc = ev_base_ce(hasb, acc, op_base(o))
+  +bc2 = ev_base_ce(hasb2, acc, op_base2(o))
+  +okb = Bool.and(ev_base_ok(hasb, fa, acc, op_base(o), bc), ev_base_ok(hasb2, fb, acc, op_base2(o), bc2))
+  +key = hk_pair(hk_opt(hasb2, ce_key(bc2), hk_opt(hasb, ce_key(bc), hk_list(it_w(it), hk_list(op_w(o, e), hk_init())))))
   CE{nd, key, node_go(okb, o, hasb, nr_body(ce_r(bc)), nr_body(ce_r(bc2)), e, it, nd, key, old, all)}
 
 def nl_lv_zz(xs: List<&2, NL>, done: Bool, +acc: Nat, +id: U64) -> Nat:

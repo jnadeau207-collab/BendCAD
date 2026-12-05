@@ -770,6 +770,31 @@ def write_bytes(path, data):
     w : File & Result<&1, &1, (U32 & String), Unit> <- File.write_bytes(f, data)
     write_go(w)
 
+def write_bcs(xs: List<&2, List<&2, U32>>, w: File & Result<&1, &1, (U32 & String), Unit>) -> IO(Unit):
+  match xs:
+    case []:
+      (f, r) = w
+      do IO<Unit>:
+        u : Unit <- IO.pass(Unit, r)
+        File.close(f)
+    case +x <> t:
+      (f, r) = w
+      do IO<Unit>:
+        u : Unit <- IO.pass(Unit, r)
+        w2 : File & Result<&1, &1, (U32 & String), Unit> <- File.write_bytes(f, x)
+        write_bcs(t, w2)
+
+law write_bytes_chunks:
+  for path: String
+  for xs: List<&2, List<&2, U32>>
+  IO(Unit)
+
+def write_bytes_chunks(path, xs):
+  do IO<Unit>:
+    f : File <- IO.try(File, File.open(path, "w"))
+    w : File & Result<&1, &1, (U32 & String), Unit> <- File.write_bytes(f, [])
+    write_bcs(xs, w)
+
 def load(+src: String) -> M.Part:
   S.part_of(S.ps_xs(S.parse(src)))
 
@@ -895,10 +920,40 @@ def tess_write_go(+ok: Bool, +t: M10.Tres, +out: String, +id: U64, +q: M10.Q) ->
 def tess_write(+t: M10.Tres, +out: String, +id: U64, +q: M10.Q) -> IO(String):
   tess_write_go(M10.tres_ok_of(t), t, out, id, q)
 
+def stl_tp_fs(ts: List<&2, TS.Tri>, +acc: List<&2, MO.MO_F>) -> List<&2, MO.MO_F>:
+  match ts:
+    case []: List.reverse(&2, MO.MO_F, acc)
+    case +t <> r:
+      TS.Tri{+a, +b, +c} = t
+      stl_tp_fs(r, MO.MO_F{True{}, a, b, c} <> acc)
+
+def tess_bmesh_fin(t: M10.Tres, +m: TS.TPM, +out: String, +q: M10.Q) -> IO(String):
+  M10.Tres{ok, +why, obj, +nv, +nt, +est, +chord, +ang, +nsamp} = t
+  +msg = "wrote " ++ out ++ " nverts " ++ Nat.show(nv) ++ " ntris " ++ Nat.show(nt) ++
+    " est " ++ Nat.show(est) ++ " chord " ++ S.f_show(chord) ++
+    " ang " ++ S.f_show(ang) ++ " nsamp " ++ Nat.show(nsamp) ++
+    " profile " ++ prof_s(M10.q_prof(q)) ++ " format bmesh1 (sampled, not certified)" ++
+    Bool.pick(String, String.eq(why, ""), "", " " ++ why)
+  do IO<String>:
+    w : Unit <- write_bytes_chunks(out, MO.mo_bmesh_chunks(TS.tp_ps(m), stl_tp_fs(TS.tp_ts(m), [])))
+    IO.pure(String, msg)
+
+def tess_bmesh_go(+ok: Bool, +m: TS.TPM, +out: String, +id: U64, +q: M10.Q) -> IO(String):
+  match ok:
+    case True{}: tess_bmesh_fin(TS.tp_t(m), m, out, q)
+    case False{}: tess_write_go(False{}, TS.tp_t(m), out, id, q)
+
+def tess_pick(is_bm: Bool, +b: M.Body, +out: String, +id: U64, +q: M10.Q) -> IO(String):
+  match is_bm:
+    case True{}:
+      +m = TS.body_mesh(b, q)
+      tess_bmesh_go(M10.tres_ok_of(TS.tp_t(m)), m, out, id, q)
+    case False{}: tess_write(TS.body_q(b, q), out, id, q)
+
 def tess_out(r: M.NR, +out: String, +id: U64, +q: M10.Q) -> IO(String):
   match r:
     case M.NR_err{k, d}: IO.pure(String, "error: node failed; nothing tessellated" ++ M.nr_why(k, d))
-    case M.NR_ok{+b, fx}: tess_write(TS.body_q(b, q), out, id, q)
+    case M.NR_ok{+b, fx}: tess_pick(String.ends_with(out, ".bmesh"), b, out, id, q)
 
 def tess_with(+bad: Bool, r: M.NR, +out: String, +id: U64, +a2: String, +p: U64, +q: M10.Q) -> IO(String):
   match bad:
@@ -1326,25 +1381,34 @@ def stl_end(w):
 ")
     write_go(w2)
 
-def stl_put(n: Nat, ts: List<&2, MO.MO_F>, w: File & Result<&1, &1, (U32 & String), Unit>, +tb: B.Tb<&2, V.Point>) -> IO(Unit):
+def stl_write_ws(xs: List<&2, String>, w: File & Result<&1, &1, (U32 & String), Unit>) -> IO(File & Result<&1, &1, (U32 & String), Unit>):
+  match xs:
+    case []: IO.pure(File & Result<&1, &1, (U32 & String), Unit>, w)
+    case +x <> t:
+      (f, r) = w
+      do IO<File & Result<&1, &1, (U32 & String), Unit>>:
+        u : Unit <- IO.pass(Unit, r)
+        w2 : File & Result<&1, &1, (U32 & String), Unit> <- File.write(f, x)
+        stl_write_ws(t, w2)
+
+def stl_put(n: Nat, ts: List<&2, MO.MO_F>, w: File & Result<&1, &1, (U32 & String), Unit>, +tb: B.Tb<&2, MO.MO_VP>) -> IO(Unit):
   match n:
     case 0n: stl_end(w)
     case 1n+m:
       match ts:
         case []: stl_end(w)
         case +h <> +t:
-          (f, r) = w
+          +bs = MO.mo_stl_batch(h <> t)
           do IO<Unit>:
-            u : Unit <- IO.pass(Unit, r)
-            w2 : File & Result<&1, &1, (U32 & String), Unit> <- File.write(f, MO.mo_chunk(h <> t, tb))
-            stl_put(m, MO.mo_drop(h <> t), w2, tb)
+            w2 : File & Result<&1, &1, (U32 & String), Unit> <- stl_write_ws(MO.mo_stl_fmt_batch(MO.mo_bs_chunks(bs), tb), w)
+            stl_put(m, MO.mo_bs_rest(bs), w2, tb)
 
 def stl_file(+path: String, +vs: List<&2, V.Point>, +ts: List<&2, MO.MO_F>) -> IO(Unit):
+  +tb = MO.mo_vp_tb(vs)
   do IO<Unit>:
     f : File <- IO.try(File, File.open(path, "w"))
-    w : File & Result<&1, &1, (U32 & String), Unit> <- File.write(f, "solid bendcad
-")
-    stl_put(Nat.add(Nat.div(List.length(&2, MO.MO_F, ts), MO.mo_chunk_n()), 2n), ts, w, MO.mo_tb(vs))
+    w : File & Result<&1, &1, (U32 & String), Unit> <- File.write(f, "solid bendcad\n")
+    stl_put(Nat.add(Nat.div(List.length(&2, MO.MO_F, ts), 16384n), 2n), ts, w, tb)
 
 def stl_g_go(+w: Bool, +g: MO.MO_G, +out: String) -> IO(String):
   match w:
@@ -1363,31 +1427,19 @@ def stl_tres_go(+w: Bool, +t: M10.Tres, +out: String, +id: U64, +q: M10.Q) -> IO
       +g = MO.mo_mesh(M10.tres_obj(t))
       stl_g_go(MO.mo_g_ok(g), g, out)
 
-def stl_tp_fs(ts: List<&2, TS.Tri>, +acc: List<&2, MO.MO_F>) -> List<&2, MO.MO_F>:
-  match ts:
-    case []: List.reverse(&2, MO.MO_F, acc)
-    case +t <> r:
-      TS.Tri{+a, +b, +c} = t
-      stl_tp_fs(r, MO.MO_F{True{}, a, b, c} <> acc)
-
 def stl_tp_go(+w: Bool, +m: TS.TPM, +out: String, +id: U64, +q: M10.Q) -> IO(String):
   match w:
     case False{}: stl_tres_go(False{}, TS.tp_t(m), out, id, q)
     case True{}: stl_g_go(True{}, MO.MO_G{True{}, TS.tp_ps(m), stl_tp_fs(TS.tp_ts(m), []), ""}, out)
 
-def stl_body(+norev: Bool, +b: M.Body, +out: String, +id: U64, +q: M10.Q) -> IO(String):
-  match norev:
-    case True{}:
-      +m = TS.pri_mesh(b, q)
-      stl_tp_go(M10.tres_ok_of(TS.tp_t(m)), m, out, id, q)
-    case False{}:
-      +t = TS.body_q(b, q)
-      stl_tres_go(M10.tres_ok_of(t), t, out, id, q)
+def stl_body(+b: M.Body, +out: String, +id: U64, +q: M10.Q) -> IO(String):
+  +m = TS.body_mesh(b, q)
+  stl_tp_go(M10.tres_ok_of(TS.tp_t(m)), m, out, id, q)
 
 def stl_out(r: M.NR, +out: String, +id: U64, +q: M10.Q) -> IO(String):
   match r:
     case M.NR_err{k, d}: IO.pure(String, "error: node failed; nothing exported" ++ M.nr_why(k, d))
-    case M.NR_ok{+b, fx}: stl_body(TS.body_norev(b), b, out, id, q)
+    case M.NR_ok{+b, fx}: stl_body(b, out, id, q)
 
 def stl_with(+bad: Bool, r: M.NR, +out: String, +id: U64, +a2: String, +p: U64, +q: M10.Q) ->
     IO(String):
@@ -1420,12 +1472,28 @@ def mf3_tres_go(+w: Bool, +t: M10.Tres, +out: String, +id: U64, +q: M10.Q) -> IO
       +r = MO.mo_threemf(M10.tres_obj(t))
       mf3_write_go(MO.mo_b_ok(r), r, out)
 
+def mf3_bc_go(+w: Bool, +r: MO.MO_BC, +out: String) -> IO(String):
+  match w:
+    case True{}:
+      do IO<String>:
+        u : Unit <- write_bytes_chunks(out, MO.mo_bc_chunks(r))
+        IO.pure(String, "wrote " ++ out ++ " nverts " ++ Nat.show(MO.mo_bc_nv(r)) ++ " ntris " ++
+          Nat.show(MO.mo_bc_nt(r)) ++ " (sampled, not certified)")
+    case False{}: IO.pure(String, "refused " ++ MO.mo_bc_why(r) ++ " | 3mf | fix: tessellate the node first (tess)")
+
+def mf3_tp_go(+w: Bool, +m: TS.TPM, +out: String, +id: U64, +q: M10.Q) -> IO(String):
+  match w:
+    case False{}: mf3_tres_go(False{}, TS.tp_t(m), out, id, q)
+    case True{}:
+      +r = MO.mo_threemf_g(TS.tp_ps(m), stl_tp_fs(TS.tp_ts(m), []))
+      mf3_bc_go(MO.mo_bc_ok(r), r, out)
+
 def mf3_out(r: M.NR, +out: String, +id: U64, +q: M10.Q) -> IO(String):
   match r:
     case M.NR_err{k, d}: IO.pure(String, "error: node failed; nothing exported" ++ M.nr_why(k, d))
     case M.NR_ok{+b, fx}:
-      +t = TS.body_q(b, q)
-      mf3_tres_go(M10.tres_ok_of(t), t, out, id, q)
+      +m = TS.body_mesh(b, q)
+      mf3_tp_go(M10.tres_ok_of(TS.tp_t(m)), m, out, id, q)
 
 def mf3_with(+bad: Bool, r: M.NR, +out: String, +id: U64, +a2: String, +p: U64, +q: M10.Q) ->
     IO(String):
@@ -1657,12 +1725,12 @@ def flat_has(+has: Bool, +cs: List<&2, M.CE>, +ns: List<&2, M.Node>, +e: X.Env, 
     case False{}: "error invalid-input | flat | why: unknown-node " ++ U64.show(id) ++ " | fix: name an evaluated node"
     case True{}: flat_nr(M.nr_ok(node_res(cs, id)), M.sh_chain(ns, id), ns, e, id, klo, khi)
 
-def flat_go(+p: M.Part, +xs: List<&2, String>) -> String:
+def flat_go(+p: M.Part, +xs: List<&2, String>, +old: List<&2, M.CE>) -> String:
   M.Pt{+ps, +ns, +ms, +ts} = p
   +id = S.u64_of(S.Sx_a{S.arg_at(xs, 0n)})
   +klo = f_or_nan(S.dec(S.arg_at(xs, 1n)))
   +khi = f_or_nan(S.dec(S.arg_at(xs, 2n)))
-  +cs = M.ev_for(p, [id], [])
+  +cs = M.ev_for(p, [id], old)
   flat_has(M.ce_has(cs, id), cs, ns, X.env_of(M.pvs_of(ps)), id, klo, khi)
 
 def fd_write2(ok: Bool, +u: UFD.UF, +out: String, +txt: String) -> IO(String):
@@ -1691,7 +1759,7 @@ def fd_placed(pl: Bool, +r: M.NR, +o: M.Op, +e: X.Env, +k: F64, +id: U64, +sid: 
     case True{}: IO.pure(String, txt ++ "refused flat-dxf-placed | flat | fix: run flat on the node before its move or rotate\n")
     case False{}: fd_body(r, o, e, k, id, sid, out, txt)
 
-def fd_txt(ok: Bool, +p: M.Part, +xs: List<&2, String>, +txt: String) -> IO(String):
+def fd_txt(ok: Bool, +p: M.Part, +xs: List<&2, String>, +txt: String, +old: List<&2, M.CE>) -> IO(String):
   match ok:
     case False{}: IO.pure(String, txt)
     case True{}:
@@ -1699,11 +1767,11 @@ def fd_txt(ok: Bool, +p: M.Part, +xs: List<&2, String>, +txt: String) -> IO(Stri
       +id = S.u64_of(S.Sx_a{S.arg_at(xs, 0n)})
       +k = F64.mul(0.5f64, F64.add(f_or_nan(S.dec(S.arg_at(xs, 1n))), f_or_nan(S.dec(S.arg_at(xs, 2n)))))
       +sf = M.sf_find(ns, id)
-      fd_placed(M.sf_placed(sf), node_res(M.ev_for(p, [id], []), id), M.nd_op(ns, M.sf_id(sf)), X.env_of(M.pvs_of(ps)), k, id, M.sf_id(sf), S.arg_at(xs, 3n), txt)
+      fd_placed(M.sf_placed(sf), node_res(M.ev_for(p, [id], old), id), M.nd_op(ns, M.sf_id(sf)), X.env_of(M.pvs_of(ps)), k, id, M.sf_id(sf), S.arg_at(xs, 3n), txt)
 
-def flat_io(+p: M.Part, +xs: List<&2, String>) -> IO(String):
-  +txt = flat_go(p, xs)
-  fd_txt(Bool.and(Nat.is_eq(List.length(&2, String, xs), 4n), Bool.not(String.starts_with(txt, "error"))), p, xs, txt)
+def flat_io(+p: M.Part, +xs: List<&2, String>, +old: List<&2, M.CE>) -> IO(String):
+  +txt = flat_go(p, xs, old)
+  fd_txt(Bool.and(Nat.is_eq(List.length(&2, String, xs), 4n), Bool.not(String.starts_with(txt, "error"))), p, xs, txt, old)
 
 def surf_nr(+ok: Bool, +so: SU.SO, +e: X.Env, +id: U64) -> String:
   match ok:
@@ -1725,16 +1793,16 @@ def blade_has(+has: Bool, +cs: List<&2, M.CE>, +ns: List<&2, M.Node>, +e: X.Env,
     case False{}: "error invalid-input | blade | why: unknown-node " ++ U64.show(id) ++ " | fix: name an evaluated node"
     case True{}: blade_nr(M.nr_ok(node_res(cs, id)), M.bl_chain(ns, id), e, id)
 
-def blade_go(+p: M.Part, +xs: List<&2, String>) -> String:
+def blade_go(+p: M.Part, +xs: List<&2, String>, +old: List<&2, M.CE>) -> String:
   M.Pt{+ps, +ns, +ms, +ts} = p
   +id = S.u64_of(S.Sx_a{S.arg_at(xs, 0n)})
-  +cs = M.ev_for(p, [id], [])
+  +cs = M.ev_for(p, [id], old)
   blade_has(M.ce_has(cs, id), cs, ns, X.env_of(M.pvs_of(ps)), id)
 
-def surf_go(+p: M.Part, +xs: List<&2, String>) -> String:
+def surf_go(+p: M.Part, +xs: List<&2, String>, +old: List<&2, M.CE>) -> String:
   M.Pt{+ps, +ns, +ms, +ts} = p
   +id = S.u64_of(S.Sx_a{S.arg_at(xs, 0n)})
-  +cs = M.ev_for(p, [id], [])
+  +cs = M.ev_for(p, [id], old)
   surf_has(M.ce_has(cs, id), cs, ns, X.env_of(M.pvs_of(ps)), id)
 
 def pair_go(rel: Bool, +a: M.NR, +b: M.NR, +tol: F64) -> String:
@@ -1795,9 +1863,9 @@ def run_go(code: U64, +cmd: String, +path: String, +rest: List<&2, String>, +p: 
       S.u64_of(S.Sx_a{S.arg_at(rest, 0n)}), S.arg_at(rest, 2n), S.arg_at(rest, 3n), S.arg_at(rest, 4n), S.arg_at(rest, 5n), S.arg_at(rest, 6n))
     case 22u64: asm_io(String.eq(S.arg_at(rest, 0n), "step"), p, rest, old)
     case 23u64: pmi_run(p, rest)
-    case 24u64: flat_io(p, rest)
-    case 25u64: IO.pure(String, surf_go(p, rest))
-    case 26u64: IO.pure(String, blade_go(p, rest))
+    case 24u64: flat_io(p, rest, old)
+    case 25u64: IO.pure(String, surf_go(p, rest, old))
+    case 26u64: IO.pure(String, blade_go(p, rest, old))
     case 27u64: IO.pure(String, diag_s(M.ev_part(p, old)))
     case 28u64: IO.pure(String, threads_out(p, S.u64_of(S.Sx_a{S.arg_at(rest, 0n)}), old))
     case 29u64: IO.pure(String, bal_out(p, rest, old))
@@ -1890,38 +1958,141 @@ def run(+cmd: String, +path: String, +rest: List<&2, String>, +src: String, +cap
   run_ps(S.parse(src), cmd, path, rest, cap, cancel)
 
 type SE is Data:
-  SE{ path: String, cs: List<&2, M.CE> }
+  SE{ path: String, src: String, part: M.Part, cs: List<&2, M.CE> }
 
-def sc_get_zz(sc: List<&2, SE>, done: Bool, +acc: List<&2, M.CE>, +path: String) -> List<&2, M.CE>:
+def se_path(+e: SE) -> String:
+  SE{p, s, pt, cs} = e
+  p
+
+def sc_find_zz(sc: List<&2, SE>, done: Bool, +acc: Maybe<&2, SE>, +path: String) -> Maybe<&2, SE>:
   match sc:
     case []: acc
-    case SE{+p, +cs} <> +t:
+    case +e <> +t:
       match done:
         case True{}: acc
         case False{}:
-          +hit = String.eq(p, path)
-          sc_get_zz(t, hit, Bool.pick(List<&2, M.CE>, hit, cs, acc), path)
+          +hit = String.eq(se_path(e), path)
+          sc_find_zz(t, hit, Bool.pick(Maybe<&2, SE>, hit, Some{e}, acc), path)
 
-def sc_get(sc: List<&2, SE>, +path: String) -> List<&2, M.CE>:
-  sc_get_zz(sc, False{}, [], path)
+def sc_find(sc: List<&2, SE>, +path: String) -> Maybe<&2, SE>:
+  sc_find_zz(sc, False{}, None{}, path)
 
-def rev_app_se(rev: List<&2, SE>, +tail: List<&2, SE>) -> List<&2, SE>:
-  match rev:
-    case []: tail
-    case h <> t: rev_app_se(t, h <> tail)
+def sc_take(n: Nat, xs: List<&2, SE>, +acc: List<&2, SE>) -> List<&2, SE>:
+  match n:
+    case 0n: List.reverse(&2, SE, acc)
+    case 1n+m:
+      match xs:
+        case []: List.reverse(&2, SE, acc)
+        case +h <> t: sc_take(m, t, h <> acc)
 
-def sc_put_zz(sc: List<&2, SE>, done: Bool, +rev: List<&2, SE>, +path: String, +cs: List<&2, M.CE>) -> List<&2, SE>:
+def sc_del_go(sc: List<&2, SE>, +path: String, +acc: List<&2, SE>) -> List<&2, SE>:
   match sc:
-    case []: rev_app_se(rev, Bool.pick(List<&2, SE>, done, [], [SE{path, cs}]))
-    case SE{+p, +old} <> +t:
-      match done:
-        case True{}: rev_app_se(rev, SE{p, old} <> t)
-        case False{}:
-          +hit = String.eq(p, path)
-          sc_put_zz(t, hit, Bool.pick(SE, hit, SE{path, cs}, SE{p, old}) <> rev, path, cs)
+    case []: List.reverse(&2, SE, acc)
+    case +e <> t:
+      sc_del_go(t, path, Bool.pick(List<&2, SE>, String.eq(se_path(e), path), acc, e <> acc))
 
-def sc_put(sc: List<&2, SE>, +path: String, +cs: List<&2, M.CE>) -> List<&2, SE>:
-  sc_put_zz(sc, False{}, [], path, cs)
+def sc_put(sc: List<&2, SE>, +path: String, +src: String, +part: M.Part, +cs: List<&2, M.CE>) -> List<&2, SE>:
+  sc_take(16n, SE{path, src, part, cs} <> sc_del_go(sc, path, []), [])
+
+def ce_id_of(+c: M.CE) -> U64:
+  M.CE{id, key, r} = c
+  id
+
+def ce_ids(cs: List<&2, M.CE>, +acc: List<&2, U64>) -> List<&2, U64>:
+  match cs:
+    case []: acc
+    case +c <> t: ce_ids(t, ce_id_of(c) <> acc)
+
+def ce_drop_ids(old: List<&2, M.CE>, +ids: List<&2, U64>, +acc: List<&2, M.CE>) -> List<&2, M.CE>:
+  match old:
+    case []: List.reverse(&2, M.CE, acc)
+    case +c <> t: ce_drop_ids(t, ids, Bool.pick(List<&2, M.CE>, M.u_has(ids, ce_id_of(c)), acc, c <> acc))
+
+def ce_merge(+new_cs: List<&2, M.CE>, +old_cs: List<&2, M.CE>) -> List<&2, M.CE>:
+  List.append(&2, M.CE, new_cs, ce_drop_ids(old_cs, ce_ids(new_cs, []), []))
+
+def verb_ids(code: U64, +rest: List<&2, String>) -> List<&2, U64>:
+  match code:
+    case 3u64: [S.u64_of(S.Sx_a{S.arg_at(rest, 0n)})]
+    case 4u64: [S.u64_of(S.Sx_a{S.arg_at(rest, 0n)})]
+    case 7u64: [S.u64_of(S.Sx_a{S.arg_at(rest, 0n)})]
+    case 9u64: [S.u64_of(S.Sx_a{S.arg_at(rest, 0n)})]
+    case 10u64: [S.u64_of(S.Sx_a{S.arg_at(rest, 0n)})]
+    case 11u64: [S.u64_of(S.Sx_a{S.arg_at(rest, 0n)})]
+    case 12u64: [S.u64_of(S.Sx_a{S.arg_at(rest, 0n)})]
+    case 13u64: [S.u64_of(S.Sx_a{S.arg_at(rest, 0n)})]
+    case 14u64: [S.u64_of(S.Sx_a{S.arg_at(rest, 0n)})]
+    case 15u64: [S.u64_of(S.Sx_a{S.arg_at(rest, 0n)}), S.u64_of(S.Sx_a{S.arg_at(rest, 1n)})]
+    case 16u64: [S.u64_of(S.Sx_a{S.arg_at(rest, 0n)}), S.u64_of(S.Sx_a{S.arg_at(rest, 1n)})]
+    case 17u64: [S.u64_of(S.Sx_a{S.arg_at(rest, 0n)})]
+    case 18u64: [S.u64_of(S.Sx_a{S.arg_at(rest, 0n)})]
+    case 19u64: [S.u64_of(S.Sx_a{S.arg_at(rest, 0n)})]
+    case 20u64: [S.u64_of(S.Sx_a{S.arg_at(rest, 0n)})]
+    case 21u64: [S.u64_of(S.Sx_a{S.arg_at(rest, 0n)})]
+    case 24u64: [S.u64_of(S.Sx_a{S.arg_at(rest, 0n)})]
+    case 25u64: [S.u64_of(S.Sx_a{S.arg_at(rest, 0n)})]
+    case 26u64: [S.u64_of(S.Sx_a{S.arg_at(rest, 0n)})]
+    case 28u64: [S.u64_of(S.Sx_a{S.arg_at(rest, 0n)})]
+    case 29u64: [S.u64_of(S.Sx_a{S.arg_at(rest, 0n)})]
+    case 31u64: [S.u64_of(S.Sx_a{S.arg_at(rest, 0n)})]
+    case 32u64: [S.u64_of(S.Sx_a{S.arg_at(rest, 0n)})]
+    case 33u64: [S.u64_of(S.Sx_a{S.arg_at(rest, 0n)})]
+    case 35u64: sc_ids(sc_specs(arg_drop(rest, 2n)))
+    case 37u64: [S.u64_of(S.Sx_a{S.arg_at(rest, 0n)})]
+    case 38u64: [S.u64_of(S.Sx_a{S.arg_at(rest, 0n)})]
+    case 41u64: [S.u64_of(S.Sx_a{S.arg_at(rest, 0n)})]
+    case 42u64: [S.u64_of(S.Sx_a{S.arg_at(rest, 0n)}), S.u64_of(S.Sx_a{S.arg_at(rest, 1n)})]
+    case 43u64: [S.u64_of(S.Sx_a{S.arg_at(rest, 0n)})]
+    case 44u64: [S.u64_of(S.Sx_a{S.arg_at(rest, 0n)})]
+    case 45u64: [S.u64_of(S.Sx_a{S.arg_at(rest, 0n)})]
+    case _: []
+
+def batch_need_all_zz(cs: List<&2, List<&2, String>>, zz: Bool) -> Bool:
+  match cs:
+    case []: zz
+    case +h <> t:
+      match zz:
+        case True{}: True{}
+        case False{}:
+          +c = cmd_code(S.arg_at(h, 0n))
+          batch_need_all_zz(t, Bool.or(U64.is_eq(c, 2u64), U64.is_eq(c, 27u64)))
+
+def batch_ids(cs: List<&2, List<&2, String>>, +acc: List<&2, U64>) -> List<&2, U64>:
+  match cs:
+    case []: acc
+    case +h <> t: batch_ids(t, List.append(&2, U64, verb_ids(cmd_code(S.arg_at(h, 0n)), arg_drop(h, 1n)), acc))
+
+def srv_ev_ids(ids: List<&2, U64>, +p: M.Part, +old: List<&2, M.CE>) -> List<&2, M.CE>:
+  match ids:
+    case []: old
+    case h <> t: ce_merge(M.ev_for(p, h <> t, old), old)
+
+def srv_ev_batch(all: Bool, +bcs: List<&2, List<&2, String>>, +p: M.Part, +old: List<&2, M.CE>) -> List<&2, M.CE>:
+  match all:
+    case True{}: M.ev_part(p, old)
+    case False{}: srv_ev_ids(batch_ids(bcs, []), p, old)
+
+def srv_ev_for(code: U64, +p: M.Part, +rest: List<&2, String>, +old: List<&2, M.CE>) -> List<&2, M.CE>:
+  match code:
+    case 2u64: M.ev_part(p, old)
+    case 27u64: M.ev_part(p, old)
+    case 34u64:
+      +bcs = batch_split(rest, [], [])
+      srv_ev_batch(batch_need_all_zz(bcs, False{}), bcs, p, old)
+    case _: srv_ev_ids(verb_ids(code, rest), p, old)
+
+def batch_collect(cs: List<&2, List<&2, String>>, +path: String, +p: M.Part, +old: List<&2, M.CE>, +acc: String) -> IO(String):
+  match cs:
+    case []: IO.pure(String, acc ++ "batch done")
+    case +h <> +t:
+      do IO<String>:
+        v : String <- run_go(cmd_code(S.arg_at(h, 0n)), S.arg_at(h, 0n), path, arg_drop(h, 1n), p, old)
+        batch_collect(t, path, p, old, acc ++ "== " ++ words(h) ++ "\n" ++ v ++ "\n")
+
+def srv_run_one(is_batch: Bool, +code: U64, +verb: String, +path: String, +rest: List<&2, String>, +p: M.Part, +cs: List<&2, M.CE>) -> IO(String):
+  match is_batch:
+    case True{}: batch_collect(batch_split(rest, [], []), path, p, cs, "")
+    case False{}: run_go(code, verb, path, rest, p, cs)
 
 def req_end() -> String:
   "<<end>>"
@@ -1962,30 +2133,60 @@ def srv_answer(s, act, sc):
     m : Socket & Result<&1, &1, (U32 & String), Unit> <- TCP.send(s, out ++ "\n")
     srv_close(m, sc)
 
-def srv_commit(s: Socket, +path: String, +p: M.Part, +cs: List<&2, M.CE>, +sc: List<&2, SE>) -> IO(List<&2, SE>):
-  srv_answer(s, commit(path, p, cs), sc_put(sc, path, Bool.pick(List<&2, M.CE>, ces_ok(cs), cs, sc_get(sc, path))))
-
-def srv_apply(ok: Bool, s: Socket, +path: String, +p: M.Part, +sc: List<&2, SE>) -> IO(List<&2, SE>):
+def srv_commit_go(ok: Bool, s: Socket, +path: String, +p: M.Part, +cs: List<&2, M.CE>, +errs: String, +sc: List<&2, SE>) -> IO(List<&2, SE>):
   match ok:
-    case False{}: srv_answer(s, IO.pure(String, "error invalid-input | apply | why: edits must be (param NAME NOM [LO HI]) with finite numbers LO <= NOM <= HI, (node ID OP INTENT) or (delete ID) | fix: correct the edit syntax"), sc)
-    case True{}: srv_commit(s, path, p, M.ev_part(p, sc_get(sc, path)), sc)
+    case True{}: srv_answer(s, commit_e(path, p, cs, errs), sc_put(sc, path, S.part_show(p), p, cs))
+    case False{}: srv_answer(s, commit_e(path, p, cs, errs), sc)
 
-def srv_query(s: Socket, +path: String, +verb: String, +rest: List<&2, String>, +p: M.Part, +cs: List<&2, M.CE>, +sc: List<&2, SE>) -> IO(List<&2, SE>):
-  srv_answer(s, run_go(cmd_code(verb), verb, path, rest, p, cs), sc_put(sc, path, cs))
+def srv_commit(s: Socket, +path: String, +p: M.Part, +cs: List<&2, M.CE>, +sc: List<&2, SE>) -> IO(List<&2, SE>):
+  +errs = part_errs(p, cs)
+  srv_commit_go(Bool.and(ces_ok(cs), String.eq(errs, "")), s, path, p, cs, errs, sc)
 
-def srv_ps(r: S.PS, s: Socket, +path: String, +p: M.Part, +sc: List<&2, SE>) -> IO(List<&2, SE>):
+def srv_apply(ok: Bool, s: Socket, +path: String, +p: M.Part, +m: String, +old_cs: List<&2, M.CE>, +sc: List<&2, SE>) -> IO(List<&2, SE>):
+  match ok:
+    case False{}: srv_answer(s, IO.pure(String, Bool.pick(String, String.is_empty(m), "error invalid-input | apply | why: edits must be (param NAME NOM [LO HI | CLASS]) with finite numbers LO <= NOM <= HI and CLASS an ISO 286 tolerance class, (node ID OP INTENT) or (delete ID) | fix: correct the edit syntax",
+      "error invalid-input | edit | why: " ++ m ++ "\nrejected: the design was not changed")), sc)
+    case True{}: srv_commit(s, path, p, M.ev_part(p, old_cs), sc)
+
+def srv_query(s: Socket, +path: String, +verb: String, +rest: List<&2, String>, +src: String, +p: M.Part, +cs: List<&2, M.CE>, +sc: List<&2, SE>) -> IO(List<&2, SE>):
+  +code = cmd_code(verb)
+  srv_answer(s, srv_run_one(U64.is_eq(code, 34u64), code, verb, path, rest, p, cs), sc_put(sc, path, src, p, cs))
+
+def srv_ps(r: S.PS, s: Socket, +path: String, +p: M.Part, +old_cs: List<&2, M.CE>, +sc: List<&2, SE>) -> IO(List<&2, SE>):
   S.PS{+ok, +xs} = r
-  srv_apply(Bool.and(ok, edits_ok(xs)), s, path, edits(xs, p), sc)
+  srv_apply(Bool.and(ok, edits_ok(xs)), s, path, edits(xs, p), cls_go(xs), old_cs, sc)
 
-def srv_cmd(isapply: Bool, s: Socket, +path: String, +verb: String, +rest: List<&2, String>, +p: M.Part, +sc: List<&2, SE>) -> IO(List<&2, SE>):
+def srv_cmd(isapply: Bool, s: Socket, +path: String, +verb: String, +rest: List<&2, String>, +src: String, +p: M.Part, +old_cs: List<&2, M.CE>, +sc: List<&2, SE>) -> IO(List<&2, SE>):
   match isapply:
-    case True{}: srv_ps(edits_parse(rest), s, path, p, sc)
-    case False{}: srv_query(s, path, verb, rest, p, M.ev_part(p, sc_get(sc, path)), sc)
+    case True{}: srv_ps(edits_parse(rest), s, path, p, old_cs, sc)
+    case False{}: srv_query(s, path, verb, rest, src, p, srv_ev_for(cmd_code(verb), p, rest, old_cs), sc)
+
+def srv_parse_ok(ok: Bool, +xs: List<&2, S.Sx>, s: Socket, +path: String, +verb: String, +rest: List<&2, String>, +src: String, +old_cs: List<&2, M.CE>, +sc: List<&2, SE>) -> IO(List<&2, SE>):
+  match ok:
+    case False{}: srv_answer(s, IO.pure(String, "error invalid-input | design @ " ++ path ++ " | why: the design file is not one complete balanced s-expression (truncated or unbalanced parentheses); nothing was evaluated | fix: restore the complete design file"), sc)
+    case True{}: srv_cmd(String.eq(verb, "apply"), s, path, verb, rest, src, S.part_of(xs), old_cs, sc)
+
+def srv_parse_ps(r: S.PS, s: Socket, +path: String, +verb: String, +rest: List<&2, String>, +src: String, +old_cs: List<&2, M.CE>, +sc: List<&2, SE>) -> IO(List<&2, SE>):
+  S.PS{+ok, +xs} = r
+  srv_parse_ok(ok, xs, s, path, verb, rest, src, old_cs, sc)
+
+def srv_hit(same: Bool, s: Socket, +path: String, +verb: String, +rest: List<&2, String>, +src: String, +epart: M.Part, +ecs: List<&2, M.CE>, +sc: List<&2, SE>) -> IO(List<&2, SE>):
+  match same:
+    case True{}: srv_cmd(String.eq(verb, "apply"), s, path, verb, rest, src, epart, ecs, sc)
+    case False{}: srv_parse_ps(S.parse(src), s, path, verb, rest, src, ecs, sc)
+
+def srv_lookup(m: Maybe<&2, SE>, s: Socket, +path: String, +verb: String, +rest: List<&2, String>, +src: String, +sc: List<&2, SE>) -> IO(List<&2, SE>):
+  match m:
+    case Some{+e}:
+      SE{ep, +esrc, +epart, +ecs} = e
+      srv_hit(String.eq(esrc, src), s, path, verb, rest, src, epart, ecs, sc)
+    case None{}: srv_parse_ps(S.parse(src), s, path, verb, rest, src, [], sc)
 
 def srv_handle(s: Socket, +args: List<&2, String>, +sc: List<&2, SE>) -> IO(List<&2, SE>):
+  +path = S.arg_at(args, 0n)
   do IO<List<&2, SE>>:
-    src : String <- read_file(S.arg_at(args, 0n))
-    srv_cmd(String.eq(S.arg_at(args, 1n), "apply"), s, S.arg_at(args, 0n), S.arg_at(args, 1n), arg_drop(args, 2n), load(src), sc)
+    src : String <- read_file(path)
+    srv_lookup(sc_find(sc, path), s, path, S.arg_at(args, 1n), arg_drop(args, 2n), src, sc)
 
 def trim_nl(+t: String) -> String:
   S.arg_at(MO.mo_lines(t), 0n)

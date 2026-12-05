@@ -4767,8 +4767,13 @@ def ring_pts(i: Nat, +r: F64, +h: F64, +n: Nat) -> List<&2, V.Point>:
       +t = M10.cc_par(F64.neg(1.0f64), 1.0f64, F64.div(nf(Nat.sub(n, Nat.add(j, 1n))), nf(n)))
       G.gres_p(GO.circ_eval(G.Cc{V.Pt{0.0f64, 0.0f64, h}, V.Dr{1.0f64, 0.0f64, 0.0f64}, V.Dr{0.0f64, 1.0f64, 0.0f64}, r}, t)) <> ring_pts(j, r, h, n)
 
+def lath_ring_go(pos: Bool, +q: V.Vec2, +n: Nat) -> List<&2, V.Point>:
+  match pos:
+    case True{}: ring_pts(n, V.v2_x(q), V.v2_y(q), n)
+    case False{}: [V.Pt{0.0f64, 0.0f64, V.v2_y(q)}]
+
 def lath_ring(+q: V.Vec2, +n: Nat) -> List<&2, V.Point>:
-  Bool.pick(List<&2, V.Point>, F64.is_lt(0.0f64, V.v2_x(q)), ring_pts(n, V.v2_x(q), V.v2_y(q), n), [V.Pt{0.0f64, 0.0f64, V.v2_y(q)}])
+  lath_ring_go(F64.is_lt(0.0f64, V.v2_x(q)), q, n)
 
 def lath_rings(qs: List<&2, V.Vec2>, +n: Nat) -> List<&2, List<&2, V.Point>>:
   match qs:
@@ -4785,37 +4790,62 @@ def n_seq(n: Nat, +b: Nat) -> List<&2, Nat>:
     case 0n: []
     case 1n+m: b <> n_seq(m, Nat.add(b, 1n))
 
-def ring_ids(+pts: List<&2, V.Point>, +b: Nat, +n: Nat) -> List<&2, Nat>:
-  Bool.pick(List<&2, Nat>, Nat.is_eq(List.length(&2, V.Point, pts), 1n), n_rep(n, b), n_seq(n, b))
+def ring_ids(pts: List<&2, V.Point>, +b: Nat, +n: Nat) -> List<&2, Nat>:
+  match pts:
+    case []: n_seq(n, b)
+    case _ <> t:
+      match t:
+        case []: n_rep(n, b)
+        case _ <> _: n_seq(n, b)
 
 def ids_of(rs: List<&2, List<&2, V.Point>>, +b: Nat, +n: Nat) -> List<&2, List<&2, Nat>>:
   match rs:
     case []: []
     case +r <> t: ring_ids(r, b, n) <> ids_of(t, Nat.add(b, List.length(&2, V.Point, r)), n)
 
-def band(as: List<&2, Nat>, +bs: List<&2, Nat>, +a0: Nat, +b0: Nat) -> List<&2, Tri>:
+def n_hd_or(xs: List<&2, Nat>, +d: Nat) -> Nat:
+  match xs:
+    case []: d
+    case h <> t: h
+
+def band_go(as: List<&2, Nat>, bs: List<&2, Nat>, +a0: Nat, +b0: Nat, +acc: List<&2, Tri>) -> List<&2, Tri>:
   match as:
-    case []: []
+    case []: List.reverse(&2, Tri, acc)
     case +a <> +at:
-      +a2 = Bool.pick(Nat, Nat.is_eq(List.length(&2, Nat, at), 0n), a0, n_hd(at))
-      +b = n_hd(bs)
-      +b2 = Bool.pick(Nat, Nat.is_le(List.length(&2, Nat, bs), 1n), b0, n_hd(n_drop(bs, 1n)))
-      +t1 = Bool.pick(List<&2, Tri>, Nat.is_eq(a, a2), [], [Tri{a, a2, b}])
-      +t2 = Bool.pick(List<&2, Tri>, Nat.is_eq(b, b2), [], [Tri{a2, b2, b}])
-      List.append(&2, Tri, t1, List.append(&2, Tri, t2, band(at, n_drop(bs, 1n), a0, b0)))
+      match bs:
+        case []: List.reverse(&2, Tri, acc)
+        case +b <> +bt:
+          +a2 = n_hd_or(at, a0)
+          +b2 = n_hd_or(bt, b0)
+          +acc1 = Bool.pick(List<&2, Tri>, Nat.is_eq(a, a2), acc, Tri{a, a2, b} <> acc)
+          +acc2 = Bool.pick(List<&2, Tri>, Nat.is_eq(b, b2), acc1, Tri{a2, b2, b} <> acc1)
+          band_go(at, bt, a0, b0, acc2)
+
+def band(as: List<&2, Nat>, +bs: List<&2, Nat>, +a0: Nat, +b0: Nat) -> List<&2, Tri>:
+  band_go(as, bs, a0, b0, [])
 
 def nl_hd(xs: List<&2, List<&2, Nat>>) -> List<&2, Nat>:
   match xs:
     case []: []
     case x <> t: x
 
+def bands_nx(t: List<&2, List<&2, Nat>>, +first: List<&2, Nat>) -> List<&2, Nat>:
+  match t:
+    case []: first
+    case h <> u: h
+
+def band_if(ax: Bool, +r: List<&2, Nat>, +nx: List<&2, Nat>) -> List<&2, Tri>:
+  match ax:
+    case True{}: []
+    case False{}: band(r, nx, n_hd(r), n_hd(nx))
+
 def bands(rs: List<&2, List<&2, Nat>>, +first: List<&2, Nat>) -> List<&2, List<&2, Tri>>:
   match rs:
     case []: []
     case +r <> +t:
-      +nx = Bool.pick(List<&2, Nat>, Nat.is_eq(List.length(&2, List<&2, Nat>, t), 0n), first, nl_hd(t))
+      +nx = bands_nx(t, first)
       +ax = Bool.and(Nat.is_eq(n_hd(r), n_hd(n_drop(r, 1n))), Nat.is_eq(n_hd(nx), n_hd(n_drop(nx, 1n))))
-      Bool.pick(List<&2, Tri>, ax, [], band(r, nx, n_hd(r), n_hd(nx))) <> bands(t, first)
+      band_if(ax, r, nx) <> bands(t, first)
 
 def tl_cat(xs: List<&2, List<&2, Tri>>) -> List<&2, Tri>:
   match xs:
@@ -4863,8 +4893,10 @@ def la_add(a: LA, +l: F.Lp, +q: M10.Q) -> LA:
   LA{+b, +ps, +ts, +s, +np} = a
   +pcs = lath_pcs(F.lp_pcs(l), q)
   +n = rings_max(pcs, q)
-  +p = lath_pts(pcs, n)
-  +bl = lath_lp(pcs, n, b)
+  +rs = lath_rings(pcs, n)
+  +p = cat_pts(rs)
+  +ids = ids_of(rs, b, n)
+  +bl = bands(ids, nl_hd(ids))
   LA{Nat.add(b, List.length(&2, V.Point, p)), List.append(&2, V.Point, ps, p),
     List.append(&2, Tri, ts, tl_cat(bl)), LXT{bl, lath_tags(F.lp_pcs(l), q, np)} <> s,
     Nat.add(np, List.length(&2, F.Pc, F.lp_pcs(l)))}
@@ -4975,6 +5007,46 @@ def body_go(+norev: Bool, +b: M.Body, +q: M10.Q) -> M10.Tres:
   match norev:
     case False{}: rev_q(b, q)
     case True{}: pri_q(b, q)
+
+def rev_mesh_add(a: LA, +l: F.Lp, +q: M10.Q) -> LA:
+  LA{+b, +ps, +ts, s, np} = a
+  +pcs = lath_pcs(F.lp_pcs(l), q)
+  +n = rings_max(pcs, q)
+  +rs = lath_rings(pcs, n)
+  +p = cat_pts(rs)
+  +ids = ids_of(rs, b, n)
+  +bl = bands(ids, nl_hd(ids))
+  LA{Nat.add(b, List.length(&2, V.Point, p)), List.append(&2, V.Point, ps, p),
+    List.append(&2, Tri, ts, tl_cat(bl)), [], 0n}
+
+def rev_mesh_go_l(ls: List<&2, F.Lp>, +a: LA, +q: M10.Q) -> LA:
+  match ls:
+    case []: a
+    case l <> t: rev_mesh_go_l(t, rev_mesh_add(a, l, q), q)
+
+def rev_mesh_emit(+a: LA, +b: M.Body, +q: M10.Q, +est: Nat) -> TPM:
+  +mq = rev_mq_go(M.bd_rv(b), q)
+  +ps = pl_pts(la_ps(a), M.bd_pl(b), [])
+  +ts = la_ts(a)
+  TPM{M10.Tres{True{}, "", [], List.length(&2, V.Point, ps), List.length(&2, Tri, ts), est,
+    mq_chord(mq), mq_ang(mq), mq_n(mq)}, ps, ts}
+
+def rev_mesh_ok(+ok: Bool, +b: M.Body, +q: M10.Q, +est: Nat) -> TPM:
+  match ok:
+    case False{}: TPM{M10.tres_fail_est("tess-budget-exceeded", est), [], []}
+    case True{}: rev_mesh_emit(rev_mesh_go_l(M.bd_rv(b), LA{0n, [], [], [], 0n}, q), b, q, est)
+
+def rev_mesh(+b: M.Body, +q: M10.Q) -> TPM:
+  +est = rev_est_go(M.bd_rv(b), q)
+  rev_mesh_ok(M10.budget_ok(est, M10.q_max(q)), b, q, est)
+
+def body_mesh_go(+norev: Bool, +b: M.Body, +q: M10.Q) -> TPM:
+  match norev:
+    case False{}: rev_mesh(b, q)
+    case True{}: pri_mesh(b, q)
+
+def body_mesh(+b: M.Body, +q: M10.Q) -> TPM:
+  body_mesh_go(body_norev(b), b, q)
 
 def body_q(+b: M.Body, +q: M10.Q) -> M10.Tres:
   body_go(Nat.is_eq(List.length(&2, F.Lp, M.bd_rv(b)), 0n), b, q)

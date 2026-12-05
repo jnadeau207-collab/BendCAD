@@ -21,7 +21,7 @@ jobs:
           test -z "$(grep -rni 'occt\|freecad\|planegcs' src/ || true)"
           ! grep -rn 'F32' src/ laws/ tests/
       - name: Strict combinator regression guard
-        run: python3 tools/speed/strict_lint.py --quiet --max-rec 0 --max-total 1410
+        run: python3 tools/speed/strict_lint.py --quiet --max-rec 0 --max-total 1402
       - name: README ladder matches receipts
         run: python3 tools/readme/ladder.py --check
       - name: Checkpoint ledger JSON validity
