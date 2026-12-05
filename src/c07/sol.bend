@@ -463,8 +463,19 @@ def ray_miss(+bx: List<&2, I.I>, +p: V.Point, +d: V.Dir, +tmax: F64) -> Bool:
   Bool.and(Nat.is_eq(List.length(&2, I.I, bx), 3n),
     rm_box(I.i_lo(x), I.i_hi(x), I.i_lo(y), I.i_hi(y), I.i_lo(z), I.i_hi(z), p, d, tmax))
 
+def face_code_hit(miss: Bool, +ok: Bool) -> U64:
+  match miss:
+    case True{}: 0u64
+    case False{}: Bool.pick(U64, ok, 1u64, 2u64)
+
+def face_code_go(disj: Bool, +bx: List<&2, I.I>, +ok: Bool, +p: V.Point, +d: V.Dir, +tmax: F64) -> U64:
+  match disj:
+    case True{}: 0u64
+    case False{}: face_code_hit(ray_miss(bx, p, d, tmax), ok)
+
 def face_code(+f: Fd, +sb: List<&2, I.I>, +p: V.Point, +d: V.Dir, +tmax: F64) -> U64:
-  Bool.pick(U64, Bool.or(X.vdisj(fd_bx(f), sb), ray_miss(fd_bx(f), p, d, tmax)), 0u64, Bool.pick(U64, fd_ok(f), 1u64, 2u64))
+  +bx = fd_bx(f)
+  face_code_go(X.vdisj(bx, sb), bx, fd_ok(f), p, d, tmax)
 
 def hx_hit(h: Y.Hx) -> S.Hit:
   match h:
@@ -561,10 +572,15 @@ def wide(xs: List<&2, I.I>, +e: F64) -> List<&2, I.I>:
     case []: []
     case x <> t: I.iwiden(x, e) <> wide(t, e)
 
+def near_ok(ok: Bool, +f: Fd, +p: List<&2, I.I>, +eps: F64) -> Bool:
+  match ok:
+    case False{}: False{}
+    case True{}: F64.is_le(dist(fd_im(f), p), eps)
+
 def near_in(far: Bool, +f: Fd, +p: List<&2, I.I>, +eps: F64) -> Bool:
   match far:
     case True{}: False{}
-    case False{}: Bool.and(fd_ok(f), F64.is_le(dist(fd_im(f), p), eps))
+    case False{}: near_ok(fd_ok(f), f, p, eps)
 
 def near_wide(+f: Fd, +p: List<&2, I.I>, +pw: List<&2, I.I>, +eps: F64) -> Bool:
   near_in(X.vdisj(fd_bx(f), pw), f, p, eps)
@@ -906,6 +922,21 @@ def sk_go(ss: List<&2, Ty.Solid>, +m: B.Tb<&2, U64>, +na: Nat, +i: Nat) -> List<
     case s <> t:
       Ty.So{g, o, cs} = s
       Bool.not(U64.is_eq(U64.and(ids_mask(so_ids(o, cs), m, 3u64), Bool.pick(U64, Nat.is_lt(i, na), 1u64, 2u64)), 0u64)) <> sk_go(t, m, na, Nat.add(i, 1n))
+
+def sk_any_one(cs: List<&2, Ty.HShell>, o: Ty.HShell, +m: B.Tb<&2, U64>) -> Bool:
+  match cs:
+    case []: Bool.not(U64.is_eq(ids_mask(so_ids(o, []), m, 3u64), 0u64))
+    case _ <> _: False{}
+
+def sk_any_go(ss: List<&2, Ty.Solid>, +m: B.Tb<&2, U64>) -> List<&2, Bool>:
+  match ss:
+    case []: []
+    case s <> t:
+      Ty.So{g, o, cs} = s
+      sk_any_one(cs, o, m) <> sk_any_go(t, m)
+
+def sk_of_any(+b: Ty.Brep, +fs: List<&2, Fd>, +ts: List<&2, U64>) -> List<&2, Bool>:
+  sk_any_go(Ty.brep_sos(b), sh_mask(fs, ts, B.tb_of(U64, reps3(List.length(&2, Ty.Shell, Ty.brep_shs(b))), 0u64)))
 
 def sk_of(+b: Ty.Brep, +fs: List<&2, Fd>, +ts: List<&2, U64>, +na: Nat) -> List<&2, Bool>:
   sk_go(Ty.brep_sos(b), sh_mask(fs, ts, B.tb_of(U64, reps3(List.length(&2, Ty.Shell, Ty.brep_shs(b))), 0u64)), na, 0n)
@@ -1284,17 +1315,41 @@ def ka_drop(n: Nat, +xs: List<&2, KA>) -> List<&2, KA>:
         case []: []
         case +h <> +t: ka_drop(m, t)
 
-def rk_min(n: Nat, +xs: List<&2, KA>, +i: Nat, +best: List<&2, U64>) -> List<&2, U64>:
-  match n:
-    case 0n: best
-    case 1n+m:
+def ka_min_el(xs: List<&2, KA>, +best: List<&2, U64>) -> List<&2, U64>:
+  match xs:
+    case []: best
+    case +h <> t:
+      +ks = ka_ks(h)
+      ka_min_el(t, Bool.pick(List<&2, U64>, klt(ks, best), ks, best))
+
+def rk_min_pick(has: Bool, +c: List<&2, U64>, +best: List<&2, U64>) -> List<&2, U64>:
+  match has:
+    case False{}: c
+    case True{}: Bool.pick(List<&2, U64>, klt(c, best), c, best)
+
+def rk_min_try(hit: Bool, +xs: List<&2, KA>, +i: Nat, +best: List<&2, U64>, +has: Bool) -> List<&2, U64>:
+  match hit:
+    case False{}: best
+    case True{}:
       +c = ka_flat(List.append(&2, KA, ka_drop(i, xs), ka_take(i, xs)))
-      rk_min(m, xs, Nat.add(i, 1n), Bool.pick(List<&2, U64>, klt(c, best), c, best))
+      rk_min_pick(has, c, best)
+
+def rk_min_go(cur: List<&2, KA>, +xs: List<&2, KA>, +m0: List<&2, U64>, +i: Nat, +best: List<&2, U64>, +has: Bool) -> List<&2, U64>:
+  match cur:
+    case []: best
+    case +h <> t:
+      +hit = keq(ka_ks(h), m0)
+      rk_min_go(t, xs, m0, Nat.add(i, 1n), rk_min_try(hit, xs, i, best, has), Bool.or(has, hit))
+
+def rk_min(n: Nat, +xs: List<&2, KA>, +i: Nat, +best: List<&2, U64>) -> List<&2, U64>:
+  match xs:
+    case []: best
+    case +h <> t: rk_min_go(xs, xs, ka_min_el(t, ka_ks(h)), 0n, best, False{})
 
 def rk_lp(l: Ty.Loop, +x: Ty.Ix) -> KA:
   Ty.Lp{g, cs, k} = l
   +xs = rk_ces(cs, x)
-  KA{ka_all(xs, True{}), 13u64 <> rk_min(Nat.sub(List.length(&2, KA, xs), 1n), xs, 1n, ka_flat(xs))}
+  KA{ka_all(xs, True{}), 13u64 <> rk_min(0n, xs, 0n, [])}
 
 def rk_lps(hs: List<&2, Ty.HLoop>, +x: Ty.Ix) -> List<&2, KA>:
   match hs:
@@ -1498,3 +1553,168 @@ def tags_or(xs: List<&2, U64>, ys: List<&2, U64>) -> List<&2, U64>:
       match ys:
         case []: x <> xt
         case +y <> yt: U64.or(x, y) <> tags_or(xt, yt)
+
+# Exact-key face index lookup (for O(log N) unmodified parent matching in k1_fns_f)
+
+def kfind_fi_res(hit: Bool, +e: KF) -> Maybe<&2, Nat>:
+  match hit:
+    case True{}: Some{fd_fi(kf_f(e))}
+    case False{}: None{}
+
+def kfind_fi_go(ok: Bool, +ks: List<&2, U64>, +t: B.Tr<&2, KF>) -> Maybe<&2, Nat>:
+  match ok:
+    case False{}: None{}
+    case True{}:
+      +e = klook(t, ks)
+      kfind_fi_res(keq(kf_k(e), ks), e)
+
+def kfind_fi(+k: KA, +t: B.Tr<&2, KF>) -> Maybe<&2, Nat>:
+  KA{+ok, +ks} = k
+  kfind_fi_go(ok, ks, t)
+
+# AABB-scoped Z-complement face-identity keys (proving f \ Z == f_orig \ Z)
+
+def cv_bx_m(m: Maybe<&2, R.Cv>) -> Maybe<&2, List<&2, I.I>>:
+  match m:
+    case None{}: None{}
+    case Some{+cv}: Some{R.cv_hbox(cv)}
+
+def ed_bx_m(e: Ty.Edge, +x: Ty.Ix) -> Maybe<&2, List<&2, I.I>>:
+  Ty.Ed{g, v0, v1, k} = e
+  match k:
+    case Ty.EK_curve{c, d}: cv_bx_m(S.gv_cv(c, d))
+    case Ty.EK_degenerate{}:
+      +p = Ty.vx_p(Ty.tres_vx(Ty.ix_vx(x, v0)))
+      Some{[I.ipt(V.pt_x(p)), I.ipt(V.pt_y(p)), I.ipt(V.pt_z(p))]}
+
+type ZCE is Data:
+  ZCE{ ok: Bool, ks: List<&2, KA> }
+
+def zce_keep(inside: Bool, +ok: Bool, +ks: List<&2, KA>, +ce: Ty.Coedge, +x: Ty.Ix) -> ZCE:
+  match inside:
+    case True{}: ZCE{ok, ks}
+    case False{}: ZCE{ok, kce(ce, x, KA{True{}, []}) <> ks}
+
+def zce_add_m(m: Maybe<&2, List<&2, I.I>>, +ce: Ty.Coedge, +x: Ty.Ix, +zb: List<&2, I.I>, +acc: ZCE) -> ZCE:
+  match m:
+    case None{}:
+      ZCE{ok, +ks} = acc
+      ZCE{False{}, ks}
+    case Some{+eb}:
+      ZCE{+ok, +ks} = acc
+      zce_keep(X.vsub_of(eb, zb), ok, ks, ce, x)
+
+def zce_one(+ce: Ty.Coedge, +x: Ty.Ix, +zb: List<&2, I.I>, +acc: ZCE) -> ZCE:
+  Ty.Ce{g, eh, fwd, tr} = ce
+  zce_add_m(ed_bx_m(Ty.tres_ed(Ty.ix_ed(x, eh)), x), ce, x, zb, acc)
+
+def zces_go(hs: List<&2, Ty.HCoedge>, +x: Ty.Ix, +zb: List<&2, I.I>, +acc: ZCE) -> ZCE:
+  match hs:
+    case []: acc
+    case h <> t: zces_go(t, x, zb, zce_one(Ty.tres_ce(Ty.ix_ce(x, h)), x, zb, acc))
+
+def zlps_go(hs: List<&2, Ty.HLoop>, +x: Ty.Ix, +zb: List<&2, I.I>, +acc: ZCE) -> ZCE:
+  match hs:
+    case []: acc
+    case h <> t:
+      zlps_go(t, x, zb, zces_go(Ty.lp_ces(Ty.tres_lp(Ty.ix_lp(x, h))), x, zb, acc))
+
+def zkey_build(ok: Bool, +ks: List<&2, KA>, +sks: List<&2, U64>) -> KA:
+  match ok:
+    case False{}: KA{False{}, []}
+    case True{}: KA{True{}, List.append(&2, U64, kf_flat(kf_so(B.msort(~KF, ~kf_cmp, kas_kf_all(ks)))), sks)}
+
+def zkey_chk(ok0: Bool, ks: List<&2, KA>, +sks: List<&2, U64>) -> KA:
+  match ok0:
+    case False{}: KA{False{}, []}
+    case True{}:
+      match ks:
+        case []: KA{False{}, []}
+        case +h <> +t: zkey_build(ka_all(h <> t, True{}), h <> t, sks)
+
+def zkey_fin(+z: ZCE, +sk: KA) -> KA:
+  ZCE{+zok, +ks} = z
+  KA{+sok, +sks} = sk
+  zkey_chk(Bool.and(sok, zok), ks, sks)
+
+def zkey(f: Ty.Face, +x: Ty.Ix, +zb: List<&2, I.I>) -> KA:
+  Ty.Fa{g, +s, ls, +same, +slv, sla} = f
+  zkey_fin(zlps_go(ls, x, zb, ZCE{True{}, []}), kgv(s, True{}, kbool(same, kf(slv, []))))
+
+def zpool_put(ok: Bool, +fa: Ty.Face, +fd: Fd, +x: Ty.Ix, +zb: List<&2, I.I>, +acc: List<&2, KF>) -> List<&2, KF>:
+  match ok:
+    case False{}: acc
+    case True{}: kf_one(zkey(fa, x, zb), fd, acc)
+
+def zpool_add(over: Bool, +fd: Fd, +x: Ty.Ix, +zb: List<&2, I.I>, +fk: B.Tr<&2, KF>, +acc: List<&2, KF>) -> List<&2, KF>:
+  match over:
+    case False{}: acc
+    case True{}:
+      +fa = B.tb_get(Ty.Face, Ty.ix_tf(x), U32.from_nat(fd_fi(fd)))
+      zpool_put(kin(fkey(fa, x), fk), fa, fd, x, zb, acc)
+
+def zpool_bx_over(ok: Bool, +bx: List<&2, I.I>, +zb: List<&2, I.I>) -> Bool:
+  match ok:
+    case False{}: False{}
+    case True{}: Bool.not(X.vdisj(bx, zb))
+
+def zpool_go(fs: List<&2, Fd>, +x: Ty.Ix, +zb: List<&2, I.I>, +fk: B.Tr<&2, KF>, +acc: List<&2, KF>) -> List<&2, KF>:
+  match fs:
+    case []: acc
+    case +fd <> t:
+      +bx = fd_bx(fd)
+      +over = zpool_bx_over(Bool.and(fd_ok(fd), Nat.is_eq(List.length(&2, I.I, bx), 3n)), bx, zb)
+      zpool_go(t, x, zb, fk, zpool_add(over, fd, x, zb, fk, acc))
+
+def zpool_of(+b: Ty.Brep, +fds: List<&2, Fd>, +zb: List<&2, I.I>, +fk: B.Tb<&2, KF>) -> B.Tr<&2, KF>:
+  tb_tr(pool_kf(zpool_go(fds, Ty.ix_of(b), zb, tb_tr(fk), [])))
+
+def zhit_sub(hit: Bool, +e: KF, +bx: List<&2, I.I>) -> Bool:
+  match hit:
+    case False{}: False{}
+    case True{}: X.vsub_of(bx, fd_bx(kf_f(e)))
+
+def zmatch_go(ok: Bool, +ks: List<&2, U64>, +bx: List<&2, I.I>, +t: B.Tr<&2, KF>) -> Bool:
+  match ok:
+    case False{}: False{}
+    case True{}:
+      +e = klook(t, ks)
+      zhit_sub(keq(kf_k(e), ks), e, bx)
+
+def zmatch(+k: KA, +bx: List<&2, I.I>, +t: B.Tr<&2, KF>) -> Bool:
+  KA{+ok, +ks} = k
+  zmatch_go(ok, ks, bx, t)
+
+def ztag_ok(ok: Bool, +fd: Fd, +bx: List<&2, I.I>, +xc: Ty.Ix, +zb: List<&2, I.I>, +za: B.Tr<&2, KF>, +zb_tr: B.Tr<&2, KF>) -> U64:
+  match ok:
+    case False{}: 0u64
+    case True{}:
+      +zk = zkey(B.tb_get(Ty.Face, Ty.ix_tf(xc), U32.from_nat(fd_fi(fd))), xc, zb)
+      U64.or(Bool.pick(U64, zmatch(zk, bx, za), 1u64, 0u64), Bool.pick(U64, zmatch(zk, bx, zb_tr), 2u64, 0u64))
+
+def ztag_one(unch: Bool, +t0: U64, +fd: Fd, +xc: Ty.Ix, +zb: List<&2, I.I>, +za: B.Tr<&2, KF>, +zb_tr: B.Tr<&2, KF>) -> U64:
+  match unch:
+    case True{}: t0
+    case False{}:
+      +bx = fd_bx(fd)
+      ztag_ok(Bool.and(fd_ok(fd), Nat.is_eq(List.length(&2, I.I, bx), 3n)), fd, bx, xc, zb, za, zb_tr)
+
+def ztags_go(fds: List<&2, Fd>, tgs: List<&2, U64>, +xc: Ty.Ix, +zb: List<&2, I.I>, +za: B.Tr<&2, KF>, +zb_tr: B.Tr<&2, KF>) -> List<&2, U64>:
+  match fds:
+    case []: []
+    case +fd <> ft:
+      match tgs:
+        case []: ztag_one(False{}, 0u64, fd, xc, zb, za, zb_tr) <> ztags_go(ft, [], xc, zb, za, zb_tr)
+        case +t0 <> tt: ztag_one(Bool.not(U64.is_eq(t0, 0u64)), t0, fd, xc, zb, za, zb_tr) <> ztags_go(ft, tt, xc, zb, za, zb_tr)
+
+def ztags_run(ok: Bool, +bc: Ty.Brep, +fdc: List<&2, Fd>, +ba: Ty.Brep, +fda: List<&2, Fd>, +fka: B.Tb<&2, KF>,
+    +bb: Ty.Brep, +fdb: List<&2, Fd>, +fkb: B.Tb<&2, KF>, +tg: List<&2, U64>, +zb: List<&2, I.I>) -> List<&2, U64>:
+  match ok:
+    case False{}: tg
+    case True{}:
+      za zb_tr = zpool_of(ba, fda, zb, fka) zpool_of(bb, fdb, zb, fkb)
+      ztags_go(fdc, tg, Ty.ix_of(bc), zb, za, zb_tr)
+
+def ztags_of(+bc: Ty.Brep, +fdc: List<&2, Fd>, +ba: Ty.Brep, +fda: List<&2, Fd>, +fka: B.Tb<&2, KF>,
+    +bb: Ty.Brep, +fdb: List<&2, Fd>, +fkb: B.Tb<&2, KF>, +tg: List<&2, U64>, +zb: List<&2, I.I>) -> List<&2, U64>:
+  ztags_run(Nat.is_eq(List.length(&2, I.I, zb), 3n), bc, fdc, ba, fda, fka, bb, fdb, fkb, tg, zb)

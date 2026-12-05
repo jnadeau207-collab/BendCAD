@@ -247,6 +247,21 @@ def iv_bx(+xs: List<&2, I.I>) -> BX:
   +z = iv_nth(xs, 2n)
   BX{I.i_lo(x), I.i_hi(x), I.i_lo(y), I.i_hi(y), I.i_lo(z), I.i_hi(z)}
 
+def bx_iv(b: BX) -> List<&2, I.I>:
+  BX{x0, x1, y0, y1, z0, z1} = b
+  [I.I{x0, x1}, I.I{y0, y1}, I.I{z0, z1}]
+
+def zbox_go(disj: Bool, +wa: BX, +wb: BX, +tol: F64) -> List<&2, I.I>:
+  match disj:
+    case True{}: []
+    case False{}: bx_iv(bx_widen(bx_meet(wa, wb), F64.mul(tol, 8.0f64)))
+
+def zbox_of(+wa: BX, +wb: BX, +tol: F64) -> List<&2, I.I>:
+  zbox_go(bx_disjoint(wa, wb), wa, wb, tol)
+
+def pair_skip(+ta: U64, +sa: U64, +oa: Bool, +tb: U64, +sb: U64, +ob: Bool) -> Bool:
+  EM.pair_skip(ta, sa, oa, tb, sb, ob)
+
 def bx_hull_iv(+acc: BX, +xs: List<&2, I.I>) -> BX:
   bx_hull(acc, iv_bx(xs))
 
@@ -1421,20 +1436,29 @@ def fi_partition(fs: List<&2, SO.Fi>, +acc: VR) -> VR:
       fi_partition(t, Bool.pick(VR, is_contact(c), VR{ok, st, Nat.add(nc, 1n), co, ca, cb},
         Bool.pick(VR, ok, VR{False{}, st, nc, c, a, b}, acc)))
 
-def vr_fi(+bad: Bool, +cr: CR, +b: Ty.Brep, +fds: List<&2, SO.Fd>, +tg: List<&2, U64>, +et: List<&2, U64>, +sk: List<&2, Bool>) -> VR:
+def vr_fi_z(+bad: Bool, +cr: CR, +b: Ty.Brep, +fds: List<&2, SO.Fd>, +tg: List<&2, U64>, +et: List<&2, U64>,
+    +sk: List<&2, Bool>, +st: List<&2, U64>, +zb: List<&2, I.I>) -> VR:
   match bad:
     case True{}: vr_fail(10u64, "coincident-vertices", CR_a(cr), CR_b(cr))
     case False{}:
-      fi_partition(List.append(&2, SO.Fi, SO.solid_fi_s(b, fds, sk), EM.emb_fi_t(b, fds, tg, et)),
-        VR{True{}, 0u64, CR_nc(cr), "", 0n, 0n})
+      sf ef = SO.solid_fi_s(b, fds, sk) EM.emb_fi_z(b, fds, tg, et, st, zb)
+      fi_partition(List.append(&2, SO.Fi, sf, ef), VR{True{}, 0u64, CR_nc(cr), "", 0n, 0n})
 
-def vr_stage_go(+bad10: Bool, +f10: U64, +cr: CR, +b: Ty.Brep, +fds: List<&2, SO.Fd>, +tg: List<&2, U64>, +et: List<&2, U64>, +sk: List<&2, Bool>) -> VR:
+def vr_stage_z_go(+bad10: Bool, +f10: U64, +cr: CR, +b: Ty.Brep, +fds: List<&2, SO.Fd>, +tg: List<&2, U64>, +et: List<&2, U64>,
+    +sk: List<&2, Bool>, +st: List<&2, U64>, +zb: List<&2, I.I>) -> VR:
   match bad10:
     case True{}: vr_fail(f10, "c04-" ++ stage_why(f10), 0n, 0n)
-    case False{}: vr_fi(Bool.not(CR_ok(cr)), cr, b, fds, tg, et, sk)
+    case False{}: vr_fi_z(Bool.not(CR_ok(cr)), cr, b, fds, tg, et, sk, st, zb)
+
+def vr_stage_z(+f10: U64, +cr: CR, +b: Ty.Brep, +fds: List<&2, SO.Fd>, +tg: List<&2, U64>, +et: List<&2, U64>,
+    +sk: List<&2, Bool>, +st: List<&2, U64>, +zb: List<&2, I.I>) -> VR:
+  vr_stage_z_go(Bool.not(U64.is_eq(f10, 0u64)), f10, cr, b, fds, tg, et, sk, st, zb)
+
+def vr_fi(+bad: Bool, +cr: CR, +b: Ty.Brep, +fds: List<&2, SO.Fd>, +tg: List<&2, U64>, +et: List<&2, U64>, +sk: List<&2, Bool>) -> VR:
+  vr_fi_z(bad, cr, b, fds, tg, et, sk, [], [])
 
 def vr_stage(+f10: U64, +cr: CR, +b: Ty.Brep, +fds: List<&2, SO.Fd>, +tg: List<&2, U64>, +et: List<&2, U64>, +sk: List<&2, Bool>) -> VR:
-  vr_stage_go(Bool.not(U64.is_eq(f10, 0u64)), f10, cr, b, fds, tg, et, sk)
+  vr_stage_z(f10, cr, b, fds, tg, et, sk, [], [])
 
 def VR_ok(v: VR) -> Bool:
   VR{ok, stage, nc, code, a, b} = v
@@ -1690,9 +1714,13 @@ def coin_contact(+b: Ty.Brep) -> CR:
   +ps = pv_so(B.msort(~PV, ~pv_lt, pv_of(vs, tb, 0n)))
   cr_go(ps, PV{V.Pt{0.0f64, 0.0f64, 0.0f64}, nso, 0n}, True{}, CR{True{}, 0n, 0n, 0n})
 
-def vcore_s(+b: Ty.Brep, +fds: List<&2, SO.Fd>, +tg: List<&2, U64>, +et: List<&2, U64>, +sk: List<&2, Bool>) -> VR:
+def vcore_z(+b: Ty.Brep, +fds: List<&2, SO.Fd>, +tg: List<&2, U64>, +et: List<&2, U64>, +sk: List<&2, Bool>,
+    +st: List<&2, U64>, +zb: List<&2, I.I>) -> VR:
   f10 cr = stage10_of(b, fuel_of(b)) coin_contact(b)
-  vr_stage(f10, cr, b, fds, tg, et, sk)
+  vr_stage_z(f10, cr, b, fds, tg, et, sk, st, zb)
+
+def vcore_s(+b: Ty.Brep, +fds: List<&2, SO.Fd>, +tg: List<&2, U64>, +et: List<&2, U64>, +sk: List<&2, Bool>) -> VR:
+  vcore_z(b, fds, tg, et, sk, [], [])
 
 def vcore_t(+b: Ty.Brep, +fds: List<&2, SO.Fd>, +tg: List<&2, U64>, +et: List<&2, U64>) -> VR:
   vcore_s(b, fds, tg, et, [])
@@ -2313,27 +2341,57 @@ def src_in(same: Bool, +q: List<&2, I.I>, +f: SO.Fd) -> Bool:
     case True{}: U64.is_eq(Mm.member(SO.fd_fc(f), q, SO.fd_im(f)), 1u64)
     case False{}: False{}
 
+def src_hit_go(disj: Bool, +q: List<&2, I.I>, +g: G.GVal, +f: SO.Fd) -> Bool:
+  match disj:
+    case True{}: False{}
+    case False{}: src_in(S.coincide(SO.fd_g(f), g), q, f)
+
 def src_hit(+q: List<&2, I.I>, +g: G.GVal, +f: SO.Fd) -> Bool:
-  src_in(S.coincide(SO.fd_g(f), g), q, f)
+  src_hit_go(X.vdisj(SO.fd_bx(f), q), q, g, f)
 
 def src_found(+q: List<&2, I.I>, +fns: B.Tb<&2, BD.Fn>, +sd: U64, +i: Nat) -> LK:
   LK{sd, Nat.sub(i, 1n), fn_at(fns, Nat.sub(i, 1n))}
 
+def src_pick(hit: Bool, +q: List<&2, I.I>, +fns: B.Tb<&2, BD.Fn>, +sd: U64, +i: Nat, +dflt: LK) -> LK:
+  match hit:
+    case True{}: src_found(q, fns, sd, i)
+    case False{}: dflt
+
+def src_pick_m(hit: Bool, +q: List<&2, I.I>, +fns: B.Tb<&2, BD.Fn>, +sd: U64, +i: Nat) -> Maybe<&2, LK>:
+  match hit:
+    case True{}: Some{src_found(q, fns, sd, i)}
+    case False{}: None{}
+
 def src_go(+n: Nat, +hit: Bool, +q: List<&2, I.I>, +g: G.GVal, +fds: B.Tb<&2, SO.Fd>, +fns: B.Tb<&2, BD.Fn>, +sd: U64,
     +i: Nat, +dflt: LK) -> LK:
   match n:
-    case 0n: Bool.pick(LK, hit, src_found(q, fns, sd, i), dflt)
+    case 0n: src_pick(hit, q, fns, sd, i, dflt)
     case 1n+m:
       match hit:
         case True{}: src_found(q, fns, sd, i)
         case False{}: src_go(m, src_hit(q, g, fd_at(fds, i)), q, g, fds, fns, sd, Nat.add(i, 1n), dflt)
+
+def src_go_m(+n: Nat, +hit: Bool, +q: List<&2, I.I>, +g: G.GVal, +fds: B.Tb<&2, SO.Fd>, +fns: B.Tb<&2, BD.Fn>, +sd: U64,
+    +i: Nat) -> Maybe<&2, LK>:
+  match n:
+    case 0n: src_pick_m(hit, q, fns, sd, i)
+    case 1n+m:
+      match hit:
+        case True{}: Some{src_found(q, fns, sd, i)}
+        case False{}: src_go_m(m, src_hit(q, g, fd_at(fds, i)), q, g, fds, fns, sd, Nat.add(i, 1n))
+
+def src_or_b(ma: Maybe<&2, LK>, +q: List<&2, I.I>, +g: G.GVal, +fb: B.Tb<&2, SO.Fd>, +nb: B.Tb<&2, BD.Fn>,
+    +kb: Nat, +nd: U64, +fi: Nat) -> LK:
+  match ma:
+    case Some{lk}: lk
+    case None{}: src_go(kb, False{}, q, g, fb, nb, 1u64, 0n, LK{2u64, fi, BD.Fn{nd, 0n, role_created(), fi, 0n}})
 
 def src_of(m: Maybe<&2, List<&2, I.I>>, +g: G.GVal, +fa: B.Tb<&2, SO.Fd>, +na: B.Tb<&2, BD.Fn>, +ka: Nat,
     +fb: B.Tb<&2, SO.Fd>, +nb: B.Tb<&2, BD.Fn>, +kb: Nat, +nd: U64, +fi: Nat) -> LK:
   match m:
     case None{}: LK{2u64, fi, BD.Fn{nd, 0n, role_created(), fi, 0n}}
     case Some{+q}:
-      src_go(ka, False{}, q, g, fa, na, 0u64, 0n, src_go(kb, False{}, q, g, fb, nb, 1u64, 0n, LK{2u64, fi, BD.Fn{nd, 0n, role_created(), fi, 0n}}))
+      src_or_b(src_go_m(ka, False{}, q, g, fa, na, 0u64, 0n), q, g, fb, nb, kb, nd, fi)
 
 def nats(n: Nat, +i: Nat) -> List<&2, Nat>:
   match n:
@@ -2342,19 +2400,34 @@ def nats(n: Nat, +i: Nat) -> List<&2, Nat>:
 
 type LC is Data:
   LC{ fr: B.Tb<&2, SO.Fd>, fa: B.Tb<&2, SO.Fd>, na: B.Tb<&2, BD.Fn>, ka: Nat, fb: B.Tb<&2, SO.Fd>,
-    nb: B.Tb<&2, BD.Fn>, kb: Nat, nd: U64 }
+    nb: B.Tb<&2, BD.Fn>, kb: Nat, nd: U64, xc: Ty.Ix, ta: B.Tr<&2, SO.KF>, tb: B.Tr<&2, SO.KF> }
+
+def lk_fb(mb: Maybe<&2, Nat>, +fr: B.Tb<&2, SO.Fd>, +fa: B.Tb<&2, SO.Fd>, +na: B.Tb<&2, BD.Fn>, +ka: Nat,
+    +fb: B.Tb<&2, SO.Fd>, +nb: B.Tb<&2, BD.Fn>, +kb: Nat, +nd: U64, +i: Nat) -> LK:
+  match mb:
+    case Some{+j}: LK{1u64, j, fn_at(nb, j)}
+    case None{}:
+      +f = fd_at(fr, i)
+      src_of(SO.interior(f), SO.fd_g(f), fa, na, ka, fb, nb, kb, nd, i)
+
+def lk_fa(ma: Maybe<&2, Nat>, +fk: SO.KA, +tb: B.Tr<&2, SO.KF>, +fr: B.Tb<&2, SO.Fd>, +fa: B.Tb<&2, SO.Fd>,
+    +na: B.Tb<&2, BD.Fn>, +ka: Nat, +fb: B.Tb<&2, SO.Fd>, +nb: B.Tb<&2, BD.Fn>, +kb: Nat, +nd: U64, +i: Nat) -> LK:
+  match ma:
+    case Some{+j}: LK{0u64, j, fn_at(na, j)}
+    case None{}: lk_fb(SO.kfind_fi(fk, tb), fr, fa, na, ka, fb, nb, kb, nd, i)
 
 def lk_one(+c: LC, +i: Nat) -> LK:
-  LC{+fr, +fa, +na, +ka, +fb, +nb, +kb, +nd} = c
-  +f = fd_at(fr, i)
-  src_of(SO.interior(f), SO.fd_g(f), fa, na, ka, fb, nb, kb, nd, i)
+  LC{+fr, +fa, +na, +ka, +fb, +nb, +kb, +nd, +xc, +ta, +tb} = c
+  +fk = SO.fkey(B.tb_get(Ty.Face, Ty.ix_tf(xc), U32.from_nat(i)), xc)
+  lk_fa(SO.kfind_fi(fk, ta), fk, tb, fr, fa, na, ka, fb, nb, kb, nd, i)
 
 def lk_job(c: LC, i: Nat) -> LK:
   lk_one(c, i)
 
 def lks_go(+n: Nat, +i: Nat, +fr: B.Tb<&2, SO.Fd>, +bc: Ty.Brep, +fa: B.Tb<&2, SO.Fd>, +na: B.Tb<&2, BD.Fn>,
-    +ka: Nat, +fb: B.Tb<&2, SO.Fd>, +nb: B.Tb<&2, BD.Fn>, +kb: Nat, +nd: U64) -> List<&2, LK>:
-  B.pmap_g(~Nat, ~LC, ~LK, ~lk_job, 1, LC{fr, fa, na, ka, fb, nb, kb, nd}, nats(n, i))
+    +ka: Nat, +fb: B.Tb<&2, SO.Fd>, +nb: B.Tb<&2, BD.Fn>, +kb: Nat, +nd: U64,
+    +ta: B.Tr<&2, SO.KF>, +tb: B.Tr<&2, SO.KF>) -> List<&2, LK>:
+  B.pmap_g(~Nat, ~LC, ~LK, ~lk_job, 1, LC{fr, fa, na, ka, fb, nb, kb, nd, Ty.ix_of(bc), ta, tb}, nats(n, i))
 
 def lk_same(+a: LK, +b: LK) -> Bool:
   Bool.and(U64.is_eq(lk_sd(a), lk_sd(b)), Nat.is_eq(lk_j(a), lk_j(b)))
@@ -2376,11 +2449,19 @@ def lk_fns(xs: List<&2, LK>, +all: List<&2, LK>, +seen: List<&2, LK>) -> List<&2
       +p = lk_count(seen, h, 0n)
       Bool.pick(BD.Fn, Nat.is_lt(1n, tot), fn_piece(lk_f(h), p), lk_f(h)) <> lk_fns(t, all, h <> seen)
 
+def k1_fns_fk(+bc: Ty.Brep, +fdc: List<&2, SO.Fd>, +ba: Ty.Brep, +fda: List<&2, SO.Fd>, +na: List<&2, BD.Fn>,
+    +kfsa: List<&2, SO.KF>, +bb: Ty.Brep, +fdb: List<&2, SO.Fd>, +nb: List<&2, BD.Fn>, +kfsb: List<&2, SO.KF>, +nd: U64) -> List<&2, BD.Fn>:
+  ta tb = SO.tb_tr(SO.pool_kf(kfsa)) SO.tb_tr(SO.pool_kf(kfsb))
+  +ls = lks_go(List.length(&2, Ty.Face, Ty.brep_fas(bc)), 0n, fd_tb(fdc), bc, fd_tb(fda), fn_tb(na),
+    List.length(&2, Ty.Face, Ty.brep_fas(ba)), fd_tb(fdb), fn_tb(nb), List.length(&2, Ty.Face, Ty.brep_fas(bb)), nd, ta, tb)
+  lk_fns(ls, ls, [])
+
 def k1_fns_f(+bc: Ty.Brep, +fdc: List<&2, SO.Fd>, +ba: Ty.Brep, +fda: List<&2, SO.Fd>, +na: List<&2, BD.Fn>,
     +bb: Ty.Brep, +fdb: List<&2, SO.Fd>, +nb: List<&2, BD.Fn>, +nd: U64) -> List<&2, BD.Fn>:
-  +ls = lks_go(List.length(&2, Ty.Face, Ty.brep_fas(bc)), 0n, fd_tb(fdc), bc, fd_tb(fda), fn_tb(na),
-    List.length(&2, Ty.Face, Ty.brep_fas(ba)), fd_tb(fdb), fn_tb(nb), List.length(&2, Ty.Face, Ty.brep_fas(bb)), nd)
-  lk_fns(ls, ls, [])
+  kfsa0 kfsb0 = SO.kfs_of(ba, fda) SO.kfs_of(bb, fdb)
+  +kfsa = kfsa0
+  +kfsb = kfsb0
+  k1_fns_fk(bc, fdc, ba, fda, na, kfsa, bb, fdb, nb, kfsb, nd)
 
 def k1_fns(+bc: Ty.Brep, +ba: Ty.Brep, +na: List<&2, BD.Fn>, +bb: Ty.Brep, +nb: List<&2, BD.Fn>, +nd: U64) -> List<&2, BD.Fn>:
   k1_fns_f(bc, SO.fds_of(bc), ba, SO.fds_of(ba), na, bb, SO.fds_of(bb), nb, nd)
@@ -2390,12 +2471,14 @@ def k1_box(+op: U64, +wa: BX, +wb: BX) -> BX:
     Bool.pick(BX, U64.is_eq(op, tag_inter()), bx_meet(wa, wb), wa))
 
 def k1_out_ok(+op: U64, a: In, b: In, +bc: Ty.Brep, +nd: U64, +nc: Nat, +wa: BX, +wb: BX,
-    +proof: String, +ba: Ty.Brep, +bbr: Ty.Brep, +fdc: List<&2, SO.Fd>, +fda: List<&2, SO.Fd>, +fdb: List<&2, SO.Fd>) -> Out:
+    +proof: String, +ba: Ty.Brep, +bbr: Ty.Brep, +fdc: List<&2, SO.Fd>, +fda: List<&2, SO.Fd>, +fdb: List<&2, SO.Fd>,
+    +kfsa: List<&2, SO.KF>, +kfsb: List<&2, SO.KF>) -> Out:
   In{brep, +cells, +fns, m, tx, ty, tz, +rv, +vol, area, bb, +lin, bo, pxa, fk36} = a
   In{brep2, cells2, +fns2, m2, tx2, ty2, tz2, +rv2, +vol2, area2, bb2, +lin2, bo2, pxb, fk37} = b
-  +fn = k1_fns_f(bc, fdc, ba, fda, fns, bbr, fdb, fns2, nd)
+  fn0 tm0 = k1_fns_fk(bc, fdc, ba, fda, fns, kfsa, bbr, fdb, fns2, kfsb, nd) VI.brep_vol(bc)
+  +fn = fn0
+  +tm = tm0
   +bbx = bx_meet(world_box_f(fdc, F64.max(lin, lin2)), k1_box(op, wa, wb))
-  +tm = VI.brep_vol(bc)
   +tok = VI.vr_ok(tm)
   +tvol = Bool.pick(I.I, tok, VI.vr_vol(tm), k1vol(op, vol, vol2))
   +tar = Bool.pick(I.I, tok, VI.vr_ar(tm), k1area(area, area2))
@@ -2417,21 +2500,29 @@ def k1_out_f_fail(is_vl: Bool, +nd: U64, +v: VR) -> Out:
 
 def k1_out_f_go(ok: Bool, +kr: K1.KR, +op: U64, +a: In, +b: In, +bc: Ty.Brep, +nd: U64, +v: VR,
     +wa: BX, +wb: BX, +ba: Ty.Brep, +bb: Ty.Brep, +fdc: List<&2, SO.Fd>, +fda: List<&2, SO.Fd>,
-    +fdb: List<&2, SO.Fd>) -> Out:
+    +fdb: List<&2, SO.Fd>, +kfsa: List<&2, SO.KF>, +kfsb: List<&2, SO.KF>) -> Out:
   match ok:
-    case True{}: k1_out_ok(op, a, b, bc, nd, VR_nc(v), wa, wb, k1proof(kr), ba, bb, fdc, fda, fdb)
+    case True{}: k1_out_ok(op, a, b, bc, nd, VR_nc(v), wa, wb, k1proof(kr), ba, bb, fdc, fda, fdb, kfsa, kfsb)
     case False{}: k1_out_f_fail(String.eq(vcode(v), "c04-vertex-link"), nd, v)
 
 def k1_out_f(+kr: K1.KR, +op: U64, +a: In, +b: In, +ba: Ty.Brep, +bb: Ty.Brep, +nd: U64, +fda: List<&2, SO.Fd>,
     +fdb: List<&2, SO.Fd>) -> Out:
-  +wa = bx_meet(world_box_f(fda, in_lin(a)), in_bb(a))
-  +wb = bx_meet(world_box_f(fdb, in_lin(b)), in_bb(b))
+  +wa0 = world_box_f(fda, in_lin(a))
+  +wb0 = world_box_f(fdb, in_lin(b))
+  +wa = bx_meet(wa0, in_bb(a))
+  +wb = bx_meet(wb0, in_bb(b))
   +bc = restamp(k1_el(K1.kr_brep(kr)))
+  kfsa0 kfsb0 = SO.kfs_of(ba, fda) SO.kfs_of(bb, fdb)
+  +kfsa = kfsa0
+  +kfsb = kfsb0
   +fdc = SO.fds_re(bc, SO.pool_kf(List.append(&2, SO.KF, K1.kr_fk(kr),
-    List.append(&2, SO.KF, SO.kfs_of(ba, fda), SO.kfs_of(bb, fdb)))))
-  +v = vcore_t(bc, fdc, SO.tags_or(SO.rtags_of(bc, SO.vpool(ba, in_fk(a)), SO.vpool(bb, in_fk(b))), SO.ltags(bc, ba, bb)),
-    SO.etags_of(bc, SO.epool(ba, in_fk(a)), SO.epool(bb, in_fk(b))))
-  k1_out_f_go(VR_ok(v), kr, op, a, b, bc, nd, v, wa, wb, ba, bb, fdc, fda, fdb)
+    List.append(&2, SO.KF, kfsa, kfsb))))
+  r0 e0 = SO.rtags_of(bc, SO.vpool(ba, in_fk(a)), SO.vpool(bb, in_fk(b))) SO.etags_of(bc, SO.epool(ba, in_fk(a)), SO.epool(bb, in_fk(b)))
+  +tg = SO.tags_or(r0, SO.ltags(bc, ba, bb))
+  +zb = zbox_of(wa0, wb0, EM.tol_of(SO.bbox(fdc, [])))
+  st sk = SO.ztags_of(bc, fdc, ba, fda, in_fk(a), bb, fdb, in_fk(b), tg, zb) SO.sk_of_any(bc, fdc, tg)
+  +v = vcore_z(bc, fdc, tg, e0, sk, st, zb)
+  k1_out_f_go(VR_ok(v), kr, op, a, b, bc, nd, v, wa, wb, ba, bb, fdc, fda, fdb, kfsa, kfsb)
 
 
 def k1_out(+kr: K1.KR, +op: U64, +a: In, +b: In, +ba: Ty.Brep, +bb: Ty.Brep, +nd: U64) -> Out:
@@ -2532,8 +2623,9 @@ def append_valid_go(ok: Bool, +a: In, +b: In, +bc: Ty.Brep, +nd: U64, +wa: BX, +
 
 def append_valid(+a: In, +b: In, +bc: Ty.Brep, +ba: Ty.Brep, +bb: Ty.Brep, +nd: U64, +wa: BX, +wb: BX, +proof: String,
     +fdc: List<&2, SO.Fd>) -> Out:
-  +v = vcore_t(bc, fdc, SO.tags_or(SO.rtags_of(bc, SO.vpool(ba, in_fk(a)), SO.vpool(bb, in_fk(b))), SO.ltags(bc, ba, bb)),
-    SO.etags_of(bc, SO.epool(ba, in_fk(a)), SO.epool(bb, in_fk(b))))
+  r0 e0 = SO.rtags_of(bc, SO.vpool(ba, in_fk(a)), SO.vpool(bb, in_fk(b))) SO.etags_of(bc, SO.epool(ba, in_fk(a)), SO.epool(bb, in_fk(b)))
+  +tg = SO.tags_or(r0, SO.ltags(bc, ba, bb))
+  +v = vcore_s(bc, fdc, tg, e0, SO.sk_of_any(bc, fdc, tg))
   append_valid_go(VR_ok(v), a, b, bc, nd, wa, wb, proof, fdc, v)
 
 def append_rebox(+op: U64, +a: In, +b: In, +bc: Ty.Brep, +ba: Ty.Brep, +bb: Ty.Brep, +nd: U64,
@@ -2561,23 +2653,33 @@ def run_disjoint(+op: U64, +a: In, +b: In, +ba: Ty.Brep, +bb: Ty.Brep, +wa: BX, 
   +proof = "disjoint-boxes A" ++ bx_show(wa) ++ " B" ++ bx_show(wb)
   run_disjoint_go(U64.is_eq(op, tag_union()), U64.is_eq(op, tag_diff()), a, b, ba, bb, wa, wb, nd, proof, fda, fdb)
 
-def cavity_valid(+op: U64, a: In, b: In, +cv: CV, +nd: U64, +wm: BX, +pool: B.Tb<&2, SO.KF>) -> Out:
-  In{brep, cells, fns, m, tx, ty, tz, +rv, +vol, area, +bb, lin, bo, pxa, fk40} = a
+def cavity_valid_go(ok: Bool, +op: U64, +cells: List<&2, BD.Cl>, +vol: I.I, +area: I.I, +lin: F64,
+    +vol2: I.I, +area2: I.I, +lin2: F64, +rb: Ty.Brep, +rf: List<&2, BD.Fn>, +fdc: List<&2, SO.Fd>,
+    +nd: U64, +wm: BX, +v: VR) -> Out:
+  match ok:
+    case True{}:
+      Out{True{}, 0u64, "", "", "", "", 0u64, rb, cells, rf, [],
+        0n, I.isub(vol, vol2), I.iadd(area, area2), wm, bake_lin(lin, lin2, wm),
+        True{}, bool_mat(op, 4u64, vol, vol2, 1u64), fn_created_here(rf, nd), 0n, nsolids(rb),
+        genus_of(rb), VR_nc(v), "", [], SO.kfs_of(rb, fdc)}
+    case False{}:
+      out_fail(fk_uncertain(), "validate", "node " ++ U64.show(nd),
+        "validation-rejected: " ++ vcode(v), "report these operands")
+
+def cavity_valid(+op: U64, a: In, b: In, +ba: Ty.Brep, +cv: CV, +nd: U64, +wm: BX, +pool: B.Tb<&2, SO.KF>) -> Out:
+  In{brep, cells, fns, m, tx, ty, tz, +rv, +vol, area, +bb, lin, bo, pxa, +fk40} = a
   In{brep2, cells2, fns2, m2, tx2, ty2, tz2, +rv2, +vol2, area2, bb2, lin2, bo2, pxb, fk41} = b
   +rb = CV_brep(cv)
   +rf = CV_fns(cv)
-  +v = vcore_f(rb, SO.fds_re(rb, pool))
-  Bool.pick(Out, VR_ok(v),
-    Out{True{}, 0u64, "", "", "", "", 0u64, rb, cells, rf, [],
-      0n, I.isub(vol, vol2), I.iadd(area, area2), wm, bake_lin(lin, lin2, wm),
-      True{}, bool_mat(op, 4u64, vol, vol2, 1u64), fn_created_here(rf, nd), 0n, nsolids(rb),
-      genus_of(rb), VR_nc(v), "", [], []},
-    out_fail(fk_uncertain(), "validate", "node " ++ U64.show(nd),
-      "validation-rejected: " ++ vcode(v), "report these operands"))
+  +fdc = SO.fds_re(rb, pool)
+  +emp = SO.pool_kf([])
+  r0 e0 = SO.rtags_of(rb, SO.vpool(ba, fk40), emp) SO.etags_of(rb, SO.epool(ba, fk40), emp)
+  +v = vcore_t(rb, fdc, r0, e0)
+  cavity_valid_go(VR_ok(v), op, cells, vol, area, lin, vol2, area2, lin2, rb, rf, fdc, nd, wm, v)
 
-def run_cavity_go(+ok: Bool, +op: U64, +a: In, +b: In, +cv: CV, +nd: U64, +wm: BX, +pool: B.Tb<&2, SO.KF>) -> Out:
+def run_cavity_go(+ok: Bool, +op: U64, +a: In, +b: In, +ba: Ty.Brep, +cv: CV, +nd: U64, +wm: BX, +pool: B.Tb<&2, SO.KF>) -> Out:
   match ok:
-    case True{}: cavity_valid(op, a, b, cv, nd, wm, pool)
+    case True{}: cavity_valid(op, a, b, ba, cv, nd, wm, pool)
     case False{}:
       out_fail(fk_uncertain(), "assemble",
         "node " ++ U64.show(nd), "no-container-sample: a tool solid has no strictly-inside sample",
@@ -2587,7 +2689,7 @@ def run_cavity(+op: U64, +a: In, +b: In, +ba: Ty.Brep, +bx: Ty.Brep, +nd: U64, +
   In{brep, cells, fns, m, tx, ty, tz, rv, vol, area, bb, lin, bo, pxa, fk42} = a
   In{brep2, cells2, fns2, m2, tx2, ty2, tz2, rv2, vol2, area2, bb2, lin2, bo2, pxb, fk43} = b
   +cv = cavity(ba, fns, bx, fa, SO.bbox(fa, []), nd, 1u64)
-  run_cavity_go(CV_ok(cv), op, a, b, cv, nd, world_box_f(fa, in_lin(a)), pool)
+  run_cavity_go(CV_ok(cv), op, a, b, ba, cv, nd, world_box_f(fa, in_lin(a)), pool)
 
 def run_assemble(+op: U64, +outc: U64, +a: In, +b: In, +ba: Ty.Brep, +bb: Ty.Brep, +bc: Ty.Brep,
     +nd: U64, +nc: Nat, +fa: List<&2, SO.Fd>, +pool: B.Tb<&2, SO.KF>) -> Out:

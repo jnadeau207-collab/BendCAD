@@ -2619,6 +2619,33 @@ def run_prs(+cx: Cx, +prs: List<&2, Pr>) -> List<&2, SO.Fi>:
 def tg_at(+tg: B.Tb<&2, U64>, +i: Nat) -> U64:
   B.tb_get(U64, tg, U32.from_nat(i))
 
+def oz_at(+oz: B.Tb<&2, Bool>, +i: Nat) -> Bool:
+  B.tb_get(Bool, oz, U32.from_nat(i))
+
+def pair_skip(+ta: U64, +sa: U64, +oa: Bool, +tb: U64, +sb: U64, +ob: Bool) -> Bool:
+  +same_exact = Bool.not(U64.is_eq(U64.and(ta, tb), 0u64))
+  +a_out = Bool.and(oa, Bool.not(U64.is_eq(U64.and(ta, sb), 0u64)))
+  +b_out = Bool.and(ob, Bool.not(U64.is_eq(U64.and(tb, sa), 0u64)))
+  Bool.or(same_exact, Bool.or(a_out, b_out))
+
+def pr_keep_z(k: U64, +a: Nat, +b: Nat, +tg: B.Tb<&2, U64>, +te: B.Tb<&2, U64>, +em: B.Tb<&2, U64>,
+    +st: B.Tb<&2, U64>, +oze: B.Tb<&2, Bool>, +ozf: B.Tb<&2, Bool>) -> Bool:
+  match k:
+    case 0u64: Bool.not(pair_skip(tg_at(te, a), tg_at(te, a), False{}, tg_at(te, b), tg_at(te, b), False{}))
+    case 2u64: Bool.not(pair_skip(tg_at(tg, a), tg_at(st, a), oz_at(ozf, a), tg_at(tg, b), tg_at(st, b), oz_at(ozf, b)))
+    case _:
+      +ea = U64.or(tg_at(te, a), tg_at(em, a))
+      Bool.not(pair_skip(ea, ea, oz_at(oze, a), tg_at(tg, b), tg_at(st, b), oz_at(ozf, b)))
+
+def keep_new_z(ps: List<&2, Pr>, +tg: B.Tb<&2, U64>, +te: B.Tb<&2, U64>, +em: B.Tb<&2, U64>,
+    +st: B.Tb<&2, U64>, +oze: B.Tb<&2, Bool>, +ozf: B.Tb<&2, Bool>) -> List<&2, Pr>:
+  match ps:
+    case []: []
+    case +p <> +t:
+      Pr{+k, +a, +b} = p
+      +rest = keep_new_z(t, tg, te, em, st, oze, ozf)
+      Bool.pick(List<&2, Pr>, pr_keep_z(k, a, b, tg, te, em, st, oze, ozf), p <> rest, rest)
+
 def pr_keep(k: U64, +a: Nat, +b: Nat, +tg: B.Tb<&2, U64>, +te: B.Tb<&2, U64>, +em: B.Tb<&2, U64>) -> Bool:
   match k:
     case 0u64: U64.is_eq(U64.and(tg_at(te, a), tg_at(te, b)), 0u64)
@@ -2651,10 +2678,45 @@ def zl_eg(es: List<&2, Eg>) -> List<&2, U64>:
 def em_of(+egs: List<&2, Eg>, +fgs: List<&2, Fg>, +tg: B.Tb<&2, U64>) -> B.Tb<&2, U64>:
   em_fs(fgs, tg, 0n, B.tb_of(U64, zl_eg(egs), 0u64))
 
-def emb_go(+egs: List<&2, Eg>, +fgs: List<&2, Fg>, +tol: F64, +nso: Nat, +tg: List<&2, U64>, +et: List<&2, U64>) -> List<&2, SO.Fi>:
+def oz_bx_disj(ok: Bool, +bx: List<&2, I.I>, +zb: List<&2, I.I>) -> Bool:
+  match ok:
+    case False{}: False{}
+    case True{}: X.vdisj(bx, zb)
+
+def oze_go(es: List<&2, Eg>, +zb: List<&2, I.I>) -> List<&2, Bool>:
+  match es:
+    case []: []
+    case +e <> r:
+      +bx = eg_bx(e)
+      oz_bx_disj(Nat.is_eq(List.length(&2, I.I, bx), 3n), bx, zb) <> oze_go(r, zb)
+
+def ozf_go(fs: List<&2, Fg>, +zb: List<&2, I.I>) -> List<&2, Bool>:
+  match fs:
+    case []: []
+    case +f <> r:
+      +bx = SO.fd_bx(fg_fd(f))
+      oz_bx_disj(Nat.is_eq(List.length(&2, I.I, bx), 3n), bx, zb) <> ozf_go(r, zb)
+
+def oze_of(on: Bool, +egs: List<&2, Eg>, +zb: List<&2, I.I>) -> B.Tb<&2, Bool>:
+  match on:
+    case False{}: B.tb_of(Bool, [], False{})
+    case True{}: B.tb_of(Bool, oze_go(egs, zb), False{})
+
+def ozf_of(on: Bool, +fgs: List<&2, Fg>, +zb: List<&2, I.I>) -> B.Tb<&2, Bool>:
+  match on:
+    case False{}: B.tb_of(Bool, [], False{})
+    case True{}: B.tb_of(Bool, ozf_go(fgs, zb), False{})
+
+def emb_go_z(+egs: List<&2, Eg>, +fgs: List<&2, Fg>, +tol: F64, +nso: Nat, +tg: List<&2, U64>, +et: List<&2, U64>,
+    +st: List<&2, U64>, +zb: List<&2, I.I>) -> List<&2, SO.Fi>:
+  +tgb = B.tb_of(U64, tg, 0u64)
+  +has_z = Nat.is_eq(List.length(&2, I.I, zb), 3n)
   List.append(&2, SO.Fi, List.append(&2, SO.Fi, un_es(egs, 0n), un_fs(fgs, 0n)),
-    run_prs(mk_cx(egs, fgs, tol, nso), keep_new(sweep(its_of(egs, fgs)), B.tb_of(U64, tg, 0u64), B.tb_of(U64, et, 0u64),
-      em_of(egs, fgs, B.tb_of(U64, tg, 0u64)))))
+    run_prs(mk_cx(egs, fgs, tol, nso), keep_new_z(sweep(its_of(egs, fgs)), tgb, B.tb_of(U64, et, 0u64),
+      em_of(egs, fgs, tgb), B.tb_of(U64, st, 0u64), oze_of(has_z, egs, zb), ozf_of(has_z, fgs, zb))))
+
+def emb_go(+egs: List<&2, Eg>, +fgs: List<&2, Fg>, +tol: F64, +nso: Nat, +tg: List<&2, U64>, +et: List<&2, U64>) -> List<&2, SO.Fi>:
+  emb_go_z(egs, fgs, tol, nso, tg, et, [], [])
 
 def pr_so(k: U64, +a: Nat, +b: Nat, +te: B.Tb<&2, Eg>, +tf: B.Tb<&2, Fg>) -> Bool:
   match k:
@@ -2680,10 +2742,13 @@ def emb_cross(+b: Ty.Brep, +fds: List<&2, SO.Fd>) -> List<&2, SO.Fi>:
   +fgs = shs_fg(Ty.brep_shs(b), x, fds, Ty.shmap_of(b), 0n)
   cross_go(mk_cx(egs, fgs, tol_of(SO.bbox(fds, [])), List.length(&2, Ty.Solid, Ty.brep_sos(b))), its_of(egs, fgs))
 
-def emb_fi_t(+b: Ty.Brep, +fds: List<&2, SO.Fd>, +tg: List<&2, U64>, +et: List<&2, U64>) -> List<&2, SO.Fi>:
+def emb_fi_z(+b: Ty.Brep, +fds: List<&2, SO.Fd>, +tg: List<&2, U64>, +et: List<&2, U64>, +st: List<&2, U64>, +zb: List<&2, I.I>) -> List<&2, SO.Fi>:
   +x = Ty.ix_of(b)
-  emb_go(egs_go(Ty.brep_es(b), Ty.ix_tv(x)), shs_fg(Ty.brep_shs(b), x, fds, Ty.shmap_of(b), 0n),
-    tol_of(SO.bbox(fds, [])), List.length(&2, Ty.Solid, Ty.brep_sos(b)), tg, et)
+  emb_go_z(egs_go(Ty.brep_es(b), Ty.ix_tv(x)), shs_fg(Ty.brep_shs(b), x, fds, Ty.shmap_of(b), 0n),
+    tol_of(SO.bbox(fds, [])), List.length(&2, Ty.Solid, Ty.brep_sos(b)), tg, et, st, zb)
+
+def emb_fi_t(+b: Ty.Brep, +fds: List<&2, SO.Fd>, +tg: List<&2, U64>, +et: List<&2, U64>) -> List<&2, SO.Fi>:
+  emb_fi_z(b, fds, tg, et, [], [])
 
 def emb_fi(+b: Ty.Brep, +fds: List<&2, SO.Fd>) -> List<&2, SO.Fi>:
   emb_fi_t(b, fds, [], [])

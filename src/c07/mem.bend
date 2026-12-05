@@ -122,10 +122,24 @@ type SX is Data:
 type Cm is Data:
   Cm{ su: F64, cu: F64, sv: F64, cv: F64 }
 
+def vs_tail(+s: I.I, xs: List<&2, I.I>) -> List<&2, I.I>:
+  match xs:
+    case []: []
+    case x <> t: I.imul(s, x) <> vs_tail(s, t)
+
 def vs(+s: I.I, xs: List<&2, I.I>) -> List<&2, I.I>:
   match xs:
     case []: []
-    case x <> t: I.imul(s, x) <> vs(s, t)
+    case x0 <> t1:
+      match t1:
+        case []: [I.imul(s, x0)]
+        case x1 <> t2:
+          match t2:
+            case []: [I.imul(s, x0), I.imul(s, x1)]
+            case x2 <> t3:
+              match t3:
+                case []: [I.imul(s, x0), I.imul(s, x1), I.imul(s, x2)]
+                case x3 <> t4: I.imul(s, x0) <> I.imul(s, x1) <> I.imul(s, x2) <> I.imul(s, x3) <> vs_tail(s, t4)
 
 def sgn(+a: I.I) -> U64:
   Bool.pick(U64, X.ipos(a), 1u64, Bool.pick(U64, X.ineg_c(a), 2u64, 0u64))
@@ -275,6 +289,111 @@ def cn_n(c: Cn) -> Nat:
   Cn{n, u} = c
   n
 
+def cn_u(c: Cn) -> Bool:
+  Cn{n, u} = c
+  u
+
+type PC is Data:
+  PC_flat{}
+  PC_miss{}
+  PC_lin{ t: I.I }
+  PC_gen{}
+
+def pc_gen_zz(xs: List<&2, I.I>, stop: Bool, ys: List<&2, I.I>, zs: List<&2, I.I>, ws: List<&2, I.I>,
+    +o: List<&2, I.I>, +n: List<&2, I.I>, +az: Bool, +aw: Bool, +ap: Bool, +an: Bool) -> PC:
+  match xs:
+    case []:
+      Bool.pick(PC, az, PC_flat{}, Bool.pick(PC, Bool.and(aw, Bool.or(ap, an)), PC_miss{}, PC_gen{}))
+    case x <> xt:
+      match stop:
+        case True{}: PC_gen{}
+        case False{}:
+          match ys:
+            case []: Bool.pick(PC, az, PC_flat{}, Bool.pick(PC, Bool.and(aw, Bool.or(ap, an)), PC_miss{}, PC_gen{}))
+            case y <> yt:
+              match zs:
+                case []: Bool.pick(PC, az, PC_flat{}, Bool.pick(PC, Bool.and(aw, Bool.or(ap, an)), PC_miss{}, PC_gen{}))
+                case z <> zt:
+                  match ws:
+                    case []: Bool.pick(PC, az, PC_flat{}, Bool.pick(PC, Bool.and(aw, Bool.or(ap, an)), PC_miss{}, PC_gen{}))
+                    case +w <> wt:
+                      +f = X.vdot(n, X.vsub([x, y, z], vs(w, o)))
+                      +nz = Bool.and(az, X.has0(f))
+                      +nw = Bool.and(aw, X.ipos(w))
+                      +np = Bool.and(ap, X.ipos(f))
+                      +nn = Bool.and(an, X.ineg_c(f))
+                      +done = Bool.and(Bool.not(nz), Bool.or(Bool.not(nw), Bool.and(Bool.not(np), Bool.not(nn))))
+                      pc_gen_zz(xt, done, yt, zt, wt, o, n, nz, nw, np, nn)
+
+def pc_lin_go(opp: Bool, +f0: I.I, +f1: I.I) -> PC:
+  match opp:
+    case False{}: PC_gen{}
+    case True{}:
+      +ts = I.idiv(f0, I.isub(f0, f1))
+      Bool.pick(PC, Bool.and(X.ipos(ts), F64.is_lt(I.i_hi(ts), 1.0f64)), PC_lin{ts}, PC_gen{})
+
+def pc_lin2(+x0: I.I, +x1: I.I, +y0: I.I, +y1: I.I, +z0: I.I, +z1: I.I, +w0: I.I, +w1: I.I,
+    +o: List<&2, I.I>, +n: List<&2, I.I>) -> PC:
+  +f0 = X.vdot(n, X.vsub([x0, y0, z0], vs(w0, o)))
+  +f1 = X.vdot(n, X.vsub([x1, y1, z1], vs(w1, o)))
+  +az = Bool.and(X.has0(f0), X.has0(f1))
+  +aw = Bool.and(X.ipos(w0), X.ipos(w1))
+  +p0 = X.ipos(f0)
+  +p1 = X.ipos(f1)
+  +n0 = X.ineg_c(f0)
+  +n1 = X.ineg_c(f1)
+  +same = Bool.and(aw, Bool.or(Bool.and(p0, p1), Bool.and(n0, n1)))
+  +opp = Bool.and(aw, Bool.or(Bool.and(p0, n1), Bool.and(n0, p1)))
+  Bool.pick(PC, az, PC_flat{}, Bool.pick(PC, same, PC_miss{}, pc_lin_go(opp, f0, f1)))
+
+def pc_rb_go(x: List<&2, I.I>, y: List<&2, I.I>, z: List<&2, I.I>, w: List<&2, I.I>,
+    +o: List<&2, I.I>, +n: List<&2, I.I>) -> PC:
+  match x:
+    case +x0 <> xt1:
+      match xt1:
+        case +x1 <> xt2:
+          match xt2:
+            case []:
+              match y:
+                case +y0 <> yt1:
+                  match yt1:
+                    case +y1 <> yt2:
+                      match yt2:
+                        case []:
+                          match z:
+                            case +z0 <> zt1:
+                              match zt1:
+                                case +z1 <> zt2:
+                                  match zt2:
+                                    case []:
+                                      match w:
+                                        case +w0 <> wt1:
+                                          match wt1:
+                                            case +w1 <> wt2:
+                                              match wt2:
+                                                case []: pc_lin2(x0, x1, y0, y1, z0, z1, w0, w1, o, n)
+                                                case +w2 <> wt3: pc_gen_zz([x0, x1], False{}, [y0, y1], [z0, z1], w0 <> w1 <> w2 <> wt3, o, n, True{}, True{}, True{}, True{})
+                                            case []: pc_gen_zz([x0, x1], False{}, [y0, y1], [z0, z1], [w0], o, n, True{}, True{}, True{}, True{})
+                                        case []: pc_gen_zz([x0, x1], False{}, [y0, y1], [z0, z1], [], o, n, True{}, True{}, True{}, True{})
+                                    case +z2 <> zt3: pc_gen_zz([x0, x1], False{}, [y0, y1], z0 <> z1 <> z2 <> zt3, w, o, n, True{}, True{}, True{}, True{})
+                                case []: pc_gen_zz([x0, x1], False{}, [y0, y1], [z0], w, o, n, True{}, True{}, True{}, True{})
+                            case []: pc_gen_zz([x0, x1], False{}, [y0, y1], [], w, o, n, True{}, True{}, True{}, True{})
+                        case +y2 <> yt3: pc_gen_zz([x0, x1], False{}, y0 <> y1 <> y2 <> yt3, z, w, o, n, True{}, True{}, True{}, True{})
+                    case []: pc_gen_zz([x0, x1], False{}, [y0], z, w, o, n, True{}, True{}, True{}, True{})
+                case []: pc_gen_zz([x0, x1], False{}, [], z, w, o, n, True{}, True{}, True{}, True{})
+            case +x2 <> xt3: pc_gen_zz(x0 <> x1 <> x2 <> xt3, False{}, y, z, w, o, n, True{}, True{}, True{}, True{})
+        case []: pc_gen_zz([x0], False{}, y, z, w, o, n, True{}, True{}, True{}, True{})
+    case []: pc_gen_zz([], False{}, y, z, w, o, n, True{}, True{}, True{}, True{})
+
+def pc_rb(r: R.Rb, +o: List<&2, I.I>, +n: List<&2, I.I>) -> PC:
+  R.Rb{x, y, z, w} = r
+  pc_rb_go(x, y, z, w, o, n)
+
+def plane_cls(+c: R.Cv, s: M.Im) -> PC:
+  match s:
+    case M.M_pl{+o, +n}: pc_rb(R.cv_rb(c), o, n)
+    case _: PC_gen{}
+
 def opp_side(l: Lg, +c: R.Cv) -> Bool:
   match l:
     case L_mer{k, +x, +mq, h1, h2}: U64.is_eq(sgn(X.vdot(radial(x, R.cv_box(c, I.I{0.0f64, 1.0f64})), mq)), 2u64)
@@ -299,17 +418,35 @@ def flat_skip(opp: Bool, +c: R.Cv, +l: Lg) -> Bool:
     case True{}: True{}
     case False{}: flat_out(32n, c, l, 0.0f64, 0.03125f64)
 
+def edge_flat(sk: Bool, +acc: Cn) -> Cn:
+  match sk:
+    case True{}: acc
+    case False{}: Cn{cn_n(acc), True{}}
+
+def edge_pc(pc: PC, +c: R.Cv, +l: Lg, +self: Bool, +tau: F64, +acc: Cn) -> Cn:
+  match pc:
+    case PC_miss{}: acc
+    case PC_flat{}: edge_flat(flat_skip(opp_side(l, c), c, l), acc)
+    case PC_lin{+ts}: roots_go([N.R_pt{[ts]}], c, l, self, tau, acc)
+    case PC_gen{}: roots_go(N.solve_ew(40n, 4096u64, mk_ci(c, lg_cut(l)), [I.I{0.0f64, 1.0f64}]), c, l, self, tau, acc)
+
 def edge_cn(fl: Bool, +c: R.Cv, +l: Lg, +self: Bool, +tau: F64, +acc: Cn) -> Cn:
   match fl:
-    case True{}: Bool.pick(Cn, flat_skip(opp_side(l, c), c, l), acc, Cn{cn_n(acc), True{}})
+    case True{}: edge_flat(flat_skip(opp_side(l, c), c, l), acc)
     case False{}: roots_go(N.solve_ew(40n, 4096u64, mk_ci(c, lg_cut(l)), [I.I{0.0f64, 1.0f64}]), c, l, self, tau, acc)
 
-def count_go(es: List<&2, Er>, +l: Lg, +ri: Nat, +tau: F64, +i: Nat, +acc: Cn) -> Cn:
+def count_zz(es: List<&2, Er>, stop: Bool, +l: Lg, +ri: Nat, +tau: F64, +i: Nat, +acc: Cn) -> Cn:
   match es:
     case []: acc
-    case e <> t:
-      Er{+c, f} = e
-      count_go(t, l, ri, tau, Nat.add(i, 1n), edge_cn(flat(c, lg_cut(l)), c, l, Nat.is_eq(i, ri), tau, acc))
+    case Er{+c, f} <> t:
+      match stop:
+        case True{}: acc
+        case False{}:
+          +nxt = edge_pc(plane_cls(c, lg_cut(l)), c, l, Nat.is_eq(i, ri), tau, acc)
+          count_zz(t, cn_u(nxt), l, ri, tau, Nat.add(i, 1n), nxt)
+
+def count_go(es: List<&2, Er>, +l: Lg, +ri: Nat, +tau: F64, +i: Nat, +acc: Cn) -> Cn:
+  count_zz(es, cn_u(acc), l, ri, tau, i, acc)
 
 def er_at(es: List<&2, Er>, +i: Nat) -> Er:
   match es:
@@ -338,10 +475,18 @@ def parity(+n: Nat, +b: U64) -> U64:
   +odd = Nat.is_eq(Nat.mod(n, 2n), 1n)
   Bool.pick(U64, odd, Bool.pick(U64, U64.is_eq(b, 1u64), 0u64, 1u64), b)
 
-def total(ls: List<&2, Lg>, +es: List<&2, Er>, +ri: Nat, +tau: F64, +acc: Cn) -> Cn:
+def total_zz(ls: List<&2, Lg>, stop: Bool, +es: List<&2, Er>, +ri: Nat, +tau: F64, +acc: Cn) -> Cn:
   match ls:
     case []: acc
-    case l <> t: total(t, es, ri, tau, count_go(es, l, ri, tau, 0n, acc))
+    case l <> t:
+      match stop:
+        case True{}: acc
+        case False{}:
+          +nxt = count_go(es, l, ri, tau, 0n, acc)
+          total_zz(t, cn_u(nxt), es, ri, tau, nxt)
+
+def total(ls: List<&2, Lg>, +es: List<&2, Er>, +ri: Nat, +tau: F64, +acc: Cn) -> Cn:
+  total_zz(ls, cn_u(acc), es, ri, tau, acc)
 
 def finish(+c: Cn, +arr: U64) -> U64:
   Cn{n, u} = c
@@ -450,20 +595,36 @@ def lp_ok(l: Lp) -> Bool:
   Lp{ls, d, ok} = l
   ok
 
+def try_arr(arr: U64, +lp: Lp, +es: List<&2, Er>, +i: Nat, +tau: F64) -> U64:
+  match arr:
+    case 2u64: 2u64
+    case _: finish(total(lp_ls(lp), es, i, tau, Cn{0n, False{}}), arr)
+
 def try_go(ok: Bool, +lp: Lp, +es: List<&2, Er>, +i: Nat, +tau: F64, +nrm: List<&2, I.I>, +tl: List<&2, I.I>) -> U64:
   match ok:
     case False{}: 2u64
-    case True{}: finish(total(lp_ls(lp), es, i, tau, Cn{0n, False{}}), arrive(lp_d(lp), nrm, tl))
+    case True{}: try_arr(arrive(lp_d(lp), nrm, tl), lp, es, i, tau)
+
+def is_pl_im(s: M.Im) -> Bool:
+  match s:
+    case M.M_pl{o, n}: True{}
+    case _: False{}
+
+def try_r_go(skip: Bool, +s: M.Im, +same: Bool, +es: List<&2, Er>, +q: List<&2, I.I>, +nf: M.Im, +i: Nat, +tau: F64, +rev: Bool, +k: Nat) -> U64:
+  match skip:
+    case True{}: 2u64
+    case False{}:
+      +e = er_at(es, i)
+      +c = er_c(e)
+      +rp = R.cv_box(c, I.ipt(tau))
+      +lp = legs_of(s, q, rp, rev, nf, k)
+      +nrm = neg_if(same, M.im_grad(nf, rp))
+      +tl = neg_if(er_fwd(e), R.cv_der(c, I.ipt(tau)))
+      try_go(lp_ok(lp), lp, es, i, tau, nrm, tl)
 
 def try_r(+f: Fc, +q: List<&2, I.I>, +nf: M.Im, +i: Nat, +tau: F64, +rev: Bool, +k: Nat) -> U64:
-  Fc{s, +same, +es, uv} = f
-  +e = er_at(es, i)
-  +c = er_c(e)
-  +rp = R.cv_box(c, I.ipt(tau))
-  +lp = legs_of(s, q, rp, rev, nf, k)
-  +nrm = neg_if(same, M.im_grad(nf, rp))
-  +tl = neg_if(er_fwd(e), R.cv_der(c, I.ipt(tau)))
-  try_go(lp_ok(lp), lp, es, i, tau, nrm, tl)
+  Fc{+s, +same, +es, uv} = f
+  try_r_go(Bool.and(rev, is_pl_im(s)), s, same, es, q, nf, i, tau, rev, k)
 
 def tau_of(+j: Nat) -> F64:
   +k = Nat.mod(j, 3n)

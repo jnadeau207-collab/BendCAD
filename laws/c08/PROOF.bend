@@ -187,3 +187,139 @@ def Laws.samples_decide_regularized(o, a, b):
       {==}
     case Laws.O_inter{} Laws.G_mixed{} Laws.G_mixed{}:
       {==}
+
+def tag_and_nz(+a: Laws.Tag, +b: Laws.Tag) -> {Laws.tag_share(a, b) == Bool.not(U64.is_eq(U64.and(Laws.tag_bits(a), Laws.tag_bits(b)), 0u64)) : Bool}:
+  match a b:
+    case Laws.T_none{} Laws.T_none{}: {==}
+    case Laws.T_none{} Laws.T_a{}: {==}
+    case Laws.T_none{} Laws.T_b{}: {==}
+    case Laws.T_none{} Laws.T_both{}: {==}
+    case Laws.T_a{} Laws.T_none{}: {==}
+    case Laws.T_a{} Laws.T_a{}: {==}
+    case Laws.T_a{} Laws.T_b{}: {==}
+    case Laws.T_a{} Laws.T_both{}: {==}
+    case Laws.T_b{} Laws.T_none{}: {==}
+    case Laws.T_b{} Laws.T_a{}: {==}
+    case Laws.T_b{} Laws.T_b{}: {==}
+    case Laws.T_b{} Laws.T_both{}: {==}
+    case Laws.T_both{} Laws.T_none{}: {==}
+    case Laws.T_both{} Laws.T_a{}: {==}
+    case Laws.T_both{} Laws.T_b{}: {==}
+    case Laws.T_both{} Laws.T_both{}: {==}
+
+def or_false_r(+x: Bool) -> {Bool.or(x, False{}) == x : Bool}:
+  match x:
+    case True{}: {==}
+    case False{}: {==}
+
+def or_false_r_sym(+x: Bool) -> {x == Bool.or(x, False{}) : Bool}:
+  match x:
+    case True{}: {==}
+    case False{}: {==}
+
+def or_comm(+x: Bool, +y: Bool) -> {Bool.or(x, y) == Bool.or(y, x) : Bool}:
+  match x y:
+    case True{} True{}: {==}
+    case True{} False{}: {==}
+    case False{} True{}: {==}
+    case False{} False{}: {==}
+
+def tag_share_comm(+a: Laws.Tag, +b: Laws.Tag) -> {Laws.tag_share(a, b) == Laws.tag_share(b, a) : Bool}:
+  match a b:
+    case Laws.T_none{} Laws.T_none{}: {==}
+    case Laws.T_none{} Laws.T_a{}: {==}
+    case Laws.T_none{} Laws.T_b{}: {==}
+    case Laws.T_none{} Laws.T_both{}: {==}
+    case Laws.T_a{} Laws.T_none{}: {==}
+    case Laws.T_a{} Laws.T_a{}: {==}
+    case Laws.T_a{} Laws.T_b{}: {==}
+    case Laws.T_a{} Laws.T_both{}: {==}
+    case Laws.T_b{} Laws.T_none{}: {==}
+    case Laws.T_b{} Laws.T_a{}: {==}
+    case Laws.T_b{} Laws.T_b{}: {==}
+    case Laws.T_b{} Laws.T_both{}: {==}
+    case Laws.T_both{} Laws.T_none{}: {==}
+    case Laws.T_both{} Laws.T_a{}: {==}
+    case Laws.T_both{} Laws.T_b{}: {==}
+    case Laws.T_both{} Laws.T_both{}: {==}
+
+def Laws.carry_inside_z_sound(ta, tb, sa, sb):
+  %tag_and_nz(ta, tb) : {Bool.or(_, False{}) == Laws.tag_share(ta, tb) : Bool}
+  or_false_r(Laws.tag_share(ta, tb))
+
+def Laws.carry_outside_a_sound(ta, tb, sb, sa):
+  %tag_and_nz(ta, tb) : {Bool.or(_, Bool.or(Bool.not(U64.is_eq(U64.and(Laws.tag_bits(ta), Laws.tag_bits(sb)), 0u64)), False{})) == Bool.or(Laws.tag_share(ta, tb), Laws.tag_share(ta, sb)) : Bool}
+  %tag_and_nz(ta, sb) : {Bool.or(Laws.tag_share(ta, tb), Bool.or(_, False{})) == Bool.or(Laws.tag_share(ta, tb), Laws.tag_share(ta, sb)) : Bool}
+  %or_false_r_sym(Laws.tag_share(ta, sb)) : {Bool.or(Laws.tag_share(ta, tb), _) == Bool.or(Laws.tag_share(ta, tb), Laws.tag_share(ta, sb)) : Bool}
+  {==}
+
+def Laws.carry_outside_b_sound(ta, sa, tb, sb):
+  %tag_and_nz(ta, tb) : {Bool.or(_, Bool.not(U64.is_eq(U64.and(Laws.tag_bits(tb), Laws.tag_bits(sa)), 0u64))) == Bool.or(Laws.tag_share(ta, tb), Laws.tag_share(tb, sa)) : Bool}
+  %tag_and_nz(tb, sa) : {Bool.or(Laws.tag_share(ta, tb), _) == Bool.or(Laws.tag_share(ta, tb), Laws.tag_share(tb, sa)) : Bool}
+  {==}
+
+def or_and_false(+oa: Bool, +ob: Bool) -> {Bool.or(Bool.and(oa, False{}), Bool.and(ob, False{})) == False{} : Bool}:
+  match oa ob:
+    case True{} True{}: {==}
+    case True{} False{}: {==}
+    case False{} True{}: {==}
+    case False{} False{}: {==}
+
+def tag_share_none_l(+b: Laws.Tag) -> {False{} == Laws.tag_share(Laws.T_none{}, b) : Bool}:
+  match b:
+    case Laws.T_none{}: {==}
+    case Laws.T_a{}: {==}
+    case Laws.T_b{}: {==}
+    case Laws.T_both{}: {==}
+
+def tag_share_none_r(+a: Laws.Tag) -> {False{} == Laws.tag_share(a, Laws.T_none{}) : Bool}:
+  match a:
+    case Laws.T_none{}: {==}
+    case Laws.T_a{}: {==}
+    case Laws.T_b{}: {==}
+    case Laws.T_both{}: {==}
+
+def Laws.carry_fresh_never_skips(tb, sb, oa, ob):
+  %tag_and_nz(Laws.T_none{}, tb) : {Bool.or(_, Bool.or(Bool.and(oa, Bool.not(U64.is_eq(U64.and(0u64, Laws.tag_bits(sb)), 0u64))), Bool.and(ob, Bool.not(U64.is_eq(U64.and(Laws.tag_bits(tb), 0u64), 0u64))))) == False{} : Bool}
+  %tag_and_nz(Laws.T_none{}, sb) : {Bool.or(Laws.tag_share(Laws.T_none{}, tb), Bool.or(Bool.and(oa, _), Bool.and(ob, Bool.not(U64.is_eq(U64.and(Laws.tag_bits(tb), 0u64), 0u64))))) == False{} : Bool}
+  %tag_and_nz(tb, Laws.T_none{}) : {Bool.or(Laws.tag_share(Laws.T_none{}, tb), Bool.or(Bool.and(oa, Laws.tag_share(Laws.T_none{}, sb)), Bool.and(ob, _))) == False{} : Bool}
+  %tag_share_none_l(tb) : {Bool.or(_, Bool.or(Bool.and(oa, Laws.tag_share(Laws.T_none{}, sb)), Bool.and(ob, Laws.tag_share(tb, Laws.T_none{})))) == False{} : Bool}
+  %tag_share_none_l(sb) : {Bool.or(Bool.and(oa, _), Bool.and(ob, Laws.tag_share(tb, Laws.T_none{}))) == False{} : Bool}
+  %tag_share_none_r(tb) : {Bool.or(Bool.and(oa, False{}), Bool.and(ob, _)) == False{} : Bool}
+  or_and_false(oa, ob)
+
+def Laws.carry_cross_operand_never_skips(ma, mb, oa, ob):
+  match ma mb oa ob:
+    case True{} True{} True{} True{}: {==}
+    case True{} True{} True{} False{}: {==}
+    case True{} True{} False{} True{}: {==}
+    case True{} True{} False{} False{}: {==}
+    case True{} False{} True{} True{}: {==}
+    case True{} False{} True{} False{}: {==}
+    case True{} False{} False{} True{}: {==}
+    case True{} False{} False{} False{}: {==}
+    case False{} True{} True{} True{}: {==}
+    case False{} True{} True{} False{}: {==}
+    case False{} True{} False{} True{}: {==}
+    case False{} True{} False{} False{}: {==}
+    case False{} False{} True{} True{}: {==}
+    case False{} False{} True{} False{}: {==}
+    case False{} False{} False{} True{}: {==}
+    case False{} False{} False{} False{}: {==}
+
+def Laws.carry_skip_sound(ta, sa, oa, tb, sb, ob):
+  %tag_and_nz(ta, tb) : {Bool.or(_, Bool.or(Bool.and(oa, Bool.not(U64.is_eq(U64.and(Laws.tag_bits(ta), Laws.tag_bits(sb)), 0u64))), Bool.and(ob, Bool.not(U64.is_eq(U64.and(Laws.tag_bits(tb), Laws.tag_bits(sa)), 0u64))))) == Laws.z_skip_spec(ta, sa, oa, tb, sb, ob) : Bool}
+  %tag_and_nz(ta, sb) : {Bool.or(Laws.tag_share(ta, tb), Bool.or(Bool.and(oa, _), Bool.and(ob, Bool.not(U64.is_eq(U64.and(Laws.tag_bits(tb), Laws.tag_bits(sa)), 0u64))))) == Laws.z_skip_spec(ta, sa, oa, tb, sb, ob) : Bool}
+  %tag_and_nz(tb, sa) : {Bool.or(Laws.tag_share(ta, tb), Bool.or(Bool.and(oa, Laws.tag_share(ta, sb)), Bool.and(ob, _))) == Laws.z_skip_spec(ta, sa, oa, tb, sb, ob) : Bool}
+  {==}
+
+def skip_sound_sym(+ta: Laws.Tag, +sa: Laws.Tag, +oa: Bool, +tb: Laws.Tag, +sb: Laws.Tag, +ob: Bool) -> {Laws.z_skip_spec(ta, sa, oa, tb, sb, ob) == B.pair_skip(Laws.tag_bits(ta), Laws.tag_bits(sa), oa, Laws.tag_bits(tb), Laws.tag_bits(sb), ob) : Bool}:
+  %Laws.carry_skip_sound(ta, sa, oa, tb, sb, ob) : {_ == B.pair_skip(Laws.tag_bits(ta), Laws.tag_bits(sa), oa, Laws.tag_bits(tb), Laws.tag_bits(sb), ob) : Bool}
+  {==}
+
+def Laws.carry_skip_symmetric(ta, sa, oa, tb, sb, ob):
+  %skip_sound_sym(ta, sa, oa, tb, sb, ob) : {_ == B.pair_skip(Laws.tag_bits(tb), Laws.tag_bits(sb), ob, Laws.tag_bits(ta), Laws.tag_bits(sa), oa) : Bool}
+  %skip_sound_sym(tb, sb, ob, ta, sa, oa) : {Laws.z_skip_spec(ta, sa, oa, tb, sb, ob) == _ : Bool}
+  %tag_share_comm(tb, ta) : {Bool.or(_, Bool.or(Bool.and(oa, Laws.tag_share(ta, sb)), Bool.and(ob, Laws.tag_share(tb, sa)))) == Laws.z_skip_spec(tb, sb, ob, ta, sa, oa) : Bool}
+  %or_comm(Bool.and(ob, Laws.tag_share(tb, sa)), Bool.and(oa, Laws.tag_share(ta, sb))) : {Bool.or(Laws.tag_share(tb, ta), _) == Laws.z_skip_spec(tb, sb, ob, ta, sa, oa) : Bool}
+  {==}

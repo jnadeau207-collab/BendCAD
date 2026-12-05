@@ -88,21 +88,97 @@ def vins(i: Nat, xs: List<&2, I.I>, +v: I.I) -> List<&2, I.I>:
         case []: [v]
         case x <> t: x <> vins(j, t, v)
 
-def vadd(xs: List<&2, I.I>, ys: List<&2, I.I>) -> List<&2, I.I>:
+def vadd_tail(xs: List<&2, I.I>, ys: List<&2, I.I>) -> List<&2, I.I>:
   match xs:
     case []: []
     case x <> t:
       match ys:
         case []: []
-        case y <> u: I.iadd(x, y) <> vadd(t, u)
+        case y <> u: I.iadd(x, y) <> vadd_tail(t, u)
+
+def vadd1(+x0: I.I, ys: List<&2, I.I>) -> List<&2, I.I>:
+  match ys:
+    case []: []
+    case +y0 <> u1: [I.iadd(x0, y0)]
+
+def vadd2(+x0: I.I, +x1: I.I, ys: List<&2, I.I>) -> List<&2, I.I>:
+  match ys:
+    case []: []
+    case +y0 <> u1:
+      match u1:
+        case []: [I.iadd(x0, y0)]
+        case +y1 <> u2: [I.iadd(x0, y0), I.iadd(x1, y1)]
+
+def vadd3(+x0: I.I, +x1: I.I, +x2: I.I, ys: List<&2, I.I>) -> List<&2, I.I>:
+  match ys:
+    case []: []
+    case +y0 <> u1:
+      match u1:
+        case []: [I.iadd(x0, y0)]
+        case +y1 <> u2:
+          match u2:
+            case []: [I.iadd(x0, y0), I.iadd(x1, y1)]
+            case +y2 <> u3: [I.iadd(x0, y0), I.iadd(x1, y1), I.iadd(x2, y2)]
+
+def vadd(xs: List<&2, I.I>, ys: List<&2, I.I>) -> List<&2, I.I>:
+  match xs:
+    case []: []
+    case +x0 <> t1:
+      match t1:
+        case []: vadd1(x0, ys)
+        case +x1 <> t2:
+          match t2:
+            case []: vadd2(x0, x1, ys)
+            case +x2 <> t3:
+              match t3:
+                case []: vadd3(x0, x1, x2, ys)
+                case +x3 <> t4: vadd_tail(x0 <> x1 <> x2 <> x3 <> t4, ys)
+
+def vsub_tail(xs: List<&2, I.I>, ys: List<&2, I.I>) -> List<&2, I.I>:
+  match xs:
+    case []: []
+    case x <> t:
+      match ys:
+        case []: []
+        case y <> u: I.isub(x, y) <> vsub_tail(t, u)
+
+def vsub1(+x0: I.I, ys: List<&2, I.I>) -> List<&2, I.I>:
+  match ys:
+    case []: []
+    case +y0 <> u1: [I.isub(x0, y0)]
+
+def vsub2(+x0: I.I, +x1: I.I, ys: List<&2, I.I>) -> List<&2, I.I>:
+  match ys:
+    case []: []
+    case +y0 <> u1:
+      match u1:
+        case []: [I.isub(x0, y0)]
+        case +y1 <> u2: [I.isub(x0, y0), I.isub(x1, y1)]
+
+def vsub3(+x0: I.I, +x1: I.I, +x2: I.I, ys: List<&2, I.I>) -> List<&2, I.I>:
+  match ys:
+    case []: []
+    case +y0 <> u1:
+      match u1:
+        case []: [I.isub(x0, y0)]
+        case +y1 <> u2:
+          match u2:
+            case []: [I.isub(x0, y0), I.isub(x1, y1)]
+            case +y2 <> u3: [I.isub(x0, y0), I.isub(x1, y1), I.isub(x2, y2)]
 
 def vsub(xs: List<&2, I.I>, ys: List<&2, I.I>) -> List<&2, I.I>:
   match xs:
     case []: []
-    case x <> t:
-      match ys:
-        case []: []
-        case y <> u: I.isub(x, y) <> vsub(t, u)
+    case +x0 <> t1:
+      match t1:
+        case []: vsub1(x0, ys)
+        case +x1 <> t2:
+          match t2:
+            case []: vsub2(x0, x1, ys)
+            case +x2 <> t3:
+              match t3:
+                case []: vsub3(x0, x1, x2, ys)
+                case +x3 <> t4: vsub_tail(x0 <> x1 <> x2 <> x3 <> t4, ys)
 
 def vmid(xs: List<&2, I.I>) -> List<&2, F64>:
   match xs:
@@ -204,21 +280,102 @@ def vinfl(xs: List<&2, I.I>, +f: F64) -> List<&2, I.I>:
     case []: []
     case +x <> t: iinfl(x, f) <> vinfl(t, f)
 
-def vdot(xs: List<&2, I.I>, ys: List<&2, I.I>) -> I.I:
+def vdot_tail(xs: List<&2, I.I>, ys: List<&2, I.I>) -> I.I:
   match xs:
     case []: iz()
     case x <> t:
       match ys:
         case []: iz()
-        case y <> u: I.iadd(I.imul(x, y), vdot(t, u))
+        case y <> u: I.iadd(I.imul(x, y), vdot_tail(t, u))
+
+def vdot1(+x0: I.I, ys: List<&2, I.I>) -> I.I:
+  match ys:
+    case []: iz()
+    case +y0 <> u1: I.iadd(I.imul(x0, y0), iz())
+
+def vdot2(+x0: I.I, +x1: I.I, ys: List<&2, I.I>) -> I.I:
+  match ys:
+    case []: iz()
+    case +y0 <> u1:
+      match u1:
+        case []: I.iadd(I.imul(x0, y0), iz())
+        case +y1 <> u2: I.iadd(I.imul(x0, y0), I.iadd(I.imul(x1, y1), iz()))
+
+def vdot3(+x0: I.I, +x1: I.I, +x2: I.I, ys: List<&2, I.I>) -> I.I:
+  match ys:
+    case []: iz()
+    case +y0 <> u1:
+      match u1:
+        case []: I.iadd(I.imul(x0, y0), iz())
+        case +y1 <> u2:
+          match u2:
+            case []: I.iadd(I.imul(x0, y0), I.iadd(I.imul(x1, y1), iz()))
+            case +y2 <> u3: I.iadd(I.imul(x0, y0), I.iadd(I.imul(x1, y1), I.iadd(I.imul(x2, y2), iz())))
+
+def vdot(xs: List<&2, I.I>, ys: List<&2, I.I>) -> I.I:
+  match xs:
+    case []: iz()
+    case +x0 <> t1:
+      match t1:
+        case []: vdot1(x0, ys)
+        case +x1 <> t2:
+          match t2:
+            case []: vdot2(x0, x1, ys)
+            case +x2 <> t3:
+              match t3:
+                case []: vdot3(x0, x1, x2, ys)
+                case +x3 <> t4: vdot_tail(x0 <> x1 <> x2 <> x3 <> t4, ys)
+
+def fdot_pt(+s: F64, +d: I.I) -> I.I:
+  +p1 = F64.mul(s, I.i_lo(d))
+  +p2 = F64.mul(s, I.i_hi(d))
+  I.I{I.dn(F64.min(p1, p2)), I.up(F64.max(p1, p2))}
+
+def fdot_tail(xs: List<&2, F64>, ys: List<&2, I.I>) -> I.I:
+  match xs:
+    case []: iz()
+    case x <> t:
+      match ys:
+        case []: iz()
+        case y <> u: I.iadd(fdot_pt(x, y), fdot_tail(t, u))
+
+def fdot1(+x0: F64, ys: List<&2, I.I>) -> I.I:
+  match ys:
+    case []: iz()
+    case +y0 <> u1: I.iadd(fdot_pt(x0, y0), iz())
+
+def fdot2(+x0: F64, +x1: F64, ys: List<&2, I.I>) -> I.I:
+  match ys:
+    case []: iz()
+    case +y0 <> u1:
+      match u1:
+        case []: I.iadd(fdot_pt(x0, y0), iz())
+        case +y1 <> u2: I.iadd(fdot_pt(x0, y0), I.iadd(fdot_pt(x1, y1), iz()))
+
+def fdot3(+x0: F64, +x1: F64, +x2: F64, ys: List<&2, I.I>) -> I.I:
+  match ys:
+    case []: iz()
+    case +y0 <> u1:
+      match u1:
+        case []: I.iadd(fdot_pt(x0, y0), iz())
+        case +y1 <> u2:
+          match u2:
+            case []: I.iadd(fdot_pt(x0, y0), I.iadd(fdot_pt(x1, y1), iz()))
+            case +y2 <> u3: I.iadd(fdot_pt(x0, y0), I.iadd(fdot_pt(x1, y1), I.iadd(fdot_pt(x2, y2), iz())))
 
 def fdot(xs: List<&2, F64>, ys: List<&2, I.I>) -> I.I:
   match xs:
     case []: iz()
-    case x <> t:
-      match ys:
-        case []: iz()
-        case y <> u: I.iadd(I.imul(I.ipt(x), y), fdot(t, u))
+    case +x0 <> t1:
+      match t1:
+        case []: fdot1(x0, ys)
+        case +x1 <> t2:
+          match t2:
+            case []: fdot2(x0, x1, ys)
+            case +x2 <> t3:
+              match t3:
+                case []: fdot3(x0, x1, x2, ys)
+                case +x3 <> t4: fdot_tail(x0 <> x1 <> x2 <> x3 <> t4, ys)
 
 def mv(ms: List<&2, List<&2, I.I>>, +xs: List<&2, I.I>) -> List<&2, I.I>:
   match ms:

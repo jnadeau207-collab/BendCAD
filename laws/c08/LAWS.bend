@@ -119,3 +119,80 @@ law samples_decide_regularized:
   for +a: Agg
   for +b: Agg
   {B.outcome(tag(o), B.decide(agg(a), agg(b))) == res_code(regularized(o, cfg(a, b))) : U64}
+
+type Tag is Data:
+  T_none{}
+  T_a{}
+  T_b{}
+  T_both{}
+
+def tag_bits(t: Tag) -> U64:
+  match t:
+    case T_none{}: 0u64
+    case T_a{}: 1u64
+    case T_b{}: 2u64
+    case T_both{}: 3u64
+
+def tag_share(a: Tag, b: Tag) -> Bool:
+  match a b:
+    case T_none{} _: False{}
+    case _ T_none{}: False{}
+    case T_a{} T_b{}: False{}
+    case T_b{} T_a{}: False{}
+    case _ _: True{}
+
+def z_skip_spec(+ta: Tag, +sa: Tag, +oa: Bool, +tb: Tag, +sb: Tag, +ob: Bool) -> Bool:
+  Bool.or(tag_share(ta, tb), Bool.or(Bool.and(oa, tag_share(ta, sb)), Bool.and(ob, tag_share(tb, sa))))
+
+law carry_inside_z_sound:
+  for +ta: Tag
+  for +tb: Tag
+  for +sa: U64
+  for +sb: U64
+  {B.pair_skip(tag_bits(ta), sa, False{}, tag_bits(tb), sb, False{}) == tag_share(ta, tb) : Bool}
+
+law carry_outside_a_sound:
+  for +ta: Tag
+  for +tb: Tag
+  for +sb: Tag
+  for +sa: U64
+  {B.pair_skip(tag_bits(ta), sa, True{}, tag_bits(tb), tag_bits(sb), False{}) == Bool.or(tag_share(ta, tb), tag_share(ta, sb)) : Bool}
+
+law carry_outside_b_sound:
+  for +ta: Tag
+  for +sa: Tag
+  for +tb: Tag
+  for +sb: U64
+  {B.pair_skip(tag_bits(ta), tag_bits(sa), False{}, tag_bits(tb), sb, True{}) == Bool.or(tag_share(ta, tb), tag_share(tb, sa)) : Bool}
+
+law carry_fresh_never_skips:
+  for +tb: Tag
+  for +sb: Tag
+  for +oa: Bool
+  for +ob: Bool
+  {B.pair_skip(0u64, 0u64, oa, tag_bits(tb), tag_bits(sb), ob) == False{} : Bool}
+
+law carry_cross_operand_never_skips:
+  for +ma: Bool
+  for +mb: Bool
+  for +oa: Bool
+  for +ob: Bool
+  {B.pair_skip(Bool.pick(U64, ma, 0u64, 1u64), 1u64, oa, Bool.pick(U64, mb, 0u64, 2u64), 2u64, ob) == False{} : Bool}
+
+law carry_skip_sound:
+  for +ta: Tag
+  for +sa: Tag
+  for +oa: Bool
+  for +tb: Tag
+  for +sb: Tag
+  for +ob: Bool
+  {B.pair_skip(tag_bits(ta), tag_bits(sa), oa, tag_bits(tb), tag_bits(sb), ob) == z_skip_spec(ta, sa, oa, tb, sb, ob) : Bool}
+
+law carry_skip_symmetric:
+  for +ta: Tag
+  for +sa: Tag
+  for +oa: Bool
+  for +tb: Tag
+  for +sb: Tag
+  for +ob: Bool
+  {B.pair_skip(tag_bits(ta), tag_bits(sa), oa, tag_bits(tb), tag_bits(sb), ob) == B.pair_skip(tag_bits(tb), tag_bits(sb), ob, tag_bits(ta), tag_bits(sa), oa) : Bool}

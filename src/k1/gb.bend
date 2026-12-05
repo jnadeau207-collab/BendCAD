@@ -901,14 +901,19 @@ def L_btail(xs: List<&2, Bool>) -> List<&2, Bool>:
     case []: []
     case +h <> +t: t
 
+def emit_rg_if(keep: Bool, +h: W.RG, +pcs: List<&2, W.PC>, +same: Bool, +flip: Bool,
+    +g: List<&2, G.GVal>, +s: S.SF, +gv: PX.GV, +sl: F64, +m: EM) -> EM:
+  match keep:
+    case True{}: emit_rg(h, pcs, same, flip, g, s, gv, sl, m)
+    case False{}: m
+
 def emit_face(rs: List<&2, W.RG>, +ks: List<&2, Bool>, +pcs: List<&2, W.PC>, +same: Bool, +flip: Bool,
     +g: List<&2, G.GVal>, +s: S.SF, +gv: PX.GV, +sl: F64, +m: EM) -> EM:
   match rs:
     case []: m
     case +h <> +t:
-      +k = L_b0(ks)
-      +m2 = emit_rg(h, pcs, same, flip, g, s, gv, sl, m)
-      emit_face(t, L_btail(ks), pcs, same, flip, g, s, gv, sl, Bool.pick(EM, k, m2, m))
+      +m2 = emit_rg_if(L_b0(ks), h, pcs, same, flip, g, s, gv, sl, m)
+      emit_face(t, L_btail(ks), pcs, same, flip, g, s, gv, sl, m2)
 
 def fr_job(c: FC, fi: Nat) -> FR:
   FC{+b, +sd, +vmap, +hs, +chs, +fdo, +bbo, +op, +cps, +ob, +vmo, +gv, +ck} = c
@@ -927,10 +932,15 @@ def side_em(fs: List<&2, Nat>, frs: List<&2, FR>, +b: FB.KB, +sd: U64, +op: U64,
           +m3 = Bool.pick(EM, fr_ok(fr), m2, EM{em_st(m2), False{}, Bool.pick(U64, em_ok(m), fr_why(fr), em_why(m))})
           side_em(t, rt, b, sd, op, gv, m3)
 
+def side_frs(+fs: List<&2, Nat>, +b: FB.KB, +sd: U64, +vmap: List<&2, Nat>, +hs: List<&2, PX.HX>,
+    +chs: List<&2, PX.CH>, +fdo: List<&2, SO.Fd>, +bbo: List<&2, I.I>, +op: U64, +gv: PX.GV,
+    +cps: List<&2, CO.CP>, +ob: FB.KB, +vmo: List<&2, Nat>) -> List<&2, FR>:
+  B.pmap_g(~Nat, ~FC, ~FR, ~fr_job, 1, FC{b, sd, vmap, hs, chs, fdo, bbo, op, cps, ob, vmo, gv, ck_of(ob)}, fs)
+
 def side_go(+fs: List<&2, Nat>, +b: FB.KB, +sd: U64, +vmap: List<&2, Nat>, +hs: List<&2, PX.HX>,
     +chs: List<&2, PX.CH>, +fdo: List<&2, SO.Fd>, +bbo: List<&2, I.I>, +op: U64, +gv: PX.GV, +m: EM,
     +cps: List<&2, CO.CP>, +ob: FB.KB, +vmo: List<&2, Nat>) -> EM:
-  +frs = B.pmap_g(~Nat, ~FC, ~FR, ~fr_job, 1, FC{b, sd, vmap, hs, chs, fdo, bbo, op, cps, ob, vmo, gv, ck_of(ob)}, fs)
+  +frs = side_frs(fs, b, sd, vmap, hs, chs, fdo, bbo, op, gv, cps, ob, vmo)
   side_em(fs, frs, b, sd, op, gv, m)
 
 def add_vs_go(ps: List<&2, V.Point>, +st: K1.AS) -> K1.AS:
@@ -953,11 +963,14 @@ def gr_brep(+r: GR) -> Ty.Brep:
 def run_emit_f(+op: U64, +ba: FB.KB, +bb: FB.KB, +vma: List<&2, Nat>, +vmb: List<&2, Nat>,
     +hs: List<&2, PX.HX>, +chs: List<&2, PX.CH>, +gv: PX.GV, +cps: List<&2, CO.CP>, +fda: List<&2, SO.Fd>,
     +fdb: List<&2, SO.Fd>) -> EM:
+  +fsa = L.nat_range(FB.nfaces(ba))
+  +fsb = L.nat_range(FB.nfaces(bb))
   +bba = SO.bbox(fda, [])
   +bbb = SO.bbox(fdb, [])
+  frsa frsb = side_frs(fsa, ba, 0u64, vma, hs, chs, fdb, bbb, op, gv, cps, bb, vmb) side_frs(fsb, bb, 1u64, vmb, hs, chs, fda, bba, op, gv, cps, ba, vma)
   +st0 = add_vs_go(List.reverse(&2, V.Point, PX.gv_ps(gv)), K1.as_empty())
-  +m1 = side_go(L.nat_range(FB.nfaces(ba)), ba, 0u64, vma, hs, chs, fdb, bbb, op, gv, EM{st0, True{}, 0u64}, cps, bb, vmb)
-  side_go(L.nat_range(FB.nfaces(bb)), bb, 1u64, vmb, hs, chs, fda, bba, op, gv, m1, cps, ba, vma)
+  +m1 = side_em(fsa, frsa, ba, 0u64, op, gv, EM{st0, True{}, 0u64})
+  side_em(fsb, frsb, bb, 1u64, op, gv, m1)
 
 def run_emit(+op: U64, +ba: FB.KB, +bb: FB.KB, +vma: List<&2, Nat>, +vmb: List<&2, Nat>,
     +hs: List<&2, PX.HX>, +chs: List<&2, PX.CH>, +gv: PX.GV, +cps: List<&2, CO.CP>) -> EM:
