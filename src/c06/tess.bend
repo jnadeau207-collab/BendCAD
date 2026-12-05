@@ -1096,38 +1096,55 @@ def s_tail(s: String) -> String:
 
 def fx_sign(neg: Bool, +s: String) -> String:
   match neg:
-    case True{}: "-" ++ s
+    case True{}: SCon{'-', s}
     case False{}: s
 
-def fx_small(+x: F64) -> String:
+def fx_small_push(+x: F64, +acc: String) -> String:
   +n = F64.to_u64(F64.add(F64.mul(F64.abs(x), 1.0e12f64), 0.5f64))
   +ip = U64.div(n, 1000000000000u64)
   +fp = U64.mod(n, 1000000000000u64)
-  fx_sign(Bool.and(F64.is_lt(x, 0.0f64), Bool.not(U64.is_eq(n, 0u64))), U64.show(ip) ++ "." ++ s_tail(U64.show(U64.add(fp, 1000000000000u64))))
+  fx_sign(Bool.and(F64.is_lt(x, 0.0f64), Bool.not(U64.is_eq(n, 0u64))), U64.show(ip) ++ SCon{'.', s_tail(U64.show(U64.add(fp, 1000000000000u64))) ++ acc})
 
-def fx_pick(big: Bool, +x: F64) -> String:
+def fx_small(+x: F64) -> String:
+  fx_small_push(x, "")
+
+def fx_pick_push(big: Bool, +x: F64, +acc: String) -> String:
   match big:
-    case True{}: F64.show(x)
-    case False{}: fx_small(x)
+    case True{}: F64.show(x) ++ acc
+    case False{}: fx_small_push(x, acc)
+
+def fx_push(+x: F64, +acc: String) -> String:
+  fx_pick_push(Bool.not(F64.is_lt(F64.abs(x), 1.0e6f64)), x, acc)
 
 def fx_show(+x: F64) -> String:
-  fx_pick(Bool.not(F64.is_lt(F64.abs(x), 1.0e6f64)), x)
+  fx_push(x, "")
+
+def obj_v_push(+p: V.Point, +pl: M.Pl, +acc: String) -> String:
+  +q = pl_pt(p, pl)
+  SCon{'v', SCon{' ', fx_push(V.pt_x(q), SCon{' ', fx_push(V.pt_y(q), SCon{' ', fx_push(V.pt_z(q), SCon{'\n', acc})})})}}
+
+def obj_vs_rev(ps: List<&2, V.Point>, +pl: M.Pl, +acc: String) -> String:
+  match ps:
+    case []: acc
+    case +p <> t: obj_vs_rev(t, pl, obj_v_push(p, pl, acc))
 
 def obj_vs(ps: List<&2, V.Point>, +pl: M.Pl, +rest: String) -> String:
-  match ps:
-    case []: rest
-    case p <> t:
-      +q = pl_pt(p, pl)
-      "v " ++ fx_show(V.pt_x(q)) ++ " " ++ fx_show(V.pt_y(q)) ++ " " ++ fx_show(V.pt_z(q)) ++ "\n" ++ obj_vs(t, pl, rest)
+  obj_vs_rev(List.reverse(&2, V.Point, ps), pl, rest)
+
+def tri_push(+t: Tri, +acc: String) -> String:
+  Tri{a, b, c} = t
+  SCon{'f', SCon{' ', Nat.show(Nat.add(a, 1n)) ++ SCon{' ', Nat.show(Nat.add(b, 1n)) ++ SCon{' ', Nat.show(Nat.add(c, 1n)) ++ SCon{'\n', acc}}}}}
 
 def tri_s(+t: Tri) -> String:
-  Tri{a, b, c} = t
-  "f " ++ Nat.show(Nat.add(a, 1n)) ++ " " ++ Nat.show(Nat.add(b, 1n)) ++ " " ++ Nat.show(Nat.add(c, 1n)) ++ "\n"
+  tri_push(t, "")
+
+def obj_fs_rev(ts: List<&2, Tri>, +acc: String) -> String:
+  match ts:
+    case []: acc
+    case +t <> r: obj_fs_rev(r, tri_push(t, acc))
 
 def obj_fs(ts: List<&2, Tri>, +rest: String) -> String:
-  match ts:
-    case []: rest
-    case +t <> r: tri_s(t) ++ obj_fs(r, rest)
+  obj_fs_rev(List.reverse(&2, Tri, ts), rest)
 
 def ek(+a: Nat, +b: Nat) -> U64:
   U64.add(U64.mul(U64.from_nat(a), 4294967296u64), U64.from_nat(b))
@@ -3903,10 +3920,40 @@ def fa_w(f: Ty.Face) -> Nat:
   +n = List.length(&2, Ty.HLoop, ls)
   Nat.mul(n, n)
 
-def fis(fs: List<&2, Ty.Face>, +bb: Nat, +x: Ctx, +i: Nat) -> List<&2, FI>:
+def est_grid_go(on: Bool, +s: G.GVal, +ls: List<&2, Ty.HLoop>, +x: Ctx, +tol: TL) -> Nat:
+  match on:
+    case False{}: 0n
+    case True{}:
+      +rs = rings(ls, x)
+      +sf = sph_pick(KS.sf_of(s), rs)
+      +g = gs_of(sf, rs)
+      +qs = wss_q(rings_ws(rs, g, 0.0f64, True{}, 1.0f64), 0n)
+      +gd = gd_of(qs_bb(qs, [f_inf(), F64.neg(f_inf()), f_inf(), F64.neg(f_inf())]), dx_steps(sf, g, tol), 1.0f64)
+      Nat.mul(2n, Nat.mul(gd_nu(gd), gd_nv(gd)))
+
+def est_hx(s: G.GVal, +ls: List<&2, Ty.HLoop>, +x: Ctx, +tol: TL) -> Nat:
+  match s:
+    case G.GV_hx{+w}:
+      +rs = rings(ls, x)
+      +k = hk_of(w, rs)
+      +n = sd_n0(sd_go(Ty.lp_ces(B.tb_get(Ty.Loop, ctx_lps(x), ux(hl_i(hl_hd(ls))))), x, k, Sd{[], [], [], [], True{}}))
+      Nat.add(Nat.mul(Nat.mul(2n, m_of(k, tol)), k_of(k, tol, n)), Nat.mul(2n, rings_n(rs)))
+    case _: 0n
+
+def est_bp(s: G.GVal, +tol: TL) -> Nat:
+  match s:
+    case G.GV_bp{+w}: Nat.mul(2n, bp_cap(w, tol))
+    case _: 0n
+
+def est_grid(f: Ty.Face, +x: Ctx, +tol: TL) -> Nat:
+  Ty.Fa{g, +s, +ls, same, slv, sla} = f
+  +k = KS.sf_kind(KS.sf_of(s))
+  Nat.add(Nat.add(est_grid_go(Bool.or(U64.is_eq(k, 4u64), U64.is_eq(k, 5u64)), s, ls, x, tol), est_hx(s, ls, x, tol)), est_bp(s, tol))
+
+def fis(fs: List<&2, Ty.Face>, +bb: Nat, +x: Ctx, +tol: TL, +i: Nat) -> List<&2, FI>:
   match fs:
     case []: []
-    case +f <> t: FI{f, bb, i, Nat.mul(fa_w(f), est_face(f, x))} <> fis(t, Nat.add(bb, Bool.pick(Nat, use_gen(f, x), 0n, face_bp_used(f))), x, Nat.add(i, 1n))
+    case +f <> t: FI{f, bb, i, Nat.add(Nat.mul(fa_w(f), est_face(f, x)), est_grid(f, x, tol))} <> fis(t, Nat.add(bb, Bool.pick(Nat, use_gen(f, x), 0n, face_bp_used(f))), x, tol, Nat.add(i, 1n))
 
 def face_par(c: FC, i: FI) -> FR:
   FC{+x, +ps, +g0, +tol} = c
@@ -3995,12 +4042,15 @@ def fp_all(+c: FC, +xs: List<&2, FI>) -> List<&2, FR>:
 def ix_sh(+i: Nat, +g0: Nat, +d: Nat) -> Nat:
   Bool.pick(Nat, Nat.is_lt(i, g0), i, Nat.add(i, d))
 
-def ts_sh(ts: List<&2, Tri>, +g0: Nat, +d: Nat) -> List<&2, Tri>:
+def ts_sh_rev(ts: List<&2, Tri>, +g0: Nat, +d: Nat, +acc: List<&2, Tri>) -> List<&2, Tri>:
   match ts:
-    case []: []
+    case []: List.reverse(&2, Tri, acc)
     case +t <> r:
       Tri{+a, +b, +c} = t
-      Tri{ix_sh(a, g0, d), ix_sh(b, g0, d), ix_sh(c, g0, d)} <> ts_sh(r, g0, d)
+      ts_sh_rev(r, g0, d, Tri{ix_sh(a, g0, d), ix_sh(b, g0, d), ix_sh(c, g0, d)} <> acc)
+
+def ts_sh(ts: List<&2, Tri>, +g0: Nat, +d: Nat) -> List<&2, Tri>:
+  ts_sh_rev(ts, g0, d, [])
 
 def fr_fold(rs: List<&2, FR>, +g0: Nat, +d: Nat) -> FG:
   match rs:
@@ -4131,13 +4181,15 @@ def bad_cl(cl: Bool, +ts: List<&2, Tri>, +ns: List<&2, Nat>) -> List<&2, Nat>:
     case False{}:
       n_uniq(so_n(B.msort(~Nat, ~n_cmp, og_go(so_ef(B.msort(~EF, ~ef_cmp, ef_go(Nat.add(Nat.add(List.length(&2, Tri, ts), List.length(&2, Nat, ns)), 1n), ts, ns, 0n, 0n, []))), 0u64, 0n, 0n, [], []))), 4294967295n)
 
-def bad_go(seeded: Bool, +ts: List<&2, Tri>, +ns: List<&2, Nat>) -> List<&2, Nat>:
+def bad_go(seeded: Bool, +rs: List<&2, FR>, +g0: Nat) -> List<&2, Nat>:
   match seeded:
     case False{}: []
-    case True{}: bad_cl(closed(ts), ts, ns)
+    case True{}:
+      +ts = fr_ts(rs, g0, 0n)
+      bad_cl(closed(ts), ts, fr_ns(rs))
 
 def bad_of(+rs: List<&2, FR>, +g0: Nat) -> List<&2, Nat>:
-  bad_go(fr_seeded(rs), fr_ts(rs, g0, 0n), fr_ns(rs))
+  bad_go(fr_seeded(rs), rs, g0)
 
 def n_has_zz(xs: List<&2, Nat>, zz: Bool, +v: Nat) -> Bool:
   match xs:
@@ -4187,7 +4239,7 @@ def fr_fix(bad: List<&2, Nat>, +rs: List<&2, FR>, +it: List<&2, FI>, +x: Ctx, +p
     case +h <> +t: fr_merge(rs, 0n, h <> t, fp_all(FC{x, ps, g0, tl_off(tol)}, fi_sel(it, h <> t, [])), [])
 
 def faces_tg(fs: List<&2, Ty.Face>, +x: Ctx, +ps: B.Tb<&2, V.Point>, +bbase: Nat, +gbase: Nat, +tol: TL) -> FG:
-  +it = fis(fs, bbase, x, 0n)
+  +it = fis(fs, bbase, x, tol, 0n)
   +rs = fp_all(FC{x, ps, gbase, tol}, it)
   fr_fold(fr_fix(bad_of(rs, gbase), rs, it, x, ps, gbase, tol), gbase, 0n)
 
@@ -4211,14 +4263,17 @@ def fs_note(+s: FS) -> String:
 type WP is Data:
   WP{ k: F64, x: F64, y: F64, z: F64, i: Nat }
 
-def wp_of(ps: List<&2, V.Point>, +i: Nat) -> List<&2, WP>:
+def wp_of_rev(ps: List<&2, V.Point>, +i: Nat, +acc: List<&2, WP>) -> List<&2, WP>:
   match ps:
-    case []: []
+    case []: List.reverse(&2, WP, acc)
     case +p <> t:
       +x = V.pt_x(p)
       +y = V.pt_y(p)
       +z = V.pt_z(p)
-      WP{F64.add(F64.mul(0.8017f64, x), F64.add(F64.mul(0.4561f64, y), F64.mul(0.3863f64, z))), x, y, z, i} <> wp_of(t, Nat.add(i, 1n))
+      wp_of_rev(t, Nat.add(i, 1n), WP{F64.add(F64.mul(0.8017f64, x), F64.add(F64.mul(0.4561f64, y), F64.mul(0.3863f64, z))), x, y, z, i} <> acc)
+
+def wp_of(ps: List<&2, V.Point>, +i: Nat) -> List<&2, WP>:
+  wp_of_rev(ps, i, [])
 
 def wp_k(+a: WP) -> F64:
   WP{+k, x, y, z, i} = a
@@ -4312,7 +4367,7 @@ def fo_go(rs: List<&2, FR>, +d: Nat) -> FOL:
       FOL{FO{FR{TGO{ts, ps, ok, st}, k}, d} <> fol_xs(r), Bool.and(ok, fol_ok(r)), fs_add(st, fol_st(r))}
 
 def faces_fo(fs: List<&2, Ty.Face>, +x: Ctx, +ps: B.Tb<&2, V.Point>, +bbase: Nat, +gbase: Nat, +tol: TL) -> FOL:
-  +it = fis(fs, bbase, x, 0n)
+  +it = fis(fs, bbase, x, tol, 0n)
   +rs = fp_all(FC{x, ps, gbase, tol}, it)
   fo_go(fr_fix(bad_of(rs, gbase), rs, it, x, ps, gbase, tol), 0n)
 
@@ -4583,6 +4638,287 @@ def pws_out(ok: Bool, +xs: List<&2, PW>, +s: PWS, +r: M10.Tres) -> M10.Tres:
     case True{}: r
     case False{}: pri_out(False{}, pw_cat(xs), pws_ns(s), r)
 
+def t_arr_dep_go(rem: Nat, done: Bool, +n: U32, +cap: U32, +d: Nat) -> Nat:
+  match rem:
+    case 0n: d
+    case 1n+j:
+      match done:
+        case True{}: d
+        case False{}:
+          +c2 = U32.mul(cap, 2)
+          t_arr_dep_go(j, U32.is_le(n, c2), n, c2, Nat.add(d, 1n))
+
+def t_arr_dep(+n: U32) -> Nat:
+  t_arr_dep_go(30n, U32.is_le(n, 1), n, 1, 0n)
+
+def wa_init(rem: Nat, +i: U32, a: Array<U64>) -> Array<U64>:
+  match rem:
+    case 0n: a
+    case 1n+j: wa_init(j, U32.add(i, 1), Array.set(U64, a, i, U64{i, 0}))
+
+def wa_set_rep(g: Array<U64> & U64, +iu: U32, +ru: U32) -> Array<U64>:
+  (a, cur) = g
+  U64{lo, +hi} = cur
+  Array.set(U64, a, iu, U64{ru, hi})
+
+def wa_set_tg(g: Array<U64> & U64, +ru: U32) -> Array<U64>:
+  (a, cur) = g
+  U64{+lo, hi} = cur
+  Array.set(U64, a, ru, U64{lo, 1})
+
+def wa_apply(ws: List<&2, WM>, a: Array<U64>) -> Array<U64>:
+  match ws:
+    case []: a
+    case +w <> t:
+      WM{+i, +r} = w
+      +iu = U32.from_nat(i)
+      +ru = U32.from_nat(r)
+      wa_apply(t, wa_set_tg(Array.get(U64, wa_set_rep(Array.get(U64, a, iu), iu, ru), ru), ru))
+
+def wa_of(+all2: List<&2, V.Point>, +nv: Nat) -> Array<U64>:
+  +ws = wd_sp(so_wp(B.msort(~WP, ~wp_cmp, wp_of(all2, 0n))), [], 1.0e-6f64, [])
+  wa_apply(ws, wa_init(nv, 0, Array.new(U64, t_arr_dep(U32.from_nat(nv)), U64{0, 0})))
+
+def wa_rep(v: U64) -> Nat:
+  U64{+lo, hi} = v
+  U32.to_nat(lo)
+
+def wa_is_tg(v: U64) -> Bool:
+  U64{lo, +hi} = v
+  U32.is_eq(hi, 1)
+
+def wt_tri_c(gc: Array<U64> & U64, +ra: Nat, +rb: Nat) -> Array<U64> & Tri:
+  (a3, vc) = gc
+  (a3, Tri{ra, rb, wa_rep(vc)})
+
+def wt_tri_b(gb: Array<U64> & U64, +ra: Nat, +c: Nat) -> Array<U64> & Tri:
+  (a2, vb) = gb
+  wt_tri_c(Array.get(U64, a2, U32.from_nat(c)), ra, wa_rep(vb))
+
+def wt_tri_a(ga: Array<U64> & U64, +b: Nat, +c: Nat) -> Array<U64> & Tri:
+  (a1, va) = ga
+  wt_tri_b(Array.get(U64, a1, U32.from_nat(b)), wa_rep(va), c)
+
+def wf_push_a(tr: Array<U64> & Tri, +acc: List<&2, Tri>) -> Array<U64> & List<&2, Tri>:
+  (a, +w) = tr
+  (a, Bool.pick(List<&2, Tri>, wt_deg(w), acc, w <> acc))
+
+def wf_go_a(ts: List<&2, Tri>, st: Array<U64> & List<&2, Tri>) -> Array<U64> & List<&2, Tri>:
+  match ts:
+    case []:
+      (a, +acc) = st
+      (a, List.reverse(&2, Tri, acc))
+    case +t <> u:
+      Tri{+i0, +i1, +i2} = t
+      (a, +acc) = st
+      wf_go_a(u, wf_push_a(wt_tri_a(Array.get(U64, a, U32.from_nat(i0)), i1, i2), acc))
+
+def v_sh_get(g: Array<U64> & U64) -> Array<U64> & Bool:
+  (a, v) = g
+  (a, wa_is_tg(v))
+
+def v_sh_lt(lt: Bool, +v: U32, a: Array<U64>) -> Array<U64> & Bool:
+  match lt:
+    case True{}: (a, True{})
+    case False{}: v_sh_get(Array.get(U64, a, v))
+
+def uk_sh_b(ra: Array<U64> & Bool, +b: U32, +g0u: U32) -> Array<U64> & Bool:
+  (a, ba) = ra
+  match ba:
+    case False{}: (a, False{})
+    case True{}: v_sh_lt(U32.is_lt(b, g0u), b, a)
+
+def uk_sh_go(k: U64, a: Array<U64>, +g0u: U32) -> Array<U64> & Bool:
+  U64{+vb, +va} = k
+  uk_sh_b(v_sh_lt(U32.is_lt(va, g0u), va, a), vb, g0u)
+
+def uk_sh_a(+x: U64, a: Array<U64>, +g0u: U32) -> Array<U64> & Bool:
+  uk_sh_go(U64.div(x, 2u64), a, g0u)
+
+def cl_push_r(r: Array<U64> & Bool, +x: U64, +acc: List<&2, U64>) -> Array<U64> & List<&2, U64>:
+  (a, sh) = r
+  match sh:
+    case True{}: (a, x <> U64.add(x, 1u64) <> acc)
+    case False{}: (a, acc)
+
+def cl_push_a(pr: Bool, +x: U64, a: Array<U64>, +g0u: U32, +acc: List<&2, U64>) -> Array<U64> & List<&2, U64>:
+  match pr:
+    case False{}: (a, x <> acc)
+    case True{}: cl_push_r(uk_sh_a(x, a, g0u), x, acc)
+
+def cl_go_a(n: Nat, xs: List<&2, U64>, +prev: U64, +first: Bool, +ok: Bool, +g0u: U32, st: Array<U64> & List<&2, U64>) -> Array<U64> & CL:
+  match n:
+    case 0n:
+      (a, +acc) = st
+      (a, CL{ok, acc})
+    case 1n+(+m):
+      match xs:
+        case []:
+          (a, +acc) = st
+          (a, CL{ok, acc})
+        case +x <> +t:
+          (a, +acc) = st
+          +y = u_hd(t)
+          +pr = Bool.and(Bool.and(U64.is_eq(U64.mod(x, 2u64), 0u64), u_ne(t)), U64.is_eq(y, U64.add(x, 1u64)))
+          cl_go_a(m, u_tl2(pr, t), Bool.pick(U64, pr, y, x), False{}, Bool.and(ok, Bool.or(first, U64.is_lt(prev, x))), g0u, cl_push_a(pr, x, a, g0u, acc))
+
+def pf_weld_fin(r: Array<U64> & CL, +w: List<&2, Tri>, +ps: List<&2, V.Point>, +k: String) -> Array<U64> & PW:
+  (a, +cl) = r
+  (a, PW{w, ps, k, List.length(&2, Tri, w), cl_ok(cl), cl_es(cl)})
+
+def pf_weld_cl(r: Array<U64> & List<&2, Tri>, +ps: List<&2, V.Point>, +k: String, +g0u: U32) -> Array<U64> & PW:
+  (a, +w) = r
+  +ks = so_u(B.msort(~U64, ~u_cmp, und_es(w, [])))
+  pf_weld_fin(cl_go_a(Nat.add(List.length(&2, U64, ks), 1n), ks, 0u64, True{}, True{}, g0u, (a, [])), w, ps, k)
+
+def pf_weld_a(+g0u: U32, +x: PF, a: Array<U64>) -> Array<U64> & PW:
+  PF{+ts, +ps, +k} = x
+  pf_weld_cl(wf_go_a(ts, (a, [])), ps, k, g0u)
+
+type PFI is Data:
+  PFI{ idx: Nat, nt: Nat, pf: PF }
+
+type PWI is Data:
+  PWI{ idx: Nat, pw: PW }
+
+type PFD is Data:
+  PFD{ b: Nat, x: PFI }
+
+def pfi_of(xs: List<&2, PF>, +i: Nat) -> List<&2, PFI>:
+  match xs:
+    case []: []
+    case +x <> t:
+      PF{+ts, +ps, +k} = x
+      PFI{i, List.length(&2, Tri, ts), PF{ts, ps, k}} <> pfi_of(t, Nat.add(i, 1n))
+
+def pfi_nt(+x: PFI) -> Nat:
+  PFI{idx, +nt, pf} = x
+  nt
+
+def pfi_cmp_go(+a: PFI, +b: PFI) -> B.Sgn:
+  B.sgn_pick(Nat.is_lt(pfi_nt(b), pfi_nt(a)), Nat.is_lt(pfi_nt(a), pfi_nt(b)))
+
+def pfi_cmp(a: PFI, b: PFI) -> B.Sgn:
+  pfi_cmp_go(a, b)
+
+def so_pfi(s: B.So<&2, PFI>) -> List<&2, PFI>:
+  B.So{ok, xs} = s
+  xs
+
+def pfd_deal(xs: List<&2, PFI>, +r: Nat) -> List<&2, PFD>:
+  match xs:
+    case []: []
+    case +x <> t: PFD{pile(r), x} <> pfd_deal(t, Nat.add(r, 1n))
+
+type PFP is Data:
+  PFP{ lo: List<&2, PFD>, hi: List<&2, PFD> }
+
+def pfd_split(xs: List<&2, PFD>, +mid: Nat, +lo: List<&2, PFD>, +hi: List<&2, PFD>) -> PFP:
+  match xs:
+    case []: PFP{lo, hi}
+    case +d <> t:
+      PFD{+b, +x} = d
+      +lt = Nat.is_lt(b, mid)
+      pfd_split(t, mid, Bool.pick(List<&2, PFD>, lt, PFD{b, x} <> lo, lo), Bool.pick(List<&2, PFD>, lt, hi, PFD{b, x} <> hi))
+
+def pfd_un(xs: List<&2, PFD>) -> List<&2, PFI>:
+  match xs:
+    case []: []
+    case +d <> t:
+      PFD{b, +x} = d
+      x <> pfd_un(t)
+
+def pfi_push(r: Array<U64> & PW, +idx: Nat, +acc: List<&2, PWI>) -> Array<U64> & List<&2, PWI>:
+  (a, +pw) = r
+  (a, PWI{idx, pw} <> acc)
+
+def pfi_weld_go(xs: List<&2, PFI>, +g0u: U32, st: Array<U64> & List<&2, PWI>) -> Array<U64> & List<&2, PWI>:
+  match xs:
+    case []: st
+    case +h <> t:
+      PFI{+idx, nt, +pf} = h
+      (a, +acc) = st
+      pfi_weld_go(t, g0u, pfi_push(pf_weld_a(g0u, pf, a), idx, acc))
+
+def tw_join(r1: Array<U64> & List<&2, PWI>, r2: Array<U64> & List<&2, PWI>) -> Array<U64> & List<&2, PWI>:
+  (a1, +xs1) = r1
+  (a2, +xs2) = r2
+  (a1, List.append(&2, PWI, xs1, xs2))
+
+def tw2_fork(ps: Array<U64> & Array<U64>, +lo: List<&2, PFD>, +hi: List<&2, PFD>, +g0u: U32) -> Array<U64> & List<&2, PWI>:
+  (a1, a2) = ps
+  r1 r2 = pfi_weld_go(pfd_un(lo), g0u, (a1, [])) pfi_weld_go(pfd_un(hi), g0u, (a2, []))
+  tw_join(r1, r2)
+
+def tw2_go(p: PFP, +g0u: U32, a: Array<U64>) -> Array<U64> & List<&2, PWI>:
+  PFP{+lo, +hi} = p
+  tw2_fork(Array.clone(U64, a), lo, hi, g0u)
+
+def tw2_run(xs: List<&2, PFD>, +mid: Nat, +g0u: U32, a: Array<U64>) -> Array<U64> & List<&2, PWI>:
+  tw2_go(pfd_split(xs, mid, [], []), g0u, a)
+
+def tw4_fork(ps: Array<U64> & Array<U64>, +lo: List<&2, PFD>, +hi: List<&2, PFD>, +m1: Nat, +m2: Nat, +g0u: U32) -> Array<U64> & List<&2, PWI>:
+  (a1, a2) = ps
+  r1 r2 = tw2_run(lo, m1, g0u, a1) tw2_run(hi, m2, g0u, a2)
+  tw_join(r1, r2)
+
+def tw4_go(p: PFP, +m1: Nat, +m2: Nat, +g0u: U32, a: Array<U64>) -> Array<U64> & List<&2, PWI>:
+  PFP{+lo, +hi} = p
+  tw4_fork(Array.clone(U64, a), lo, hi, m1, m2, g0u)
+
+def tw4_run(xs: List<&2, PFD>, +mid: Nat, +m1: Nat, +m2: Nat, +g0u: U32, a: Array<U64>) -> Array<U64> & List<&2, PWI>:
+  tw4_go(pfd_split(xs, mid, [], []), m1, m2, g0u, a)
+
+def tw8_fork(ps: Array<U64> & Array<U64>, +lo: List<&2, PFD>, +hi: List<&2, PFD>, +m1: Nat, +m1a: Nat, +m1b: Nat, +m2: Nat, +m2a: Nat, +m2b: Nat, +g0u: U32) -> Array<U64> & List<&2, PWI>:
+  (a1, a2) = ps
+  r1 r2 = tw4_run(lo, m1, m1a, m1b, g0u, a1) tw4_run(hi, m2, m2a, m2b, g0u, a2)
+  tw_join(r1, r2)
+
+def tw8_go(p: PFP, +m1: Nat, +m1a: Nat, +m1b: Nat, +m2: Nat, +m2a: Nat, +m2b: Nat, +g0u: U32, a: Array<U64>) -> Array<U64> & List<&2, PWI>:
+  PFP{+lo, +hi} = p
+  tw8_fork(Array.clone(U64, a), lo, hi, m1, m1a, m1b, m2, m2a, m2b, g0u)
+
+def tw8_run(xs: List<&2, PFD>, +mid: Nat, +m1: Nat, +m1a: Nat, +m1b: Nat, +m2: Nat, +m2a: Nat, +m2b: Nat, +g0u: U32, a: Array<U64>) -> Array<U64> & List<&2, PWI>:
+  tw8_go(pfd_split(xs, mid, [], []), m1, m1a, m1b, m2, m2a, m2b, g0u, a)
+
+def tw16_fork(ps: Array<U64> & Array<U64>, +lo: List<&2, PFD>, +hi: List<&2, PFD>, +g0u: U32) -> Array<U64> & List<&2, PWI>:
+  (a1, a2) = ps
+  r1 r2 = tw8_run(lo, 4n, 2n, 1n, 3n, 6n, 5n, 7n, g0u, a1) tw8_run(hi, 12n, 10n, 9n, 11n, 14n, 13n, 15n, g0u, a2)
+  tw_join(r1, r2)
+
+def pwi_idx(+x: PWI) -> Nat:
+  PWI{+idx, pw} = x
+  idx
+
+def pwi_cmp_go(+a: PWI, +b: PWI) -> B.Sgn:
+  B.sgn_pick(Nat.is_lt(pwi_idx(a), pwi_idx(b)), Nat.is_lt(pwi_idx(b), pwi_idx(a)))
+
+def pwi_cmp(a: PWI, b: PWI) -> B.Sgn:
+  pwi_cmp_go(a, b)
+
+def so_pwi(s: B.So<&2, PWI>) -> List<&2, PWI>:
+  B.So{ok, xs} = s
+  xs
+
+def pwi_un(xs: List<&2, PWI>) -> List<&2, PW>:
+  match xs:
+    case []: []
+    case +h <> t:
+      PWI{idx, +pw} = h
+      pw <> pwi_un(t)
+
+def tw16_fin(r: Array<U64> & List<&2, PWI>) -> List<&2, PW>:
+  (a, +xs) = r
+  pwi_un(so_pwi(B.msort(~PWI, ~pwi_cmp, xs)))
+
+def tw16_go(p: PFP, +g0u: U32, a: Array<U64>) -> List<&2, PW>:
+  PFP{+lo, +hi} = p
+  tw16_fin(tw16_fork(Array.clone(U64, a), lo, hi, g0u))
+
+def pfs_weld_arr(+all2: List<&2, V.Point>, +nv: Nat, +g0: Nat, +pfs: List<&2, PF>) -> List<&2, PW>:
+  +ds = pfd_deal(so_pfi(B.msort(~PFI, ~pfi_cmp, pfi_of(pfs, 0n))), 0n)
+  tw16_go(pfd_split(ds, 8n, [], []), U32.from_nat(g0), wa_of(all2, nv))
+
 type PC is Data:
   PC{ nv: Nat, all2: List<&2, V.Point>, pws: List<&2, PW>, s: PWS, ok: Bool }
 
@@ -4590,12 +4926,84 @@ def pc_of(xs: List<&2, FO>, +ok0: Bool, +all: List<&2, V.Point>, +g0: Nat) -> PC
   +pfs = B.pmap_g(~FO, ~Nat, ~PF, ~pf_sh, 1, g0, xs)
   +all2 = List.append(&2, V.Point, all, pf_pts(pfs, []))
   +nv = List.length(&2, V.Point, all2)
-  +pws = B.pmap_g(~PF, ~WC, ~PW, ~pf_weld, 1, wc_of(all2, g0), pfs)
+  +pws = pfs_weld_arr(all2, nv, g0, pfs)
   +s = pws_go(pws)
   PC{nv, all2, pws, s, Bool.and(ok0, pws_closed(s))}
 
+type PSD is Data:
+  PSD{ k: Nat, y: PS }
+
+type SSI is Data:
+  SSI{ i: Nat, s: SS }
+
+def ps_w(+y: PS) -> Nat:
+  PS{+x, h, i} = y
+  pw_n(x)
+
+def ps_cmp_go(+a: PS, +b: PS) -> B.Sgn:
+  B.sgn_pick(Nat.is_lt(ps_w(b), ps_w(a)), Nat.is_lt(ps_w(a), ps_w(b)))
+
+def ps_cmp(a: PS, b: PS) -> B.Sgn:
+  ps_cmp_go(a, b)
+
+def so_ps(s: B.So<&2, PS>) -> List<&2, PS>:
+  B.So{ok, xs} = s
+  xs
+
+def psd_deal(xs: List<&2, PS>, +r: Nat) -> List<&2, PSD>:
+  match xs:
+    case []: []
+    case +y <> t: PSD{Nat.add(Nat.mul(pile(r), 1048576n), r), y} <> psd_deal(t, Nat.add(r, 1n))
+
+def psd_k(+d: PSD) -> Nat:
+  PSD{+k, y} = d
+  k
+
+def psd_cmp_go(+a: PSD, +b: PSD) -> B.Sgn:
+  B.sgn_pick(Nat.is_lt(psd_k(a), psd_k(b)), Nat.is_lt(psd_k(b), psd_k(a)))
+
+def psd_cmp(a: PSD, b: PSD) -> B.Sgn:
+  psd_cmp_go(a, b)
+
+def psd_un(xs: List<&2, PSD>) -> List<&2, PS>:
+  match xs:
+    case []: []
+    case +d <> t:
+      PSD{k, +y} = d
+      y <> psd_un(t)
+
+def so_psd(s: B.So<&2, PSD>) -> List<&2, PS>:
+  B.So{ok, xs} = s
+  psd_un(xs)
+
+def ps_str_i(pl: M.Pl, y: PS) -> SSI:
+  PS{+x, +h, +i} = y
+  SSI{i, ps_str(pl, PS{x, h, i})}
+
+def ssi_i(+x: SSI) -> Nat:
+  SSI{+i, s} = x
+  i
+
+def ssi_cmp_go(+a: SSI, +b: SSI) -> B.Sgn:
+  B.sgn_pick(Nat.is_lt(ssi_i(a), ssi_i(b)), Nat.is_lt(ssi_i(b), ssi_i(a)))
+
+def ssi_cmp(a: SSI, b: SSI) -> B.Sgn:
+  ssi_cmp_go(a, b)
+
+def ssi_un(xs: List<&2, SSI>) -> List<&2, SS>:
+  match xs:
+    case []: []
+    case +h <> t:
+      SSI{i, +s} = h
+      s <> ssi_un(t)
+
+def so_ssi(s: B.So<&2, SSI>) -> List<&2, SS>:
+  B.So{ok, xs} = s
+  ssi_un(xs)
+
 def obj_ss(+all: List<&2, V.Point>, +pl: M.Pl, pws: List<&2, PW>, +es: String) -> List<&2, String>:
-  +ss = B.pmap_g(~PS, ~M.Pl, ~SS, ~ps_str, 1, pl, hf_xs(hf_go(pws, 0n)))
+  +ws = so_psd(B.msort(~PSD, ~psd_cmp, psd_deal(so_ps(B.msort(~PS, ~ps_cmp, hf_xs(hf_go(pws, 0n)))), 0n)))
+  +ss = so_ssi(B.msort(~SSI, ~ssi_cmp, B.pmap_g(~PS, ~M.Pl, ~SSI, ~ps_str_i, 1, pl, ws)))
   obj_vs(all, pl, "") <> ss_vcat(ss, ss_fcat(ss, [es]))
 
 def tr_obj(+r: M10.Tres, +obj: List<&2, String>) -> M10.Tres:
@@ -4657,36 +5065,6 @@ def pri_go(+ok: Bool, +b: M.Body, +q: M10.Q, +est: Nat, +ss: List<&2, List<&2, V
   match ok:
     case False{}: M10.tres_fail_est("tess-budget-exceeded", est)
     case True{}: pri_emit(b, q, est, ss, x)
-
-def est_grid_go(on: Bool, +s: G.GVal, +ls: List<&2, Ty.HLoop>, +x: Ctx, +tol: TL) -> Nat:
-  match on:
-    case False{}: 0n
-    case True{}:
-      +rs = rings(ls, x)
-      +sf = sph_pick(KS.sf_of(s), rs)
-      +g = gs_of(sf, rs)
-      +qs = wss_q(rings_ws(rs, g, 0.0f64, True{}, 1.0f64), 0n)
-      +gd = gd_of(qs_bb(qs, [f_inf(), F64.neg(f_inf()), f_inf(), F64.neg(f_inf())]), dx_steps(sf, g, tol), 1.0f64)
-      Nat.mul(2n, Nat.mul(gd_nu(gd), gd_nv(gd)))
-
-def est_hx(s: G.GVal, +ls: List<&2, Ty.HLoop>, +x: Ctx, +tol: TL) -> Nat:
-  match s:
-    case G.GV_hx{+w}:
-      +rs = rings(ls, x)
-      +k = hk_of(w, rs)
-      +n = sd_n0(sd_go(Ty.lp_ces(B.tb_get(Ty.Loop, ctx_lps(x), ux(hl_i(hl_hd(ls))))), x, k, Sd{[], [], [], [], True{}}))
-      Nat.add(Nat.mul(Nat.mul(2n, m_of(k, tol)), k_of(k, tol, n)), Nat.mul(2n, rings_n(rs)))
-    case _: 0n
-
-def est_bp(s: G.GVal, +tol: TL) -> Nat:
-  match s:
-    case G.GV_bp{+w}: Nat.mul(2n, bp_cap(w, tol))
-    case _: 0n
-
-def est_grid(f: Ty.Face, +x: Ctx, +tol: TL) -> Nat:
-  Ty.Fa{g, +s, +ls, same, slv, sla} = f
-  +k = KS.sf_kind(KS.sf_of(s))
-  Nat.add(Nat.add(est_grid_go(Bool.or(U64.is_eq(k, 4u64), U64.is_eq(k, 5u64)), s, ls, x, tol), est_hx(s, ls, x, tol)), est_bp(s, tol))
 
 def est_all(fs: List<&2, Ty.Face>, +x: Ctx, +tol: TL) -> Nat:
   match fs:
@@ -4760,12 +5138,15 @@ def rings_max(qs: List<&2, V.Vec2>, +q: M10.Q) -> Nat:
     case []: 3n
     case v <> t: M10.nat_max(ring_segs(V.v2_x(v), q), rings_max(t, q))
 
-def ring_pts(i: Nat, +r: F64, +h: F64, +n: Nat) -> List<&2, V.Point>:
+def ring_pts_go(i: Nat, +r: F64, +h: F64, +n: Nat, +acc: List<&2, V.Point>) -> List<&2, V.Point>:
   match i:
-    case 0n: []
+    case 0n: acc
     case 1n+(+j):
-      +t = M10.cc_par(F64.neg(1.0f64), 1.0f64, F64.div(nf(Nat.sub(n, Nat.add(j, 1n))), nf(n)))
-      G.gres_p(GO.circ_eval(G.Cc{V.Pt{0.0f64, 0.0f64, h}, V.Dr{1.0f64, 0.0f64, 0.0f64}, V.Dr{0.0f64, 1.0f64, 0.0f64}, r}, t)) <> ring_pts(j, r, h, n)
+      +t = M10.cc_par(F64.neg(1.0f64), 1.0f64, F64.div(nf(j), nf(n)))
+      ring_pts_go(j, r, h, n, G.gres_p(GO.circ_eval(G.Cc{V.Pt{0.0f64, 0.0f64, h}, V.Dr{1.0f64, 0.0f64, 0.0f64}, V.Dr{0.0f64, 1.0f64, 0.0f64}, r}, t)) <> acc)
+
+def ring_pts(i: Nat, +r: F64, +h: F64, +n: Nat) -> List<&2, V.Point>:
+  ring_pts_go(i, r, h, n, [])
 
 def lath_ring_go(pos: Bool, +q: V.Vec2, +n: Nat) -> List<&2, V.Point>:
   match pos:
@@ -4775,10 +5156,11 @@ def lath_ring_go(pos: Bool, +q: V.Vec2, +n: Nat) -> List<&2, V.Point>:
 def lath_ring(+q: V.Vec2, +n: Nat) -> List<&2, V.Point>:
   lath_ring_go(F64.is_lt(0.0f64, V.v2_x(q)), q, n)
 
+def lath_ring_f(n: Nat, q: V.Vec2) -> List<&2, V.Point>:
+  lath_ring(q, n)
+
 def lath_rings(qs: List<&2, V.Vec2>, +n: Nat) -> List<&2, List<&2, V.Point>>:
-  match qs:
-    case []: []
-    case q <> t: lath_ring(q, n) <> lath_rings(t, n)
+  B.pmap_g(~V.Vec2, ~Nat, ~List<&2, V.Point>, ~lath_ring_f, 1, n, qs)
 
 def n_rep(n: Nat, +b: Nat) -> List<&2, Nat>:
   match n:

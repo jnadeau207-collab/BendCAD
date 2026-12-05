@@ -1492,16 +1492,1194 @@ def ns_x(+s: NS, +k: Nat) -> SV:
   NS{+cs, +rz} = s
   SV{B.pmap_g(~List<&2, V.Dir>, ~F64, ~List<&2, F64>, ~flat_f, 1, 0.0f64, tcol(k, cat_x(cs))), fmax(rz, 0.0f64)}
 
-def nsolve(+fm: FM, +mask: List<&2, F64>, +pc: List<&2, F64>, +rs: List<&2, List<&2, F64>>, +n: Nat, +rtol: F64) -> SV:
+# --- Native contiguous Array CSR + zero-RC PCG & block-SpMV engine (CP-1.3) ---
+
+type CRow is Data:
+  CRow{ off: U32, len: U32 }
+
+type CSpec is Data:
+  CSpec{ base: U32, rows: List<&2, List<&2, BE>>, ms: List<&2, V.Dir>, pcs: List<&2, V.Dir> }
+
+type CSR is Type:
+  CSR{ base: U32, nrow: U32, ptr: Array<CRow>, ent: Array<BE>, m: Array<V.Dir>, pc: Array<V.Dir> }
+
+type T2<A: Type> is Type:
+  T2{ a: A, b: A }
+
+def dm_d(+d: B.Dm) -> Nat:
+  B.Dm{dp, k} = d
+  dp
+
+def arr_dep(+n: U32) -> Nat:
+  dm_d(B.dims(n))
+
+def zdir() -> V.Dir:
+  S.dr(0.0f64, 0.0f64, 0.0f64)
+
+def be0() -> BE:
+  BE{0, 0, m9z(), 0.0f64}
+
+# --- Generic 16-leaf parallel binary tree combinators (T16 = T2<T2<T2<T2<A>>>>) ---
+
+def t2_map(~A: Type, ~C: Data, ~B: Type, ~f: C -> A -> B, +c: C, x: T2<A>) -> T2<B>:
+  T2{a, b} = x
+  a2 b2 = f(c, a) f(c, b)
+  T2{a2, b2}
+
+def t4_map(~A: Type, ~C: Data, ~B: Type, ~f: C -> A -> B, +c: C, x: T2<T2<A>>) -> T2<T2<B>>:
+  T2{a, b} = x
+  a2 b2 = t2_map(~A, ~C, ~B, ~f, c, a) t2_map(~A, ~C, ~B, ~f, c, b)
+  T2{a2, b2}
+
+def t8_map(~A: Type, ~C: Data, ~B: Type, ~f: C -> A -> B, +c: C, x: T2<T2<T2<A>>>) -> T2<T2<T2<B>>>:
+  T2{a, b} = x
+  a2 b2 = t4_map(~A, ~C, ~B, ~f, c, a) t4_map(~A, ~C, ~B, ~f, c, b)
+  T2{a2, b2}
+
+def t16_map(~A: Type, ~C: Data, ~B: Type, ~f: C -> A -> B, +c: C, x: T2<T2<T2<T2<A>>>>) -> T2<T2<T2<T2<B>>>>:
+  T2{a, b} = x
+  a2 b2 = t8_map(~A, ~C, ~B, ~f, c, a) t8_map(~A, ~C, ~B, ~f, c, b)
+  T2{a2, b2}
+
+def t2_arr_join(~B: Type, ~E: Data, r1: B & Array<E>, r2: B & Array<E>) -> T2<B> & Array<E>:
+  (a2, p1) = r1
+  (b2, p2) = r2
+  (T2{a2, b2}, p1)
+
+def t2_arr_fork(~A: Type, ~C: Data, ~B: Type, ~E: Data, ~f: C -> A -> Array<E> -> (B & Array<E>), +c: C, a: A, b: A, ps: Array<E> & Array<E>) -> T2<B> & Array<E>:
+  (p1, p2) = ps
+  r1 r2 = f(c, a, p1) f(c, b, p2)
+  t2_arr_join(~B, ~E, r1, r2)
+
+def t2_arr(~A: Type, ~C: Data, ~B: Type, ~E: Data, ~f: C -> A -> Array<E> -> (B & Array<E>), +c: C, x: T2<A>, p: Array<E>) -> T2<B> & Array<E>:
+  T2{a, b} = x
+  t2_arr_fork(~A, ~C, ~B, ~E, ~f, c, a, b, Array.clone(E, p))
+
+def t4_arr_fork(~A: Type, ~C: Data, ~B: Type, ~E: Data, ~f: C -> A -> Array<E> -> (B & Array<E>), +c: C, a: T2<A>, b: T2<A>, ps: Array<E> & Array<E>) -> T2<T2<B>> & Array<E>:
+  (p1, p2) = ps
+  r1 r2 = t2_arr(~A, ~C, ~B, ~E, ~f, c, a, p1) t2_arr(~A, ~C, ~B, ~E, ~f, c, b, p2)
+  t2_arr_join(~T2<B>, ~E, r1, r2)
+
+def t4_arr(~A: Type, ~C: Data, ~B: Type, ~E: Data, ~f: C -> A -> Array<E> -> (B & Array<E>), +c: C, x: T2<T2<A>>, p: Array<E>) -> T2<T2<B>> & Array<E>:
+  T2{a, b} = x
+  t4_arr_fork(~A, ~C, ~B, ~E, ~f, c, a, b, Array.clone(E, p))
+
+def t8_arr_fork(~A: Type, ~C: Data, ~B: Type, ~E: Data, ~f: C -> A -> Array<E> -> (B & Array<E>), +c: C, a: T2<T2<A>>, b: T2<T2<A>>, ps: Array<E> & Array<E>) -> T2<T2<T2<B>>> & Array<E>:
+  (p1, p2) = ps
+  r1 r2 = t4_arr(~A, ~C, ~B, ~E, ~f, c, a, p1) t4_arr(~A, ~C, ~B, ~E, ~f, c, b, p2)
+  t2_arr_join(~T2<T2<B>>, ~E, r1, r2)
+
+def t8_arr(~A: Type, ~C: Data, ~B: Type, ~E: Data, ~f: C -> A -> Array<E> -> (B & Array<E>), +c: C, x: T2<T2<T2<A>>>, p: Array<E>) -> T2<T2<T2<B>>> & Array<E>:
+  T2{a, b} = x
+  t8_arr_fork(~A, ~C, ~B, ~E, ~f, c, a, b, Array.clone(E, p))
+
+def t16_arr_fork(~A: Type, ~C: Data, ~B: Type, ~E: Data, ~f: C -> A -> Array<E> -> (B & Array<E>), +c: C, a: T2<T2<T2<A>>>, b: T2<T2<T2<A>>>, ps: Array<E> & Array<E>) -> T2<T2<T2<T2<B>>>> & Array<E>:
+  (p1, p2) = ps
+  r1 r2 = t8_arr(~A, ~C, ~B, ~E, ~f, c, a, p1) t8_arr(~A, ~C, ~B, ~E, ~f, c, b, p2)
+  t2_arr_join(~T2<T2<T2<B>>>, ~E, r1, r2)
+
+def t16_arr(~A: Type, ~C: Data, ~B: Type, ~E: Data, ~f: C -> A -> Array<E> -> (B & Array<E>), +c: C, x: T2<T2<T2<T2<A>>>>, p: Array<E>) -> T2<T2<T2<T2<B>>>> & Array<E>:
+  T2{a, b} = x
+  t16_arr_fork(~A, ~C, ~B, ~E, ~f, c, a, b, Array.clone(E, p))
+
+def t2_seq_r(~B: Type, ~S: Type, a2: B, r: B & S) -> T2<B> & S:
+  (b2, s2) = r
+  (T2{a2, b2}, s2)
+
+def t2_seq_l(~A: Type, ~C: Data, ~B: Type, ~S: Type, ~f: C -> A -> S -> (B & S), +c: C, lr: B & S, b: A) -> T2<B> & S:
+  (a2, s1) = lr
+  t2_seq_r(~B, ~S, a2, f(c, b, s1))
+
+def t2_seq(~A: Type, ~C: Data, ~B: Type, ~S: Type, ~f: C -> A -> S -> (B & S), +c: C, x: T2<A>, s: S) -> T2<B> & S:
+  T2{a, b} = x
+  t2_seq_l(~A, ~C, ~B, ~S, ~f, c, f(c, a, s), b)
+
+def t4_seq_l(~A: Type, ~C: Data, ~B: Type, ~S: Type, ~f: C -> A -> S -> (B & S), +c: C, lr: T2<B> & S, b: T2<A>) -> T2<T2<B>> & S:
+  (a2, s1) = lr
+  t2_seq_r(~T2<B>, ~S, a2, t2_seq(~A, ~C, ~B, ~S, ~f, c, b, s1))
+
+def t4_seq(~A: Type, ~C: Data, ~B: Type, ~S: Type, ~f: C -> A -> S -> (B & S), +c: C, x: T2<T2<A>>, s: S) -> T2<T2<B>> & S:
+  T2{a, b} = x
+  t4_seq_l(~A, ~C, ~B, ~S, ~f, c, t2_seq(~A, ~C, ~B, ~S, ~f, c, a, s), b)
+
+def t8_seq_l(~A: Type, ~C: Data, ~B: Type, ~S: Type, ~f: C -> A -> S -> (B & S), +c: C, lr: T2<T2<B>> & S, b: T2<T2<A>>) -> T2<T2<T2<B>>> & S:
+  (a2, s1) = lr
+  t2_seq_r(~T2<T2<B>>, ~S, a2, t4_seq(~A, ~C, ~B, ~S, ~f, c, b, s1))
+
+def t8_seq(~A: Type, ~C: Data, ~B: Type, ~S: Type, ~f: C -> A -> S -> (B & S), +c: C, x: T2<T2<T2<A>>>, s: S) -> T2<T2<T2<B>>> & S:
+  T2{a, b} = x
+  t8_seq_l(~A, ~C, ~B, ~S, ~f, c, t4_seq(~A, ~C, ~B, ~S, ~f, c, a, s), b)
+
+def t16_seq_l(~A: Type, ~C: Data, ~B: Type, ~S: Type, ~f: C -> A -> S -> (B & S), +c: C, lr: T2<T2<T2<B>>> & S, b: T2<T2<T2<A>>>) -> T2<T2<T2<T2<B>>>> & S:
+  (a2, s1) = lr
+  t2_seq_r(~T2<T2<T2<B>>>, ~S, a2, t8_seq(~A, ~C, ~B, ~S, ~f, c, b, s1))
+
+def t16_seq(~A: Type, ~C: Data, ~B: Type, ~S: Type, ~f: C -> A -> S -> (B & S), +c: C, x: T2<T2<T2<T2<A>>>>, s: S) -> T2<T2<T2<T2<B>>>> & S:
+  T2{a, b} = x
+  t16_seq_l(~A, ~C, ~B, ~S, ~f, c, t8_seq(~A, ~C, ~B, ~S, ~f, c, a, s), b)
+
+def t2_red_join(~B: Type, ~R: Data, ~g: R -> R -> R, r1: B & R, r2: B & R) -> T2<B> & R:
+  (a2, +v1) = r1
+  (b2, +v2) = r2
+  (T2{a2, b2}, g(v1, v2))
+
+def t2_red(~A: Type, ~C: Data, ~B: Type, ~R: Data, ~f: C -> A -> (B & R), ~g: R -> R -> R, +c: C, x: T2<A>) -> T2<B> & R:
+  T2{a, b} = x
+  r1 r2 = f(c, a) f(c, b)
+  t2_red_join(~B, ~R, ~g, r1, r2)
+
+def t4_red(~A: Type, ~C: Data, ~B: Type, ~R: Data, ~f: C -> A -> (B & R), ~g: R -> R -> R, +c: C, x: T2<T2<A>>) -> T2<T2<B>> & R:
+  T2{a, b} = x
+  r1 r2 = t2_red(~A, ~C, ~B, ~R, ~f, ~g, c, a) t2_red(~A, ~C, ~B, ~R, ~f, ~g, c, b)
+  t2_red_join(~T2<B>, ~R, ~g, r1, r2)
+
+def t8_red(~A: Type, ~C: Data, ~B: Type, ~R: Data, ~f: C -> A -> (B & R), ~g: R -> R -> R, +c: C, x: T2<T2<T2<A>>>) -> T2<T2<T2<B>>> & R:
+  T2{a, b} = x
+  r1 r2 = t4_red(~A, ~C, ~B, ~R, ~f, ~g, c, a) t4_red(~A, ~C, ~B, ~R, ~f, ~g, c, b)
+  t2_red_join(~T2<T2<B>>, ~R, ~g, r1, r2)
+
+def t16_red(~A: Type, ~C: Data, ~B: Type, ~R: Data, ~f: C -> A -> (B & R), ~g: R -> R -> R, +c: C, x: T2<T2<T2<T2<A>>>>) -> T2<T2<T2<T2<B>>>> & R:
+  T2{a, b} = x
+  r1 r2 = t8_red(~A, ~C, ~B, ~R, ~f, ~g, c, a) t8_red(~A, ~C, ~B, ~R, ~f, ~g, c, b)
+  t2_red_join(~T2<T2<T2<B>>>, ~R, ~g, r1, r2)
+
+def rows_nnz(rs: List<&2, List<&2, BE>>, +acc: U32) -> U32:
+  match rs:
+    case []: acc
+    case +r <> +t: rows_nnz(t, U32.add(acc, B.ulen(BE, r)))
+
+def dirs_to_arr_go(xs: List<&2, V.Dir>, +i: U32, a: Array<V.Dir>) -> Array<V.Dir>:
+  match xs:
+    case []: a
+    case +h <> +t: dirs_to_arr_go(t, U32.add(i, 1), Array.set(V.Dir, a, i, h))
+
+def dirs_to_arr(+xs: List<&2, V.Dir>, +n: U32) -> Array<V.Dir>:
+  dirs_to_arr_go(xs, 0, Array.new(V.Dir, arr_dep(n), zdir()))
+
+def f64s_to_arr_go(xs: List<&2, F64>, +i: U32, a: Array<F64>) -> Array<F64>:
+  match xs:
+    case []: a
+    case +h <> +t: f64s_to_arr_go(t, U32.add(i, 1), Array.set(F64, a, i, h))
+
+def f64s_to_arr(+xs: List<&2, F64>, +n: U32) -> Array<F64>:
+  f64s_to_arr_go(xs, 0, Array.new(F64, arr_dep(n), 0.0f64))
+
+def arr_f64_rev(rem: Nat, +i: U32, r: Array<F64> & F64, +acc: List<&2, F64>) -> Array<F64> & List<&2, F64>:
+  match rem:
+    case 0n:
+      (a, +v) = r
+      (a, v <> acc)
+    case 1n+j:
+      (a, +v) = r
+      +p = U32.sub(i, 1)
+      arr_f64_rev(j, p, Array.get(F64, a, p), v <> acc)
+
+def arr_to_f64s(rem: Nat, a: Array<F64>) -> Array<F64> & List<&2, F64>:
+  match rem:
+    case 0n: (a, [])
+    case 1n+(+j):
+      +last = U32.from_nat(j)
+      arr_f64_rev(j, last, Array.get(F64, a, last), [])
+
+def csr_fill_row(es: List<&2, BE>, +off: U32, ent: Array<BE>) -> Array<BE> & U32:
+  match es:
+    case []: (ent, off)
+    case +h <> +t: csr_fill_row(t, U32.add(off, 1), Array.set(BE, ent, off, h))
+
+type CSRB is Type:
+  CSRB{ ptr: Array<CRow>, ent: Array<BE>, off: U32 }
+
+def csr_fill_step(res: Array<BE> & U32, +ri: U32, +off: U32, ptr: Array<CRow>) -> CSRB:
+  (ent2, +end) = res
+  CSRB{Array.set(CRow, ptr, ri, CRow{off, U32.sub(end, off)}), ent2, end}
+
+def csr_fill_rows(rows: List<&2, List<&2, BE>>, +ri: U32, st: CSRB) -> CSRB:
+  match rows:
+    case []: st
+    case +r <> +t:
+      CSRB{ptr, ent, +off} = st
+      csr_fill_rows(t, U32.add(ri, 1), csr_fill_step(csr_fill_row(r, off, ent), ri, off, ptr))
+
+def csr_pack(+base: U32, +nrow: U32, st: CSRB, +ms: List<&2, V.Dir>, +pcs: List<&2, V.Dir>) -> CSR:
+  CSRB{ptr, ent, off} = st
+  CSR{base, nrow, ptr, ent, dirs_to_arr(ms, nrow), dirs_to_arr(pcs, nrow)}
+
+def csr_of(+sp: CSpec) -> CSR:
+  CSpec{+base, +rows, +ms, +pcs} = sp
+  +nrow = B.ulen(List<&2, BE>, rows)
+  +nnz = rows_nnz(rows, 0)
+  csr_pack(base, nrow, csr_fill_rows(rows, 0, CSRB{Array.new(CRow, arr_dep(nrow), CRow{0, 0}), Array.new(BE, arr_dep(nnz), be0()), 0}), ms, pcs)
+
+def cspecs_zip(rs: List<&2, List<&2, List<&2, BE>>>, ms: List<&2, List<&2, V.Dir>>, pcs: List<&2, List<&2, V.Dir>>, +base: U32) -> List<&2, CSpec>:
+  match rs:
+    case []: []
+    case +r <> +rt:
+      match ms:
+        case []: []
+        case +m <> +mt:
+          match pcs:
+            case []: []
+            case +pc <> +pct:
+              +nr = B.ulen(List<&2, BE>, r)
+              CSpec{base, r, m, pc} <> cspecs_zip(rt, mt, pct, U32.add(base, nr))
+
+def nth_cspec(xs: List<&2, CSpec>, +i: Nat) -> CSpec:
+  match xs:
+    case []: CSpec{0, [], [], []}
+    case +h <> +t:
+      match i:
+        case 0n: h
+        case 1n+j: nth_cspec(t, j)
+
+def csr_t2(+sps: List<&2, CSpec>, +i: Nat) -> T2<CSR>:
+  a b = csr_of(nth_cspec(sps, i)) csr_of(nth_cspec(sps, Nat.add(i, 1n)))
+  T2{a, b}
+
+def csr_t4(+sps: List<&2, CSpec>, +i: Nat) -> T2<T2<CSR>>:
+  a b = csr_t2(sps, i) csr_t2(sps, Nat.add(i, 2n))
+  T2{a, b}
+
+def csr_t8(+sps: List<&2, CSpec>, +i: Nat) -> T2<T2<T2<CSR>>>:
+  a b = csr_t4(sps, i) csr_t4(sps, Nat.add(i, 4n))
+  T2{a, b}
+
+def csr_t16(+sps: List<&2, CSpec>) -> T2<T2<T2<T2<CSR>>>>:
+  a b = csr_t8(sps, 0n) csr_t8(sps, 8n)
+  T2{a, b}
+
+def csr_tree_of(+nn: U32, +rows: List<&2, List<&2, BE>>, +mask: List<&2, F64>, +pc: List<&2, F64>) -> T2<T2<T2<T2<CSR>>>>:
+  +w = U32.add(U32.div(nn, 16), 1)
+  +sps = cspecs_zip(cut_g(List<&2, BE>, 16n, rows, w), cut_g(V.Dir, 16n, trip(mask), w), cut_g(V.Dir, 16n, trip(pc), w), 0)
+  csr_t16(sps)
+
+def m9_pre(+stiff: Bool, +k: M9, +ks: F64) -> M9:
+  match stiff:
+    case False{}: m9z()
+    case True{}: m9_sc(ks, k)
+
+def m9_mac_p(+stiff: Bool, +sk: M9, +km: F64, +u: V.Dir, +w: V.Dir) -> V.Dir:
+  match stiff:
+    case False{}:
+      S.dr(F64.add(S.dx(w), F64.mul(km, S.dx(u))),
+           F64.add(S.dy(w), F64.mul(km, S.dy(u))),
+           F64.add(S.dz(w), F64.mul(km, S.dz(u))))
+    case True{}:
+      M9{+a, +b, +c, +d, +e, +f, +g, +h, +i} = sk
+      +x = S.dx(u)
+      +y = S.dy(u)
+      +z = S.dz(u)
+      S.dr(F64.add(S.dx(w), F64.add(F64.add(F64.mul(F64.add(a, km), x), F64.mul(b, y)), F64.mul(c, z))),
+           F64.add(S.dy(w), F64.add(F64.add(F64.mul(d, x), F64.mul(F64.add(e, km), y)), F64.mul(f, z))),
+           F64.add(S.dz(w), F64.add(F64.add(F64.mul(g, x), F64.mul(h, y)), F64.mul(F64.add(i, km), z))))
+
+# --- Fast k=1 zero-RC PCG (asolve1) ---
+
+type AC1 is Type:
+  AC1{ csr: CSR, x: Array<V.Dir>, r: Array<V.Dir>, p: Array<V.Dir>, q: Array<V.Dir>, d: F64 }
+
+type Q1C is Data:
+  Q1C{ stiff: Bool, ks: F64, ms: F64 }
+
+type R1C is Data:
+  R1C{ al: F64, na: F64 }
+
+type S1R is Type:
+  S1R{ ent: Array<BE>, x: Array<V.Dir>, acc: V.Dir }
+
+def spmv1_use(ux: Array<V.Dir> & V.Dir, ent: Array<BE>, +stiff: Bool, +sk: M9, +km: F64, +acc: V.Dir) -> S1R:
+  (x2, u) = ux
+  S1R{ent, x2, m9_mac_p(stiff, sk, km, u, acc)}
+
+def spmv1_ent(re: Array<BE> & BE, x: Array<V.Dir>, +stiff: Bool, +ks: F64, +ms: F64, +acc: V.Dir) -> S1R:
+  (ent2, e) = re
+  BE{rr, +c, +k, +m} = e
+  spmv1_use(Array.get(V.Dir, x, c), ent2, stiff, m9_pre(stiff, k, ks), F64.mul(ms, m), acc)
+
+def spmv1_row(rem: Nat, +idx: U32, st: S1R, +stiff: Bool, +ks: F64, +ms: F64) -> S1R:
+  match rem:
+    case 0n: st
+    case 1n+j:
+      S1R{ent, x, +acc} = st
+      spmv1_row(j, U32.add(idx, 1), spmv1_ent(Array.get(BE, ent, idx), x, stiff, ks, ms, acc), stiff, ks, ms)
+
+type Q1S is Type:
+  Q1S{ ptr: Array<CRow>, ent: Array<BE>, m: Array<V.Dir>, p: Array<V.Dir>, q: Array<V.Dir>, pa: Array<V.Dir>, d: F64 }
+
+def q1_step_p(pv: Array<V.Dir> & V.Dir, ptr: Array<CRow>, ent: Array<BE>, m: Array<V.Dir>, q: Array<V.Dir>, pa: Array<V.Dir>, +ri: U32, +qv: V.Dir, +d: F64) -> Q1S:
+  (p2, +pu) = pv
+  Q1S{ptr, ent, m, p2, Array.set(V.Dir, q, ri, qv), pa, F64.add(d, S.dot(pu, qv))}
+
+def q1_step_m(mv: Array<V.Dir> & V.Dir, ptr: Array<CRow>, ent: Array<BE>, p: Array<V.Dir>, q: Array<V.Dir>, pa: Array<V.Dir>, +ri: U32, +acc: V.Dir, +d: F64) -> Q1S:
+  (m2, +mu) = mv
+  q1_step_p(Array.get(V.Dir, p, ri), ptr, ent, m2, q, pa, ri, dmul(mu, acc), d)
+
+def q1_step_sp(sr: S1R, ptr: Array<CRow>, m: Array<V.Dir>, p: Array<V.Dir>, q: Array<V.Dir>, +ri: U32, +d: F64) -> Q1S:
+  S1R{ent2, pa2, +acc} = sr
+  q1_step_m(Array.get(V.Dir, m, ri), ptr, ent2, p, q, pa2, ri, acc, d)
+
+def q1_step_cr(rc: Array<CRow> & CRow, ent: Array<BE>, m: Array<V.Dir>, p: Array<V.Dir>, q: Array<V.Dir>, pa: Array<V.Dir>, +ri: U32, +stiff: Bool, +ks: F64, +ms: F64, +d: F64) -> Q1S:
+  (ptr2, cr) = rc
+  CRow{+off, +len} = cr
+  q1_step_sp(spmv1_row(U32.to_nat(len), off, S1R{ent, pa, zdir()}, stiff, ks, ms), ptr2, m, p, q, ri, d)
+
+def q1_rows(rem: Nat, +ri: U32, st: Q1S, +stiff: Bool, +ks: F64, +ms: F64) -> Q1S:
+  match rem:
+    case 0n: st
+    case 1n+j:
+      Q1S{ptr, ent, m, p, q, pa, +d} = st
+      q1_rows(j, U32.add(ri, 1), q1_step_cr(Array.get(CRow, ptr, ri), ent, m, p, q, pa, ri, stiff, ks, ms, d), stiff, ks, ms)
+
+def ch_q1_fin(st: Q1S, +base: U32, +nrow: U32, pc: Array<V.Dir>, x: Array<V.Dir>, r: Array<V.Dir>) -> AC1 & Array<V.Dir>:
+  Q1S{ptr, ent, m, p, q, pa, +d} = st
+  (AC1{CSR{base, nrow, ptr, ent, m, pc}, x, r, p, q, d}, pa)
+
+def ch_q1_f(qc: Q1C, c: AC1, pa: Array<V.Dir>) -> AC1 & Array<V.Dir>:
+  Q1C{+stiff, +ks, +ms} = qc
+  AC1{csr, x, r, p, q, d0} = c
+  CSR{+base, +nrow, ptr, ent, m, pc} = csr
+  ch_q1_fin(q1_rows(U32.to_nat(nrow), 0, Q1S{ptr, ent, m, p, q, pa, 0.0f64}, stiff, ks, ms), base, nrow, pc, x, r)
+
+def ch_d1_f(u: U32, c: AC1) -> AC1 & F64:
+  AC1{csr, x, r, p, q, +d} = c
+  (AC1{csr, x, r, p, q, d}, d)
+
+def f64_add2(a: F64, b: F64) -> F64:
+  F64.add(a, b)
+
+type R1S is Type:
+  R1S{ pc: Array<V.Dir>, x: Array<V.Dir>, r: Array<V.Dir>, p: Array<V.Dir>, q: Array<V.Dir>, d: F64 }
+
+def r1_step_pc(pcg: Array<V.Dir> & V.Dir, x: Array<V.Dir>, r: Array<V.Dir>, p: Array<V.Dir>, q: Array<V.Dir>, +ri: U32, +al: F64, +na: F64, +xv: V.Dir, +rv: V.Dir, +pv: V.Dir, +qv: V.Dir, +d: F64) -> R1S:
+  (pc2, +pcv) = pcg
+  +r2 = S.dadd(rv, na, qv)
+  +z2 = dmul(pcv, r2)
+  R1S{pc2, Array.set(V.Dir, x, ri, S.dadd(xv, al, pv)), Array.set(V.Dir, r, ri, r2), p, Array.set(V.Dir, q, ri, z2), F64.add(d, S.dot(r2, z2))}
+
+def r1_step_q(qg: Array<V.Dir> & V.Dir, pc: Array<V.Dir>, x: Array<V.Dir>, r: Array<V.Dir>, p: Array<V.Dir>, +ri: U32, +al: F64, +na: F64, +xv: V.Dir, +rv: V.Dir, +pv: V.Dir, +d: F64) -> R1S:
+  (q2, +qv) = qg
+  r1_step_pc(Array.get(V.Dir, pc, ri), x, r, p, q2, ri, al, na, xv, rv, pv, qv, d)
+
+def r1_step_p(pg: Array<V.Dir> & V.Dir, pc: Array<V.Dir>, x: Array<V.Dir>, r: Array<V.Dir>, q: Array<V.Dir>, +ri: U32, +al: F64, +na: F64, +xv: V.Dir, +rv: V.Dir, +d: F64) -> R1S:
+  (p2, +pv) = pg
+  r1_step_q(Array.get(V.Dir, q, ri), pc, x, r, p2, ri, al, na, xv, rv, pv, d)
+
+def r1_step_r(rg: Array<V.Dir> & V.Dir, pc: Array<V.Dir>, x: Array<V.Dir>, p: Array<V.Dir>, q: Array<V.Dir>, +ri: U32, +al: F64, +na: F64, +xv: V.Dir, +d: F64) -> R1S:
+  (r2, +rv) = rg
+  r1_step_p(Array.get(V.Dir, p, ri), pc, x, r2, q, ri, al, na, xv, rv, d)
+
+def r1_step_x(xg: Array<V.Dir> & V.Dir, pc: Array<V.Dir>, r: Array<V.Dir>, p: Array<V.Dir>, q: Array<V.Dir>, +ri: U32, +al: F64, +na: F64, +d: F64) -> R1S:
+  (x2, +xv) = xg
+  r1_step_r(Array.get(V.Dir, r, ri), pc, x2, p, q, ri, al, na, xv, d)
+
+def r1_rows(rem: Nat, +ri: U32, st: R1S, +al: F64, +na: F64) -> R1S:
+  match rem:
+    case 0n: st
+    case 1n+j:
+      R1S{pc, x, r, p, q, +d} = st
+      r1_rows(j, U32.add(ri, 1), r1_step_x(Array.get(V.Dir, x, ri), pc, r, p, q, ri, al, na, d), al, na)
+
+def ch_r1_fin(st: R1S, +base: U32, +nrow: U32, ptr: Array<CRow>, ent: Array<BE>, m: Array<V.Dir>) -> AC1:
+  R1S{pc, x, r, p, q, +d} = st
+  AC1{CSR{base, nrow, ptr, ent, m, pc}, x, r, p, q, d}
+
+def ch_r1_f(rc: R1C, c: AC1) -> AC1:
+  R1C{+al, +na} = rc
+  AC1{csr, x, r, p, q, d0} = c
+  CSR{+base, +nrow, ptr, ent, m, pc} = csr
+  ch_r1_fin(r1_rows(U32.to_nat(nrow), 0, R1S{pc, x, r, p, q, 0.0f64}, al, na), base, nrow, ptr, ent, m)
+
+def p1_step_q(qg: Array<V.Dir> & V.Dir, p: Array<V.Dir>, +ri: U32, +be: F64, +pv: V.Dir) -> Array<V.Dir> & Array<V.Dir>:
+  (q2, +qv) = qg
+  (Array.set(V.Dir, p, ri, S.dadd(qv, be, pv)), q2)
+
+def p1_step_p(pg: Array<V.Dir> & V.Dir, q: Array<V.Dir>, +ri: U32, +be: F64) -> Array<V.Dir> & Array<V.Dir>:
+  (p2, +pv) = pg
+  p1_step_q(Array.get(V.Dir, q, ri), p2, ri, be, pv)
+
+def p1_rows(rem: Nat, +ri: U32, pq: Array<V.Dir> & Array<V.Dir>, +be: F64) -> Array<V.Dir> & Array<V.Dir>:
+  match rem:
+    case 0n: pq
+    case 1n+j:
+      (p, q) = pq
+      p1_rows(j, U32.add(ri, 1), p1_step_p(Array.get(V.Dir, p, ri), q, ri, be), be)
+
+def ch_p1_fin(pq: Array<V.Dir> & Array<V.Dir>, csr: CSR, x: Array<V.Dir>, r: Array<V.Dir>, +d: F64) -> AC1:
+  (p2, q2) = pq
+  AC1{csr, x, r, p2, q2, d}
+
+def ch_p1_f(be: F64, c: AC1) -> AC1:
+  AC1{csr, x, r, p, q, +d} = c
+  CSR{+base, +nrow, ptr, ent, m, pc} = csr
+  ch_p1_fin(p1_rows(U32.to_nat(nrow), 0, (p, q), be), CSR{base, nrow, ptr, ent, m, pc}, x, r, d)
+
+def copy_arr_step(g: Array<V.Dir> & V.Dir, dst: Array<V.Dir>, +di: U32) -> Array<V.Dir> & Array<V.Dir>:
+  (src2, +v) = g
+  (src2, Array.set(V.Dir, dst, di, v))
+
+def copy_arr_go(rem: Nat, +si: U32, +di: U32, sd: Array<V.Dir> & Array<V.Dir>) -> Array<V.Dir> & Array<V.Dir>:
+  match rem:
+    case 0n: sd
+    case 1n+j:
+      (src, dst) = sd
+      copy_arr_go(j, U32.add(si, 1), U32.add(di, 1), copy_arr_step(Array.get(V.Dir, src, si), dst, di))
+
+def ch_gather1_fin(sd: Array<V.Dir> & Array<V.Dir>, csr: CSR, x: Array<V.Dir>, r: Array<V.Dir>, q: Array<V.Dir>, +d: F64) -> AC1 & Array<V.Dir>:
+  (p2, pa2) = sd
+  (AC1{csr, x, r, p2, q, d}, pa2)
+
+def ch_gather1_f(u: U32, c: AC1, pa: Array<V.Dir>) -> AC1 & Array<V.Dir>:
+  AC1{csr, x, r, p, q, +d} = c
+  CSR{+base, +nrow, ptr, ent, m, pc} = csr
+  ch_gather1_fin(copy_arr_go(U32.to_nat(nrow), 0, base, (p, pa)), CSR{base, nrow, ptr, ent, m, pc}, x, r, q, d)
+
+type I1S is Type:
+  I1S{ pc: Array<V.Dir>, r: Array<V.Dir>, p: Array<V.Dir>, ra: Array<V.Dir>, d: F64 }
+
+def init1_step_pc(pcg: Array<V.Dir> & V.Dir, r: Array<V.Dir>, p: Array<V.Dir>, ra: Array<V.Dir>, +ri: U32, +rv: V.Dir, +d: F64) -> I1S:
+  (pc2, +pcv) = pcg
+  +zv = dmul(pcv, rv)
+  I1S{pc2, Array.set(V.Dir, r, ri, rv), Array.set(V.Dir, p, ri, zv), ra, F64.add(d, S.dot(rv, zv))}
+
+def init1_step_ra(rag: Array<V.Dir> & V.Dir, pc: Array<V.Dir>, r: Array<V.Dir>, p: Array<V.Dir>, +ri: U32, +d: F64) -> I1S:
+  (ra2, +rv) = rag
+  init1_step_pc(Array.get(V.Dir, pc, ri), r, p, ra2, ri, rv, d)
+
+def init1_rows(rem: Nat, +ri: U32, +gi: U32, st: I1S) -> I1S:
+  match rem:
+    case 0n: st
+    case 1n+j:
+      I1S{pc, r, p, ra, +d} = st
+      init1_rows(j, U32.add(ri, 1), U32.add(gi, 1), init1_step_ra(Array.get(V.Dir, ra, gi), pc, r, p, ri, d))
+
+def ch_init1_fin(st: I1S, +base: U32, +nrow: U32, ptr: Array<CRow>, ent: Array<BE>, m: Array<V.Dir>) -> AC1 & Array<V.Dir>:
+  I1S{pc, r, p, ra, +d} = st
+  +dep = arr_dep(nrow)
+  (AC1{CSR{base, nrow, ptr, ent, m, pc}, Array.new(V.Dir, dep, zdir()), r, p, Array.new(V.Dir, dep, zdir()), d}, ra)
+
+def ch_init1_f(u: U32, csr: CSR, ra: Array<V.Dir>) -> AC1 & Array<V.Dir>:
+  CSR{+base, +nrow, ptr, ent, m, pc} = csr
+  +dep = arr_dep(nrow)
+  ch_init1_fin(init1_rows(U32.to_nat(nrow), 0, base, I1S{pc, Array.new(V.Dir, dep, zdir()), Array.new(V.Dir, dep, zdir()), ra, 0.0f64}), base, nrow, ptr, ent, m)
+
+type P1S is Type:
+  P1S{ done: Bool, t: T2<T2<T2<T2<AC1>>>>, pa: Array<V.Dir>, rz: F64 }
+
+def apcg1_pack(g: T2<T2<T2<T2<AC1>>>> & Array<V.Dir>, +rz2: F64) -> P1S:
+  (t3, pa2) = g
+  P1S{False{}, t3, pa2, rz2}
+
+def apcg1_done(done2: Bool, t2: T2<T2<T2<T2<AC1>>>>, pa: Array<V.Dir>, +rz: F64, +rz2: F64) -> P1S:
+  match done2:
+    case True{}: P1S{True{}, t2, pa, rz2}
+    case False{}: apcg1_pack(t16_seq(~AC1, ~U32, ~AC1, ~Array<V.Dir>, ~ch_gather1_f, 0, t16_map(~AC1, ~F64, ~AC1, ~ch_p1_f, sdiv(rz2, rz), t2), pa), rz2)
+
+def apcg1_s2(r2: T2<T2<T2<T2<AC1>>>> & F64, pa: Array<V.Dir>, +rz: F64, +tol: F64) -> P1S:
+  (t2, +rz2) = r2
+  apcg1_done(F64.is_le(rz2, tol), t2, pa, rz, rz2)
+
+def apcg1_s1(rq: T2<T2<T2<T2<AC1>>>> & F64, pa: Array<V.Dir>, +rz: F64, +tol: F64) -> P1S:
+  (t1, +pq) = rq
+  +al = sdiv(rz, pq)
+  apcg1_s2(t16_red(~AC1, ~U32, ~AC1, ~F64, ~ch_d1_f, ~f64_add2, 0, t16_map(~AC1, ~R1C, ~AC1, ~ch_r1_f, R1C{al, F64.neg(al)}, t1)), pa, rz, tol)
+
+def apcg1_s0(r: T2<T2<T2<T2<AC1>>>> & Array<V.Dir>, +rz: F64, +tol: F64) -> P1S:
+  (t1, pa1) = r
+  apcg1_s1(t16_red(~AC1, ~U32, ~AC1, ~F64, ~ch_d1_f, ~f64_add2, 0, t1), pa1, rz, tol)
+
+def arr_x_rev(rem: Nat, +i: U32, r: Array<V.Dir> & V.Dir, +acc: List<&2, F64>) -> List<&2, F64>:
+  match rem:
+    case 0n:
+      (a, +v) = r
+      S.dx(v) <> S.dy(v) <> S.dz(v) <> acc
+    case 1n+j:
+      (a, +v) = r
+      +p = U32.sub(i, 1)
+      arr_x_rev(j, p, Array.get(V.Dir, a, p), S.dx(v) <> S.dy(v) <> S.dz(v) <> acc)
+
+def ch_extract_x1_go(nr: Nat, x: Array<V.Dir>, +acc: List<&2, F64>) -> List<&2, F64>:
+  match nr:
+    case 0n: acc
+    case 1n+(+j):
+      +last = U32.from_nat(j)
+      arr_x_rev(j, last, Array.get(V.Dir, x, last), acc)
+
+def ch_extract_x1(c: AC1, +acc: List<&2, F64>) -> List<&2, F64>:
+  AC1{csr, x, r, p, q, d} = c
+  CSR{base, +nrow, ptr, ent, m, pc} = csr
+  ch_extract_x1_go(U32.to_nat(nrow), x, acc)
+
+def t2_ext_x1(t: T2<AC1>, +acc: List<&2, F64>) -> List<&2, F64>:
+  T2{a, b} = t
+  ch_extract_x1(a, ch_extract_x1(b, acc))
+
+def t4_ext_x1(t: T2<T2<AC1>>, +acc: List<&2, F64>) -> List<&2, F64>:
+  T2{a, b} = t
+  t2_ext_x1(a, t2_ext_x1(b, acc))
+
+def t8_ext_x1(t: T2<T2<T2<AC1>>>, +acc: List<&2, F64>) -> List<&2, F64>:
+  T2{a, b} = t
+  t4_ext_x1(a, t4_ext_x1(b, acc))
+
+def t16_ext_x1(t: T2<T2<T2<T2<AC1>>>>) -> List<&2, F64>:
+  T2{a, b} = t
+  t8_ext_x1(a, t8_ext_x1(b, []))
+
+def apcg1_run(f: Nat, st: P1S, +qc: Q1C, +tol: F64) -> P1S:
+  match f:
+    case 0n: st
+    case 1n+g:
+      P1S{done, t, pa, +rz} = st
+      match done:
+        case True{}: P1S{True{}, t, pa, rz}
+        case False{}: apcg1_run(g, apcg1_s0(t16_arr(~AC1, ~Q1C, ~AC1, ~V.Dir, ~ch_q1_f, qc, t, pa), rz, tol), qc, tol)
+
+def asolve1_fin(st: P1S) -> SV:
+  P1S{done, t, pa, +rz} = st
+  SV{[t16_ext_x1(t)], F64.max(rz, 0.0f64)}
+
+def asolve1_go(g: T2<T2<T2<T2<AC1>>>> & Array<V.Dir>, +n: Nat, +ks: F64, +ms: F64, +rz0: F64, +rtol: F64) -> SV:
+  (t, pa) = g
+  asolve1_fin(apcg1_run(n, P1S{False{}, t, pa, rz0}, Q1C{Bool.not(F64.is_eq(ks, 0.0f64)), ks, ms}, F64.mul(F64.mul(rtol, rtol), F64.max(rz0, 0.0f64))))
+
+def asolve1_s(s: T2<T2<T2<T2<AC1>>>> & F64, +nn: U32, +n: Nat, +ks: F64, +ms: F64, +rtol: F64) -> SV:
+  (t0, +rz0) = s
+  asolve1_go(t16_seq(~AC1, ~U32, ~AC1, ~Array<V.Dir>, ~ch_gather1_f, 0, t0, Array.new(V.Dir, arr_dep(nn), zdir())), n, ks, ms, rz0, rtol)
+
+def asolve1_init(ir: T2<T2<T2<T2<AC1>>>> & Array<V.Dir>, +nn: U32, +n: Nat, +ks: F64, +ms: F64, +rtol: F64) -> SV:
+  (t0, ra) = ir
+  asolve1_s(t16_red(~AC1, ~U32, ~AC1, ~F64, ~ch_d1_f, ~f64_add2, 0, t0), nn, n, ks, ms, rtol)
+
+def asolve1(+fm: FM, +mask: List<&2, F64>, +pc: List<&2, F64>, +rhs: List<&2, F64>, +n: Nat, +rtol: F64) -> SV:
+  FM{+nn, +rows, +rho, +sg} = fm
+  asolve1_init(t16_arr(~CSR, ~U32, ~AC1, ~V.Dir, ~ch_init1_f, 0, csr_tree_of(nn, rows, mask, pc), dirs_to_arr(trip(rhs), nn)), nn, n, 1.0f64, F64.mul(sg, rho), rtol)
+
+# --- General multi-RHS k>=1 zero-RC CSR block SpMV (ac_op) and PCG (ac_solve) ---
+
+def spmvk_col_w(wg: Array<V.Dir> & V.Dir, x: Array<V.Dir>, +qi: U32, +stiff: Bool, +sk: M9, +km: F64, +u: V.Dir) -> Array<V.Dir> & Array<V.Dir>:
+  (q2, +w) = wg
+  (x, Array.set(V.Dir, q2, qi, m9_mac_p(stiff, sk, km, u, w)))
+
+def spmvk_col_u(ug: Array<V.Dir> & V.Dir, q: Array<V.Dir>, +qi: U32, +stiff: Bool, +sk: M9, +km: F64) -> Array<V.Dir> & Array<V.Dir>:
+  (x2, +u) = ug
+  spmvk_col_w(Array.get(V.Dir, q, qi), x2, qi, stiff, sk, km, u)
+
+def spmvk_cols(rem: Nat, +pi: U32, +qi: U32, xq: Array<V.Dir> & Array<V.Dir>, +stiff: Bool, +sk: M9, +km: F64) -> Array<V.Dir> & Array<V.Dir>:
+  match rem:
+    case 0n: xq
+    case 1n+j:
+      (x, q) = xq
+      spmvk_cols(j, U32.add(pi, 1), U32.add(qi, 1), spmvk_col_u(Array.get(V.Dir, x, pi), q, qi, stiff, sk, km), stiff, sk, km)
+
+type SKR is Type:
+  SKR{ ent: Array<BE>, x: Array<V.Dir>, q: Array<V.Dir> }
+
+def spmvk_ent_fin(xq: Array<V.Dir> & Array<V.Dir>, ent: Array<BE>) -> SKR:
+  (x2, q2) = xq
+  SKR{ent, x2, q2}
+
+def spmvk_ent(re: Array<BE> & BE, x: Array<V.Dir>, q: Array<V.Dir>, +qoff: U32, +k: Nat, +ku: U32, +stiff: Bool, +ks: F64, +ms: F64) -> SKR:
+  (ent2, e) = re
+  BE{rr, +c, +k9, +m} = e
+  spmvk_ent_fin(spmvk_cols(k, U32.mul(c, ku), qoff, (x, q), stiff, m9_pre(stiff, k9, ks), F64.mul(ms, m)), ent2)
+
+def spmvk_row(rem: Nat, +idx: U32, st: SKR, +qoff: U32, +k: Nat, +ku: U32, +stiff: Bool, +ks: F64, +ms: F64) -> SKR:
+  match rem:
+    case 0n: st
+    case 1n+j:
+      SKR{ent, x, q} = st
+      spmvk_row(j, U32.add(idx, 1), spmvk_ent(Array.get(BE, ent, idx), x, q, qoff, k, ku, stiff, ks, ms), qoff, k, ku, stiff, ks, ms)
+
+def zero_dirs(rem: Nat, +i: U32, a: Array<V.Dir>) -> Array<V.Dir>:
+  match rem:
+    case 0n: a
+    case 1n+j: zero_dirs(j, U32.add(i, 1), Array.set(V.Dir, a, i, zdir()))
+
+def zero_f64s(rem: Nat, +i: U32, a: Array<F64>) -> Array<F64>:
+  match rem:
+    case 0n: a
+    case 1n+j: zero_f64s(j, U32.add(i, 1), Array.set(F64, a, i, 0.0f64))
+
+def mask_row_rev(rem: Nat, +i: U32, g: Array<V.Dir> & V.Dir, +mv: V.Dir, +acc: List<&2, V.Dir>) -> Array<V.Dir> & List<&2, V.Dir>:
+  match rem:
+    case 0n:
+      (q, +v) = g
+      (q, dmul(mv, v) <> acc)
+    case 1n+j:
+      (q, +v) = g
+      +p = U32.sub(i, 1)
+      mask_row_rev(j, p, Array.get(V.Dir, q, p), mv, dmul(mv, v) <> acc)
+
+def mask_row_out(k: Nat, q: Array<V.Dir>, +mv: V.Dir) -> Array<V.Dir> & List<&2, V.Dir>:
+  match k:
+    case 0n: (q, [])
+    case 1n+(+j):
+      +last = U32.from_nat(j)
+      mask_row_rev(j, last, Array.get(V.Dir, q, last), mv, [])
+
+type OKC is Data:
+  OKC{ k: Nat, ku: U32, stiff: Bool, ks: F64, ms: F64 }
+
+type OKS is Type:
+  OKS{ ptr: Array<CRow>, ent: Array<BE>, m: Array<V.Dir>, x: Array<V.Dir>, q: Array<V.Dir>, out: List<&2, List<&2, V.Dir>> }
+
+def opk_step_out(ql: Array<V.Dir> & List<&2, V.Dir>, ptr: Array<CRow>, ent: Array<BE>, m: Array<V.Dir>, x: Array<V.Dir>, +out: List<&2, List<&2, V.Dir>>) -> OKS:
+  (q2, +row) = ql
+  OKS{ptr, ent, m, x, q2, row <> out}
+
+def opk_step_m(mg: Array<V.Dir> & V.Dir, ptr: Array<CRow>, ent: Array<BE>, x: Array<V.Dir>, q: Array<V.Dir>, +k: Nat, +out: List<&2, List<&2, V.Dir>>) -> OKS:
+  (m2, +mv) = mg
+  opk_step_out(mask_row_out(k, q, mv), ptr, ent, m2, x, out)
+
+def opk_step_sp(sr: SKR, ptr: Array<CRow>, m: Array<V.Dir>, +ri: U32, +k: Nat, +out: List<&2, List<&2, V.Dir>>) -> OKS:
+  SKR{ent2, x2, q2} = sr
+  opk_step_m(Array.get(V.Dir, m, ri), ptr, ent2, x2, q2, k, out)
+
+def opk_step_cr(rc: Array<CRow> & CRow, ent: Array<BE>, m: Array<V.Dir>, x: Array<V.Dir>, q: Array<V.Dir>, +ri: U32, +k: Nat, +ku: U32, +stiff: Bool, +ks: F64, +ms: F64, +out: List<&2, List<&2, V.Dir>>) -> OKS:
+  (ptr2, cr) = rc
+  CRow{+off, +len} = cr
+  opk_step_sp(spmvk_row(U32.to_nat(len), off, SKR{ent, x, zero_dirs(k, 0, q)}, 0, k, ku, stiff, ks, ms), ptr2, m, ri, k, out)
+
+def opk_rows(rem: Nat, +ri: U32, st: OKS, +k: Nat, +ku: U32, +stiff: Bool, +ks: F64, +ms: F64) -> OKS:
+  match rem:
+    case 0n: st
+    case 1n+j:
+      OKS{ptr, ent, m, x, q, +out} = st
+      opk_rows(j, U32.add(ri, 1), opk_step_cr(Array.get(CRow, ptr, ri), ent, m, x, q, ri, k, ku, stiff, ks, ms, out), k, ku, stiff, ks, ms)
+
+type CSRO is Type:
+  CSRO{ csr: CSR, out: List<&2, List<&2, V.Dir>> }
+
+def ch_opk_fin(st: OKS, +base: U32, +nrow: U32, pc: Array<V.Dir>) -> CSRO & Array<V.Dir>:
+  OKS{ptr, ent, m, x, q, +out} = st
+  (CSRO{CSR{base, nrow, ptr, ent, m, pc}, List.reverse(&2, List<&2, V.Dir>, out)}, x)
+
+def ch_opk_f(c: OKC, csr: CSR, x: Array<V.Dir>) -> CSRO & Array<V.Dir>:
+  OKC{+k, +ku, +stiff, +ks, +ms} = c
+  CSR{+base, +nrow, ptr, ent, m, pc} = csr
+  ch_opk_fin(opk_rows(U32.to_nat(nrow), 0, OKS{ptr, ent, m, x, Array.new(V.Dir, arr_dep(ku), zdir()), []}, k, ku, stiff, ks, ms), base, nrow, pc)
+
+def csro_un_f(u: U32, co: CSRO) -> CSR & List<&2, List<&2, List<&2, V.Dir>>>:
+  CSRO{csr, +out} = co
+  (csr, [out])
+
+def chs_cat(a: List<&2, List<&2, List<&2, V.Dir>>>, b: List<&2, List<&2, List<&2, V.Dir>>>) -> List<&2, List<&2, List<&2, V.Dir>>>:
+  List.append(&2, List<&2, List<&2, V.Dir>>, a, b)
+
+def scatter_row(vs: List<&2, V.Dir>, +off: U32, +mv: V.Dir, x: Array<V.Dir>) -> Array<V.Dir>:
+  match vs:
+    case []: x
+    case +v <> +t: scatter_row(t, U32.add(off, 1), mv, Array.set(V.Dir, x, off, dmul(mv, v)))
+
+def scatter_rows_m(mg: Array<V.Dir> & V.Dir, +row: List<&2, V.Dir>, +off: U32, x: Array<V.Dir>) -> Array<V.Dir> & Array<V.Dir>:
+  (m2, +mv) = mg
+  (m2, scatter_row(row, off, mv, x))
+
+def scatter_rows(rows: List<&2, List<&2, V.Dir>>, +ri: U32, +gi: U32, +ku: U32, mx: Array<V.Dir> & Array<V.Dir>) -> Array<V.Dir> & Array<V.Dir>:
+  match rows:
+    case []: mx
+    case +r <> +t:
+      (m, x) = mx
+      scatter_rows(t, U32.add(ri, 1), U32.add(gi, ku), ku, scatter_rows_m(Array.get(V.Dir, m, ri), r, gi, x))
+
+type ScS is Type:
+  ScS{ rem: List<&2, List<&2, List<&2, V.Dir>>>, x: Array<V.Dir> }
+
+def ch_sc_fin(mx: Array<V.Dir> & Array<V.Dir>, +base: U32, +nrow: U32, ptr: Array<CRow>, ent: Array<BE>, pc: Array<V.Dir>, +tail: List<&2, List<&2, List<&2, V.Dir>>>) -> CSR & ScS:
+  (m2, x2) = mx
+  (CSR{base, nrow, ptr, ent, m2, pc}, ScS{tail, x2})
+
+def ch_sc_run(+ku: U32, csr: CSR, st: ScS) -> CSR & ScS:
+  CSR{+base, +nrow, ptr, ent, m, pc} = csr
+  ScS{rem, x} = st
+  match rem:
+    case []: (CSR{base, nrow, ptr, ent, m, pc}, ScS{[], x})
+    case +chunk <> +tail: ch_sc_fin(scatter_rows(chunk, 0, U32.mul(base, ku), ku, (m, x)), base, nrow, ptr, ent, pc, tail)
+
+def ch_sc_f(ku: U32, csr: CSR, st: ScS) -> CSR & ScS:
+  ch_sc_run(ku, csr, st)
+
+def ac_op_fin(res: T2<T2<T2<T2<CSRO>>>> & Array<V.Dir>) -> T2<T2<T2<T2<CSR>>>> & List<&2, List<&2, List<&2, V.Dir>>>:
+  (t, x) = res
+  t16_red(~CSRO, ~U32, ~CSR, ~List<&2, List<&2, List<&2, V.Dir>>>, ~csro_un_f, ~chs_cat, 0, t)
+
+def ac_op_go(sr: T2<T2<T2<T2<CSR>>>> & ScS, +k: Nat, +ku: U32, +ks: F64, +ms: F64) -> T2<T2<T2<T2<CSR>>>> & List<&2, List<&2, List<&2, V.Dir>>>:
+  (csr2, sc) = sr
+  ScS{rem, x_all} = sc
+  ac_op_fin(t16_arr(~CSR, ~OKC, ~CSRO, ~V.Dir, ~ch_opk_f, OKC{k, ku, Bool.not(F64.is_eq(ks, 0.0f64)), ks, ms}, csr2, x_all))
+
+def row_w(xs: List<&2, List<&2, V.Dir>>) -> Nat:
+  match xs:
+    case []: 0n
+    case +r <> t: List.length(&2, V.Dir, r)
+
+def cb_w(cs: List<&2, List<&2, List<&2, V.Dir>>>) -> Nat:
+  match cs:
+    case []: 0n
+    case +c <> +t: Nat.max(row_w(c), cb_w(t))
+
+def ac_op(csr: T2<T2<T2<T2<CSR>>>>, +nn: U32, +ks: F64, +ms: F64, +xs: List<&2, List<&2, List<&2, V.Dir>>>) -> T2<T2<T2<T2<CSR>>>> & List<&2, List<&2, List<&2, V.Dir>>>:
+  +k = cb_w(xs)
+  +ku = U32.from_nat(k)
+  ac_op_go(t16_seq(~CSR, ~U32, ~CSR, ~ScS, ~ch_sc_f, ku, csr, ScS{xs, Array.new(V.Dir, arr_dep(U32.mul(nn, ku)), zdir())}), k, ku, ks, ms)
+
+# --- General multi-RHS k>=1 zero-RC PCG (ac_solve) ---
+
+type ACK is Type:
+  ACK{ csr: CSR, x: Array<V.Dir>, r: Array<V.Dir>, p: Array<V.Dir>, q: Array<V.Dir>, d: Array<F64> }
+
+type QKM is Type:
+  QKM{ p: Array<V.Dir>, q: Array<V.Dir>, d: Array<F64> }
+
+def qk_md_d(dg: Array<F64> & F64, p: Array<V.Dir>, q: Array<V.Dir>, +j: U32, +dotv: F64) -> QKM:
+  (d2, +dv) = dg
+  QKM{p, q, Array.set(F64, d2, j, F64.add(dv, dotv))}
+
+def qk_md_p(pg: Array<V.Dir> & V.Dir, q: Array<V.Dir>, d: Array<F64>, +j: U32, +qv: V.Dir) -> QKM:
+  (p2, +pv) = pg
+  qk_md_d(Array.get(F64, d, j), p2, q, j, S.dot(pv, qv))
+
+def qk_md_q(qg: Array<V.Dir> & V.Dir, p: Array<V.Dir>, d: Array<F64>, +idx: U32, +j: U32, +mv: V.Dir) -> QKM:
+  (q2, +qv0) = qg
+  +qv = dmul(mv, qv0)
+  qk_md_p(Array.get(V.Dir, p, idx), Array.set(V.Dir, q2, idx, qv), d, j, qv)
+
+def qk_mask_dot(rem: Nat, +idx: U32, +j: U32, st: QKM, +mv: V.Dir) -> QKM:
+  match rem:
+    case 0n: st
+    case 1n+r2:
+      QKM{p, q, d} = st
+      qk_mask_dot(r2, U32.add(idx, 1), U32.add(j, 1), qk_md_q(Array.get(V.Dir, q, idx), p, d, idx, j, mv), mv)
+
+type QKS is Type:
+  QKS{ ptr: Array<CRow>, ent: Array<BE>, m: Array<V.Dir>, p: Array<V.Dir>, q: Array<V.Dir>, pa: Array<V.Dir>, d: Array<F64> }
+
+def qk_step_fin(qm: QKM, ptr: Array<CRow>, ent: Array<BE>, m: Array<V.Dir>, pa: Array<V.Dir>) -> QKS:
+  QKM{p2, q2, d2} = qm
+  QKS{ptr, ent, m, p2, q2, pa, d2}
+
+def qk_step_m(mg: Array<V.Dir> & V.Dir, ptr: Array<CRow>, ent: Array<BE>, p: Array<V.Dir>, q: Array<V.Dir>, pa: Array<V.Dir>, d: Array<F64>, +qoff: U32, +k: Nat) -> QKS:
+  (m2, +mv) = mg
+  qk_step_fin(qk_mask_dot(k, qoff, 0, QKM{p, q, d}, mv), ptr, ent, m2, pa)
+
+def qk_step_sp(sr: SKR, ptr: Array<CRow>, m: Array<V.Dir>, p: Array<V.Dir>, d: Array<F64>, +ri: U32, +qoff: U32, +k: Nat) -> QKS:
+  SKR{ent2, pa2, q2} = sr
+  qk_step_m(Array.get(V.Dir, m, ri), ptr, ent2, p, q2, pa2, d, qoff, k)
+
+def qk_step_cr(rc: Array<CRow> & CRow, ent: Array<BE>, m: Array<V.Dir>, p: Array<V.Dir>, q: Array<V.Dir>, pa: Array<V.Dir>, d: Array<F64>, +ri: U32, +qoff: U32, +k: Nat, +ku: U32, +stiff: Bool, +ks: F64, +ms: F64) -> QKS:
+  (ptr2, cr) = rc
+  CRow{+off, +len} = cr
+  qk_step_sp(spmvk_row(U32.to_nat(len), off, SKR{ent, pa, zero_dirs(k, qoff, q)}, qoff, k, ku, stiff, ks, ms), ptr2, m, p, d, ri, qoff, k)
+
+def qk_rows(rem: Nat, +ri: U32, +qoff: U32, st: QKS, +k: Nat, +ku: U32, +stiff: Bool, +ks: F64, +ms: F64) -> QKS:
+  match rem:
+    case 0n: st
+    case 1n+j:
+      QKS{ptr, ent, m, p, q, pa, d} = st
+      qk_rows(j, U32.add(ri, 1), U32.add(qoff, ku), qk_step_cr(Array.get(CRow, ptr, ri), ent, m, p, q, pa, d, ri, qoff, k, ku, stiff, ks, ms), k, ku, stiff, ks, ms)
+
+def ch_qk_fin(st: QKS, +base: U32, +nrow: U32, pc: Array<V.Dir>, x: Array<V.Dir>, r: Array<V.Dir>) -> ACK & Array<V.Dir>:
+  QKS{ptr, ent, m, p, q, pa, d} = st
+  (ACK{CSR{base, nrow, ptr, ent, m, pc}, x, r, p, q, d}, pa)
+
+def ch_qk_f(c: OKC, ac: ACK, pa: Array<V.Dir>) -> ACK & Array<V.Dir>:
+  OKC{+k, +ku, +stiff, +ks, +ms} = c
+  ACK{csr, x, r, p, q, d} = ac
+  CSR{+base, +nrow, ptr, ent, m, pc} = csr
+  ch_qk_fin(qk_rows(U32.to_nat(nrow), 0, 0, QKS{ptr, ent, m, p, q, pa, zero_f64s(k, 0, d)}, k, ku, stiff, ks, ms), base, nrow, pc, x, r)
+
+def ch_sumk_fin(dl: Array<F64> & List<&2, F64>, csr: CSR, x: Array<V.Dir>, r: Array<V.Dir>, p: Array<V.Dir>, q: Array<V.Dir>) -> ACK & List<&2, F64>:
+  (d2, +ls) = dl
+  (ACK{csr, x, r, p, q, d2}, ls)
+
+def ch_sumk_f(k: Nat, ac: ACK) -> ACK & List<&2, F64>:
+  ACK{csr, x, r, p, q, d} = ac
+  ch_sumk_fin(arr_to_f64s(k, d), csr, x, r, p, q)
+
+type RKC is Type:
+  RKC{ x: Array<V.Dir>, r: Array<V.Dir>, p: Array<V.Dir>, q: Array<V.Dir>, d: Array<F64>, al: Array<F64> }
+
+def rk_col_d(dg: Array<F64> & F64, x: Array<V.Dir>, r: Array<V.Dir>, p: Array<V.Dir>, q: Array<V.Dir>, al: Array<F64>, +j: U32, +dotv: F64) -> RKC:
+  (d2, +dv) = dg
+  RKC{x, r, p, q, Array.set(F64, d2, j, F64.add(dv, dotv)), al}
+
+def rk_col_al(alg: Array<F64> & F64, x: Array<V.Dir>, r: Array<V.Dir>, p: Array<V.Dir>, q: Array<V.Dir>, d: Array<F64>, +idx: U32, +j: U32, +pcv: V.Dir, +xv: V.Dir, +rv: V.Dir, +pv: V.Dir, +qv: V.Dir) -> RKC:
+  (al2, +alv) = alg
+  +r2 = S.dadd(rv, F64.neg(alv), qv)
+  +z2 = dmul(pcv, r2)
+  rk_col_d(Array.get(F64, d, j), Array.set(V.Dir, x, idx, S.dadd(xv, alv, pv)), Array.set(V.Dir, r, idx, r2), p, Array.set(V.Dir, q, idx, z2), al2, j, S.dot(r2, z2))
+
+def rk_col_q(qg: Array<V.Dir> & V.Dir, x: Array<V.Dir>, r: Array<V.Dir>, p: Array<V.Dir>, d: Array<F64>, al: Array<F64>, +idx: U32, +j: U32, +pcv: V.Dir, +xv: V.Dir, +rv: V.Dir, +pv: V.Dir) -> RKC:
+  (q2, +qv) = qg
+  rk_col_al(Array.get(F64, al, j), x, r, p, q2, d, idx, j, pcv, xv, rv, pv, qv)
+
+def rk_col_p(pg: Array<V.Dir> & V.Dir, x: Array<V.Dir>, r: Array<V.Dir>, q: Array<V.Dir>, d: Array<F64>, al: Array<F64>, +idx: U32, +j: U32, +pcv: V.Dir, +xv: V.Dir, +rv: V.Dir) -> RKC:
+  (p2, +pv) = pg
+  rk_col_q(Array.get(V.Dir, q, idx), x, r, p2, d, al, idx, j, pcv, xv, rv, pv)
+
+def rk_col_r(rg: Array<V.Dir> & V.Dir, x: Array<V.Dir>, p: Array<V.Dir>, q: Array<V.Dir>, d: Array<F64>, al: Array<F64>, +idx: U32, +j: U32, +pcv: V.Dir, +xv: V.Dir) -> RKC:
+  (r2, +rv) = rg
+  rk_col_p(Array.get(V.Dir, p, idx), x, r2, q, d, al, idx, j, pcv, xv, rv)
+
+def rk_col_x(xg: Array<V.Dir> & V.Dir, r: Array<V.Dir>, p: Array<V.Dir>, q: Array<V.Dir>, d: Array<F64>, al: Array<F64>, +idx: U32, +j: U32, +pcv: V.Dir) -> RKC:
+  (x2, +xv) = xg
+  rk_col_r(Array.get(V.Dir, r, idx), x2, p, q, d, al, idx, j, pcv, xv)
+
+def rk_cols(rem: Nat, +idx: U32, +j: U32, st: RKC, +pcv: V.Dir) -> RKC:
+  match rem:
+    case 0n: st
+    case 1n+r2:
+      RKC{x, r, p, q, d, al} = st
+      rk_cols(r2, U32.add(idx, 1), U32.add(j, 1), rk_col_x(Array.get(V.Dir, x, idx), r, p, q, d, al, idx, j, pcv), pcv)
+
+type RKS is Type:
+  RKS{ pc: Array<V.Dir>, x: Array<V.Dir>, r: Array<V.Dir>, p: Array<V.Dir>, q: Array<V.Dir>, d: Array<F64>, al: Array<F64> }
+
+def rk_row_fin(rc: RKC, pc: Array<V.Dir>) -> RKS:
+  RKC{x, r, p, q, d, al} = rc
+  RKS{pc, x, r, p, q, d, al}
+
+def rk_row_pc(pcg: Array<V.Dir> & V.Dir, x: Array<V.Dir>, r: Array<V.Dir>, p: Array<V.Dir>, q: Array<V.Dir>, d: Array<F64>, al: Array<F64>, +off: U32, +k: Nat) -> RKS:
+  (pc2, +pcv) = pcg
+  rk_row_fin(rk_cols(k, off, 0, RKC{x, r, p, q, d, al}, pcv), pc2)
+
+def rk_rows(rem: Nat, +ri: U32, +off: U32, st: RKS, +k: Nat, +ku: U32) -> RKS:
+  match rem:
+    case 0n: st
+    case 1n+j:
+      RKS{pc, x, r, p, q, d, al} = st
+      rk_rows(j, U32.add(ri, 1), U32.add(off, ku), rk_row_pc(Array.get(V.Dir, pc, ri), x, r, p, q, d, al, off, k), k, ku)
+
+def ch_rk_fin(st: RKS, +base: U32, +nrow: U32, ptr: Array<CRow>, ent: Array<BE>, m: Array<V.Dir>) -> ACK:
+  RKS{pc, x, r, p, q, d, al} = st
+  ACK{CSR{base, nrow, ptr, ent, m, pc}, x, r, p, q, d}
+
+type VKC is Data:
+  VKC{ vs: List<&2, F64>, k: Nat, ku: U32 }
+
+def ch_rk_f(c: VKC, ac: ACK) -> ACK:
+  VKC{+al, +k, +ku} = c
+  ACK{csr, x, r, p, q, d} = ac
+  CSR{+base, +nrow, ptr, ent, m, pc} = csr
+  ch_rk_fin(rk_rows(U32.to_nat(nrow), 0, 0, RKS{pc, x, r, p, q, zero_f64s(k, 0, d), f64s_to_arr(al, ku)}, k, ku), base, nrow, ptr, ent, m)
+
+type PKC is Type:
+  PKC{ p: Array<V.Dir>, q: Array<V.Dir>, be: Array<F64> }
+
+def pk_col_be(beg: Array<F64> & F64, p: Array<V.Dir>, q: Array<V.Dir>, +idx: U32, +pv: V.Dir, +qv: V.Dir) -> PKC:
+  (be2, +bev) = beg
+  PKC{Array.set(V.Dir, p, idx, S.dadd(qv, bev, pv)), q, be2}
+
+def pk_col_q(qg: Array<V.Dir> & V.Dir, p: Array<V.Dir>, be: Array<F64>, +idx: U32, +j: U32, +pv: V.Dir) -> PKC:
+  (q2, +qv) = qg
+  pk_col_be(Array.get(F64, be, j), p, q2, idx, pv, qv)
+
+def pk_col_p(pg: Array<V.Dir> & V.Dir, q: Array<V.Dir>, be: Array<F64>, +idx: U32, +j: U32) -> PKC:
+  (p2, +pv) = pg
+  pk_col_q(Array.get(V.Dir, q, idx), p2, be, idx, j, pv)
+
+def pk_cols(rem: Nat, +idx: U32, +j: U32, st: PKC) -> PKC:
+  match rem:
+    case 0n: st
+    case 1n+r2:
+      PKC{p, q, be} = st
+      pk_cols(r2, U32.add(idx, 1), U32.add(j, 1), pk_col_p(Array.get(V.Dir, p, idx), q, be, idx, j))
+
+def pk_rows(rem: Nat, +off: U32, st: PKC, +k: Nat, +ku: U32) -> PKC:
+  match rem:
+    case 0n: st
+    case 1n+j: pk_rows(j, U32.add(off, ku), pk_cols(k, off, 0, st), k, ku)
+
+def ch_pk_fin(st: PKC, csr: CSR, x: Array<V.Dir>, r: Array<V.Dir>, d: Array<F64>) -> ACK:
+  PKC{p2, q2, be} = st
+  ACK{csr, x, r, p2, q2, d}
+
+def ch_pk_f(c: VKC, ac: ACK) -> ACK:
+  VKC{+be, +k, +ku} = c
+  ACK{csr, x, r, p, q, d} = ac
+  CSR{+base, +nrow, ptr, ent, m, pc} = csr
+  ch_pk_fin(pk_rows(U32.to_nat(nrow), 0, PKC{p, q, f64s_to_arr(be, ku)}, k, ku), CSR{base, nrow, ptr, ent, m, pc}, x, r, d)
+
+def ch_gatherk_fin(sd: Array<V.Dir> & Array<V.Dir>, csr: CSR, x: Array<V.Dir>, r: Array<V.Dir>, q: Array<V.Dir>, d: Array<F64>) -> ACK & Array<V.Dir>:
+  (p2, pa2) = sd
+  (ACK{csr, x, r, p2, q, d}, pa2)
+
+def ch_gatherk_run(+ku: U32, ac: ACK, pa: Array<V.Dir>) -> ACK & Array<V.Dir>:
+  ACK{csr, x, r, p, q, d} = ac
+  CSR{+base, +nrow, ptr, ent, m, pc} = csr
+  ch_gatherk_fin(copy_arr_go(U32.to_nat(U32.mul(nrow, ku)), 0, U32.mul(base, ku), (p, pa)), CSR{base, nrow, ptr, ent, m, pc}, x, r, q, d)
+
+def ch_gatherk_f(ku: U32, ac: ACK, pa: Array<V.Dir>) -> ACK & Array<V.Dir>:
+  ch_gatherk_run(ku, ac, pa)
+
+type IKS is Type:
+  IKS{ pc: Array<V.Dir>, r: Array<V.Dir>, p: Array<V.Dir>, d: Array<F64> }
+
+def ik_col_d(dg: Array<F64> & F64, pc: Array<V.Dir>, r: Array<V.Dir>, p: Array<V.Dir>, +j: U32, +dotv: F64) -> IKS:
+  (d2, +dv) = dg
+  IKS{pc, r, p, Array.set(F64, d2, j, F64.add(dv, dotv))}
+
+def ik_cols(vs: List<&2, V.Dir>, +idx: U32, +j: U32, st: IKS, +pcv: V.Dir) -> IKS:
+  match vs:
+    case []: st
+    case +rv <> +t:
+      IKS{pc, r, p, d} = st
+      +zv = dmul(pcv, rv)
+      ik_cols(t, U32.add(idx, 1), U32.add(j, 1), ik_col_d(Array.get(F64, d, j), pc, Array.set(V.Dir, r, idx, rv), Array.set(V.Dir, p, idx, zv), j, S.dot(rv, zv)), pcv)
+
+def ik_row_pc(pcg: Array<V.Dir> & V.Dir, +row: List<&2, V.Dir>, r: Array<V.Dir>, p: Array<V.Dir>, d: Array<F64>, +off: U32) -> IKS:
+  (pc2, +pcv) = pcg
+  ik_cols(row, off, 0, IKS{pc2, r, p, d}, pcv)
+
+def ik_rows(rows: List<&2, List<&2, V.Dir>>, +ri: U32, +off: U32, +ku: U32, st: IKS) -> IKS:
+  match rows:
+    case []: st
+    case +row <> +t:
+      IKS{pc, r, p, d} = st
+      ik_rows(t, U32.add(ri, 1), U32.add(off, ku), ku, ik_row_pc(Array.get(V.Dir, pc, ri), row, r, p, d, off))
+
+def ch_initk_fin(st: IKS, +base: U32, +nrow: U32, ptr: Array<CRow>, ent: Array<BE>, m: Array<V.Dir>, +ku: U32, +tail: List<&2, List<&2, List<&2, V.Dir>>>) -> ACK & List<&2, List<&2, List<&2, V.Dir>>>:
+  IKS{pc, r, p, d} = st
+  +dep = arr_dep(U32.mul(nrow, ku))
+  (ACK{CSR{base, nrow, ptr, ent, m, pc}, Array.new(V.Dir, dep, zdir()), r, p, Array.new(V.Dir, dep, zdir()), d}, tail)
+
+def ch_initk_go(rem: List<&2, List<&2, List<&2, V.Dir>>>, +base: U32, +nrow: U32, ptr: Array<CRow>, ent: Array<BE>, m: Array<V.Dir>, pc: Array<V.Dir>, +ku: U32) -> ACK & List<&2, List<&2, List<&2, V.Dir>>>:
+  match rem:
+    case []:
+      +dep = arr_dep(U32.mul(nrow, ku))
+      (ACK{CSR{base, nrow, ptr, ent, m, pc}, Array.new(V.Dir, dep, zdir()), Array.new(V.Dir, dep, zdir()), Array.new(V.Dir, dep, zdir()), Array.new(V.Dir, dep, zdir()), Array.new(F64, arr_dep(ku), 0.0f64)}, [])
+    case +chunk <> +tail:
+      +dep = arr_dep(U32.mul(nrow, ku))
+      ch_initk_fin(ik_rows(chunk, 0, 0, ku, IKS{pc, Array.new(V.Dir, dep, zdir()), Array.new(V.Dir, dep, zdir()), Array.new(F64, arr_dep(ku), 0.0f64)}), base, nrow, ptr, ent, m, ku, tail)
+
+def ch_initk_f(ku: U32, csr: CSR, rem: List<&2, List<&2, List<&2, V.Dir>>>) -> ACK & List<&2, List<&2, List<&2, V.Dir>>>:
+  CSR{+base, +nrow, ptr, ent, m, pc} = csr
+  ch_initk_go(rem, base, nrow, ptr, ent, m, pc, ku)
+
+type PKS is Type:
+  PKS{ done: Bool, t: T2<T2<T2<T2<ACK>>>>, pa: Array<V.Dir>, rz: List<&2, F64> }
+
+def apcgk_pack(g: T2<T2<T2<T2<ACK>>>> & Array<V.Dir>, +rz2: List<&2, F64>) -> PKS:
+  (t3, pa2) = g
+  PKS{False{}, t3, pa2, rz2}
+
+def apcgk_done(done2: Bool, t2: T2<T2<T2<T2<ACK>>>>, pa: Array<V.Dir>, +k: Nat, +ku: U32, +rz: List<&2, F64>, +rz2: List<&2, F64>) -> PKS:
+  match done2:
+    case True{}: PKS{True{}, t2, pa, rz2}
+    case False{}: apcgk_pack(t16_seq(~ACK, ~U32, ~ACK, ~Array<V.Dir>, ~ch_gatherk_f, ku, t16_map(~ACK, ~VKC, ~ACK, ~ch_pk_f, VKC{zdiv(rz2, rz), k, ku}, t2), pa), rz2)
+
+def apcgk_s2(r2: T2<T2<T2<T2<ACK>>>> & List<&2, F64>, pa: Array<V.Dir>, +k: Nat, +ku: U32, +rz: List<&2, F64>, +tol: F64) -> PKS:
+  (t2, +rz2) = r2
+  apcgk_done(F64.is_le(fmax(rz2, 0.0f64), tol), t2, pa, k, ku, rz, rz2)
+
+def apcgk_s1(rq: T2<T2<T2<T2<ACK>>>> & List<&2, F64>, pa: Array<V.Dir>, +k: Nat, +ku: U32, +rz: List<&2, F64>, +tol: F64) -> PKS:
+  (t1, +pq) = rq
+  apcgk_s2(t16_red(~ACK, ~Nat, ~ACK, ~List<&2, F64>, ~ch_sumk_f, ~add_l, k, t16_map(~ACK, ~VKC, ~ACK, ~ch_rk_f, VKC{zdiv(rz, pq), k, ku}, t1)), pa, k, ku, rz, tol)
+
+def apcgk_s0(r: T2<T2<T2<T2<ACK>>>> & Array<V.Dir>, +k: Nat, +ku: U32, +rz: List<&2, F64>, +tol: F64) -> PKS:
+  (t1, pa1) = r
+  apcgk_s1(t16_red(~ACK, ~Nat, ~ACK, ~List<&2, F64>, ~ch_sumk_f, ~add_l, k, t1), pa1, k, ku, rz, tol)
+
+def apcgk_run(f: Nat, st: PKS, +oc: OKC, +tol: F64) -> PKS:
+  match f:
+    case 0n: st
+    case 1n+g:
+      PKS{done, t, pa, +rz} = st
+      match done:
+        case True{}: PKS{True{}, t, pa, rz}
+        case False{}:
+          OKC{+k, +ku, +stiff, +ks, +ms} = oc
+          apcgk_run(g, apcgk_s0(t16_arr(~ACK, ~OKC, ~ACK, ~V.Dir, ~ch_qk_f, OKC{k, ku, stiff, ks, ms}, t, pa), k, ku, rz, tol), OKC{k, ku, stiff, ks, ms}, tol)
+
+def arr_row_rev(rem: Nat, +i: U32, g: Array<V.Dir> & V.Dir, +acc: List<&2, V.Dir>) -> Array<V.Dir> & List<&2, V.Dir>:
+  match rem:
+    case 0n:
+      (a, +v) = g
+      (a, v <> acc)
+    case 1n+j:
+      (a, +v) = g
+      +p = U32.sub(i, 1)
+      arr_row_rev(j, p, Array.get(V.Dir, a, p), v <> acc)
+
+def arr_row_slice(k: Nat, +off: U32, a: Array<V.Dir>) -> Array<V.Dir> & List<&2, V.Dir>:
+  match k:
+    case 0n: (a, [])
+    case 1n+(+j):
+      +last = U32.add(off, U32.from_nat(j))
+      arr_row_rev(j, last, Array.get(V.Dir, a, last), [])
+
+def xk_rows_push(ar: Array<V.Dir> & List<&2, V.Dir>, +acc: List<&2, List<&2, V.Dir>>) -> Array<V.Dir> & List<&2, List<&2, V.Dir>>:
+  (a2, +row) = ar
+  (a2, row <> acc)
+
+def xk_rows_go(rem: Nat, +off: U32, +k: Nat, +ku: U32, st: Array<V.Dir> & List<&2, List<&2, V.Dir>>) -> Array<V.Dir> & List<&2, List<&2, V.Dir>>:
+  match rem:
+    case 0n: st
+    case 1n+j:
+      (a, +acc) = st
+      xk_rows_go(j, U32.add(off, ku), k, ku, xk_rows_push(arr_row_slice(k, off, a), acc))
+
+def ch_extract_xk_fin(st: Array<V.Dir> & List<&2, List<&2, V.Dir>>, csr: CSR) -> CSR & List<&2, List<&2, List<&2, V.Dir>>>:
+  (a2, +rev) = st
+  (csr, [List.reverse(&2, List<&2, V.Dir>, rev)])
+
+type XKC is Data:
+  XKC{ k: Nat, ku: U32 }
+
+def ch_extract_xk_f(c: XKC, ac: ACK) -> CSR & List<&2, List<&2, List<&2, V.Dir>>>:
+  XKC{+k, +ku} = c
+  ACK{csr, x, r, p, q, d} = ac
+  CSR{+base, +nrow, ptr, ent, m, pc} = csr
+  ch_extract_xk_fin(xk_rows_go(U32.to_nat(nrow), 0, k, ku, (x, [])), CSR{base, nrow, ptr, ent, m, pc})
+
+type XR is Data:
+  XR{ xs: List<&2, List<&2, List<&2, V.Dir>>>, rz: F64 }
+
+def ac_solve_fin2(r: T2<T2<T2<T2<CSR>>>> & List<&2, List<&2, List<&2, V.Dir>>>, +rz: List<&2, F64>) -> T2<T2<T2<T2<CSR>>>> & XR:
+  (csr2, +xs) = r
+  (csr2, XR{xs, fmax(rz, 0.0f64)})
+
+def ac_solve_fin(st: PKS, +k: Nat, +ku: U32) -> T2<T2<T2<T2<CSR>>>> & XR:
+  PKS{done, t, pa, +rz} = st
+  ac_solve_fin2(t16_red(~ACK, ~XKC, ~CSR, ~List<&2, List<&2, List<&2, V.Dir>>>, ~ch_extract_xk_f, ~chs_cat, XKC{k, ku}, t), rz)
+
+def ac_solve_go(g: T2<T2<T2<T2<ACK>>>> & Array<V.Dir>, +n: Nat, +k: Nat, +ku: U32, +ks: F64, +ms: F64, +rz0: List<&2, F64>, +rtol: F64) -> T2<T2<T2<T2<CSR>>>> & XR:
+  (t, pa) = g
+  ac_solve_fin(apcgk_run(n, PKS{False{}, t, pa, rz0}, OKC{k, ku, Bool.not(F64.is_eq(ks, 0.0f64)), ks, ms}, F64.mul(F64.mul(rtol, rtol), fmax(rz0, 0.0f64))), k, ku)
+
+def ac_solve_s(s: T2<T2<T2<T2<ACK>>>> & List<&2, F64>, +nn: U32, +n: Nat, +k: Nat, +ku: U32, +ks: F64, +ms: F64, +rtol: F64) -> T2<T2<T2<T2<CSR>>>> & XR:
+  (t0, +rz0) = s
+  ac_solve_go(t16_seq(~ACK, ~U32, ~ACK, ~Array<V.Dir>, ~ch_gatherk_f, ku, t0, Array.new(V.Dir, arr_dep(U32.mul(nn, ku)), zdir())), n, k, ku, ks, ms, rz0, rtol)
+
+def ac_solve_init(ir: T2<T2<T2<T2<ACK>>>> & List<&2, List<&2, List<&2, V.Dir>>>, +nn: U32, +n: Nat, +k: Nat, +ku: U32, +ks: F64, +ms: F64, +rtol: F64) -> T2<T2<T2<T2<CSR>>>> & XR:
+  (t0, rem) = ir
+  ac_solve_s(t16_red(~ACK, ~Nat, ~ACK, ~List<&2, F64>, ~ch_sumk_f, ~add_l, k, t0), nn, n, k, ku, ks, ms, rtol)
+
+def ac_solve(csr: T2<T2<T2<T2<CSR>>>>, +nn: U32, +ks: F64, +ms: F64, +rs: List<&2, List<&2, List<&2, V.Dir>>>, +n: Nat, +rtol: F64) -> T2<T2<T2<T2<CSR>>>> & XR:
+  +k = cb_w(rs)
+  +ku = U32.from_nat(k)
+  ac_solve_init(t16_seq(~CSR, ~U32, ~ACK, ~List<&2, List<&2, List<&2, V.Dir>>>, ~ch_initk_f, ku, csr, rs), nn, n, k, ku, ks, ms, rtol)
+
+# --- Fast Array-based column scatter/gather (eliminating tcol!) ---
+
+def col_scatter_go(fs: List<&2, F64>, +idx: U32, +ku: U32, a: Array<V.Dir>) -> Array<V.Dir>:
+  match fs:
+    case []: a
+    case +x <> +t1:
+      match t1:
+        case []: a
+        case +y <> +t2:
+          match t2:
+            case []: a
+            case +z <> +t3: col_scatter_go(t3, U32.add(idx, ku), ku, Array.set(V.Dir, a, idx, S.dr(x, y, z)))
+
+def cols_scatter_go(cols: List<&2, List<&2, F64>>, +j: U32, +ku: U32, a: Array<V.Dir>) -> Array<V.Dir>:
+  match cols:
+    case []: a
+    case +c <> +t: cols_scatter_go(t, U32.add(j, 1), ku, col_scatter_go(c, j, ku, a))
+
+type SlS is Type:
+  SlS{ a: Array<V.Dir>, acc: List<&2, List<&2, List<&2, V.Dir>>> }
+
+def slice_chunks_push(ar: Array<V.Dir> & List<&2, List<&2, V.Dir>>, +acc: List<&2, List<&2, List<&2, V.Dir>>>) -> SlS:
+  (a2, +rev) = ar
+  SlS{a2, List.reverse(&2, List<&2, V.Dir>, rev) <> acc}
+
+def slice_chunks_go(rem: Nat, +base: U32, +nn: U32, +w: U32, +k: Nat, +ku: U32, st: SlS) -> SlS:
+  match rem:
+    case 0n: st
+    case 1n+j:
+      SlS{a, +acc} = st
+      +left = Bool.pick(U32, U32.is_lt(base, nn), U32.sub(nn, base), 0)
+      +nr = Bool.pick(U32, U32.is_lt(w, left), w, left)
+      slice_chunks_go(j, U32.add(base, nr), nn, w, k, ku, slice_chunks_push(xk_rows_go(U32.to_nat(nr), U32.mul(base, ku), k, ku, (a, [])), acc))
+
+def slice_chunks_fin(st: SlS) -> List<&2, List<&2, List<&2, V.Dir>>>:
+  SlS{a, +acc} = st
+  List.reverse(&2, List<&2, List<&2, V.Dir>>, acc)
+
+def ac_in(+nn: U32, +cols: List<&2, List<&2, F64>>) -> List<&2, List<&2, List<&2, V.Dir>>>:
+  +k = List.length(&2, List<&2, F64>, cols)
+  +ku = U32.from_nat(k)
+  +w = U32.add(U32.div(nn, 16), 1)
+  slice_chunks_fin(slice_chunks_go(16n, 0, nn, w, k, ku, SlS{cols_scatter_go(cols, 0, ku, Array.new(V.Dir, arr_dep(U32.mul(nn, ku)), zdir())), []}))
+
+def sc_raw_row(vs: List<&2, V.Dir>, +off: U32, a: Array<V.Dir>) -> Array<V.Dir>:
+  match vs:
+    case []: a
+    case +v <> +t: sc_raw_row(t, U32.add(off, 1), Array.set(V.Dir, a, off, v))
+
+def sc_raw_rows(rs: List<&2, List<&2, V.Dir>>, +off: U32, +ku: U32, a: Array<V.Dir>) -> Array<V.Dir> & U32:
+  match rs:
+    case []: (a, off)
+    case +r <> +t: sc_raw_rows(t, U32.add(off, ku), ku, sc_raw_row(r, off, a))
+
+def sc_raw_chs(chs: List<&2, List<&2, List<&2, V.Dir>>>, +ku: U32, ao: Array<V.Dir> & U32) -> Array<V.Dir>:
+  match chs:
+    case []:
+      (a, off) = ao
+      a
+    case +c <> +t:
+      (a, +off) = ao
+      sc_raw_chs(t, ku, sc_raw_rows(c, off, ku, a))
+
+def gather_col_rev(rem: Nat, +idx: U32, +ku: U32, g: Array<V.Dir> & V.Dir, +acc: List<&2, F64>) -> Array<V.Dir> & List<&2, F64>:
+  match rem:
+    case 0n:
+      (a, +v) = g
+      (a, S.dx(v) <> S.dy(v) <> S.dz(v) <> acc)
+    case 1n+j:
+      (a, +v) = g
+      +p = U32.sub(idx, ku)
+      gather_col_rev(j, p, ku, Array.get(V.Dir, a, p), S.dx(v) <> S.dy(v) <> S.dz(v) <> acc)
+
+def gather_col_n(nr: Nat, +col: U32, +ku: U32, a: Array<V.Dir>) -> Array<V.Dir> & List<&2, F64>:
+  match nr:
+    case 0n: (a, [])
+    case 1n+(+j):
+      +last = U32.add(U32.mul(U32.from_nat(j), ku), col)
+      gather_col_rev(j, last, ku, Array.get(V.Dir, a, last), [])
+
+type GaS is Type:
+  GaS{ a: Array<V.Dir>, acc: List<&2, List<&2, F64>> }
+
+def gather_cols_push(ac: Array<V.Dir> & List<&2, F64>, +acc: List<&2, List<&2, F64>>) -> GaS:
+  (a2, +col) = ac
+  GaS{a2, col <> acc}
+
+def gather_cols_go(rem: Nat, +j: U32, +nn: U32, +ku: U32, st: GaS) -> GaS:
+  match rem:
+    case 0n: st
+    case 1n+r2:
+      GaS{a, +acc} = st
+      gather_cols_go(r2, U32.add(j, 1), nn, ku, gather_cols_push(gather_col_n(U32.to_nat(nn), j, ku, a), acc))
+
+def gather_cols_fin(st: GaS) -> List<&2, List<&2, F64>>:
+  GaS{a, +acc} = st
+  List.reverse(&2, List<&2, F64>, acc)
+
+def ac_out(+nn: U32, +chs: List<&2, List<&2, List<&2, V.Dir>>>, +k: Nat) -> List<&2, List<&2, F64>>:
+  +ku = U32.from_nat(k)
+  gather_cols_fin(gather_cols_go(k, 0, nn, ku, GaS{sc_raw_chs(chs, ku, (Array.new(V.Dir, arr_dep(U32.mul(nn, ku)), zdir()), 0)), []}))
+
+def asolvek_fin(res: T2<T2<T2<T2<CSR>>>> & XR, +nn: U32, +k: Nat) -> SV:
+  (csr, xr) = res
+  XR{+xs, +rz} = xr
+  SV{ac_out(nn, xs, k), rz}
+
+def asolvek(+fm: FM, +mask: List<&2, F64>, +pc: List<&2, F64>, +rs: List<&2, List<&2, F64>>, +n: Nat, +rtol: F64) -> SV:
   FM{+nn, +rows, +rho, +sg} = fm
   +k = List.length(&2, List<&2, F64>, rs)
-  +nd = U32.to_nat(nn)
-  +w = U32.add(U32.div(nn, U32.from_nat(parts())), 1)
-  +nm = tcol(nd, B.pmap_g(~List<&2, F64>, ~F64, ~List<&2, V.Dir>, ~trip_f, 1, 0.0f64, rs))
-  +c0 = B.pmap_g(~NC, ~Nat, ~NC, ~ch_z, 1, k, nc_zip(cut_g(List<&2, BE>, parts(), rows, w), cut_g(V.Dir, parts(), trip(mask), w), cut_g(V.Dir, parts(), trip(pc), w),
-    cut_g(List<&2, V.Dir>, parts(), nm, w)))
-  +rz0 = sum_d(c0, zeros_f(k))
-  ns_x(npcg(n, False{}, 1.0f64, F64.mul(sg, rho), k, F64.mul(F64.mul(rtol, rtol), fmax(rz0, 0.0f64)), NS{c0, rz0}), k)
+  asolvek_fin(ac_solve(csr_tree_of(nn, rows, mask, pc), nn, 1.0f64, F64.mul(sg, rho), ac_in(nn, rs), n, rtol), nn, k)
+
+def nsolve_sel(one: Bool, +fm: FM, +mask: List<&2, F64>, +pc: List<&2, F64>, +rs: List<&2, List<&2, F64>>, +n: Nat, +rtol: F64) -> SV:
+  match one:
+    case True{}: asolve1(fm, mask, pc, hd_l(rs), n, rtol)
+    case False{}: asolvek(fm, mask, pc, rs, n, rtol)
+
+def nsolve(+fm: FM, +mask: List<&2, F64>, +pc: List<&2, F64>, +rs: List<&2, List<&2, F64>>, +n: Nat, +rtol: F64) -> SV:
+  match rs:
+    case []: SV{[], 0.0f64}
+    case +r0 <> +rt: nsolve_sel(Nat.is_eq(List.length(&2, List<&2, F64>, rt), 0n), fm, mask, pc, r0 <> rt, n, rtol)
 
 def sv_x(+s: SV) -> List<&2, List<&2, F64>>:
   SV{+x, rz} = s
@@ -1578,16 +2756,6 @@ def cat3(cs: List<&2, List<&2, List<&2, V.Dir>>>) -> List<&2, List<&2, V.Dir>>:
 
 def cb_out(+x: List<&2, List<&2, List<&2, V.Dir>>>, +m: Nat) -> List<&2, List<&2, F64>>:
   B.pmap_g(~List<&2, V.Dir>, ~F64, ~List<&2, F64>, ~flat_f, 1, 0.0f64, tcol(m, cat3(x)))
-
-def row_w(xs: List<&2, List<&2, V.Dir>>) -> Nat:
-  match xs:
-    case []: 0n
-    case +r <> t: List.length(&2, V.Dir, r)
-
-def cb_w(cs: List<&2, List<&2, List<&2, V.Dir>>>) -> Nat:
-  match cs:
-    case []: 0n
-    case +c <> +t: Nat.max(row_w(c), cb_w(t))
 
 type P2 is Data:
   P2{ a: List<&2, List<&2, V.Dir>>, b: List<&2, List<&2, V.Dir>> }
@@ -1954,10 +3122,121 @@ def nl_si(+t: NL, +k: Nat) -> SI:
   NB{+xs, kxs, +lam, ps} = s
   SI{cb_out(xs, k), lam, it, rr}
 
+# --- Native Array CSR threaded LOBPCG (replaces B.Tb + tcol in lobpcg) ---
+
+def ac_nmon_go(op: T2<T2<T2<T2<CSR>>>> & List<&2, List<&2, List<&2, V.Dir>>>, +qs: List<&2, List<&2, List<&2, V.Dir>>>) -> T2<T2<T2<T2<CSR>>>> & QB:
+  (csr2, +mq) = op
+  +m = cb_w(qs)
+  (csr2, nmon_ja(jacobi(cb_gram(True{}, qs, mq), m), qs, mq, m))
+
+def ac_nmon(csr: T2<T2<T2<T2<CSR>>>>, +nn: U32, +rho: F64, +qs: List<&2, List<&2, List<&2, V.Dir>>>) -> T2<T2<T2<T2<CSR>>>> & QB:
+  ac_nmon_go(ac_op(csr, nn, 0.0f64, rho, qs), qs)
+
+def ac_nmon2_step(r: T2<T2<T2<T2<CSR>>>> & QB, +nn: U32, +rho: F64) -> T2<T2<T2<T2<CSR>>>> & QB:
+  (csr2, +q1) = r
+  ac_nmon(csr2, nn, rho, qb_q(q1))
+
+def ac_nmon2(csr: T2<T2<T2<T2<CSR>>>>, +nn: U32, +rho: F64, +qs: List<&2, List<&2, List<&2, V.Dir>>>) -> T2<T2<T2<T2<CSR>>>> & QB:
+  ac_nmon2_step(ac_nmon(csr, nn, rho, qs), nn, rho)
+
+def ac_next_fin(r: T2<T2<T2<T2<CSR>>>> & QB, +xs: List<&2, List<&2, List<&2, V.Dir>>>) -> T2<T2<T2<T2<CSR>>>> & List<&2, List<&2, List<&2, V.Dir>>>:
+  (csr3, +qb) = r
+  (csr3, cb_cat(xs, qb_q(qb)))
+
+def ac_next_go(op: T2<T2<T2<T2<CSR>>>> & List<&2, List<&2, List<&2, V.Dir>>>, +nn: U32, +rho: F64, +xs: List<&2, List<&2, List<&2, V.Dir>>>, +ys: List<&2, List<&2, List<&2, V.Dir>>>) -> T2<T2<T2<T2<CSR>>>> & List<&2, List<&2, List<&2, V.Dir>>>:
+  (csr2, +mxs) = op
+  ac_next_fin(ac_nmon2(csr2, nn, rho, nproj(xs, mxs, nproj(xs, mxs, ys))), xs)
+
+def ac_next(csr: T2<T2<T2<T2<CSR>>>>, +nn: U32, +rho: F64, +xs: List<&2, List<&2, List<&2, V.Dir>>>, +ys: List<&2, List<&2, List<&2, V.Dir>>>) -> T2<T2<T2<T2<CSR>>>> & List<&2, List<&2, List<&2, V.Dir>>>:
+  ac_next_go(ac_op(csr, nn, 0.0f64, rho, xs), nn, rho, xs, ys)
+
+def ac_nlob_rr_go(op: T2<T2<T2<T2<CSR>>>> & List<&2, List<&2, List<&2, V.Dir>>>, +qs: List<&2, List<&2, List<&2, V.Dir>>>, +k: Nat, +nx: Nat) -> T2<T2<T2<T2<CSR>>>> & NB:
+  (csr2, +kq) = op
+  +m = cb_w(qs)
+  (csr2, nlob_ja(jacobi(cb_gram(True{}, qs, kq), m), qs, kq, m, k, nx))
+
+def ac_nlob_rr(csr: T2<T2<T2<T2<CSR>>>>, +nn: U32, +km: F64, +qs: List<&2, List<&2, List<&2, V.Dir>>>, +k: Nat, +nx: Nat) -> T2<T2<T2<T2<CSR>>>> & NB:
+  ac_nlob_rr_go(ac_op(csr, nn, 1.0f64, km, qs), qs, k, nx)
+
+def ac_nb_res_go(op: T2<T2<T2<T2<CSR>>>> & List<&2, List<&2, List<&2, V.Dir>>>, +kxs: List<&2, List<&2, List<&2, V.Dir>>>, +lam: List<&2, F64>, +kw: Nat) -> T2<T2<T2<T2<CSR>>>> & F64:
+  (csr2, +mxs) = op
+  +rs = cb_axpy(negs(lam), mxs, kxs)
+  (csr2, rel_res(take_l(kw, cb_dots(rs, rs)), take_l(kw, cb_dots(mxs, mxs)), fmax(take_l(kw, lam), 0.0f64), 0.0f64))
+
+def ac_nb_res(csr: T2<T2<T2<T2<CSR>>>>, +nn: U32, +rho: F64, +s: NB, +kw: Nat) -> T2<T2<T2<T2<CSR>>>> & F64:
+  NB{+xs, +kxs, +lam, ps} = s
+  ac_nb_res_go(ac_op(csr, nn, 0.0f64, rho, xs), kxs, lam, kw)
+
+def ac_df_step(r: T2<T2<T2<T2<CSR>>>> & QB) -> T2<T2<T2<T2<CSR>>>> & DF:
+  (csr2, +qb) = r
+  (csr2, DF{True{}, qb})
+
+def ac_df_of(on: Bool, csr: T2<T2<T2<T2<CSR>>>>, +nn: U32, +rho: F64, +rb: List<&2, List<&2, F64>>) -> T2<T2<T2<T2<CSR>>>> & DF:
+  match on:
+    case True{}: ac_df_step(ac_nmon(csr, nn, rho, ac_in(nn, rb)))
+    case False{}: (csr, DF{False{}, QB{[], []}})
+
+type ALS is Type:
+  ALS{ done: Bool, csr: T2<T2<T2<T2<CSR>>>>, it: Nat, s: NB, rr: F64 }
+
+def ac_nlob_s4(res: T2<T2<T2<T2<CSR>>>> & F64, +tol: F64, +it: Nat, +s2: NB) -> ALS:
+  (csr5, +r2) = res
+  ALS{F64.is_lt(r2, tol), csr5, Nat.add(it, 1n), s2, r2}
+
+def ac_nlob_s3(r: T2<T2<T2<T2<CSR>>>> & NB, +nn: U32, +rho: F64, +kw: Nat, +tol: F64, +it: Nat) -> ALS:
+  (csr4, +s2) = r
+  ac_nlob_s4(ac_nb_res(csr4, nn, rho, s2, kw), tol, it, s2)
+
+def ac_nlob_s2(r: T2<T2<T2<T2<CSR>>>> & List<&2, List<&2, List<&2, V.Dir>>>, +nn: U32, +rho: F64, +km: F64, +k: Nat, +kw: Nat, +tol: F64, +it: Nat) -> ALS:
+  (csr3, +qs) = r
+  ac_nlob_s3(ac_nlob_rr(csr3, nn, km, qs, k, k), nn, rho, kw, tol, it)
+
+def ac_nlob_s1(r: T2<T2<T2<T2<CSR>>>> & XR, +nn: U32, +rho: F64, +km: F64, +d: DF, +k: Nat, +kw: Nat, +tol: F64, +it: Nat, +xs: List<&2, List<&2, List<&2, V.Dir>>>, +ps: List<&2, List<&2, List<&2, V.Dir>>>) -> ALS:
+  (csr2, xr) = r
+  XR{+ws0, rz} = xr
+  +ws = dfl(d, ws0)
+  ac_nlob_s2(ac_next(csr2, nn, rho, xs, nb_cat(ws, ps)), nn, rho, km, k, kw, tol, it)
+
+def ac_nlob_s0(op: T2<T2<T2<T2<CSR>>>> & List<&2, List<&2, List<&2, V.Dir>>>, +nn: U32, +rho: F64, +km: F64, +d: DF, +k: Nat, +kw: Nat, +tol: F64, +it: Nat, +xs: List<&2, List<&2, List<&2, V.Dir>>>, +kxs: List<&2, List<&2, List<&2, V.Dir>>>, +lam: List<&2, F64>, +ps: List<&2, List<&2, List<&2, V.Dir>>>) -> ALS:
+  (csr1, +mxs) = op
+  ac_nlob_s1(ac_solve(csr1, nn, 1.0f64, km, cb_axpy(negs(lam), mxs, kxs), 30n, 0.0f64), nn, rho, km, d, k, kw, tol, it, xs, ps)
+
+def ac_nlob_step(csr: T2<T2<T2<T2<CSR>>>>, +nn: U32, +rho: F64, +km: F64, +d: DF, +k: Nat, +kw: Nat, +tol: F64, +it: Nat, +s: NB) -> ALS:
+  NB{+xs, +kxs, +lam, +ps} = s
+  ac_nlob_s0(ac_op(csr, nn, 0.0f64, rho, xs), nn, rho, km, d, k, kw, tol, it, xs, kxs, lam, ps)
+
+def ac_nlob_it(n: Nat, st: ALS, +nn: U32, +rho: F64, +km: F64, +d: DF, +k: Nat, +kw: Nat, +tol: F64) -> NL:
+  match n:
+    case 0n:
+      ALS{done, csr, +it, +s, +rr} = st
+      NL{s, it, rr}
+    case 1n+j:
+      ALS{done, csr, +it, +s, +rr} = st
+      match done:
+        case True{}: NL{s, it, rr}
+        case False{}: ac_nlob_it(j, ac_nlob_step(csr, nn, rho, km, d, k, kw, tol, it, s), nn, rho, km, d, k, kw, tol)
+
+def ac_nl_si(+t: NL, +nn: U32, +k: Nat) -> SI:
+  NL{+s, +it, +rr} = t
+  NB{+xs, kxs, +lam, ps} = s
+  SI{ac_out(nn, xs, k), lam, it, rr}
+
+def alob_start3(res: T2<T2<T2<T2<CSR>>>> & F64, +n: Nat, +nn: U32, +rho: F64, +km: F64, +d: DF, +k: Nat, +kw: Nat, +tol: F64, +s0: NB) -> SI:
+  (csr4, +r0) = res
+  ac_nl_si(ac_nlob_it(n, ALS{F64.is_lt(r0, tol), csr4, 0n, nb_np(s0), r0}, nn, rho, km, d, k, kw, tol), nn, k)
+
+def alob_start2(r: T2<T2<T2<T2<CSR>>>> & NB, +n: Nat, +nn: U32, +rho: F64, +km: F64, +d: DF, +k: Nat, +kw: Nat, +tol: F64) -> SI:
+  (csr3, +s0) = r
+  alob_start3(ac_nb_res(csr3, nn, rho, s0, kw), n, nn, rho, km, d, k, kw, tol, s0)
+
+def alob_start1(r: T2<T2<T2<T2<CSR>>>> & QB, +n: Nat, +nn: U32, +rho: F64, +km: F64, +d: DF, +k: Nat, +kw: Nat, +tol: F64) -> SI:
+  (csr2, +qb) = r
+  alob_start2(ac_nlob_rr(csr2, nn, km, qb_q(qb), k, k), n, nn, rho, km, d, k, kw, tol)
+
+def alob_start0(r: T2<T2<T2<T2<CSR>>>> & DF, +n: Nat, +nn: U32, +rho: F64, +km: F64, +k: Nat, +kw: Nat, +tol: F64, +x0: List<&2, List<&2, F64>>) -> SI:
+  (csr1, +d) = r
+  alob_start1(ac_nmon2(csr1, nn, rho, dfl(d, ac_in(nn, x0))), n, nn, rho, km, d, k, kw, tol)
+
 def lobpcg(n: Nat, +fm: FM, +mask: List<&2, F64>, +k: Nat, +kw: Nat, +tol: F64, +x0: List<&2, List<&2, F64>>, +rb: List<&2, List<&2, F64>>) -> SI:
-  +c = cx_of(fm, mask, precond(fm, mask))
-  +nn = U32.to_nat(fm_nn(fm))
-  +d = df_of(Bool.not(Nat.is_eq(List.length(&2, List<&2, F64>, rb), 0n)), c, nn, rb)
-  +s0 = nlob_rr(c, qb_q(nmon2(c, dfl(d, cb_in(c, nn, x0)))), k, k)
-  +r0 = nb_res(s0, c, kw)
-  nl_si(nlob_it(n, F64.is_lt(r0, tol), c, d, k, kw, tol, 0n, nb_np(s0), r0), k)
+  FM{+nn, +rows, +rho, +sg} = fm
+  alob_start0(ac_df_of(Bool.not(Nat.is_eq(List.length(&2, List<&2, F64>, rb), 0n)), csr_tree_of(nn, rows, mask, precond(fm, mask)), nn, rho, rb), n, nn, rho, F64.mul(sg, rho), k, kw, tol, x0)
