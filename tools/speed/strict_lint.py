@@ -124,15 +124,40 @@ def scan(mods, hot, only):
 
 
 def main():
-    only = sys.argv[1:]
+    only = []
+    max_rec = None
+    max_total = None
+    quiet = False
+    it = iter(sys.argv[1:])
+    for a in it:
+        if a == '--max-rec':
+            max_rec = int(next(it))
+        elif a == '--max-total':
+            max_total = int(next(it))
+        elif a == '--quiet':
+            quiet = True
+        else:
+            only.append(a)
     mods = modules(os.path.join(ROOT, 'src'))
     nodes, edges = graph(mods)
     hot = costly(nodes, edges)
     rows = scan(mods, hot, only)
-    for r in sorted(rows, key=lambda r: not r['self']):
-        print('%s:%d Bool.%s arm %s %s' % (r['file'], r['line'], r['comb'], 'recurses into' if r['self'] else 'calls looping', r['callee']))
-    print('%d strict combinators with a looping arm, %d of them recursing' % (len(rows), sum(r['self'] for r in rows)))
+    n_tot = len(rows)
+    n_rec = sum(r['self'] for r in rows)
+    if not quiet:
+        for r in sorted(rows, key=lambda r: not r['self']):
+            print('%s:%d Bool.%s arm %s %s' % (r['file'], r['line'], r['comb'], 'recurses into' if r['self'] else 'calls looping', r['callee']))
+    print('%d strict combinators with a looping arm, %d of them recursing' % (n_tot, n_rec))
     json.dump(rows, open(os.environ.get('STRICT_LINT_OUT', os.devnull), 'w'), indent=1)
+    bad = False
+    if max_rec is not None and n_rec > max_rec:
+        print('FAIL: recursive strict combinators %d > --max-rec %d' % (n_rec, max_rec), file=sys.stderr)
+        bad = True
+    if max_total is not None and n_tot > max_total:
+        print('FAIL: total strict combinators %d > --max-total %d' % (n_tot, max_total), file=sys.stderr)
+        bad = True
+    if bad:
+        sys.exit(1)
 
 
 if __name__ == '__main__':

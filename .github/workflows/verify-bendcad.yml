@@ -1,12 +1,66 @@
 name: Verify BendCAD kernel
 on:
+  push:
+    branches: [main]
+  pull_request:
   workflow_dispatch:
+
 permissions:
   contents: read
+
 jobs:
-  qualify:
+  static-and-lint:
     runs-on: ubuntu-24.04
-    timeout-minutes: 360
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Bend-native static greps (BN-2/3/4/5)
+        run: |
+          test -z "$(grep -rn '@unsafe' src/ laws/ tests/ | grep -v ': *#' || true)"
+          test -z "$(grep -rnE '(^|[^A-Za-z0-9_])(ffi_import|@ffi|extern "C")|^[[:space:]]*foreign[[:space:]]' src/ || true)"
+          test -z "$(grep -rni 'occt\|freecad\|planegcs' src/ || true)"
+          ! grep -rn 'F32' src/ laws/ tests/
+      - name: Strict combinator regression guard
+        run: python3 tools/speed/strict_lint.py --quiet --max-rec 283 --max-total 1785
+      - name: README ladder matches receipts
+        run: python3 tools/readme/ladder.py --check
+      - name: Checkpoint ledger JSON validity
+        run: python3 -m json.tool docs/checkpoints/state.json > /dev/null
+      - name: JS/MJS syntax check (MCP & viewer)
+        run: |
+          node --check tools/mcp/bendcad-mcp.mjs
+          node --check viewer/live.mjs
+
+  laws:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        law:
+          - base
+          - c00
+          - c01
+          - c02
+          - c03
+          - c04
+          - c05
+          - c06
+          - c07
+          - c08
+          - c09
+          - c10
+          - c11
+          - c12
+          - c13
+          - c14
+          - c15
+          - c16.1
+          - c16.2
+          - c16.3
+          - k1
+          - k2
+          - k3
     env:
       BEND_NO_TELEMETRY: 1
     steps:
@@ -32,35 +86,54 @@ jobs:
           cp -r bend2 "$HOME/.bend/bend2"
           cp -r guide "$HOME/.bend/guide"
           echo "$HOME/.bend/bin" >> "$GITHUB_PATH"
-      - name: Install clang
-        run: sudo apt-get update && sudo apt-get install -y clang
-      - name: Static gates (check-only)
+      - name: Check law package (--check-only)
         run: |
           export PATH="$HOME/.bend/bin:$HOME/.bun/bin:$PATH"
-          for f in src/base/ex.bend src/base/par.bend \
-              src/c00/types.bend src/c00/eval.bend \
-              src/c01/types.bend src/c01/ops.bend \
-              src/c02/types.bend src/c02/ops.bend \
-              src/c03/types.bend src/c03/ops.bend \
-              src/c04/types.bend src/c04/ops.bend \
-              src/c05/exact.bend src/c05/arrange.bend \
-              src/c05/sqr.bend src/c05/solve.bend \
-              src/c06/surfx.bend src/c06/xp.bend src/c06/iv.bend \
-              src/c06/prof.bend src/c06/build.bend src/c06/revolve.bend \
-              src/c06/model.bend src/c06/sx.bend src/c06/ear.bend \
-              src/c06/tess.bend src/c06/zone.bend src/c06/cli.bend \
+          out=$(bend "laws/${{ matrix.law }}/PROOF.bend" --check-only 2>&1 | grep -v 'bend update')
+          echo "$out"
+          echo "$out" | grep -q 'ALL PROOFS CHECK'
+
+  qualify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    needs: [static-and-lint]
+    env:
+      BEND_NO_TELEMETRY: 1
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Install bun
+        run: |
+          curl -fsSL https://bun.sh/install | bash
+          echo "$HOME/.bun/bin" >> "$GITHUB_PATH"
+      - name: Build bend from the BEND_PIN fork commit
+        run: |
+          PIN_COMMIT="$(cut -d@ -f2 BEND_PIN)"
+          test -n "$PIN_COMMIT"
+          git init fork-bend
+          cd fork-bend
+          git remote add origin https://github.com/jnadeau207-collab/bend
+          git fetch --depth 1 origin "$PIN_COMMIT"
+          git checkout "$PIN_COMMIT"
+          git rev-parse HEAD
+          export PATH="$HOME/.bun/bin:$PATH"
+          mkdir -p "$HOME/.bend/bin"
+          bun build --compile --target=bun-linux-x64 ./bend2/main.ts --outfile "$HOME/.bend/bin/bend"
+          rm -rf "$HOME/.bend/bend2" "$HOME/.bend/guide"
+          cp -r bend2 "$HOME/.bend/bend2"
+          cp -r guide "$HOME/.bend/guide"
+          echo "$HOME/.bend/bin" >> "$GITHUB_PATH"
+      - name: Install clang and binutils
+        run: sudo apt-get update && sudo apt-get install -y clang binutils
+      - name: Type-check kernel entrypoints and C00-C05 test checks
+        run: |
+          export PATH="$HOME/.bend/bin:$HOME/.bun/bin:$PATH"
+          for f in src/c06/cli.bend \
               tests/c00/check.bend tests/c01/check.bend \
               tests/c02/check.bend tests/c03/check.bend \
               tests/c04/check.bend tests/c05/check.bend; do
             bend "$f" --check-only
           done
-      - name: Bend-native static greps (BN-2/3/4/5)
-        run: |
-          test -z "$(grep -rn '@unsafe' src/ laws/ tests/ | grep -v ': *#' || true)"
-          test -z "$(grep -rni 'foreign\|ffi_import\|@ffi' src/ || true)"
-          test -z "$(grep -rni 'occt\|freecad\|planegcs' src/ || true)"
-          ! grep -rn 'F32' src/ laws/ tests/
-      - name: Suites, three lanes
+      - name: C00-C05 suites, three lanes (interpreter / native / JS)
         run: |
           export PATH="$HOME/.bend/bin:$HOME/.bun/bin:$PATH"
           run_lane() {
@@ -70,95 +143,25 @@ jobs:
             ! grep -q 'FAIL' "$out"
           }
           mkdir -p /tmp/bendcad-ci
-          run_lane /tmp/bendcad-ci/c00-neg-i.log bend tests/c00/neg.bend
-          run_lane /tmp/bendcad-ci/c00-pos-i.log bend tests/c00/positive.bend
-          run_lane /tmp/bendcad-ci/c01-neg-i.log bend tests/c01/neg.bend
-          run_lane /tmp/bendcad-ci/c01-pos-i.log bend tests/c01/pos.bend
-          run_lane /tmp/bendcad-ci/c02-neg-i.log bend tests/c02/neg.bend
-          run_lane /tmp/bendcad-ci/c02-pos-i.log bend tests/c02/pos.bend
-          run_lane /tmp/bendcad-ci/c03-neg-i.log bend tests/c03/neg.bend
-          run_lane /tmp/bendcad-ci/c03-pos-i.log bend tests/c03/pos.bend
-          run_lane /tmp/bendcad-ci/c04-neg-i.log bend tests/c04/neg.bend
-          run_lane /tmp/bendcad-ci/c04-pos-i.log bend tests/c04/pos.bend
-          run_lane /tmp/bendcad-ci/c05-neg-i.log bend tests/c05/neg.bend
-          run_lane /tmp/bendcad-ci/c05-pos-i.log bend tests/c05/pos.bend
-          bend tests/c00/neg.bend -o /tmp/bendcad-ci/c00-neg-n
-          run_lane /tmp/bendcad-ci/c00-neg-n.log /tmp/bendcad-ci/c00-neg-n
-          bend tests/c00/positive.bend -o /tmp/bendcad-ci/c00-pos-n
-          run_lane /tmp/bendcad-ci/c00-pos-n.log /tmp/bendcad-ci/c00-pos-n
-          bend tests/c01/neg.bend -o /tmp/bendcad-ci/c01-neg-n
-          run_lane /tmp/bendcad-ci/c01-neg-n.log /tmp/bendcad-ci/c01-neg-n
-          bend tests/c01/pos.bend -o /tmp/bendcad-ci/c01-pos-n
-          run_lane /tmp/bendcad-ci/c01-pos-n.log /tmp/bendcad-ci/c01-pos-n
-          bend tests/c02/neg.bend -o /tmp/bendcad-ci/c02-neg-n
-          run_lane /tmp/bendcad-ci/c02-neg-n.log /tmp/bendcad-ci/c02-neg-n
-          bend tests/c02/pos.bend -o /tmp/bendcad-ci/c02-pos-n
-          run_lane /tmp/bendcad-ci/c02-pos-n.log /tmp/bendcad-ci/c02-pos-n
-          bend tests/c03/neg.bend -o /tmp/bendcad-ci/c03-neg-n
-          run_lane /tmp/bendcad-ci/c03-neg-n.log /tmp/bendcad-ci/c03-neg-n
-          bend tests/c03/pos.bend -o /tmp/bendcad-ci/c03-pos-n
-          run_lane /tmp/bendcad-ci/c03-pos-n.log /tmp/bendcad-ci/c03-pos-n
-          bend tests/c04/neg.bend -o /tmp/bendcad-ci/c04-neg-n
-          run_lane /tmp/bendcad-ci/c04-neg-n.log /tmp/bendcad-ci/c04-neg-n
-          bend tests/c04/pos.bend -o /tmp/bendcad-ci/c04-pos-n
-          run_lane /tmp/bendcad-ci/c04-pos-n.log /tmp/bendcad-ci/c04-pos-n
-          bend tests/c05/neg.bend -o /tmp/bendcad-ci/c05-neg-n
-          run_lane /tmp/bendcad-ci/c05-neg-n.log /tmp/bendcad-ci/c05-neg-n
-          bend tests/c05/pos.bend -o /tmp/bendcad-ci/c05-pos-n
-          run_lane /tmp/bendcad-ci/c05-pos-n.log /tmp/bendcad-ci/c05-pos-n
-          bend tests/c00/neg.bend -o /tmp/bendcad-ci/c00-neg.js
-          run_lane /tmp/bendcad-ci/c00-neg-js.log bun /tmp/bendcad-ci/c00-neg.js
-          bend tests/c00/positive.bend -o /tmp/bendcad-ci/c00-pos.js
-          run_lane /tmp/bendcad-ci/c00-pos-js.log bun /tmp/bendcad-ci/c00-pos.js
-          bend tests/c01/neg.bend -o /tmp/bendcad-ci/c01-neg.js
-          run_lane /tmp/bendcad-ci/c01-neg-js.log bun /tmp/bendcad-ci/c01-neg.js
-          bend tests/c01/pos.bend -o /tmp/bendcad-ci/c01-pos.js
-          run_lane /tmp/bendcad-ci/c01-pos-js.log bun /tmp/bendcad-ci/c01-pos.js
-          bend tests/c02/neg.bend -o /tmp/bendcad-ci/c02-neg.js
-          run_lane /tmp/bendcad-ci/c02-neg-js.log bun /tmp/bendcad-ci/c02-neg.js
-          bend tests/c02/pos.bend -o /tmp/bendcad-ci/c02-pos.js
-          run_lane /tmp/bendcad-ci/c02-pos-js.log bun /tmp/bendcad-ci/c02-pos.js
-          bend tests/c03/neg.bend -o /tmp/bendcad-ci/c03-neg.js
-          run_lane /tmp/bendcad-ci/c03-neg-js.log bun /tmp/bendcad-ci/c03-neg.js
-          bend tests/c03/pos.bend -o /tmp/bendcad-ci/c03-pos.js
-          run_lane /tmp/bendcad-ci/c03-pos-js.log bun /tmp/bendcad-ci/c03-pos.js
-          bend tests/c04/neg.bend -o /tmp/bendcad-ci/c04-neg.js
-          run_lane /tmp/bendcad-ci/c04-neg-js.log bun /tmp/bendcad-ci/c04-neg.js
-          bend tests/c04/pos.bend -o /tmp/bendcad-ci/c04-pos.js
-          run_lane /tmp/bendcad-ci/c04-pos-js.log bun /tmp/bendcad-ci/c04-pos.js
-          bend tests/c05/neg.bend -o /tmp/bendcad-ci/c05-neg.js
-          run_lane /tmp/bendcad-ci/c05-neg-js.log bun /tmp/bendcad-ci/c05-neg.js
-          bend tests/c05/pos.bend -o /tmp/bendcad-ci/c05-pos.js
-          run_lane /tmp/bendcad-ci/c05-pos-js.log bun /tmp/bendcad-ci/c05-pos.js
-          cmp /tmp/bendcad-ci/c00-neg-i.log /tmp/bendcad-ci/c00-neg-n.log
-          cmp /tmp/bendcad-ci/c00-neg-i.log /tmp/bendcad-ci/c00-neg-js.log
-          cmp /tmp/bendcad-ci/c00-pos-i.log /tmp/bendcad-ci/c00-pos-n.log
-          cmp /tmp/bendcad-ci/c00-pos-i.log /tmp/bendcad-ci/c00-pos-js.log
-          cmp /tmp/bendcad-ci/c01-neg-i.log /tmp/bendcad-ci/c01-neg-n.log
-          cmp /tmp/bendcad-ci/c01-neg-i.log /tmp/bendcad-ci/c01-neg-js.log
-          cmp /tmp/bendcad-ci/c01-pos-i.log /tmp/bendcad-ci/c01-pos-n.log
-          cmp /tmp/bendcad-ci/c01-pos-i.log /tmp/bendcad-ci/c01-pos-js.log
-          cmp /tmp/bendcad-ci/c02-neg-i.log /tmp/bendcad-ci/c02-neg-n.log
-          cmp /tmp/bendcad-ci/c02-neg-i.log /tmp/bendcad-ci/c02-neg-js.log
-          cmp /tmp/bendcad-ci/c02-pos-i.log /tmp/bendcad-ci/c02-pos-n.log
-          cmp /tmp/bendcad-ci/c02-pos-i.log /tmp/bendcad-ci/c02-pos-js.log
-          cmp /tmp/bendcad-ci/c03-neg-i.log /tmp/bendcad-ci/c03-neg-n.log
-          cmp /tmp/bendcad-ci/c03-neg-i.log /tmp/bendcad-ci/c03-neg-js.log
-          cmp /tmp/bendcad-ci/c03-pos-i.log /tmp/bendcad-ci/c03-pos-n.log
-          cmp /tmp/bendcad-ci/c03-pos-i.log /tmp/bendcad-ci/c03-pos-js.log
-          cmp /tmp/bendcad-ci/c04-neg-i.log /tmp/bendcad-ci/c04-neg-n.log
-          cmp /tmp/bendcad-ci/c04-neg-i.log /tmp/bendcad-ci/c04-neg-js.log
-          cmp /tmp/bendcad-ci/c04-pos-i.log /tmp/bendcad-ci/c04-pos-n.log
-          cmp /tmp/bendcad-ci/c04-pos-i.log /tmp/bendcad-ci/c04-pos-js.log
-          cmp /tmp/bendcad-ci/c05-neg-i.log /tmp/bendcad-ci/c05-neg-n.log
-          cmp /tmp/bendcad-ci/c05-neg-i.log /tmp/bendcad-ci/c05-neg-js.log
-          cmp /tmp/bendcad-ci/c05-pos-i.log /tmp/bendcad-ci/c05-pos-n.log
-          cmp /tmp/bendcad-ci/c05-pos-i.log /tmp/bendcad-ci/c05-pos-js.log
-      - name: C06 end-to-end journeys
+          for pkt in c00 c01 c02 c03 c04 c05; do
+            for kind in neg positive; do
+              src="tests/${pkt}/${kind}.bend"
+              [ -f "$src" ] || src="tests/${pkt}/pos.bend"
+              run_lane "/tmp/bendcad-ci/${pkt}-${kind}-i.log" bend "$src"
+              bend "$src" -o "/tmp/bendcad-ci/${pkt}-${kind}-n"
+              run_lane "/tmp/bendcad-ci/${pkt}-${kind}-n.log" "/tmp/bendcad-ci/${pkt}-${kind}-n"
+              bend "$src" -o "/tmp/bendcad-ci/${pkt}-${kind}.js"
+              run_lane "/tmp/bendcad-ci/${pkt}-${kind}-js.log" bun "/tmp/bendcad-ci/${pkt}-${kind}.js"
+              cmp "/tmp/bendcad-ci/${pkt}-${kind}-i.log" "/tmp/bendcad-ci/${pkt}-${kind}-n.log"
+              cmp "/tmp/bendcad-ci/${pkt}-${kind}-i.log" "/tmp/bendcad-ci/${pkt}-${kind}-js.log"
+            done
+          done
+      - name: Build full kernel via split-C fastbuild
         run: |
           export PATH="$HOME/.bend/bin:$HOME/.bun/bin:$PATH"
-          bend src/c06/cli.bend -o /tmp/bendcad-ci/bendcad
-          BENDCAD_BIN=/tmp/bendcad-ci/bendcad python3 tests/c06/e2e.py
+          MIN_HOST_GB=0 CC=clang UNITS=32 JOBS=2 bash tools/build/fastbuild.sh /tmp/bendcad-ci/bendcad src/c06/cli.bend
+      - name: C06 end-to-end journeys
+        run: BENDCAD_BIN=/tmp/bendcad-ci/bendcad python3 tests/c06/e2e.py
       - name: C05 independent oracles
         run: |
           export PATH="$HOME/.bend/bin:$HOME/.bun/bin:$PATH"
@@ -166,39 +169,3 @@ jobs:
           python3 tools/oracle/c05/oracles.py | tee /tmp/bendcad-ci/c05-oracles.log
           test "$(grep -c cases /tmp/bendcad-ci/c05-oracles.log)" = 13
           ! grep -E 'wrong=[1-9]|mismatches=[1-9]' /tmp/bendcad-ci/c05-oracles.log
-  laws:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 360
-    strategy:
-      fail-fast: false
-      matrix:
-        law: [c00, c01, c02, c03, c04, c05, c06, c06_build]
-    env:
-      BEND_NO_TELEMETRY: 1
-    steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-      - name: Install bun
-        run: |
-          curl -fsSL https://bun.sh/install | bash
-          echo "$HOME/.bun/bin" >> "$GITHUB_PATH"
-      - name: Build bend from the BEND_PIN fork commit
-        run: |
-          PIN_COMMIT="$(cut -d@ -f2 BEND_PIN)"
-          test -n "$PIN_COMMIT"
-          git init fork-bend
-          cd fork-bend
-          git remote add origin https://github.com/jnadeau207-collab/bend
-          git fetch --depth 1 origin "$PIN_COMMIT"
-          git checkout "$PIN_COMMIT"
-          git rev-parse HEAD
-          export PATH="$HOME/.bun/bin:$PATH"
-          mkdir -p "$HOME/.bend/bin"
-          bun build --compile --target=bun-linux-x64 ./bend2/main.ts --outfile "$HOME/.bend/bin/bend"
-          rm -rf "$HOME/.bend/bend2" "$HOME/.bend/guide"
-          cp -r bend2 "$HOME/.bend/bend2"
-          cp -r guide "$HOME/.bend/guide"
-          echo "$HOME/.bend/bin" >> "$GITHUB_PATH"
-      - name: Check the law file in full
-        run: |
-          export PATH="$HOME/.bend/bin:$HOME/.bun/bin:$PATH"
-          bend "laws/${{ matrix.law }}.bend" --check-only

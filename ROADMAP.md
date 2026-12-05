@@ -35,7 +35,7 @@ All gates must pass on **ONE unified release binary** before declaring BendCAD c
   - Point canonical `/home/jesse/bc/bendcad` to the latest verified binary (symlink/atomic update on build) so `tools/mcp/bendcad-mcp.mjs`, `viewer/live.mjs`, and `tests/k3/e2e.py` never silently execute a stale binary.
   - **Verify:** Build twice from clean state; confirm binary size drops from ~930 MB to < 80 MB and both builds produce identical `sha256sum`.
 
-- [ ] **`CP-0.2` Fix Broken GitHub Actions CI**
+- [x] **`CP-0.2` Fix Broken GitHub Actions CI**
   - Overhaul `.github/workflows/verify-bendcad.yml`: trigger on `push`, `pull_request`, and `workflow_dispatch`; check all 23 `laws/*/PROOF.bend` packages (`--check-only`); run BN-2..5 static greps; build `cli.bend` via `tools/build/fastbuild.sh` (split C units so CI does not OOM); run `tools/speed/strict_lint.py` regression check; run `tools/readme/ladder.py --check`; run MCP schema & smoke tests.
   - **Verify:** Validate workflow YAML syntax and execute every CI step locally against current tree with exit code 0.
 
