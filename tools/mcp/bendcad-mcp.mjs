@@ -235,13 +235,15 @@ const tools = [
         profile: { type: 'string' } }, required: ['file', 'out'] },
     run: a => call(['geom', '3mf_of', a.file, a.out, a.preset ?? '', a.chord ?? '', a.angle ?? '',
       a.maxTris ?? '', a.profile ?? ''].map(String)) },
-  { name: 'assembly', description: 'Solve an assembly of design-node instances with mates (see reference: Assemblies; Materials, threads and fits). Actions: solve (placements, dof, redundant mates, lineage), interf/clear (pairwise certified interference/clearance over solved placements), explode (exploded placements along dx,dy,dz with gap), faces (assembly-qualified face names of one instance), mass (per-instance and total certified mass from bound materials), engage (certified engagement of thread a.thread on inst with thread b.thread on inst2), gap (certified minimum gap between z-extruded inst and inst2, optionally against named faces of inst2), mesh (certified minimum gap of gears inst and inst2 over one pitch, teeth and teeth2), step (STEP AP242 of every placed instance as its own solid, in instance order, to out).',
-    inputSchema: { type: 'object', properties: { design, action: { type: 'string', description: 'solve, interf, clear, explode, faces, mass, engage, gap, mesh or step' },
+  { name: 'assembly', description: 'Solve an assembly of design-node instances with mates (see reference: Assemblies; Materials, threads and fits). Actions: solve (placements, dof, redundant mates, lineage), interf/clear (pairwise certified interference/clearance over solved placements), explode (exploded placements along dx,dy,dz with gap), faces (assembly-qualified face names of one instance), mass (per-instance and total certified mass from bound materials), engage (certified engagement of thread a.thread on inst with thread b.thread on inst2), gap (certified minimum gap between z-extruded inst and inst2, optionally against named faces of inst2), mesh (certified minimum gap of gears inst and inst2 over one pitch, teeth and teeth2), swing (certified clearance of moving inst rotated about (px, py) from deg0 to deg1 degrees against fixed inst2), step (STEP AP242 of every placed instance as its own solid, in instance order, to out).',
+    inputSchema: { type: 'object', properties: { design, action: { type: 'string', description: 'solve, interf, clear, explode, faces, mass, engage, gap, mesh, swing or step' },
         out: { type: 'string', description: 'Output STEP path inside WSL (step)' },
-        assembly: { type: 'string', description: 'One (assembly ...) form' }, inst: { type: 'string', description: 'Instance name (faces, engage, gap, mesh)' },
-        inst2: { type: 'string', description: 'Second instance (engage, gap, mesh)' },
+        assembly: { type: 'string', description: 'One (assembly ...) form' }, inst: { type: 'string', description: 'Instance name (faces, engage, gap, mesh, swing moving)' },
+        inst2: { type: 'string', description: 'Second instance (engage, gap, mesh, swing fixed)' },
         thread: { type: 'string', description: 'Thread name on inst (engage)' }, thread2: { type: 'string', description: 'Thread name on inst2 (engage)' },
         teeth: { type: 'number', description: 'Tooth count of inst (mesh)' }, teeth2: { type: 'number', description: 'Tooth count of inst2 (mesh)' },
+        px: { type: 'number', description: 'Pivot x (swing)' }, py: { type: 'number', description: 'Pivot y (swing)' },
+        deg0: { type: 'number', description: 'Start angle in degrees (swing)' }, deg1: { type: 'number', description: 'End angle in degrees (swing)' },
         faces: { type: 'array', items: { type: 'string' }, description: 'Faces of inst2 to measure against (gap)' },
         dx: { type: 'number' }, dy: { type: 'number' }, dz: { type: 'number' }, gap: { type: 'number' } },
       required: ['design', 'action', 'assembly'] },
@@ -252,6 +254,7 @@ const tools = [
       : a.action === 'gap' ? call([a.design, 'asm', 'gap', a.inst ?? '', a.inst2 ?? '', ...(a.faces ?? []), a.assembly].map(String))
       : a.action === 'step' ? call([a.design, 'asm', 'step', a.out ?? '', a.assembly].map(String))
       : a.action === 'mesh' ? call([a.design, 'asm', 'mesh', a.inst ?? '', a.teeth ?? '', a.inst2 ?? '', a.teeth2 ?? '', a.assembly].map(String))
+      : a.action === 'swing' ? call([a.design, 'asm', 'swing', a.inst ?? '', a.inst2 ?? '', a.px ?? '', a.py ?? '', a.deg0 ?? '', a.deg1 ?? '', a.assembly].map(String))
       : call([a.design, 'asm', String(a.action), a.assembly]) },
   { name: 'pmi', description: 'Semantic PMI and GD&T (see reference: Semantic PMI; Materials, threads and fits). Actions: check (validate and evaluate), stack (worst-case stack-ups over envelope and states), toler (per-state interference/clearance plus envelope), fits (ISO 286 fits per material at every (temp NAME T)), step42 (STEP AP242 export with PMI).',
     inputSchema: { type: 'object', properties: { design, action: { type: 'string', description: 'check, stack, toler, fits or step42' },
@@ -291,12 +294,14 @@ const tools = [
     inputSchema: { type: 'object', properties: { design, spec: { type: 'string', description: '(rotor (seg L OD ID E NU RHO) ... (disc X M JD) (brg X KW KT) (n N) (modes K))' } },
       required: ['design', 'spec'] },
     run: a => call([a.design, 'rotor', a.spec]) },
-  { name: 'modes', description: 'Natural frequencies of a node\'s solid by curved T10 finite elements on an isosurface-stuffing mesh and block LOBPCG, solved at element sizes H, H/2^(1/3), H/2^(2/3) with an extrapolated value and refinement bound per mode (see reference: Finite elements). Free-free (rigid modes skipped) unless a clamp is given: every mesh node within R of the axis through POINT along AXIS is fixed. Needs a material with E and NU. Long-running: size H to the thinnest wall.',
+  { name: 'modes', description: 'Natural frequencies of a node\'s solid by curved T10 finite elements on an isosurface-stuffing mesh and block LOBPCG, solved at element sizes H, H/2^(1/3), H/2^(2/3) with an extrapolated value and refinement bound per mode (see reference: Finite elements). Free-free (rigid modes skipped) unless a clamp is given (axis point/axis/r [rpm], or clamp tokens for plane/region). Needs a material with E and NU. Long-running: size H to the thinnest wall.',
     inputSchema: { type: 'object', properties: { design, node: { type: 'number' }, k: { type: 'number', description: 'Number of elastic modes, 1..40' },
         h: { type: 'number', description: 'Coarsest element size H (mm)' }, point: { type: 'array', items: { type: 'number' } }, axis: { type: 'array', items: { type: 'number' } },
-        r: { type: 'number', description: 'Clamp radius about the axis (mm)' } },
+        r: { type: 'number', description: 'Clamp radius about the axis (mm)' }, rpm: { type: 'number', description: 'Optional spin speed (RPM) for centrifugal stiffening with axis clamp' },
+        clamp: { type: 'array', items: { type: 'string' }, description: 'Optional raw clamp tokens (plane ... or region ...) overriding point/axis/r' } },
       required: ['design', 'node', 'k', 'h'] },
-    run: a => call([a.design, 'modes', String(a.node), String(a.k), String(a.h), ...(a.r ? [...a.point.map(String), ...a.axis.map(String), String(a.r)] : [])]) },
+    run: a => call([a.design, 'modes', String(a.node), String(a.k), String(a.h),
+      ...(Array.isArray(a.clamp) ? a.clamp.map(String) : a.r ? [...a.point.map(String), ...a.axis.map(String), String(a.r), ...(a.rpm !== undefined ? [String(a.rpm)] : [])] : [])]) },
   { name: 'spin', description: 'Centrifugal response of a node\'s solid spinning at RPM about an axis by curved T10 finite elements: radial growth at the outermost node, maximum radial growth, maximum von Mises stress and the external work, each at three element sizes with an extrapolated value and refinement bound (see reference: Finite elements). Nodes within R of the axis are clamped; R = 0 spins a free part whose centrifugal load is self-equilibrated. Needs a material with E and NU.',
     inputSchema: { type: 'object', properties: { design, node: { type: 'number' }, rpm: { type: 'number' }, h: { type: 'number', description: 'Coarsest element size H (mm)' },
         point: { type: 'array', items: { type: 'number' } }, axis: { type: 'array', items: { type: 'number' } }, r: { type: 'number', description: 'Clamp radius (mm), 0 for a free balanced part' } },
@@ -319,6 +324,63 @@ const tools = [
         samples: { type: 'number', description: 'Samples per face side, 1 to 8' } },
       required: ['design', 'node', 'd', 'flute', 'holder_d', 'holder_l', 'axes', 'samples'] },
     run: a => call([a.design, 'machine', String(a.node), String(a.d), String(a.flute), String(a.holder_d), String(a.holder_l), String(a.axes), String(a.samples)]) },
+  { name: 'std', description: 'Query engineering standard tables (empty arg lists available sizes and DIN/ISO tables; size such as "M8" prints fastener/clearance/counterbore/countersink record) or check every standard feature (threads, holes, retaining-ring grooves, keyways, bearings, inserts, D-bores) on a node by passing its node id.',
+    inputSchema: { type: 'object', properties: { design, arg: { type: 'string', description: 'Optional: omit to list tables, pass size like "M8", or pass a node id string like "5"' } },
+      required: ['design'] },
+    run: a => call([a.design, 'std', ...(a.arg !== undefined && a.arg !== '' ? [String(a.arg)] : [])]) },
+  { name: 'make', description: 'Design-for-manufacturability (DFM) check of a node for a manufacturing process: mill, lathe, fdm or sla. Reports certified/checked manufacturability findings and a pass/fail verdict.',
+    inputSchema: { type: 'object', properties: { design, node, process: { type: 'string', enum: ['mill', 'lathe', 'fdm', 'sla'], description: 'Manufacturing process: mill, lathe, fdm or sla' } },
+      required: ['design', 'node', 'process'] },
+    run: a => call([a.design, 'make', String(a.node), String(a.process)]) },
+  { name: 'drawing', description: 'Export an ISO first-angle 3-view (FRONT, TOP, LEFT) technical drawing in DXF R12 format (layers VISIBLE, HIDDEN, THIN, DIM, TEXT; ISO 6410-1 conventional threads) of a node to a WSL output path.',
+    inputSchema: { type: 'object', properties: { design, node, out: { type: 'string', description: 'Output DXF path inside WSL' } },
+      required: ['design', 'node', 'out'] },
+    run: a => call([a.design, 'drawing', String(a.node), String(a.out)]) },
+  { name: 'scene', description: 'Export a multi-part 3D scene directory (one preset-2 OBJ mesh per part plus scene.json manifest with colors, rotor flags and explode vectors) for the viewer.',
+    inputSchema: { type: 'object', properties: { design, dir: { type: 'string', description: 'Output directory inside WSL' },
+        title: { type: 'string', description: 'Scene title' },
+        parts: { type: 'array', items: { type: 'object', properties: {
+            name: { type: 'string' }, node: { type: 'integer' },
+            color: { type: 'array', items: { type: 'number' }, description: '[R, G, B] in 0..1' },
+            rotor: { type: 'number', description: '0 static, 1 rotor' },
+            explode: { type: 'array', items: { type: 'number' }, description: '[EX, EY, EZ] explode offset (mm)' } },
+          required: ['name', 'node', 'color', 'rotor', 'explode'] } } },
+      required: ['design', 'dir', 'title', 'parts'] },
+    run: a => call([a.design, 'scene', String(a.dir), String(a.title),
+      ...a.parts.flatMap(p => [String(p.name), String(p.node), ...p.color.map(String), String(p.rotor), ...p.explode.map(String)])]) },
+  { name: 'batch', description: 'Evaluate a design once and execute multiple CLI commands against the shared in-memory node cache in a single invocation (commands are arrays of CLI tokens, e.g. [["faces","1"],["mass","1"]]).',
+    inputSchema: { type: 'object', properties: { design,
+        commands: { type: 'array', items: { type: 'array', items: { type: 'string' } }, description: 'List of CLI command token arrays separated internally by ::' } },
+      required: ['design', 'commands'] },
+    run: a => {
+      const flat = [];
+      for (let i = 0; i < a.commands.length; i++) {
+        if (i > 0) flat.push('::');
+        flat.push(...a.commands[i].map(String));
+      }
+      return cli([a.design, 'batch', ...flat]);
+    } },
+  { name: 'iface', description: 'Check a NEMA C-flange mounting interface (NEMA ICS 16 Table 4: pilot bore and 4 bolt holes along +z) on a node at a given center point.',
+    inputSchema: { type: 'object', properties: { design, frame: { type: 'string', description: 'NEMA frame name from nema_flange table (e.g. "NEMA17", "NEMA23")' },
+        node, center: { type: 'array', items: { type: 'number' }, description: '[X, Y, Z] flange center (mm)' } },
+      required: ['design', 'frame', 'node', 'center'] },
+    run: a => call([a.design, 'iface', String(a.frame), String(a.node), ...a.center.map(String)]) },
+  { name: 'fan', description: 'Analyse a radial/centrifugal fan impeller node (z-extruded blades turning about +z): blade angles, camber/thickness uniformity, Euler head with Wiesner slip at RPM and fluid density RHO (default 1.2 kg/m3).',
+    inputSchema: { type: 'object', properties: { design, node, rpm: { type: 'number', description: 'Rotational speed (RPM)' },
+        rho: { type: 'number', description: 'Optional fluid density (kg/m3, default 1.2)' } },
+      required: ['design', 'node', 'rpm'] },
+    run: a => call([a.design, 'fan', String(a.node), String(a.rpm), ...(a.rho !== undefined ? [String(a.rho)] : [])]) },
+  { name: 'seal', description: 'Check an AS568 face-seal O-ring gland (200-series dash 201..284) between a flange node and an O-ring torus node for internal pressure or vacuum service.',
+    inputSchema: { type: 'object', properties: { design, flange_node: { type: 'integer', description: 'Flange node id' },
+        oring_node: { type: 'integer', description: 'O-ring (torus) node id' },
+        dash: { type: 'number', description: 'AS568 dash number (201..284)' },
+        mode: { type: 'string', enum: ['internal', 'vacuum'], description: 'Pressure mode: internal or vacuum' } },
+      required: ['design', 'flange_node', 'oring_node', 'dash', 'mode'] },
+    run: a => call([a.design, 'seal', String(a.flange_node), String(a.oring_node), String(a.dash), String(a.mode)]) },
+  { name: 'flange', description: 'Check an EN 1092-1 type 01 PN 16 pipe flange node against the standard record for nominal diameter DN (10..1000).',
+    inputSchema: { type: 'object', properties: { design, node, dn: { type: 'number', description: 'Nominal diameter DN (10..1000)' } },
+      required: ['design', 'node', 'dn'] },
+    run: a => call([a.design, 'flange', String(a.node), String(a.dn)]) },
 ];
 
 function send(msg) { process.stdout.write(JSON.stringify(msg) + '\n'); }
@@ -332,7 +394,7 @@ rl.on('line', line => {
   try { m = JSON.parse(line); } catch { return; }
   if (m.method === 'initialize') {
     send({ jsonrpc: '2.0', id: m.id, result: { protocolVersion: m.params?.protocolVersion || '2024-11-05',
-      capabilities: { tools: {} }, serverInfo: { name: 'bendcad', version: '0.7.0' } } });
+      capabilities: { tools: {} }, serverInfo: { name: 'bendcad', version: '0.8.0' } } });
   } else if (m.method === 'tools/list') {
     send({ jsonrpc: '2.0', id: m.id, result: { tools: tools.map(({ name, description, inputSchema }) => ({ name, description, inputSchema })) } });
   } else if (m.method === 'tools/call') {

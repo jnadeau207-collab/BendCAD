@@ -26,10 +26,11 @@ jobs:
         run: python3 tools/readme/ladder.py --check
       - name: Checkpoint ledger JSON validity
         run: python3 -m json.tool docs/checkpoints/state.json > /dev/null
-      - name: JS/MJS syntax check (MCP & viewer)
+      - name: JS/MJS syntax & static CLI-to-MCP parity check
         run: |
           node --check tools/mcp/bendcad-mcp.mjs
           node --check viewer/live.mjs
+          node tests/mcp/parity.mjs --static-only
 
   laws:
     runs-on: ubuntu-24.04
@@ -160,8 +161,10 @@ jobs:
         run: |
           export PATH="$HOME/.bend/bin:$HOME/.bun/bin:$PATH"
           MIN_HOST_GB=0 CC=clang UNITS=32 JOBS=2 bash tools/build/fastbuild.sh /tmp/bendcad-ci/bendcad src/c06/cli.bend
-      - name: C06 end-to-end journeys
-        run: BENDCAD_BIN=/tmp/bendcad-ci/bendcad python3 tests/c06/e2e.py
+      - name: C06 end-to-end journeys & live MCP parity
+        run: |
+          BENDCAD_BIN=/tmp/bendcad-ci/bendcad python3 tests/c06/e2e.py
+          BENDCAD_BIN=/tmp/bendcad-ci/bendcad node tests/mcp/parity.mjs
       - name: C05 independent oracles
         run: |
           export PATH="$HOME/.bend/bin:$HOME/.bun/bin:$PATH"

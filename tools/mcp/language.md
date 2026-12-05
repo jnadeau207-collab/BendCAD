@@ -741,3 +741,34 @@ them.
   `status=estimated`. A slot narrower than the ball is blocked at its
   floor and walls; points nearer a sharp concave corner than D/2 are
   blocked too, which is the corner the tool leaves.
+
+## Standards, DFM, Drawings & Export Utilities
+
+- `std [SIZE|NODE]`: with no argument lists cited ISO/DIN standard tables; with a
+  size (e.g. `M8`) prints ISO 273 / ISO 4762 / ISO 10642 fastener data; with a
+  node id checks standard features on that solid.
+- `make NODE mill|lathe|fdm|sla`: design-for-manufacturability (DFM) check for
+  the chosen manufacturing process.
+- `drawing NODE OUT`: writes an ISO first-angle 3-view (FRONT, TOP, LEFT) DXF
+  R12 technical drawing (layers VISIBLE, HIDDEN, THIN, DIM, TEXT; ISO 6410-1
+  conventional threads).
+- `fasten SCREW PART...`: checks a placed `(screw ISO4762 SIZE L)` through one
+  or more parts (head seat, bore clearance, ISO 273 clearance holes, thread
+  engagement, split-clamp preload/torque).
+- `iface FRAME NODE X Y Z`: checks a NEMA C-flange interface (NEMA ICS 16 Table
+  4) centred at `(X, Y, Z)` along `+z`.
+- `fan NODE RPM [RHO]`: checks radial fan blades along `z` and computes Euler
+  head with Wiesner slip at `RPM` and density `RHO` (default 1.2 kg/m3).
+- `seal FLANGE ORING DASH internal|vacuum`: checks an AS568 face-seal gland
+  (200-series dash 201..284).
+- `flange NODE DN`: checks an EN 1092-1 type 01 PN 16 pipe flange (DN 10..1000).
+- `asm swing MOVING FIXED PX PY DEG0 DEG1 (assembly ...)`: certifies clearance
+  of `MOVING` rotated about `(PX, PY)` from `DEG0` to `DEG1` degrees against
+  `FIXED`.
+- `scene DIR TITLE (NAME NODE R G B ROTOR EX EY EZ)...`: exports preset-2 OBJ
+  meshes and `scene.json` manifest for the 3D viewer.
+- `batch CMD1 ... :: CMD2 ...`: evaluates the design once and runs multiple
+  queries against the shared cache in a single CLI call.
+- `forced NODE K H CLAMP...` / `load NODE H FX FY FZ X0 Y0 Z0 X1 Y1 Z1 CLAMP...`:
+  curved T10 FE resonant pressure-response bounds (`forced`) and static traction
+  stress (`load`) with three-level refinement bounds.

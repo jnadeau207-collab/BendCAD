@@ -39,7 +39,7 @@ All gates must pass on **ONE unified release binary** before declaring BendCAD c
   - Overhaul `.github/workflows/verify-bendcad.yml`: trigger on `push`, `pull_request`, and `workflow_dispatch`; check all 23 `laws/*/PROOF.bend` packages (`--check-only`); run BN-2..5 static greps; build `cli.bend` via `tools/build/fastbuild.sh` (split C units so CI does not OOM); run `tools/speed/strict_lint.py` regression check; run `tools/readme/ladder.py --check`; run MCP schema & smoke tests.
   - **Verify:** Validate workflow YAML syntax and execute every CI step locally against current tree with exit code 0.
 
-- [ ] **`CP-0.3` 100% CLI ↔ MCP Verb Parity & Language Reference Sync**
+- [x] **`CP-0.3` 100% CLI ↔ MCP Verb Parity & Language Reference Sync**
   - Expose all 9 missing CLI verbs (`batch`, `scene`, `std`, `drawing`, `make`, `iface`, `fan`, `seal`, `flange`) with complete typed JSON schemas in `tools/mcp/bendcad-mcp.mjs`, sync `tools/mcp/language.md`, and fix the incomplete unknown-command help string in `src/c06/cli.bend:1727`.
   - **Verify:** Automated Node test script (`tests/mcp/parity.mjs`) asserts every `cmd_code` verb in `src/c06/cli.bend` has a matching MCP tool and exercises every new tool end-to-end against live `bendcad`.
 
