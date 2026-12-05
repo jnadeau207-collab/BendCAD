@@ -110,6 +110,7 @@ law hem_len_refused:
 
 law flat_kzone_refused:
   for sc: SH.SC
+  for ns: List<&2, M.Node>
   for e: X.Env
   for id: U64
-  {C.flat_sc(True{}, sc, e, id, 0.7f64, 0.3f64) == "error invalid-input | flat | why: " ++ "bad-k-zone" ++ " | fix: " ++ "give a K-factor zone with 0 < KLO <= KHI < 1" : String}
+  {C.flat_sc(True{}, sc, ns, e, id, 0.7f64, 0.3f64) == "error invalid-input | flat | why: " ++ "bad-k-zone" ++ " | fix: " ++ "give a K-factor zone with 0 < KLO <= KHI < 1" : String}

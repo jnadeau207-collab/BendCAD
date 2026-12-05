@@ -271,20 +271,84 @@ def face_polys_go(ls: List<&2, List<&2, CE>>, +s: S.SF, +b: KB) -> List<&2, List
     case []: []
     case +h <> +t: loop_poly(s, b, h) <> face_polys_go(t, s, b)
 
-def seg_cross(+s: S.SF, +a: V.Vec2, +bb: V.Vec2, +q: V.Vec2) -> Bool:
+def per_q(+lo: F64, +qx: F64) -> F64:
+  +k = S.f_round(F64.div(F64.sub(lo, qx), S.two_pi()))
+  +q0 = F64.add(qx, F64.mul(k, S.two_pi()))
+  Bool.pick(F64, F64.is_lt(q0, lo), F64.add(qx, F64.mul(F64.add(k, 1.0f64), S.two_pi())), q0)
+
+def close_short(is_last: Bool, +first: V.Vec2, +h: V.Vec2) -> V.Vec2:
+  match is_last:
+    case False{}: h
+    case True{}:
+      Bool.pick(V.Vec2, F64.is_lt(F64.abs(S.ang_diff(V.v2_x(first), V.v2_x(h))), 1.0e-6f64),
+        V.V2{V.v2_x(first), V.v2_y(h)}, h)
+
+def close_wide(is_last: Bool, +first: V.Vec2, +h: V.Vec2) -> V.Vec2:
+  match is_last:
+    case False{}: h
+    case True{}:
+      +w = S.f_round(F64.div(F64.sub(V.v2_x(h), V.v2_x(first)), S.two_pi()))
+      +ex = F64.add(V.v2_x(first), F64.mul(w, S.two_pi()))
+      Bool.pick(V.Vec2, F64.is_lt(F64.abs(F64.sub(V.v2_x(h), ex)), 1.0e-6f64),
+        V.V2{ex, V.v2_y(h)}, h)
+
+def seg_cross_short(+a: V.Vec2, +bb: V.Vec2, +q: V.Vec2) -> Bool:
+  +da = S.ang_diff(V.v2_x(q), V.v2_x(a))
+  +db = S.ang_diff(V.v2_x(q), V.v2_x(bb))
+  +short = F64.is_lt(F64.abs(F64.sub(db, da)), S.pi())
+  +str = Bool.or(Bool.and(F64.is_le(da, 0.0f64), F64.is_lt(0.0f64, db)),
+    Bool.and(F64.is_le(db, 0.0f64), F64.is_lt(0.0f64, da)))
+  +t = F64.div(F64.neg(da), F64.sub(db, da))
+  +y = F64.add(V.v2_y(a), F64.mul(t, F64.sub(V.v2_y(bb), V.v2_y(a))))
+  Bool.and(Bool.and(short, str), F64.is_lt(V.v2_y(q), y))
+
+def seg_cross_wide(+a: V.Vec2, +bb: V.Vec2, +q: V.Vec2) -> Bool:
   +ax = V.v2_x(a)
   +bx = V.v2_x(bb)
-  +qx = Bool.pick(F64, S.sf_periodic(s), F64.add(ax, S.ang_diff(ax, V.v2_x(q))), V.v2_x(q))
+  +lo = F64.min(ax, bx)
+  +hi = F64.max(ax, bx)
+  +qx = per_q(lo, V.v2_x(q))
+  +str = Bool.and(F64.is_le(lo, qx), F64.is_lt(qx, hi))
+  +t = F64.div(F64.sub(qx, ax), F64.sub(bx, ax))
+  +y = F64.add(V.v2_y(a), F64.mul(t, F64.sub(V.v2_y(bb), V.v2_y(a))))
+  Bool.and(str, F64.is_lt(V.v2_y(q), y))
+
+def seg_cross_per_m(is_short: Bool, +is_last: Bool, +first: V.Vec2, +a: V.Vec2, +bb: V.Vec2, +q: V.Vec2) -> Bool:
+  match is_short:
+    case True{}: seg_cross_short(a, close_short(is_last, first, bb), q)
+    case False{}: seg_cross_wide(a, close_wide(is_last, first, bb), q)
+
+def seg_cross_per(+is_last: Bool, +first: V.Vec2, +a: V.Vec2, +bb: V.Vec2, +q: V.Vec2) -> Bool:
+  seg_cross_per_m(F64.is_lt(F64.abs(F64.sub(V.v2_x(bb), V.v2_x(a))), S.pi()), is_last, first, a, bb, q)
+
+def seg_cross_pl(+a: V.Vec2, +bb: V.Vec2, +q: V.Vec2) -> Bool:
+  +ax = V.v2_x(a)
+  +bx = V.v2_x(bb)
+  +qx = V.v2_x(q)
   +str = Bool.or(Bool.and(F64.is_le(ax, qx), F64.is_lt(qx, bx)), Bool.and(F64.is_le(bx, qx), F64.is_lt(qx, ax)))
   +t = F64.div(F64.sub(qx, ax), F64.sub(bx, ax))
   +y = F64.add(V.v2_y(a), F64.mul(t, F64.sub(V.v2_y(bb), V.v2_y(a))))
   Bool.and(str, F64.is_lt(V.v2_y(q), y))
 
-def poly_cross(ps: List<&2, V.Vec2>, +s: S.SF, +q: V.Vec2, +prev: V.Vec2, +n: Nat) -> Nat:
+def seg_cross_k(per: Bool, +is_last: Bool, +first: V.Vec2, +a: V.Vec2, +bb: V.Vec2, +q: V.Vec2) -> Bool:
+  match per:
+    case True{}: seg_cross_per(is_last, first, a, bb, q)
+    case False{}: seg_cross_pl(a, bb, q)
+
+def seg_cross(+s: S.SF, +a: V.Vec2, +bb: V.Vec2, +q: V.Vec2) -> Bool:
+  seg_cross_k(S.sf_periodic(s), False{}, a, a, bb, q)
+
+def poly_cross_go(ps: List<&2, V.Vec2>, +s: S.SF, +q: V.Vec2, +first: V.Vec2, +prev: V.Vec2, +n: Nat) -> Nat:
   match ps:
     case []: n
     case +h <> +t:
-      poly_cross(t, s, q, h, Bool.pick(Nat, seg_cross(s, prev, h, q), Nat.add(n, 1n), n))
+      match t:
+        case []: Bool.pick(Nat, seg_cross_k(S.sf_periodic(s), True{}, first, prev, h, q), Nat.add(n, 1n), n)
+        case +h2 <> +t2:
+          poly_cross_go(h2 <> t2, s, q, first, h, Bool.pick(Nat, seg_cross(s, prev, h, q), Nat.add(n, 1n), n))
+
+def poly_cross(ps: List<&2, V.Vec2>, +s: S.SF, +q: V.Vec2, +prev: V.Vec2, +n: Nat) -> Nat:
+  poly_cross_go(ps, s, q, prev, prev, n)
 
 def polys_cross(ls: List<&2, List<&2, V.Vec2>>, +s: S.SF, +q: V.Vec2) -> Nat:
   match ls:

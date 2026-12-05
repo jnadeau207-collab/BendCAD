@@ -6,6 +6,7 @@ import ../c06/iv.bend as I
 import ../c06/model.bend as M
 import ../c06/sx.bend as SX
 import ../c07/sol.bend as SO
+import ../c07/im.bend as Im
 import ../c07/emb.bend as EM
 import ../c07/ivx.bend as X
 import ../c08/bool.bend as BO
@@ -120,13 +121,17 @@ def wov_bx(+a: QA.Ab, +b: QA.Ab) -> List<&2, I.I>:
     I.I{F64.max(QA.ab_y0(a), QA.ab_y0(b)), F64.min(QA.ab_y1(a), QA.ab_y1(b))},
     I.I{F64.max(QA.ab_z0(a), QA.ab_z0(b)), F64.min(QA.ab_z1(a), QA.ab_z1(b))}]
 
+def wit_hit_b(in_a: Bool, +x: F64, +y: F64, +z: F64, +fb: List<&2, SO.Fd>, +bb: List<&2, I.I>, +pb: M.Pl) -> Bool:
+  match in_a:
+    case False{}: False{}
+    case True{}: U64.is_eq(SO.classify_in(fb, bb, loc_pt(pb, x, y, z)), 1u64)
+
 def wit_hit(+c: List<&2, I.I>, +fa: List<&2, SO.Fd>, +ba: List<&2, I.I>, +pa: M.Pl,
     +fb: List<&2, SO.Fd>, +bb: List<&2, I.I>, +pb: M.Pl) -> Bool:
   +x = I.imid(X.vn(c, 0n))
   +y = I.imid(X.vn(c, 1n))
   +z = I.imid(X.vn(c, 2n))
-  Bool.and(U64.is_eq(SO.classify_in(fa, ba, loc_pt(pa, x, y, z)), 1u64),
-    U64.is_eq(SO.classify_in(fb, bb, loc_pt(pb, x, y, z)), 1u64))
+  wit_hit_b(U64.is_eq(SO.classify_in(fa, ba, loc_pt(pa, x, y, z)), 1u64), x, y, z, fb, bb, pb)
 
 def wit_map(cs: List<&2, List<&2, I.I>>, +fa: List<&2, SO.Fd>, +ba: List<&2, I.I>, +pa: M.Pl,
     +fb: List<&2, SO.Fd>, +bb: List<&2, I.I>, +pb: M.Pl) -> List<&2, Bool>:
@@ -229,29 +234,329 @@ def shells_overlap(+a: M.Body, +b: M.Body) -> Bool:
   +fb = SO.fds_of(M.bd_brep(b))
   shells_ov_go(Bool.and(QA.fd_allok(fa), QA.fd_allok(fb)), fa, M.bd_pl(a), fb, M.bd_pl(b))
 
+def loc_ci(+mi: List<&2, I.I>, +d0: I.I, +d1: I.I, +d2: I.I, +j: Nat) -> I.I:
+  I.iadd(I.iadd(I.imul(M.i_nth(mi, j), d0), I.imul(M.i_nth(mi, Nat.add(j, 3n)), d1)),
+    I.imul(M.i_nth(mi, Nat.add(j, 6n)), d2))
+
+def loc_bx(+p: M.Pl, +w: List<&2, I.I>) -> List<&2, I.I>:
+  +ti = M.pl_ti(p)
+  +mi = M.pl_mi(p)
+  +d0 = I.isub(X.vn(w, 0n), M.i_nth(ti, 0n))
+  +d1 = I.isub(X.vn(w, 1n), M.i_nth(ti, 1n))
+  +d2 = I.isub(X.vn(w, 2n), M.i_nth(ti, 2n))
+  [loc_ci(mi, d0, d1, d2, 0n), loc_ci(mi, d0, d1, d2, 1n), loc_ci(mi, d0, d1, d2, 2n)]
+
+def ipos_cl(+v: I.I) -> I.I:
+  I.I{F64.max(0.0f64, I.i_lo(v)), F64.max(0.0f64, I.i_hi(v))}
+
+def im_may0(s: Im.Im, +lw: List<&2, I.I>) -> Bool:
+  match s:
+    case Im.M_pl{o, n}: X.has0(X.vdot(n, X.vsub(lw, o)))
+    case Im.M_sp{o, r}:
+      +m = X.vsub(lw, o)
+      X.has0(I.isub(X.vdot(m, m), I.isq(r)))
+    case Im.M_cy{o, +a, r}:
+      +c = Im.cross(X.vsub(lw, o), a)
+      X.has0(I.isub(X.vdot(c, c), I.imul(X.vdot(a, a), I.isq(r))))
+    case Im.M_co{o, +a, k}:
+      +m = X.vsub(lw, o)
+      +c = Im.cross(m, a)
+      X.has0(I.isub(X.vdot(c, c), I.imul(I.isq(k), I.isq(X.vdot(m, a)))))
+    case Im.M_to{o, +a, bigr, r}:
+      +m = X.vsub(lw, o)
+      +an = I.isqrt(X.vdot(a, a))
+      +c = Im.cross(m, a)
+      +rho = I.idiv(I.isqrt(ipos_cl(X.vdot(c, c))), an)
+      +h = I.idiv(X.vdot(m, a), an)
+      X.has0(I.isub(I.iadd(I.isq(I.isub(rho, bigr)), I.isq(h)), I.isq(r)))
+    case Im.M_no{}: True{}
+
+def fd_hit_im(ov: Bool, +f: SO.Fd, +lw: List<&2, I.I>) -> Bool:
+  match ov:
+    case False{}: False{}
+    case True{}: im_may0(SO.fd_im(f), lw)
+
+def fd_hit_ok(ok: Bool, +f: SO.Fd, +lw: List<&2, I.I>) -> Bool:
+  match ok:
+    case False{}: True{}
+    case True{}: fd_hit_im(Bool.not(X.vdisj(SO.fd_bx(f), lw)), f, lw)
+
+def fd_hit_bx(+f: SO.Fd, +lw: List<&2, I.I>) -> Bool:
+  fd_hit_ok(SO.fd_ok(f), f, lw)
+
+def fd_filt_cons(keep: Bool, +f: SO.Fd, +acc: List<&2, SO.Fd>) -> List<&2, SO.Fd>:
+  match keep:
+    case False{}: acc
+    case True{}: f <> acc
+
+def fd_filt(fs: List<&2, SO.Fd>, +lw: List<&2, I.I>, +acc: List<&2, SO.Fd>) -> List<&2, SO.Fd>:
+  match fs:
+    case []: acc
+    case +f <> t: fd_filt(t, lw, fd_filt_cons(fd_hit_bx(f, lw), f, acc))
+
+type WC is Data:
+  WC{ fa: List<&2, SO.Fd>, ba: List<&2, I.I>, pa: M.Pl,
+      fb: List<&2, SO.Fd>, bb: List<&2, I.I>, pb: M.Pl }
+
+type ON is Data:
+  ON{ d: Nat, bx: List<&2, I.I>, ia: Bool, ib: Bool, aa: List<&2, SO.Fd>, ab: List<&2, SO.Fd> }
+
+type OS is Data:
+  OS{ code: U64, fs: List<&2, SO.Fd> }
+
+type OR is Data:
+  OR_hit{}
+  OR_go{ st: List<&2, ON> }
+
+def os_chk(cls: U64) -> OS:
+  match cls:
+    case 0u64: OS{0u64, []}
+    case 1u64: OS{1u64, []}
+    case _: OS{2u64, []}
+
+def os_list(rem: List<&2, SO.Fd>, +c: List<&2, I.I>, +fs: List<&2, SO.Fd>, +bb: List<&2, I.I>, +pl: M.Pl) -> OS:
+  match rem:
+    case []:
+      +x = I.imid(X.vn(c, 0n))
+      +y = I.imid(X.vn(c, 1n))
+      +z = I.imid(X.vn(c, 2n))
+      os_chk(SO.classify_in(fs, bb, loc_pt(pl, x, y, z)))
+    case +h <> t: OS{2u64, h <> t}
+
+def os_upd(known: Bool, +c: List<&2, I.I>, +act: List<&2, SO.Fd>, +fs: List<&2, SO.Fd>, +bb: List<&2, I.I>, +pl: M.Pl) -> OS:
+  match known:
+    case True{}: OS{1u64, []}
+    case False{}: os_list(fd_filt(act, loc_bx(pl, c), []), c, fs, bb, pl)
+
+def oct_leaf_b(in_a: Bool, +c: List<&2, I.I>, ib: Bool, +fb: List<&2, SO.Fd>, +bb: List<&2, I.I>, +pb: M.Pl) -> Bool:
+  match in_a:
+    case False{}: False{}
+    case True{}:
+      match ib:
+        case True{}: True{}
+        case False{}:
+          +x = I.imid(X.vn(c, 0n))
+          +y = I.imid(X.vn(c, 1n))
+          +z = I.imid(X.vn(c, 2n))
+          U64.is_eq(SO.classify_in(fb, bb, loc_pt(pb, x, y, z)), 1u64)
+
+def oct_leaf_a(ia: Bool, +c: List<&2, I.I>, +ib: Bool, +w: WC) -> Bool:
+  match ia:
+    case True{}:
+      WC{fa, ba, pa, +fb, +bb, +pb} = w
+      oct_leaf_b(True{}, c, ib, fb, bb, pb)
+    case False{}:
+      WC{+fa, +ba, +pa, +fb, +bb, +pb} = w
+      +x = I.imid(X.vn(c, 0n))
+      +y = I.imid(X.vn(c, 1n))
+      +z = I.imid(X.vn(c, 2n))
+      oct_leaf_b(U64.is_eq(SO.classify_in(fa, ba, loc_pt(pa, x, y, z)), 1u64), c, ib, fb, bb, pb)
+
+def oct_mid_in(ia: Bool, ib: Bool, +c: List<&2, I.I>, +w: WC) -> Bool:
+  match ia:
+    case True{}:
+      WC{fa, ba, pa, +fb, +bb, +pb} = w
+      +x = I.imid(X.vn(c, 0n))
+      +y = I.imid(X.vn(c, 1n))
+      +z = I.imid(X.vn(c, 2n))
+      U64.is_eq(SO.classify_in(fb, bb, loc_pt(pb, x, y, z)), 1u64)
+    case False{}:
+      match ib:
+        case False{}: False{}
+        case True{}:
+          WC{+fa, +ba, +pa, fb, bb, pb} = w
+          +x = I.imid(X.vn(c, 0n))
+          +y = I.imid(X.vn(c, 1n))
+          +z = I.imid(X.vn(c, 2n))
+          U64.is_eq(SO.classify_in(fa, ba, loc_pt(pa, x, y, z)), 1u64)
+
+def oct_push(cs: List<&2, List<&2, I.I>>, +d: Nat, +ia: Bool, +ib: Bool, +aa: List<&2, SO.Fd>, +ab: List<&2, SO.Fd>, +acc: List<&2, ON>) -> List<&2, ON>:
+  match cs:
+    case []: acc
+    case +c <> t: oct_push(t, d, ia, ib, aa, ab, ON{d, c, ia, ib, aa, ab} <> acc)
+
+def oct_or_hit(hit: Bool, +rest: List<&2, ON>) -> OR:
+  match hit:
+    case True{}: OR_hit{}
+    case False{}: OR_go{rest}
+
+def oct_or_sub(hit: Bool, +d: Nat, +c: List<&2, I.I>, +ia: Bool, +ib: Bool, +aa: List<&2, SO.Fd>, +ab: List<&2, SO.Fd>, +rest: List<&2, ON>) -> OR:
+  match hit:
+    case True{}: OR_hit{}
+    case False{}: OR_go{oct_push(QM.sub_go(1n, [c]), d, ia, ib, aa, ab, rest)}
+
+def oct_desc(d: Nat, +c: List<&2, I.I>, +ia: Bool, +ib: Bool, +aa: List<&2, SO.Fd>, +ab: List<&2, SO.Fd>, +w: WC, +rest: List<&2, ON>) -> OR:
+  match d:
+    case 0n: oct_or_hit(oct_leaf_a(ia, c, ib, w), rest)
+    case 1n+d1: oct_or_sub(oct_mid_in(ia, ib, c, w), d1, c, ia, ib, aa, ab, rest)
+
+def oct_step_b(sb: OS, +d: Nat, +c: List<&2, I.I>, +ia: Bool, +aa: List<&2, SO.Fd>, +w: WC, +rest: List<&2, ON>) -> OR:
+  match sb:
+    case OS{cb, +ab2}:
+      match cb:
+        case 0u64: OR_go{rest}
+        case 1u64:
+          match ia:
+            case True{}: OR_hit{}
+            case False{}: oct_desc(d, c, False{}, True{}, aa, [], w, rest)
+        case _: oct_desc(d, c, ia, False{}, aa, ab2, w, rest)
+
+def oct_step_a(sa: OS, +d: Nat, +c: List<&2, I.I>, +ib: Bool, +ab: List<&2, SO.Fd>, +w: WC, +rest: List<&2, ON>) -> OR:
+  match sa:
+    case OS{ca, +aa2}:
+      match ca:
+        case 0u64: OR_go{rest}
+        case 1u64:
+          WC{fa, ba, pa, +fb, +bb, +pb} = w
+          oct_step_b(os_upd(ib, c, ab, fb, bb, pb), d, c, True{}, [], w, rest)
+        case _:
+          WC{fa, ba, pa, +fb, +bb, +pb} = w
+          oct_step_b(os_upd(ib, c, ab, fb, bb, pb), d, c, False{}, aa2, w, rest)
+
+def oct_step(n: ON, +w: WC, +rest: List<&2, ON>) -> OR:
+  ON{+d, +c, +ia, +ib, +aa, +ab} = n
+  WC{+fa, +ba, +pa, fb, bb, pb} = w
+  oct_step_a(os_upd(ia, c, aa, fa, ba, pa), d, c, ib, ab, w, rest)
+
+def oct_run(fuel: Nat, r: OR, +w: WC) -> Bool:
+  match fuel:
+    case 0n: False{}
+    case 1n+f:
+      match r:
+        case OR_hit{}: True{}
+        case OR_go{st}:
+          match st:
+            case []: False{}
+            case +n <> rest: oct_run(f, oct_step(n, w, rest), w)
+
+type OE is Data:
+  OE{ hit: Bool, ns: List<&2, ON> }
+
+def oe_b(sb: OS, +d: Nat, +c: List<&2, I.I>, +ia: Bool, +aa: List<&2, SO.Fd>, +acc: List<&2, ON>) -> OE:
+  match sb:
+    case OS{cb, +ab2}:
+      match cb:
+        case 0u64: OE{False{}, acc}
+        case 1u64:
+          match ia:
+            case True{}: OE{True{}, []}
+            case False{}: OE{False{}, ON{d, c, False{}, True{}, aa, []} <> acc}
+        case _: OE{False{}, ON{d, c, ia, False{}, aa, ab2} <> acc}
+
+def oe_a(sa: OS, +d: Nat, +c: List<&2, I.I>, +ib: Bool, +ab: List<&2, SO.Fd>, +w: WC, +acc: List<&2, ON>) -> OE:
+  match sa:
+    case OS{ca, +aa2}:
+      match ca:
+        case 0u64: OE{False{}, acc}
+        case 1u64:
+          WC{fa, ba, pa, +fb, +bb, +pb} = w
+          oe_b(os_upd(ib, c, ab, fb, bb, pb), d, c, True{}, [], acc)
+        case _:
+          WC{fa, ba, pa, +fb, +bb, +pb} = w
+          oe_b(os_upd(ib, c, ab, fb, bb, pb), d, c, False{}, aa2, acc)
+
+def oe_one(+d: Nat, +c: List<&2, I.I>, +ia: Bool, +ib: Bool, +aa: List<&2, SO.Fd>, +ab: List<&2, SO.Fd>, +w: WC, +acc: List<&2, ON>) -> OE:
+  WC{+fa, +ba, +pa, fb, bb, pb} = w
+  oe_a(os_upd(ia, c, aa, fa, ba, pa), d, c, ib, ab, w, acc)
+
+def oe_cs(cs: List<&2, List<&2, I.I>>, st: OE, +d: Nat, +ia: Bool, +ib: Bool, +aa: List<&2, SO.Fd>, +ab: List<&2, SO.Fd>, +w: WC) -> OE:
+  match cs:
+    case []: st
+    case +c <> t:
+      match st:
+        case OE{hit, +acc}:
+          match hit:
+            case True{}: OE{True{}, []}
+            case False{}: oe_cs(t, oe_one(d, c, ia, ib, aa, ab, w, acc), d, ia, ib, aa, ab, w)
+
+def oe_split(xs: List<&2, ON>, st: OE, +w: WC) -> OE:
+  match xs:
+    case []: st
+    case ON{d, +c, +ia, +ib, +aa, +ab} <> t:
+      match st:
+        case OE{hit, +acc}:
+          match hit:
+            case True{}: OE{True{}, []}
+            case False{}:
+              oe_split(t, oe_cs(QM.sub_go(1n, [c]), OE{False{}, acc}, 2n, ia, ib, aa, ab, w), w)
+
+def oct_par_go(+w: WC, +n: ON) -> Bool:
+  ON{d, +c, +ia, +ib, +aa, +ab} = n
+  oct_run(80n, oct_or_sub(oct_mid_in(ia, ib, c, w), 1n, c, ia, ib, aa, ab, []), w)
+
+def oct_par_one(w: WC, n: ON) -> Bool:
+  oct_par_go(w, n)
+
+def oct_run_oe(r: OE, +w: WC) -> Bool:
+  match r:
+    case OE{hit, +ns}:
+      match hit:
+        case True{}: True{}
+        case False{}: wit_any(B.pmap_g(~ON, ~WC, ~Bool, ~oct_par_one, 1, w, ns))
+
+def oct_try1(hit: Bool, +ns1: List<&2, ON>, +w: WC) -> Bool:
+  match hit:
+    case True{}: True{}
+    case False{}: oct_run_oe(oe_split(ns1, OE{False{}, []}, w), w)
+
+def oct_probe1(ns: List<&2, ON>, hit: Bool, +w: WC) -> Bool:
+  match ns:
+    case []: hit
+    case ON{d, +c, +ia, +ib, aa, ab} <> t:
+      match hit:
+        case True{}: True{}
+        case False{}: oct_probe1(t, oct_leaf_a(ia, c, ib, w), w)
+
+def oct_after1(r: OE, +w: WC) -> Bool:
+  match r:
+    case OE{hit, +ns1}:
+      match hit:
+        case True{}: True{}
+        case False{}: oct_try1(oct_probe1(ns1, False{}, w), ns1, w)
+
+def oct_wc(+swap: Bool, +fa: List<&2, SO.Fd>, +pa: M.Pl, +fb: List<&2, SO.Fd>, +pb: M.Pl) -> WC:
+  match swap:
+    case False{}: WC{fa, SO.bbox(fa, []), pa, fb, SO.bbox(fb, []), pb}
+    case True{}: WC{fb, SO.bbox(fb, []), pb, fa, SO.bbox(fa, []), pa}
+
+def oct_start(+w: WC, +wa: QA.Ab, +wb: QA.Ab) -> Bool:
+  WC{+wfa, wba, wpa, +wfb, wbb, wpb} = w
+  oct_after1(oe_cs(QM.sub_go(1n, [wov_bx(wa, wb)]), OE{False{}, []}, 3n, False{}, False{}, wfa, wfb, w), w)
+
+def oct_wit_go(+a: M.Body, +b: M.Body, +wa: QA.Ab, +wb: QA.Ab) -> Bool:
+  +fa = SO.fds_of(M.bd_brep(a))
+  +fb = SO.fds_of(M.bd_brep(b))
+  +sw = Nat.is_lt(List.length(&2, SO.Fd, fb), List.length(&2, SO.Fd, fa))
+  oct_start(oct_wc(sw, fa, M.bd_pl(a), fb, M.bd_pl(b)), wa, wb)
+
+def wit_not_in(nest: Bool, +a: M.Body, +b: M.Body, +wa: QA.Ab, +wb: QA.Ab) -> Bool:
+  match nest:
+    case True{}: False{}
+    case False{}: oct_wit_go(a, b, wa, wb)
+
 def wit_go(+ovl: Bool, +a: M.Body, +b: M.Body, +wa: QA.Ab, +wb: QA.Ab) -> Bool:
   match ovl:
     case False{}: False{}
     case True{}:
-      +fa = SO.fds_of(M.bd_brep(a))
-      +fb = SO.fds_of(M.bd_brep(b))
       +aa = ag_of(b, sms_of(a))
       +bb = ag_of(a, sms_of(b))
-      Bool.and(wit_batches(wit_batch_go(QM.sub_go(3n, [wov_bx(wa, wb)])), False{}, fa,
-          SO.bbox(fa, []), M.bd_pl(a), fb, SO.bbox(fb, []), M.bd_pl(b)),
-        Bool.not(in_either(shells_overlap(a, b), box_in_box(wa, wb), box_in_box(wb, wa), aa, bb)))
+      wit_not_in(in_either(shells_overlap(a, b), box_in_box(wa, wb), box_in_box(wb, wa), aa, bb), a, b, wa, wb)
 
 def ri_wit(hit: Bool, +a: M.Body, +b: M.Body, +wa: QA.Ab, +wb: QA.Ab) -> Bool:
   match hit:
     case True{}: True{}
-    case False{}: wit_go(True{}, a, b, wa, wb)
+    case False{}: oct_wit_go(a, b, wa, wb)
+
+def ri_not_in(nest: Bool, +a: M.Body, +b: M.Body, +wa: QA.Ab, +wb: QA.Ab, +aa: Ag, +bb: Ag) -> Bool:
+  match nest:
+    case True{}: False{}
+    case False{}: ri_wit(Bool.or(Nat.is_lt(0n, ag_nin(aa)), Nat.is_lt(0n, ag_nin(bb))), a, b, wa, wb)
 
 def rel_interf_go(dis: Bool, +a: M.Body, +b: M.Body, +wa: QA.Ab, +wb: QA.Ab, +aa: Ag, +bb: Ag) -> Bool:
   match dis:
     case True{}: False{}
     case False{}:
-      ri_wit(Bool.and(Bool.or(Nat.is_lt(0n, ag_nin(aa)), Nat.is_lt(0n, ag_nin(bb))),
-          Bool.not(in_either(shells_overlap(a, b), box_in_box(wa, wb), box_in_box(wb, wa), aa, bb))), a, b, wa, wb)
+      ri_not_in(in_either(shells_overlap(a, b), box_in_box(wa, wb), box_in_box(wb, wa), aa, bb), a, b, wa, wb, aa, bb)
 
 def rel_interf_ag(+a: M.Body, +b: M.Body, +aa: Ag, +bb: Ag) -> Bool:
   +wa = wbox(a)

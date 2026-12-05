@@ -1292,8 +1292,36 @@ def onto1(+s: S.SF, +m: V.Point, +len: F64) -> MP:
 def fs_at(+st: B.Tb<&2, FS>, +i: Nat) -> S.SF:
   fs_s(B.tb_get(FS, st, U32.from_nat(i)))
 
+def mid_or_ray(ok: Bool, +cand: MP, +fs: List<&2, SO.Fd>, +m: V.Point, +n: V.Dir, +len: F64) -> MP:
+  match ok:
+    case True{}: cand
+    case False{}: mid_go(fs, m, n, len)
+
+def mid_sh1(one: Bool, +c: PX, +m: V.Point, +n: V.Dir, +len: F64, +f0: Nat) -> MP:
+  match one:
+    case True{}:
+      PX{+fs, pt, xs, +st} = c
+      +s1 = onto1(fs_at(st, f0), m, len)
+      mid_or_ray(mp_ok(s1), s1, fs, m, n, len)
+    case False{}:
+      PX{+fs, pt, xs, st} = c
+      mid_go(fs, m, n, len)
+
+def mid_sh2_ok(ok: Bool, +sp: MP, +c: PX, +m: V.Point, +n: V.Dir, +len: F64, +nc: Nat, +f0: Nat) -> MP:
+  match ok:
+    case True{}: sp
+    case False{}: mid_sh1(Nat.is_eq(nc, 1n), c, m, n, len, f0)
+
+def mid_sh2(two: Bool, +c: PX, +m: V.Point, +n: V.Dir, +len: F64, +nc: Nat, +cm: List<&2, Nat>) -> MP:
+  match two:
+    case True{}:
+      PX{fs, pt, xs, +st} = c
+      +sp = sharp(fs_at(st, n_at(cm, 0n)), fs_at(st, n_at(cm, 1n)), m, len)
+      mid_sh2_ok(mp_ok(sp), sp, c, m, n, len, nc, n_at(cm, 0n))
+    case False{}: mid_sh1(Nat.is_eq(nc, 1n), c, m, n, len, n_at(cm, 0n))
+
 def mid_sh(+c: PX, +pa: V.Point, +pb: V.Point, +n: V.Dir) -> MP:
-  PX{+fs, pt, +xs, +st} = c
+  PX{fs, pt, +xs, st} = c
   +len = dlen(psub(pb, pa))
   +m = padd(pa, dsc(0.5f64, psub(pb, pa)))
   +tol = F64.mul(1.0e-6f64, len)
@@ -1301,10 +1329,7 @@ def mid_sh(+c: PX, +pa: V.Point, +pb: V.Point, +n: V.Dir) -> MP:
   +ib = hits(xs, pb, tol, 0n, [])
   +cm = common(ia, ib)
   +nc = List.length(&2, Nat, cm)
-  +two = Nat.is_lt(1n, nc)
-  +sp = sharp(fs_at(st, n_at(cm, 0n)), fs_at(st, n_at(cm, 1n)), m, len)
-  +s1 = onto1(fs_at(st, n_at(cm, 0n)), m, len)
-  Bool.pick(MP, Bool.and(two, mp_ok(sp)), sp, Bool.pick(MP, Bool.and(Nat.is_eq(nc, 1n), mp_ok(s1)), s1, mid_go(fs, m, n, len)))
+  mid_sh2(Nat.is_lt(1n, nc), c, m, n, len, nc, cm)
 
 def mid_e(bd: Bool, +c: PX, +pa: V.Point, +pb: V.Point, +n: V.Dir) -> MP:
   match bd:
@@ -1348,7 +1373,23 @@ def corner_ok(+sa: S.SF, +sb: S.SF, +q: V.Point, +d: F64, +len: F64) -> Bool:
   +gb = S.sf_grad(sb, q)
   +tol = F64.mul(1.0e-10f64, len)
   +sn = F64.is_le(F64.mul(0.17f64, F64.mul(S.dlen(ga), S.dlen(gb))), S.dlen(S.cross(ga, gb)))
-  Bool.and(Bool.and(on_s(sa, q, tol), on_s(sb, q, tol)), Bool.and(sn, F64.is_le(d, F64.mul(0.45f64, len))))
+  Bool.and(Bool.and(on_s(sa, q, tol), on_s(sb, q, tol)), Bool.and(sn, F64.is_le(d, F64.mul(0.85f64, len))))
+
+def vote_e_go(cr: Bool, +st: B.Tb<&2, FS>, +i: Nat, +j: Nat, +pa: V.Point, +pb: V.Point, +len: F64, +fa: Nat, +fb: Nat, +acc: List<&2, VT>) -> List<&2, VT>:
+  match cr:
+    case False{}: acc
+    case True{}:
+      +sa = fs_s(B.tb_get(FS, st, U32.from_nat(fa)))
+      +sb = fs_s(B.tb_get(FS, st, U32.from_nat(fb)))
+      +qa = nw(12n, sa, sb, pa)
+      +qb = nw(12n, sa, sb, pb)
+      +da = dlen(psub(qa, pa))
+      +db = dlen(psub(qb, pb))
+      +aw = F64.is_le(da, db)
+      +q = Bool.pick(V.Point, aw, qa, qb)
+      +d = Bool.pick(F64, aw, da, db)
+      +v = Bool.pick(VT, aw, VT{i, qa, da}, VT{j, qb, db})
+      Bool.pick(List<&2, VT>, corner_ok(sa, sb, q, d, len), v <> acc, acc)
 
 def vote_e(+c: SN, +i: Nat, +j: Nat, +acc: List<&2, VT>) -> List<&2, VT>:
   SN{+xs, +st, +pt} = c
@@ -1358,17 +1399,8 @@ def vote_e(+c: SN, +i: Nat, +j: Nat, +acc: List<&2, VT>) -> List<&2, VT>:
   +tol = F64.mul(1.0e-6f64, len)
   +ia = hits(xs, pa, tol, 0n, [])
   +ib = hits(xs, pb, tol, 0n, [])
-  +cr = Bool.and(Bool.not(Bool.or(n_nil0(ia), n_nil0(ib))), Bool.not(meets(ia, ib)))
-  +sa = fs_s(B.tb_get(FS, st, U32.from_nat(n_hd0(ia))))
-  +sb = fs_s(B.tb_get(FS, st, U32.from_nat(n_hd0(ib))))
-  +qa = nw(12n, sa, sb, pa)
-  +qb = nw(12n, sa, sb, pb)
-  +da = dlen(psub(qa, pa))
-  +db = dlen(psub(qb, pb))
-  +aw = F64.is_le(da, db)
-  +v = Bool.pick(VT, aw, VT{i, qa, da}, VT{j, qb, db})
-  +ok = Bool.and(cr, corner_ok(sa, sb, Bool.pick(V.Point, aw, qa, qb), Bool.pick(F64, aw, da, db), len))
-  Bool.pick(List<&2, VT>, ok, v <> acc, acc)
+  +cr = Bool.and(Bool.and(Nat.is_eq(List.length(&2, Nat, ia), 1n), Nat.is_eq(List.length(&2, Nat, ib), 1n)), Bool.not(meets(ia, ib)))
+  vote_e_go(cr, st, i, j, pa, pb, len, n_hd0(ia), n_hd0(ib), acc)
 
 def votes(ks: List<&2, FK>, +c: SN, +acc: List<&2, VT>) -> List<&2, VT>:
   match ks:
@@ -1376,6 +1408,116 @@ def votes(ks: List<&2, FK>, +c: SN, +acc: List<&2, VT>) -> List<&2, VT>:
     case +k <> +t:
       FK{+a, +b, +d} = k
       votes(t, c, vote_e(c, a, b, vote_e(c, a, d, vote_e(c, b, d, acc))))
+
+def nw3(f: Nat, +sa: S.SF, +sb: S.SF, +sc: S.SF, +x: V.Point) -> V.Point:
+  match f:
+    case 0n: x
+    case 1n+g:
+      +fa = S.sf_f(sa, x)
+      +fb = S.sf_f(sb, x)
+      +fc = S.sf_f(sc, x)
+      +ga = S.sf_grad(sa, x)
+      +gb = S.sf_grad(sb, x)
+      +gc = S.sf_grad(sc, x)
+      +c0 = S.cross(gb, gc)
+      +c1 = S.cross(gc, ga)
+      +c2 = S.cross(ga, gb)
+      +det = S.dot(ga, c0)
+      nw3(g, sa, sb, sc, S.padd(S.padd(S.padd(x, F64.neg(F64.div(fa, det)), c0), F64.neg(F64.div(fb, det)), c1), F64.neg(F64.div(fc, det)), c2))
+
+def corner3_s3(ok: Bool, +sc: S.SF, +q: V.Point, +tol: F64) -> Bool:
+  match ok:
+    case False{}: False{}
+    case True{}: on_s(sc, q, tol)
+
+def corner3_s2(ok: Bool, +sb: S.SF, +sc: S.SF, +q: V.Point, +tol: F64) -> Bool:
+  match ok:
+    case False{}: False{}
+    case True{}: corner3_s3(on_s(sb, q, tol), sc, q, tol)
+
+def corner3_s(ok: Bool, +sa: S.SF, +sb: S.SF, +sc: S.SF, +q: V.Point, +tol: F64) -> Bool:
+  match ok:
+    case False{}: False{}
+    case True{}: corner3_s2(on_s(sa, q, tol), sb, sc, q, tol)
+
+def corner3_fs3(ok: Bool, +fa: FS, +fb: FS, +fc: FS, +q: V.Point, +btol: F64, +tol: F64) -> Bool:
+  match ok:
+    case False{}: False{}
+    case True{}: corner3_s(on_fs(fc, q, btol), fs_s(fa), fs_s(fb), fs_s(fc), q, tol)
+
+def corner3_fs2(ok: Bool, +fa: FS, +fb: FS, +fc: FS, +q: V.Point, +btol: F64, +tol: F64) -> Bool:
+  match ok:
+    case False{}: False{}
+    case True{}: corner3_fs3(on_fs(fb, q, btol), fa, fb, fc, q, btol, tol)
+
+def corner3_fs(ok: Bool, +fa: FS, +fb: FS, +fc: FS, +q: V.Point, +btol: F64, +tol: F64) -> Bool:
+  match ok:
+    case False{}: False{}
+    case True{}: corner3_fs2(on_fs(fa, q, btol), fa, fb, fc, q, btol, tol)
+
+def corner3_ok(+fa: FS, +fb: FS, +fc: FS, +q: V.Point, +d: F64, +len: F64) -> Bool:
+  +ga = S.sf_grad(fs_s(fa), q)
+  +gb = S.sf_grad(fs_s(fb), q)
+  +gc = S.sf_grad(fs_s(fc), q)
+  +tol = F64.mul(1.0e-10f64, len)
+  +btol = F64.mul(1.0e-4f64, len)
+  +vol = F64.abs(S.dot(ga, S.cross(gb, gc)))
+  +gn = F64.mul(S.dlen(ga), F64.mul(S.dlen(gb), S.dlen(gc)))
+  corner3_fs(Bool.and(F64.is_le(F64.mul(0.05f64, gn), vol), F64.is_le(d, F64.mul(0.95f64, len))), fa, fb, fc, q, btol, tol)
+
+def uniq_add_one(has: Bool, +x: Nat, +acc: List<&2, Nat>) -> List<&2, Nat>:
+  match has:
+    case True{}: acc
+    case False{}: x <> acc
+
+def uniq_add(xs: List<&2, Nat>, +acc: List<&2, Nat>) -> List<&2, Nat>:
+  match xs:
+    case []: acc
+    case +x <> +t: uniq_add(t, uniq_add_one(has_n(acc, x), x, acc))
+
+def vote_c3_push(ok: Bool, +bv: Nat, +q: V.Point, +bd: F64, +acc: List<&2, VT>) -> List<&2, VT>:
+  match ok:
+    case True{}: VT{bv, q, bd} <> acc
+    case False{}: acc
+
+def vote_c3_go(has3: Bool, +st: B.Tb<&2, FS>, +u: List<&2, Nat>, +a: Nat, +b: Nat, +d: Nat, +pa: V.Point, +pb: V.Point, +pd: V.Point, +len: F64, +acc: List<&2, VT>) -> List<&2, VT>:
+  match has3:
+    case False{}: acc
+    case True{}:
+      +fa = B.tb_get(FS, st, U32.from_nat(n_at(u, 0n)))
+      +fb = B.tb_get(FS, st, U32.from_nat(n_at(u, 1n)))
+      +fc = B.tb_get(FS, st, U32.from_nat(n_at(u, 2n)))
+      +cen = {V.Pt{F64.div(F64.add(F64.add(V.pt_x(pa), V.pt_x(pb)), V.pt_x(pd)), 3.0f64),
+                   F64.div(F64.add(F64.add(V.pt_y(pa), V.pt_y(pb)), V.pt_y(pd)), 3.0f64),
+                   F64.div(F64.add(F64.add(V.pt_z(pa), V.pt_z(pb)), V.pt_z(pd)), 3.0f64)} : V.Point}
+      +q = nw3(12n, fs_s(fa), fs_s(fb), fs_s(fc), cen)
+      +da = dlen(psub(q, pa))
+      +db = dlen(psub(q, pb))
+      +dd = dlen(psub(q, pd))
+      +ab = F64.is_le(da, db)
+      +v1 = Bool.pick(Nat, ab, a, b)
+      +d1 = Bool.pick(F64, ab, da, db)
+      +b1 = F64.is_le(d1, dd)
+      +bv = Bool.pick(Nat, b1, v1, d)
+      +bd = Bool.pick(F64, b1, d1, dd)
+      vote_c3_push(corner3_ok(fa, fb, fc, q, bd, len), bv, q, bd, acc)
+
+def vote_c3(+c: SN, +a: Nat, +b: Nat, +d: Nat, +acc: List<&2, VT>) -> List<&2, VT>:
+  SN{+xs, +st, +pt} = c
+  +pa = B.tb_get(V.Point, pt, U32.from_nat(a))
+  +pb = B.tb_get(V.Point, pt, U32.from_nat(b))
+  +pd = B.tb_get(V.Point, pt, U32.from_nat(d))
+  +len = F64.max(dlen(psub(pb, pa)), F64.max(dlen(psub(pd, pa)), dlen(psub(pd, pb))))
+  +tol = F64.mul(1.0e-6f64, len)
+  +u = uniq_add(hits(xs, pa, tol, 0n, []), uniq_add(hits(xs, pb, tol, 0n, []), hits(xs, pd, tol, 0n, [])))
+  vote_c3_go(Nat.is_le(3n, List.length(&2, Nat, u)), st, u, a, b, d, pa, pb, pd, len, acc)
+
+def votes3(ks: List<&2, FK>, +c: SN, +acc: List<&2, VT>) -> List<&2, VT>:
+  match ks:
+    case []: acc
+    case +k <> +t:
+      FK{+a, +b, +d} = k
+      votes3(t, c, vote_c3(c, a, b, d, acc))
 
 def first_v(xs: List<&2, VT>, +prev: Nat, +any: Bool) -> List<&2, VT>:
   match xs:
@@ -1468,11 +1610,20 @@ def snap_go(f: Nat, done: Bool, +ts: List<&2, T4>, +ps: List<&2, V.Point>, +p0: 
           +v2 = drop_vs(vs, B.tb_of(Nat, bad, 0n), List.length(&2, Nat, bad))
           snap_go(g, Nat.is_eq(List.length(&2, VT, v2), List.length(&2, VT, vs)), ts, ps, p0, v2)
 
-def snap_pt(+fs: List<&2, SO.Fd>, +ts: List<&2, T4>, +pt: B.Tb<&2, V.Point>, +nn: Nat) -> B.Tb<&2, V.Point>:
-  +xs = fs_of(fs)
-  +vs = first_v(so_vt(B.msort(~VT, ~vt_cmp, votes(fc_bk(faces(ts)), SN{xs, B.tb_of(FS, xs, fs_dflt()), pt}, []))), 0n, False{})
+def snap_step(+ts: List<&2, T4>, +pt: B.Tb<&2, V.Point>, +nn: Nat, +vs: List<&2, VT>) -> B.Tb<&2, V.Point>:
   +ps = B.take_u(V.Point, B.tb_list(V.Point, pt), U32.from_nat(nn), Nat.is_eq(nn, 0n))
   B.tb_of(V.Point, place(ps, snap_go(6n, False{}, ts, ps, pt, vs), 0n), origin())
+
+def snap_pt(+fs: List<&2, SO.Fd>, +ts: List<&2, T4>, +pt: B.Tb<&2, V.Point>, +nn: Nat) -> B.Tb<&2, V.Point>:
+  +xs = fs_of(fs)
+  +st = B.tb_of(FS, xs, fs_dflt())
+  +bk = fc_bk(faces(ts))
+  +vs1 = first_v(so_vt(B.msort(~VT, ~vt_cmp, votes(bk, SN{xs, st, pt}, []))), 0n, False{})
+  +pt1 = snap_step(ts, pt, nn, vs1)
+  +vs2 = first_v(so_vt(B.msort(~VT, ~vt_cmp, votes3(bk, SN{xs, st, pt1}, []))), 0n, False{})
+  +pt2 = snap_step(ts, pt1, nn, vs2)
+  +vs3 = first_v(so_vt(B.msort(~VT, ~vt_cmp, votes(bk, SN{xs, st, pt2}, []))), 0n, False{})
+  snap_step(ts, pt2, nn, vs3)
 
 type TM is Data:
   TM{ ts: List<&2, T10>, ps: List<&2, V.Point>, nn: Nat, nb: Nat, nfail: Nat, dev: F64, nl: Nat }

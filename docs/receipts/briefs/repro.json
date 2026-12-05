@@ -1,28 +1,24 @@
 {
- "binary": "/home/jesse/bc/bendcad-r39",
- "sha256": "02c1e7493d1670e3e0226b10da3ae9c5550b66f2c35f963cd56d8c5862dfe535",
- "passed": 21,
+ "binary": "/home/jesse/bc/bendcad-r139",
+ "sha256": "4dae09c61559bf490625ad68a2d0e3be4262fcf50c5c36520c5597e7cc50e791",
+ "passed": 26,
  "total": 26,
  "cases": [
   {
    "case": "asm_clear_slow",
    "item": 4,
    "claim": "asm clear answers every pair of a four-part assembly",
-   "verdict": "fail",
-   "seconds": 60.067,
+   "verdict": "pass",
+   "seconds": 19.92,
    "steps": [
     {
      "cmd": "BIN design.bcd asm clear (assembly (inst housing 102 0 0 0 0) (inst bearing 401 0 0 0 0) (inst shaft 204 0 0 0 0) (inst collar 313 0 0 0 0) (fix 1 housing) (coinc 2 bearing 0 0 0 housing 0 0 6.9) (coinc 3 shaft 0 0 8.9 bearing 0 0 0) (coinc 4 collar 0 0 0 shaft 0 0 47.5))",
-     "seconds": 60.067,
+     "seconds": 19.92,
      "limit_s": 60,
-     "verdict": "timeout",
-     "missing": [
-      "^pair housing bearing",
-      "^pair shaft collar",
-      "count ^pair  == 6, got 0"
-     ],
+     "verdict": "pass",
+     "missing": [],
      "forbidden": [],
-     "output_head": ""
+     "output_head": "assembly pairs ninst 4\npair housing bearing\nclearance [0, 2.3652320824338578e-14] certified lo=branch-and-bound hi=witness samples=140x40\npair housing shaft\nclearance [5.49799547001689, 5.497999999999999] certified lo=branch-and-bound hi=sampled samples=140x175\npair housing collar\nclearance [28.99999999999989, 29.000000000000014] certified lo=branch-and-bound hi=witness samples=140x314\npair bearing shaft\nclearance 0 status=certified state=interference\npair bearing collar\nclearance [31.599999999999934, 31.600000000000012] certified lo=branch-and-bound hi=witness samples=40x314\npair shaft collar\nclearance [0.00499996350741459, 0.0050000000000068505] certified lo=branch-and-bound hi=witness samples=175x314\n\n"
     }
    ]
   },
@@ -31,11 +27,11 @@
    "item": 2,
    "claim": "asm gap between a lid lip arc R3.8 and the concentric R4 inner corner of the body certifies the true gap 0.2, never interference",
    "verdict": "pass",
-   "seconds": 1.785,
+   "seconds": 1.918,
    "steps": [
     {
      "cmd": "BIN design.bcd asm gap lid body n702.c0.wall.1.0 (assembly (inst body 705 0 0 0 0) (inst lid 713 0 0 30 0) (fix 1 body) (fix 2 lid))",
-     "seconds": 0.895,
+     "seconds": 0.976,
      "limit_s": 60,
      "verdict": "pass",
      "missing": [],
@@ -44,7 +40,7 @@
     },
     {
      "cmd": "BIN design.bcd asm gap lid body n702.c0.wall.0.0 n702.c0.wall.1.0 n702.c0.wall.3.0 n702.c0.wall.7.0 (assembly (inst body 705 0 0 0 0) (inst lid 713 0 0 30 0) (fix 1 body) (fix 2 lid))",
-     "seconds": 0.89,
+     "seconds": 0.942,
      "limit_s": 60,
      "verdict": "pass",
      "missing": [],
@@ -58,11 +54,11 @@
    "item": 4,
    "claim": "one assembly grammar: (press ...) is accepted by asm solve, mass and clear; asm clear reports a declared press pair as declared without timing out",
    "verdict": "pass",
-   "seconds": 33.428,
+   "seconds": 11.55,
    "steps": [
     {
      "cmd": "BIN design.bcd asm solve (assembly (inst housing 102 0 0 0 0) (inst bearing 401 0 0 0 0) (inst shaft 204 0 0 0 0) (inst collar 313 0 0 0 0) (fix 1 housing) (coinc 2 bearing 0 0 0 housing 0 0 6.9) (coinc 3 shaft 0 0 8.9 bearing 0 0 0) (coinc 4 collar 0 0 0 shaft 0 0 47.5) (press inner bearing n401.c0.wall.3.0 shaft n201.c0.wall.6.0))",
-     "seconds": 2.338,
+     "seconds": 2.497,
      "limit_s": 120,
      "verdict": "pass",
      "missing": [],
@@ -71,7 +67,7 @@
     },
     {
      "cmd": "BIN design.bcd asm mass (assembly (inst housing 102 0 0 0 0) (inst bearing 401 0 0 0 0) (inst shaft 204 0 0 0 0) (inst collar 313 0 0 0 0) (fix 1 housing) (coinc 2 bearing 0 0 0 housing 0 0 6.9) (coinc 3 shaft 0 0 8.9 bearing 0 0 0) (coinc 4 collar 0 0 0 shaft 0 0 47.5) (press inner bearing n401.c0.wall.3.0 shaft n201.c0.wall.6.0))",
-     "seconds": 2.218,
+     "seconds": 2.567,
      "limit_s": 120,
      "verdict": "pass",
      "missing": [],
@@ -80,7 +76,7 @@
     },
     {
      "cmd": "BIN design.bcd asm clear (assembly (inst bearing 401 0 0 0 0) (inst shaft 204 0 0 0 0) (fix 1 bearing) (coinc 3 shaft 0 0 8.9 bearing 0 0 0) (press inner bearing n401.c0.wall.3.0 shaft n201.c0.wall.6.0))",
-     "seconds": 0.292,
+     "seconds": 0.286,
      "limit_s": 60,
      "verdict": "pass",
      "missing": [],
@@ -89,7 +85,7 @@
     },
     {
      "cmd": "BIN design.bcd asm interf (assembly (inst bearing 401 0 0 0 0) (inst shaft 204 0 0 0 0) (fix 1 bearing) (coinc 3 shaft 0 0 8.9 bearing 0 0 0) (press inner bearing n401.c0.wall.3.0 shaft n201.c0.wall.6.0))",
-     "seconds": 28.58,
+     "seconds": 6.2,
      "limit_s": 300,
      "verdict": "pass",
      "missing": [],
@@ -103,11 +99,11 @@
    "item": "C11",
    "claim": "the G5 compressor blade (a 24-patch skin) against the front cover revolve certifies a positive running-clearance lower bound: the blade sits 0.2727 mm under the 0.04-slope shroud cone, whose apex is 577 mm away; r1v certified [0, 0.2727] because patch faces were refined as 3D cubes of their bounding box that need not contain any surface, and the cone was bounded by its infinite surface, which crosses those empty cubes",
    "verdict": "pass",
-   "seconds": 52.22,
+   "seconds": 51.013,
    "steps": [
     {
      "cmd": "BIN design.bcd clearance 1903 2301",
-     "seconds": 52.22,
+     "seconds": 51.013,
      "limit_s": 120,
      "verdict": "pass",
      "missing": [],
@@ -121,11 +117,11 @@
    "item": 4,
    "claim": "clearance converges in general position: tilted parallel boxes 0.4, tilted parallel cylinders 0.5, ball over a face 0.25, torus under a disc rim 1.5355339",
    "verdict": "pass",
-   "seconds": 18.999,
+   "seconds": 19.994,
    "steps": [
     {
      "cmd": "BIN design.bcd clearance 4 6",
-     "seconds": 16.527,
+     "seconds": 17.432,
      "limit_s": 20,
      "verdict": "pass",
      "missing": [],
@@ -134,7 +130,7 @@
     },
     {
      "cmd": "BIN design.bcd clearance 9 10",
-     "seconds": 1.998,
+     "seconds": 2.033,
      "limit_s": 20,
      "verdict": "pass",
      "missing": [],
@@ -143,7 +139,7 @@
     },
     {
      "cmd": "BIN design.bcd clearance 1 12",
-     "seconds": 0.348,
+     "seconds": 0.4,
      "limit_s": 20,
      "verdict": "pass",
      "missing": [],
@@ -152,7 +148,7 @@
     },
     {
      "cmd": "BIN design.bcd clearance 14 15",
-     "seconds": 0.126,
+     "seconds": 0.129,
      "limit_s": 20,
      "verdict": "pass",
      "missing": [],
@@ -166,29 +162,29 @@
    "item": 4,
    "claim": "two hinge leaves 0.4 apart certify clearance 0.4 at 0, 60, 90 and 120 degrees",
    "verdict": "pass",
-   "seconds": 41.102,
+   "seconds": 46.656,
    "steps": [
     {
      "cmd": "BIN design.bcd clearance 906 915",
-     "seconds": 4.003,
+     "seconds": 4.736,
      "limit_s": 20,
      "verdict": "pass",
      "missing": [],
      "forbidden": [],
-     "output_head": "clearance [0.3999999915999736, 0.3999999999999737] certified lo=branch-and-bound hi=sampled samples=112x106\n"
+     "output_head": "clearance [0.39999999908471756, 0.3999999999999737] certified lo=branch-and-bound hi=sampled samples=112x106\n"
     },
     {
      "cmd": "BIN design.bcd clearance 906 931",
-     "seconds": 15.448,
+     "seconds": 17.52,
      "limit_s": 20,
      "verdict": "pass",
      "missing": [],
      "forbidden": [],
-     "output_head": "clearance [0.39999996990626263, 0.40000000000001656] certified lo=branch-and-bound hi=witness samples=112x106\n"
+     "output_head": "clearance [0.3999999699062673, 0.40000000000001656] certified lo=branch-and-bound hi=witness samples=112x106\n"
     },
     {
      "cmd": "BIN design.bcd clearance 906 932",
-     "seconds": 5.603,
+     "seconds": 6.426,
      "limit_s": 20,
      "verdict": "pass",
      "missing": [],
@@ -197,7 +193,7 @@
     },
     {
      "cmd": "BIN design.bcd clearance 906 933",
-     "seconds": 16.048,
+     "seconds": 17.974,
      "limit_s": 20,
      "verdict": "pass",
      "missing": [],
@@ -210,20 +206,17 @@
    "case": "clearance_oring_slow",
    "item": 4,
    "claim": "a seated O-ring touches its groove: clearance certified within [0, 1e-6]",
-   "verdict": "fail",
-   "seconds": 30.033,
+   "verdict": "pass",
+   "seconds": 3.048,
    "steps": [
     {
      "cmd": "BIN design.bcd clearance 802 804",
-     "seconds": 30.033,
+     "seconds": 3.048,
      "limit_s": 30,
-     "verdict": "timeout",
-     "missing": [
-      "^clearance (\\[\\S+, \\S+\\] certified|0 status=certified)",
-      "interval clearance within [0.0, 1e-06], got None"
-     ],
+     "verdict": "pass",
+     "missing": [],
      "forbidden": [],
-     "output_head": ""
+     "output_head": "clearance [0, 1.1077482002796643e-13] certified lo=branch-and-bound hi=witness samples=120x40\n"
     }
    ]
   },
@@ -232,11 +225,11 @@
    "item": 4,
    "claim": "a pin 0.05 mm oversize through a 12 mm hole is a certified interference within the 5 s edit budget, either way round (p6o: 41 s)",
    "verdict": "pass",
-   "seconds": 0.065,
+   "seconds": 0.073,
    "steps": [
     {
      "cmd": "BIN design.bcd clearance 2 4",
-     "seconds": 0.031,
+     "seconds": 0.037,
      "limit_s": 5,
      "verdict": "pass",
      "missing": [],
@@ -245,7 +238,7 @@
     },
     {
      "cmd": "BIN design.bcd clearance 4 2",
-     "seconds": 0.034,
+     "seconds": 0.036,
      "limit_s": 5,
      "verdict": "pass",
      "missing": [],
@@ -259,16 +252,16 @@
    "item": "C11",
    "claim": "a skinned turbine blade trimmed by a revolve at its tip radius certifies its 0.15 mm gap to the shroud cylinder: r1x certified [0, 0.15] because clearance refined the untrimmed patch, whose section runs out 2 mm beyond the trim and through the shroud",
    "verdict": "pass",
-   "seconds": 17.815,
+   "seconds": 12.019,
    "steps": [
     {
      "cmd": "BIN design.bcd clearance 2702 4202",
-     "seconds": 17.815,
+     "seconds": 12.019,
      "limit_s": 60,
      "verdict": "pass",
      "missing": [],
      "forbidden": [],
-     "output_head": "clearance [0.1499979238008677, 0.1499996809833626] certified lo=branch-and-bound hi=witness samples=416x80\n"
+     "output_head": "clearance [0.1499996809833626, 0.1499996809833626] certified lo=branch-and-bound hi=witness samples=416x80\n"
     }
    ]
   },
@@ -276,19 +269,26 @@
    "case": "countersink_edit_refused",
    "item": 7,
    "claim": "the countersink edit (param CS 2.6) commits like 2.45 to 2.7",
-   "verdict": "fail",
-   "seconds": 0.425,
+   "verdict": "pass",
+   "seconds": 1.134,
    "steps": [
     {
      "cmd": "BIN design.bcd apply (param CS 2.6)",
-     "seconds": 0.425,
+     "seconds": 0.548,
      "limit_s": 60,
-     "verdict": "fail",
-     "missing": [
-      "^committed"
-     ],
+     "verdict": "pass",
+     "missing": [],
      "forbidden": [],
-     "output_head": "node 1: ok material=create faces_created=6 faces_modified=0 solids=1 through_holes=0 | volume=[55999.99999994736, 56000.00000005264] area=[11639.999999990465, 11640.000000009535] bbox=[-1.421085471520201e-13, 80.00000000000017]x[-1.421085471520201e-13, 50.000000000000156]x[-1.421085471520201e-13, 14.000000000000146] vertices=8 edges=12 faces=6 solids=1 genus=0 linear_uncertainty=1.4210854715202004e-13\nnode 2: ok material=remove faces_created=2 faces_modified=2 solids=1 through_holes=2 | volume=[55334.76775554964, 55334.76775565507] area=[12028.772090872118, 12028.772090891356] bbox=[-1.421085471520201e-13, 80.00000000000017]x[-1.421085471520201e-13, 50.000000000000156]x[-1.421085471520201e-13, 14.000000000000146] vertices=12 edges=16 faces=8 solids=1 genus=2 linear_uncertainty=1.4210854715202004e-13\nnode 3: ok material=remove faces_created=2 faces_modified=2 solids=1 through_holes=2 | volume=[55257.96000395704, 55257.960004067565] area=[12011.252489316405, 12011.25248934043] bbox=[-1.4210854715202011e-13, 80.00000000000018]x[-1.4210854715202011e-13, 50.00000000000016]x[-1.4210854715202011e-13, 14.000000000000147] vertices=19 edges=25 faces=10 solids=1 genus=2 linear_uncertainty=1.7430501486614978e-13 | proof: k1-crossing-certified V19 E25 F10 S1\nnode 4: error unsupported-op | intersect @ node 4 | why: boundaries-cross-or-overlap: face-penetration 9 11 between nodes 0 and 0 [k1 reason 42] | fix: move the operands apart or nest one inside the other; general intersecting boolean"
+     "output_head": "node 1: ok material=create faces_created=6 faces_modified=0 solids=1 through_holes=0 | volume=[55999.99999994736, 56000.00000005264] area=[11639.999999990465, 11640.000000009535] bbox=[-1.421085471520201e-13, 80.00000000000017]x[-1.421085471520201e-13, 50.000000000000156]x[-1.421085471520201e-13, 14.000000000000146] vertices=8 edges=12 faces=6 solids=1 genus=0 linear_uncertainty=1.4210854715202004e-13\nnode 2: ok material=remove faces_created=2 faces_modified=2 solids=1 through_holes=2 | volume=[55334.76775554964, 55334.76775565507] area=[12028.772090872118, 12028.772090891356] bbox=[-1.421085471520201e-13, 80.00000000000017]x[-1.421085471520201e-13, 50.000000000000156]x[-1.421085471520201e-13, 14.000000000000146] vertices=12 edges=16 faces=8 solids=1 genus=2 linear_uncertainty=1.4210854715202004e-13\nnode 3: ok material=remove faces_created=2 faces_modified=2 solids=1 through_holes=2 | volume=[55257.96000395704, 55257.960004067565] area=[12011.252489316405, 12011.25248934043] bbox=[-1.4210854715202011e-13, 80.00000000000018]x[-1.4210854715202011e-13, 50.00000000000016]x[-1.4210854715202011e-13, 14.000000000000147] vertices=19 edges=25 faces=10 solids=1 genus=2 linear_uncertainty=1.7430501486614978e-13 | proof: k1-crossing-certified V19 E25 F10 S1\nnode 4: ok material=remove faces_created=2 faces_modified=2 solids=1 through_holes=2 | volume=[55181.15225236706, 55181.15225247742] area=[11993.732887763104, 11993.732887787093] bbox=[-1.4210854715202014e-13, 80.0000000000002]x[-1.42"
+    },
+    {
+     "cmd": "BIN design.bcd check 4",
+     "seconds": 0.586,
+     "limit_s": 60,
+     "verdict": "pass",
+     "missing": [],
+     "forbidden": [],
+     "output_head": "ok: embedded, shells outward, cavities nested\n"
     }
    ]
   },
@@ -297,11 +297,11 @@
    "item": 6,
    "claim": "faces NODE -f prints the certified defining parameters of every analytic face; a 5.5 mm hole reads diameter [5.5, 5.5] concave",
    "verdict": "pass",
-   "seconds": 0.026,
+   "seconds": 0.031,
    "steps": [
     {
      "cmd": "BIN design.bcd faces 2 -f",
-     "seconds": 0.014,
+     "seconds": 0.016,
      "limit_s": 30,
      "verdict": "pass",
      "missing": [],
@@ -310,7 +310,7 @@
     },
     {
      "cmd": "BIN design.bcd faces 2 -v",
-     "seconds": 0.012,
+     "seconds": 0.015,
      "limit_s": 30,
      "verdict": "pass",
      "missing": [],
@@ -324,11 +324,11 @@
    "item": 3,
    "claim": "H7/h5 at the reference temperature has minimum clearance exactly 0 and is a clearance fit (ISO 286-1); other kinds still classify",
    "verdict": "pass",
-   "seconds": 0.012,
+   "seconds": 0.014,
    "steps": [
     {
      "cmd": "BIN design.bcd pmi fits (pmi (node 1) (temp cold 20) (fit seat 1 n1.c1.wall.0.0 2 n2.c0.wall.0.0 H7/h5 clearance))",
-     "seconds": 0.006,
+     "seconds": 0.007,
      "limit_s": 30,
      "verdict": "pass",
      "missing": [],
@@ -337,7 +337,7 @@
     },
     {
      "cmd": "BIN design.bcd pmi fits (pmi (node 1) (fit run 1 n1.c1.wall.0.0 2 n2.c0.wall.0.0 H7/g6 clearance) (fit loc 1 n1.c1.wall.0.0 2 n2.c0.wall.0.0 H7/k6 transition) (fit prs 1 n1.c1.wall.0.0 2 n2.c0.wall.0.0 H7/s6 press))",
-     "seconds": 0.006,
+     "seconds": 0.007,
      "limit_s": 30,
      "verdict": "pass",
      "missing": [],
@@ -350,19 +350,17 @@
    "case": "interf_gears_slow",
    "item": 4,
    "claim": "two meshing gears with backlash are certified disjoint",
-   "verdict": "fail",
-   "seconds": 20.027,
+   "verdict": "pass",
+   "seconds": 0.412,
    "steps": [
     {
      "cmd": "BIN design.bcd interf 1 3",
-     "seconds": 20.027,
+     "seconds": 0.412,
      "limit_s": 20,
-     "verdict": "timeout",
-     "missing": [
-      "^relation disjoint status=certified"
-     ],
+     "verdict": "pass",
+     "missing": [],
      "forbidden": [],
-     "output_head": ""
+     "output_head": "relation disjoint status=certified method=z-prism-sections (plan sections apart by gap=[0.05143042643479335, 0.051430426458120425])\n"
     }
    ]
   },
@@ -371,11 +369,11 @@
    "item": "S2",
    "claim": "a 608 ring seated in a housing whose DIN 472 groove was built by the groove feature certifies disjoint as fast as the same housing with the groove drawn in its profile (1.4 s); on p5e the pair ran past 300 s because a rational arc coincident with an exact circle was only separated by subdivision",
    "verdict": "pass",
-   "seconds": 1.029,
+   "seconds": 1.016,
    "steps": [
     {
      "cmd": "BIN design.bcd asm interf (assembly (inst housing 103 0 0 0 0) (inst bearing 401 0 0 0 0) (fix 1 housing) (coinc 2 bearing 0 0 0 housing 0 0 6.9))",
-     "seconds": 1.029,
+     "seconds": 1.016,
      "limit_s": 10,
      "verdict": "pass",
      "missing": [],
@@ -389,11 +387,11 @@
    "item": 1,
    "claim": "(face N CELL top|bottom) on a boolean body resolves to the face its name nN.cK.top|bottom implies, or is refused naming the faces to use; a holes or pocket cut that leaves a sealed cavity is refused with the face it opens through, and following that fix commits",
    "verdict": "pass",
-   "seconds": 1.639,
+   "seconds": 1.636,
    "steps": [
     {
      "cmd": "BIN design.bcd faces 4 -f",
-     "seconds": 0.154,
+     "seconds": 0.169,
      "limit_s": 60,
      "verdict": "pass",
      "missing": [],
@@ -402,7 +400,7 @@
     },
     {
      "cmd": "BIN design.bcd check 4",
-     "seconds": 0.199,
+     "seconds": 0.202,
      "limit_s": 60,
      "verdict": "pass",
      "missing": [],
@@ -411,7 +409,7 @@
     },
     {
      "cmd": "BIN design.bcd apply (node 5 (holes 3 (face 2 n2.c0.top) 1 (hole 10 10 2)) (intent remove any any 1 any))",
-     "seconds": 0.259,
+     "seconds": 0.257,
      "limit_s": 60,
      "verdict": "pass",
      "missing": [],
@@ -420,7 +418,7 @@
     },
     {
      "cmd": "BIN design.bcd apply (node 5 (holes 3 (face 3 n3.c0.top) 1 (hole 10 10 2)) (intent remove any any 1 any))",
-     "seconds": 0.227,
+     "seconds": 0.236,
      "limit_s": 60,
      "verdict": "pass",
      "missing": [],
@@ -429,7 +427,7 @@
     },
     {
      "cmd": "BIN design.bcd faces 5 -f",
-     "seconds": 0.166,
+     "seconds": 0.159,
      "limit_s": 60,
      "verdict": "pass",
      "missing": [],
@@ -438,7 +436,7 @@
     },
     {
      "cmd": "BIN design.bcd apply (node 6 (holes 3 (face 3 0 bottom) 2 (hole 10 10 1)) (intent remove any any 1 any))",
-     "seconds": 0.223,
+     "seconds": 0.199,
      "limit_s": 60,
      "verdict": "pass",
      "missing": [],
@@ -447,7 +445,7 @@
     },
     {
      "cmd": "BIN design.bcd apply (node 6 (holes 3 (face 3 n1.c0.bottom) 2 (hole 10 -10 1)) (intent remove any any 1 any))",
-     "seconds": 0.235,
+     "seconds": 0.239,
      "limit_s": 60,
      "verdict": "pass",
      "missing": [],
@@ -456,7 +454,7 @@
     },
     {
      "cmd": "BIN design.bcd faces 6 -f",
-     "seconds": 0.176,
+     "seconds": 0.175,
      "limit_s": 60,
      "verdict": "pass",
      "missing": [],
@@ -470,11 +468,11 @@
    "item": 3,
    "claim": "a cross-drilled shaft meshes directly with a certified chord bound at the manufacturing and display presets, and draws within the edit budget",
    "verdict": "pass",
-   "seconds": 2.67,
+   "seconds": 1.987,
    "steps": [
     {
      "cmd": "BIN design.bcd tess 4 out.obj 2",
-     "seconds": 1.208,
+     "seconds": 0.938,
      "limit_s": 2,
      "verdict": "pass",
      "missing": [],
@@ -483,7 +481,7 @@
     },
     {
      "cmd": "BIN design.bcd drawing 4 out.dxf",
-     "seconds": 1.462,
+     "seconds": 1.049,
      "limit_s": 5,
      "verdict": "pass",
      "missing": [],
@@ -497,16 +495,16 @@
    "item": "C06",
    "claim": "the G5 diffuser plate united with one straightener vane at 66 degrees meshes as a closed 2-manifold, with every directed edge used once; r1w wrote 12 same-direction edge pairs where the vane's ruled face meets its planar end section, because inverted boundary parameters on the patch's iso-line were noisy and the uv ear clipper took near-zero ears that the end plane also took, and the closed-mesh test only compared forward and reverse edge multisets",
    "verdict": "pass",
-   "seconds": 2.722,
+   "seconds": 0.811,
    "steps": [
     {
      "cmd": "BIN design.bcd tess 2499 out.obj 2",
-     "seconds": 2.722,
+     "seconds": 0.811,
      "limit_s": 30,
      "verdict": "pass",
      "missing": [],
      "forbidden": [],
-     "output_head": "wrote out.obj nverts 3968 ntris 5020 est 5945 chord 0.028761480782290932 ang 0.04986655005698085 nsamp 1371 profile display (sampled, not certified) faces direct=18 grid=0 refined=0 freeform=18 chord-bound=certified-on-analytic-faces,sampled-on-freeform normal-dev=0.026675037713626164\n"
+     "output_head": "wrote out.obj nverts 3177 ntris 3438 est 8659 chord 0.028761480782290932 ang 0.04986655005698085 nsamp 1371 profile display (sampled, not certified) faces direct=18 grid=0 refined=0 freeform=18 chord-bound=certified-on-analytic-faces,sampled-on-freeform normal-dev=0.026675037713626164\n"
     }
    ]
   },
@@ -515,11 +513,11 @@
    "item": 5,
    "claim": "thread-span-outside-face prints the admissible span and the axis it is measured along; a retry built from the message alone commits",
    "verdict": "pass",
-   "seconds": 0.547,
+   "seconds": 0.569,
    "steps": [
     {
      "cmd": "BIN design.bcd apply (thread 4 t n2.c0.wall.0.0 M4 6H 0 12)",
-     "seconds": 0.142,
+     "seconds": 0.146,
      "limit_s": 30,
      "verdict": "pass",
      "missing": [],
@@ -528,7 +526,7 @@
     },
     {
      "cmd": "BIN design.bcd apply (thread 4 t n2.c0.wall.0.0 M4 6H 0 10)",
-     "seconds": 0.14,
+     "seconds": 0.145,
      "limit_s": 30,
      "verdict": "pass",
      "missing": [],
@@ -537,7 +535,7 @@
     },
     {
      "cmd": "BIN design.bcd threads 4",
-     "seconds": 0.265,
+     "seconds": 0.278,
      "limit_s": 30,
      "verdict": "pass",
      "missing": [],
@@ -551,11 +549,11 @@
    "item": "K1",
    "claim": "a union of two coaxial cylinders whose top caps are coplanar (a 0.6 bore and a 1.05 socket ending together at z = 6.3, the stepped bore of a pipe fitting) commits with the stepped solid's exact volume pi*(0.36*15.6 + 1.1025*3.3 - 0.36*3.3) = 25.3408717; OCCT's fuse of the same operands gives 25.3408715 and reads the export back valid. On r1n and earlier it was refused with K1 reason 92: the caps sit at -9.3 + 15.6 = 6.299999999999999 and 3 + 3.3 = 6.3, one ulp apart, so the exact coplanar test found no pair while the classifier, within its tolerance band, placed each cap on the other solid",
    "verdict": "pass",
-   "seconds": 0.067,
+   "seconds": 0.072,
    "steps": [
     {
      "cmd": "BIN design.bcd eval",
-     "seconds": 0.067,
+     "seconds": 0.072,
      "limit_s": 30,
      "verdict": "pass",
      "missing": [],
@@ -569,11 +567,11 @@
    "item": "K1",
    "claim": "the G6 impeller hub (a 23-segment revolve with a 0.5 mm rim beyond the blade tip radius) united with one skinned blade commits in seconds with a certified volume that contains OCCT's fuse 445434.0324 mm3; r1o refused it after validation (face-face-uncertain on two coaxial back-face cones meeting at under 1 degree), and before the rim fix the flush blade trailing face was tangent to the hub's rim circle (K1 reason 81) and the refusal took over 30 minutes",
    "verdict": "pass",
-   "seconds": 2.813,
+   "seconds": 1.293,
    "steps": [
     {
      "cmd": "BIN design.bcd eval",
-     "seconds": 2.813,
+     "seconds": 1.293,
      "limit_s": 60,
      "verdict": "pass",
      "missing": [],
@@ -587,11 +585,11 @@
    "item": "K1",
    "claim": "the G6 impeller hub united with one blade and one splitter 15 degrees off the hub's seam commits with a certified volume that contains OCCT's fuse of the same operands, 447471.2819 mm3; on r1p it was refused with K1 reason 93 because the plane-cone tracer seeded a 30-degree theta grid over the full circle and never seeded the splitter trailing face's 1.6-degree cut through the last hub cone",
    "verdict": "pass",
-   "seconds": 4.818,
+   "seconds": 2.183,
    "steps": [
     {
      "cmd": "BIN design.bcd eval",
-     "seconds": 4.818,
+     "seconds": 2.183,
      "limit_s": 60,
      "verdict": "pass",
      "missing": [],
@@ -605,11 +603,11 @@
    "item": "K1",
    "claim": "the G6 CMC stator monolith, inner and outer rings united with 29 skinned NGVs, commits with a certified volume containing 458671.40 + 29 x 909.676 = 485051.99 mm3 (each single-NGV union is OCCT-checked at 459581.0774); r1k ran 59 min and rejected it (edge-face-uncertain), r1t committed it 1500 mm3 high because six NGV angles sampled a trimmed Bezier edge one ulp past its domain and evaluated the origin",
    "verdict": "pass",
-   "seconds": 838.23,
+   "seconds": 45.594,
    "steps": [
     {
      "cmd": "BIN design.bcd eval",
-     "seconds": 838.23,
+     "seconds": 45.594,
      "limit_s": 1500,
      "verdict": "pass",
      "missing": [],
@@ -623,11 +621,11 @@
    "item": "K1",
    "claim": "the union of a revolved diffuser plate with one skinned straightener vane whose root is embedded 1 mm inside the plate wall and whose ruled side faces cross the r = 47 cylinder transversally commits with a certified volume that contains OCCT's fuse of the same operands (30424.53243 mm3); r1k and p7d refused it with K1 reason 72: the patch-cylinder tracer reached the patch edge and its fixed step landed on the extrapolated patch, where Newton cannot converge, so the trace was abandoned instead of retried with a shorter step",
    "verdict": "pass",
-   "seconds": 2.856,
+   "seconds": 0.789,
    "steps": [
     {
      "cmd": "BIN design.bcd eval",
-     "seconds": 2.856,
+     "seconds": 0.789,
      "limit_s": 60,
      "verdict": "pass",
      "missing": [],
@@ -641,11 +639,11 @@
    "item": "K1",
    "claim": "the G6 stator's inner and outer CMC rings united with one skinned NGV commit with a certified volume that contains OCCT's fuse of the same operands, 459581.0774 mm3; r1p certified [459629.2165, 459629.2217], 48 mm3 too high, because the planar end caps' trimmed Bezier edges were integrated over their whole curve instead of their edge domain",
    "verdict": "pass",
-   "seconds": 2.118,
+   "seconds": 1.459,
    "steps": [
     {
      "cmd": "BIN design.bcd eval",
-     "seconds": 2.118,
+     "seconds": 1.459,
      "limit_s": 60,
      "verdict": "pass",
      "missing": [],
@@ -658,12 +656,12 @@
    "case": "wall_everyday",
    "item": 2,
    "claim": "wall certifies the smallest facing thickness of everyday solids to 1e-4: rod 8, tube 2, ball 10, O-ring cord 3.53, hole-to-edge web 1.5, shaft across a flat 7, lip of a tapered bore 0.5, tilted plate 3, bolt-circle web 6, stepped shaft 8",
-   "verdict": "fail",
-   "seconds": 2.869,
+   "verdict": "pass",
+   "seconds": 2.936,
    "steps": [
     {
      "cmd": "BIN design.bcd wall 1",
-     "seconds": 0.052,
+     "seconds": 0.055,
      "limit_s": 20,
      "verdict": "pass",
      "missing": [],
@@ -672,7 +670,7 @@
     },
     {
      "cmd": "BIN design.bcd wall 2",
-     "seconds": 0.071,
+     "seconds": 0.074,
      "limit_s": 20,
      "verdict": "pass",
      "missing": [],
@@ -681,7 +679,7 @@
     },
     {
      "cmd": "BIN design.bcd wall 3",
-     "seconds": 0.321,
+     "seconds": 0.349,
      "limit_s": 20,
      "verdict": "pass",
      "missing": [],
@@ -690,7 +688,7 @@
     },
     {
      "cmd": "BIN design.bcd wall 4",
-     "seconds": 0.195,
+     "seconds": 0.193,
      "limit_s": 20,
      "verdict": "pass",
      "missing": [],
@@ -699,7 +697,7 @@
     },
     {
      "cmd": "BIN design.bcd wall 6",
-     "seconds": 0.075,
+     "seconds": 0.077,
      "limit_s": 20,
      "verdict": "pass",
      "missing": [],
@@ -708,7 +706,7 @@
     },
     {
      "cmd": "BIN design.bcd wall 9",
-     "seconds": 0.119,
+     "seconds": 0.115,
      "limit_s": 20,
      "verdict": "pass",
      "missing": [],
@@ -717,18 +715,16 @@
     },
     {
      "cmd": "BIN design.bcd wall 10",
-     "seconds": 0.313,
+     "seconds": 0.354,
      "limit_s": 20,
-     "verdict": "fail",
-     "missing": [
-      "interval min-wall within [0.4999, 0.5001], got (9.999999999999979, 10.000000000000043)"
-     ],
+     "verdict": "pass",
+     "missing": [],
      "forbidden": [],
-     "output_head": "min-wall [9.999999999999979, 10.000000000000043] certified lo=branch-and-bound hi=witness normals=opposed faces=8\n"
+     "output_head": "min-wall [0.49999999999980715, 0.5000000000000616] certified lo=branch-and-bound hi=witness normals=opposed faces=8\n"
     },
     {
      "cmd": "BIN design.bcd wall 12",
-     "seconds": 0.013,
+     "seconds": 0.015,
      "limit_s": 20,
      "verdict": "pass",
      "missing": [],
@@ -737,7 +733,7 @@
     },
     {
      "cmd": "BIN design.bcd wall 13",
-     "seconds": 1.165,
+     "seconds": 1.146,
      "limit_s": 20,
      "verdict": "pass",
      "missing": [],
@@ -746,7 +742,7 @@
     },
     {
      "cmd": "BIN design.bcd wall 14",
-     "seconds": 0.545,
+     "seconds": 0.558,
      "limit_s": 20,
      "verdict": "pass",
      "missing": [],
@@ -760,11 +756,11 @@
    "item": 2,
    "claim": "wall on a stepped solid revolve answers the small diameter 8",
    "verdict": "pass",
-   "seconds": 0.537,
+   "seconds": 0.566,
    "steps": [
     {
      "cmd": "BIN design.bcd wall 1",
-     "seconds": 0.537,
+     "seconds": 0.566,
      "limit_s": 20,
      "verdict": "pass",
      "missing": [],

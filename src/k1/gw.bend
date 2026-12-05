@@ -370,25 +370,66 @@ def face_cycles(+s: S.SF, +pcs: List<&2, PC>) -> CS:
   +n = List.length(&2, PC, pcs)
   cycles_go(all_hes(n), s, pt_of(pcs), Nat.add(Nat.mul(4n, n), 8n), B.tb_of(Bool, false_list(Nat.mul(2n, n)), True{}), [], True{})
 
-def seg_y(+s: S.SF, +a: V.Vec2, +b: V.Vec2, +qx: F64, +up: Bool, +qy: F64) -> List<&2, F64>:
+def seg_y_short(+a: V.Vec2, +b: V.Vec2, +qx: F64, +up: Bool, +qy: F64) -> List<&2, F64>:
+  +da = S.ang_diff(qx, V.v2_x(a))
+  +db = S.ang_diff(qx, V.v2_x(b))
+  +short = F64.is_lt(F64.abs(F64.sub(db, da)), S.pi())
+  +str = Bool.or(Bool.and(F64.is_le(da, 0.0f64), F64.is_lt(0.0f64, db)),
+    Bool.and(F64.is_le(db, 0.0f64), F64.is_lt(0.0f64, da)))
+  +t = F64.div(F64.neg(da), F64.sub(db, da))
+  +y = F64.add(V.v2_y(a), F64.mul(t, F64.sub(V.v2_y(b), V.v2_y(a))))
+  +side = Bool.pick(Bool, up, F64.is_lt(qy, y), F64.is_lt(y, qy))
+  Bool.pick(List<&2, F64>, Bool.and(Bool.and(short, str), side), [y], [])
+
+def seg_y_wide(+a: V.Vec2, +b: V.Vec2, +qx: F64, +up: Bool, +qy: F64) -> List<&2, F64>:
   +ax = V.v2_x(a)
   +bx = V.v2_x(b)
-  +x = Bool.pick(F64, S.sf_periodic(s), F64.add(ax, S.ang_diff(ax, qx)), qx)
-  +str = Bool.or(Bool.and(F64.is_le(ax, x), F64.is_lt(x, bx)), Bool.and(F64.is_le(bx, x), F64.is_lt(x, ax)))
+  +lo = F64.min(ax, bx)
+  +hi = F64.max(ax, bx)
+  +x = FB.per_q(lo, qx)
+  +str = Bool.and(F64.is_le(lo, x), F64.is_lt(x, hi))
   +t = F64.div(F64.sub(x, ax), F64.sub(bx, ax))
   +y = F64.add(V.v2_y(a), F64.mul(t, F64.sub(V.v2_y(b), V.v2_y(a))))
   +side = Bool.pick(Bool, up, F64.is_lt(qy, y), F64.is_lt(y, qy))
   Bool.pick(List<&2, F64>, Bool.and(str, side), [y], [])
 
-def ys_go(ps: List<&2, V.Vec2>, +s: S.SF, +prev: V.Vec2, +qx: F64, +up: Bool, +qy: F64) -> List<&2, F64>:
+def seg_y_per_m(is_short: Bool, +is_last: Bool, +first: V.Vec2, +a: V.Vec2, +b: V.Vec2, +qx: F64, +up: Bool, +qy: F64) -> List<&2, F64>:
+  match is_short:
+    case True{}: seg_y_short(a, FB.close_short(is_last, first, b), qx, up, qy)
+    case False{}: seg_y_wide(a, FB.close_wide(is_last, first, b), qx, up, qy)
+
+def seg_y_per(+is_last: Bool, +first: V.Vec2, +a: V.Vec2, +b: V.Vec2, +qx: F64, +up: Bool, +qy: F64) -> List<&2, F64>:
+  seg_y_per_m(F64.is_lt(F64.abs(F64.sub(V.v2_x(b), V.v2_x(a))), S.pi()), is_last, first, a, b, qx, up, qy)
+
+def seg_y_pl(+a: V.Vec2, +b: V.Vec2, +qx: F64, +up: Bool, +qy: F64) -> List<&2, F64>:
+  +ax = V.v2_x(a)
+  +bx = V.v2_x(b)
+  +str = Bool.or(Bool.and(F64.is_le(ax, qx), F64.is_lt(qx, bx)), Bool.and(F64.is_le(bx, qx), F64.is_lt(qx, ax)))
+  +t = F64.div(F64.sub(qx, ax), F64.sub(bx, ax))
+  +y = F64.add(V.v2_y(a), F64.mul(t, F64.sub(V.v2_y(b), V.v2_y(a))))
+  +side = Bool.pick(Bool, up, F64.is_lt(qy, y), F64.is_lt(y, qy))
+  Bool.pick(List<&2, F64>, Bool.and(str, side), [y], [])
+
+def seg_y_k(per: Bool, +is_last: Bool, +first: V.Vec2, +a: V.Vec2, +b: V.Vec2, +qx: F64, +up: Bool, +qy: F64) -> List<&2, F64>:
+  match per:
+    case True{}: seg_y_per(is_last, first, a, b, qx, up, qy)
+    case False{}: seg_y_pl(a, b, qx, up, qy)
+
+def seg_y(+s: S.SF, +a: V.Vec2, +b: V.Vec2, +qx: F64, +up: Bool, +qy: F64) -> List<&2, F64>:
+  seg_y_k(S.sf_periodic(s), False{}, a, a, b, qx, up, qy)
+
+def ys_go(ps: List<&2, V.Vec2>, +s: S.SF, +first: V.Vec2, +prev: V.Vec2, +qx: F64, +up: Bool, +qy: F64) -> List<&2, F64>:
   match ps:
     case []: []
-    case +h <> +t: List.append(&2, F64, seg_y(s, prev, h, qx, up, qy), ys_go(t, s, h, qx, up, qy))
+    case +h <> +t:
+      match t:
+        case []: seg_y_k(S.sf_periodic(s), True{}, first, prev, h, qx, up, qy)
+        case +h2 <> +t2: List.append(&2, F64, seg_y(s, prev, h, qx, up, qy), ys_go(h2 <> t2, s, first, h, qx, up, qy))
 
 def poly_ys(+s: S.SF, +ps: List<&2, V.Vec2>, +qx: F64, +up: Bool, +qy: F64) -> List<&2, F64>:
   match ps:
     case []: []
-    case +h <> +t: ys_go(t, s, h, qx, up, qy)
+    case +h <> +t: ys_go(t, s, h, h, qx, up, qy)
 
 def cy_contains(+s: S.SF, +c: CY, +q: V.Vec2) -> Bool:
   Nat.is_eq(Nat.mod(List.length(&2, F64, poly_ys(s, cy_poly(c), V.v2_x(q), True{}, V.v2_y(q))), 2n), 1n)

@@ -110,17 +110,20 @@ or no held node is refused `load-unsupported`.
   away-from-clamp stress bound within 4.7% of the closed form for a uniform
   pressure; its `modes` lines are byte-identical to the `modes` verb.
 - `load` (`tests/k3/e2e.py` load): a 10 x 10 x 60 steel cantilever with 1000 N at
-  its tip, tip deflection 0.43999 mm against 0.44118 mm (Timoshenko, 0.3%), root
-  stress away from the clamp 389 MPa against 360 MPa, work within 1.1%; the
-  loaded area is 92.0, 93.0 and 99.6 mm2 against the 100 mm2 tip face because
-  boundary triangles that bridge the face's sharp edges have centroids outside
-  the box, so the journey fails its exact-area check (see section 4).
+  its tip (`h = 2.0` three-level solve on `bendcad-r139`), tip deflection within
+  0.3% of Timoshenko, root stress away from the clamp within 12% of 360 MPa,
+  work within 1.1%; with 3-face Newton corner snapping in `src/k3/mesh.bend`
+  (`nw3` / `votes3`), the loaded tip area is `99.99999999999991`,
+  `99.99999999999983`, and `99.99999999999952` mm2 against the 100 mm2 tip face
+  across all three refinement levels, so `load.cantilever_tip_force` and
+  `load.refusal_empty_box` both PASS.
 
 ## 4. Limits and refusals
 
-- `load` selects boundary triangles by centroid; triangles bridging a sharp
-  edge are missed, so the traction lands on slightly less than the face (8% at
-  h = 2 on a 10 mm face, 0.4% at h = 1.26). The total force is exact.
+- `load` selects boundary triangles by centroid after sharp-edge and 3-face
+  corner snapping (`src/k3/mesh.bend`). If a sliver tet forces an individual
+  corner snap to revert (`flipped`), a bridging triangle on that corner can
+  still be missed at coarse `h`, though total applied force remains exact.
 - Static and inner PCG solves are Jacobi-preconditioned. Block SpMV over
   persistent lists dominates their cost: a 61k-node cantilever takes about
   25 minutes for three levels, the 81k-node G5 nozzle vane 2.4 hours for eight

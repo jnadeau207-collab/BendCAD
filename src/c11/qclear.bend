@@ -1758,3 +1758,334 @@ def wroot_a(xs: List<&2, Cl>, +h: Ph, +hi: F64, +eps: F64) -> Ph:
 def wall_iv(+fs: List<&2, SO.Fd>, +cap: F64) -> I.I:
   best_lo(wroot_a(en_fs(fs), Ph_e{}, cap, eps_of(cap, 0.0f64)), True{}, cap, 0.0f64)
 
+type Fp is Data:
+  Fp{ i: Nat, j: Nat }
+
+def cos30() -> F64:
+  0.8660254037844386f64
+
+def anti30_dir(+n: List<&2, I.I>, +d: List<&2, I.I>) -> Bool:
+  +l = F64.mul(cos30(), F64.mul(vlen_lo(n), vlen_lo(d)))
+  Bool.not(F64.is_lt(I.i_hi(X.vdot(n, d)), l))
+
+def anti30_opp(+na: List<&2, I.I>, +nb: List<&2, I.I>) -> Bool:
+  F64.is_le(I.i_lo(X.vdot(na, nb)), F64.neg(F64.mul(0.5f64, F64.mul(vlen_lo(na), vlen_lo(nb)))))
+
+def anti30_box_b(ok: Bool, +nb: List<&2, I.I>, +xa: List<&2, I.I>, +xb: List<&2, I.I>) -> Bool:
+  match ok:
+    case False{}: False{}
+    case True{}: anti30_dir(nb, X.vsub(xa, xb))
+
+def anti30_box_a(ok: Bool, +na: List<&2, I.I>, +nb: List<&2, I.I>, +xa: List<&2, I.I>, +xb: List<&2, I.I>) -> Bool:
+  match ok:
+    case False{}: False{}
+    case True{}: anti30_box_b(anti30_dir(na, X.vsub(xb, xa)), nb, xa, xb)
+
+def anti30_box(+fa: SO.Fd, +xa: List<&2, I.I>, +fb: SO.Fd, +xb: List<&2, I.I>) -> Bool:
+  +na = inw(fa, xa)
+  +nb = inw(fb, xb)
+  anti30_box_a(anti30_opp(na, nb), na, nb, xa, xb)
+
+def anti30_pt(+fa: SO.Fd, +p: List<&2, I.I>, +fb: SO.Fd, +q: List<&2, I.I>) -> Bool:
+  +na = inw(fa, p)
+  +nb = inw(fb, q)
+  +d = X.vsub(q, p)
+  +dn = vlen_hi(d)
+  +c1 = F64.is_le(F64.mul(cos30(), F64.mul(vlen_hi(na), dn)), I.i_lo(X.vdot(na, d)))
+  +c2 = F64.is_le(F64.mul(cos30(), F64.mul(vlen_hi(nb), dn)), I.i_lo(X.vdot(nb, X.vsub(p, q))))
+  Bool.and(F64.is_lt(0.0f64, vlen_lo(d)), Bool.and(c1, c2))
+
+def nad_fd_ok(ea: En, eb: En, +xa: List<&2, I.I>, +xb: List<&2, I.I>) -> Bool:
+  match ea:
+    case En_f{+fa}:
+      match eb:
+        case En_f{+fb}: anti30_box(fa, xa, fb, xb)
+        case _: False{}
+    case _: False{}
+
+def nad_ok(+x: Cb) -> Bool:
+  Cb{+a, +b, ra, rb} = x
+  nad_fd_ok(cl_e(a), cl_e(b), cl_bx(a), cl_bx(b))
+
+def nad_lb_go(ok: Bool, +x: Cb) -> F64:
+  match ok:
+    case True{}: F64.max(pair_lb(x), slb_x(x))
+    case False{}: V.dbl_max()
+
+def nad_lb(+x: Cb) -> F64:
+  nad_lb_go(nad_ok(x), x)
+
+def nad_chk_ok(ok: Bool, +fa: SO.Fd, +fb: SO.Fd, +p: List<&2, I.I>, +q: List<&2, I.I>, +d: F64, +hw: F64) -> F64:
+  match ok:
+    case False{}: hw
+    case True{}: Bool.pick(F64, anti30_pt(fa, p, fb, q), d, hw)
+
+def nad_chk(+fa: SO.Fd, +fb: SO.Fd, +p: List<&2, I.I>, +q: List<&2, I.I>, +ea: F64, +eb: F64, +hw: F64) -> F64:
+  +d = F64.add(nrm_hi(X.vsub(q, p)), F64.add(ea, eb))
+  nad_chk_ok(Bool.and(F64.is_lt(d, hw), on_tol(ea, eb, d)), fa, fb, p, q, d, hw)
+
+def fd1(xs: List<&2, SO.Fd>) -> SO.Fd:
+  match xs:
+    case []: SO.fd_dflt()
+    case +h <> t: h
+
+def nad_wp_mem2(ok: Bool, +fb: SO.Fd, +q: List<&2, I.I>, +d: F64, +hw: F64) -> F64:
+  match ok:
+    case False{}: hw
+    case True{}: Bool.pick(F64, on_pt(True{}, fb, q), d, hw)
+
+def nad_wp_mem(go: Bool, +fa: SO.Fd, +fb: SO.Fd, +p: List<&2, I.I>, +q: List<&2, I.I>, +d: F64, +hw: F64) -> F64:
+  match go:
+    case False{}: hw
+    case True{}: nad_wp_mem2(on_pt(True{}, fa, p), fb, q, d, hw)
+
+def nad_wp_one(go: Bool, +f: SO.Fd, +p: List<&2, I.I>, +d: F64, +hw: F64) -> F64:
+  match go:
+    case False{}: hw
+    case True{}: Bool.pick(F64, on_pt(True{}, f, p), d, hw)
+
+def nad_wp_f(+f: SO.Fd, +p: List<&2, I.I>) -> Wp:
+  Wp{X.vfin(p), p, SO.dist(SO.fd_im(f), p)}
+
+def nad_chk_ff2(ok: Bool, +fa: SO.Fd, +fb: SO.Fd, +p: List<&2, I.I>, +q: List<&2, I.I>, +d: F64, +hw: F64) -> F64:
+  match ok:
+    case False{}: hw
+    case True{}: nad_wp_mem(anti30_pt(fa, p, fb, q), fa, fb, p, q, d, hw)
+
+def nad_chk_ff(+fa: SO.Fd, +fb: SO.Fd, +pa: Wp, +pb: Wp, +hw: F64) -> F64:
+  Wp{+oka, +p, +ea} = pa
+  Wp{+okb, +q, +eb} = pb
+  +d = F64.add(nrm_hi(X.vsub(q, p)), F64.add(ea, eb))
+  nad_chk_ff2(Bool.and(Bool.and(oka, okb), Bool.and(F64.is_lt(d, hw), on_tol(ea, eb, d))), fa, fb, p, q, d, hw)
+
+def nad_chk_ef2(ok: Bool, +fa: SO.Fd, +fb: SO.Fd, +p: List<&2, I.I>, +q: List<&2, I.I>, +d: F64, +hw: F64) -> F64:
+  match ok:
+    case False{}: hw
+    case True{}: nad_wp_one(anti30_pt(fa, p, fb, q), fb, q, d, hw)
+
+def nad_chk_ef(+fa: SO.Fd, +fb: SO.Fd, +p: List<&2, I.I>, +q: List<&2, I.I>, +hw: F64) -> F64:
+  +ea = X.vwid(p)
+  +eb = SO.dist(SO.fd_im(fb), q)
+  +d = F64.add(nrm_hi(X.vsub(q, p)), F64.add(ea, eb))
+  +fp = X.vfin(p)
+  +fq = X.vfin(q)
+  nad_chk_ef2(Bool.and(Bool.and(fp, fq), Bool.and(F64.is_lt(d, hw), on_tol(ea, eb, d))), fa, fb, p, q, d, hw)
+
+def nad_chk_ee(+fa: SO.Fd, +fb: SO.Fd, +p: List<&2, I.I>, +q: List<&2, I.I>, +hw: F64) -> F64:
+  +ea = X.vwid(p)
+  +eb = X.vwid(q)
+  +d = F64.add(nrm_hi(X.vsub(q, p)), F64.add(ea, eb))
+  +fp = X.vfin(p)
+  +fq = X.vfin(q)
+  nad_chk_ok(Bool.and(Bool.and(fp, fq), Bool.and(F64.is_lt(d, hw), on_tol(ea, eb, d))), fa, fb, p, q, d, hw)
+
+def nad_er_cl(+e: Mm.Er) -> Cl:
+  +c = Mm.er_c(e)
+  Cl{En_e{c, Im.M_no{}, []}, R.cv_box(c, unit_t()), unit_t(), 1u64, []}
+
+def nad_pq_ff(+fas: List<&2, SO.Fd>, +fbs: List<&2, SO.Fd>, +q: Pq, +hw: F64) -> F64:
+  Pq{+ya, +yb} = q
+  +fa = fd1(fas)
+  +fb = fd1(fbs)
+  nad_chk_ff(fa, fb, nad_wp_f(fa, pp_p(ya)), nad_wp_f(fb, pp_p(yb)), hw)
+
+def nad_pq_ef(+fas: List<&2, SO.Fd>, +fbs: List<&2, SO.Fd>, +q: Pq, +hw: F64) -> F64:
+  Pq{+ya, +yb} = q
+  nad_chk_ef(fd1(fas), fd1(fbs), pp_p(ya), pp_p(yb), hw)
+
+def nad_pq_ee(+fas: List<&2, SO.Fd>, +fbs: List<&2, SO.Fd>, +q: Pq, +hw: F64) -> F64:
+  Pq{+ya, +yb} = q
+  nad_chk_ee(fd1(fas), fd1(fbs), pp_p(ya), pp_p(yb), hw)
+
+def nad_pp_run(+ca: Cl, +cb: Cl) -> Pq:
+  +xa = pp_init(cl_e(ca), cl_bx(ca), cl_t(ca))
+  +xb = pull(cl_e(cb), cl_bx(cb), pp_init(cl_e(cb), cl_bx(cb), cl_t(cb)), pp_p(xa))
+  pp_go(12n, ca, cb, xa, xb)
+
+def nad_pts_one(+fas: List<&2, SO.Fd>, +fbs: List<&2, SO.Fd>, +p: List<&2, I.I>, qs: List<&2, List<&2, I.I>>, +hw: F64) -> F64:
+  match qs:
+    case []: hw
+    case +q <> +t: nad_pts_one(fas, fbs, p, t, nad_chk(fd1(fas), fd1(fbs), p, q, X.vwid(p), X.vwid(q), hw))
+
+def nad_pts_all(+fas: List<&2, SO.Fd>, +fbs: List<&2, SO.Fd>, ps: List<&2, List<&2, I.I>>, +qs: List<&2, List<&2, I.I>>, +hw: F64) -> F64:
+  match ps:
+    case []: hw
+    case +p <> +t: nad_pts_all(fas, fbs, t, qs, nad_pts_one(fas, fbs, p, qs, hw))
+
+def er_pts(es: List<&2, Mm.Er>, +acc: List<&2, List<&2, I.I>>) -> List<&2, List<&2, I.I>>:
+  match es:
+    case []: acc
+    case +e <> +t:
+      +c = Mm.er_c(e)
+      er_pts(t, R.cv_box(c, I.ipt(0.0f64)) <> R.cv_box(c, I.ipt(0.5f64)) <> R.cv_box(c, I.ipt(1.0f64)) <> acc)
+
+def nad_ec_one(+fas: List<&2, SO.Fd>, +fbs: List<&2, SO.Fd>, +ca: Cl, ebs: List<&2, Mm.Er>, +hw: F64) -> F64:
+  match ebs:
+    case []: hw
+    case +eb <> +t: nad_ec_one(fas, fbs, ca, t, nad_pq_ee(fas, fbs, nad_pp_run(ca, nad_er_cl(eb)), hw))
+
+def nad_ec_all(+fas: List<&2, SO.Fd>, +fbs: List<&2, SO.Fd>, eas: List<&2, Mm.Er>, +ebs: List<&2, Mm.Er>, +hw: F64) -> F64:
+  match eas:
+    case []: hw
+    case +ea <> +t:
+      +ca = nad_er_cl(ea)
+      +h1 = nad_pq_ef(fas, fbs, nad_pp_run(ca, en_one(fd1(fbs))), hw)
+      nad_ec_all(fas, fbs, t, ebs, nad_ec_one(fas, fbs, ca, ebs, h1))
+
+def nad_ef_all(+fas: List<&2, SO.Fd>, +fbs: List<&2, SO.Fd>, ebs: List<&2, Mm.Er>, +hw: F64) -> F64:
+  match ebs:
+    case []: hw
+    case +eb <> +t: nad_ef_all(fas, fbs, t, nad_pq_ef(fbs, fas, nad_pp_run(nad_er_cl(eb), en_one(fd1(fas))), hw))
+
+def nad_seed(+fas: List<&2, SO.Fd>, +fbs: List<&2, SO.Fd>, +hw: F64) -> F64:
+  +eas = Mm.fc_es(SO.fd_fc(fd1(fas)))
+  +ebs = Mm.fc_es(SO.fd_fc(fd1(fbs)))
+  +h1 = nad_pts_all(fas, fbs, er_pts(eas, []), er_pts(ebs, []), hw)
+  +h2 = nad_ec_all(fas, fbs, eas, ebs, h1)
+  +h3 = nad_ef_all(fas, fbs, ebs, h2)
+  nad_pq_ff(fas, fbs, nad_pp_run(en_one(fd1(fas)), en_one(fd1(fbs))), h3)
+
+def nad_wit_ab(+fas: List<&2, SO.Fd>, +fbs: List<&2, SO.Fd>, +a: Cl, +b: Cl, +hw: F64) -> F64:
+  +pa = wp_c(a, mid(cl_bx(a)))
+  +pb = wp_c(b, mid(cl_bx(b)))
+  +h1 = nad_chk_ff(fd1(fas), fd1(fbs), pa, pb, hw)
+  nad_pq_ff(fas, fbs, nad_pp_run(a, b), h1)
+
+def nad_wit_eb(eb: En, +fas: List<&2, SO.Fd>, +a: Cl, +b: Cl, +hw: F64) -> F64:
+  match eb:
+    case En_f{+fb}: nad_wit_ab(fas, [fb], a, b, hw)
+    case _: hw
+
+def nad_wit_go(ea: En, +eb: En, +a: Cl, +b: Cl, +hw: F64) -> F64:
+  match ea:
+    case En_f{+fa}: nad_wit_eb(eb, [fa], a, b, hw)
+    case _: hw
+
+def nad_wit(+x: Cb, +hw: F64) -> F64:
+  Cb{+a, +b, ra, rb} = x
+  nad_wit_go(cl_e(a), cl_e(b), a, b, hw)
+
+def nad_wit_if(go: Bool, +x: Cb, +hw: F64) -> F64:
+  match go:
+    case True{}: nad_wit(x, hw)
+    case False{}: hw
+
+def nad_push_all(xs: List<&2, Cb>, +h: Ph, +k0: F64, +hi: F64, +eps: F64) -> Ph:
+  match xs:
+    case []: h
+    case +x <> +t:
+      +k = F64.max(k0, nad_lb(x))
+      nad_push_all(t, push_m(F64.is_lt(k, hi), k, x, h, eps), k0, hi, eps)
+
+def nad_step(leaf: Bool, +k: F64, +x: Cb, +cs: List<&2, Ph>, +hw: F64, +eps: F64) -> Ph:
+  match leaf:
+    case True{}: pairs(cs)
+    case False{}: nad_push_all(kids(x), pairs(cs), k, hw, eps)
+
+def nad_search(fuel: Nat, stop: Bool, h: Ph, +hi: F64, +lf: F64) -> I.I:
+  match fuel:
+    case 0n: I.I{F64.min(lf, ph_min(h, hi)), hi}
+    case 1n+(+f):
+      match stop:
+        case True{}: I.I{F64.min(lf, ph_min(h, hi)), hi}
+        case False{}:
+          match h:
+            case Ph_e{}: I.I{F64.min(lf, hi), hi}
+            case Ph_n{+k, q, +bw, +x, +cs}:
+              +leaf = F64.is_le(bw, eps_of(hi, 0.0f64))
+              +hw = F64.min(hi, nad_wit_if(Bool.or(leaf, Nat.is_eq(Nat.mod(f, 8n), 0n)), x, hi))
+              +eps = eps_of(hw, 0.0f64)
+              +h2 = nad_step(leaf, k, x, cs, hw, eps)
+              nad_search(f, stop_of(h2, hw, eps), h2, hw, lf_of(leaf, lf, k, hw, eps))
+
+def nad_pair_run(lt: Bool, +k: F64, +x: Cb, +fas: List<&2, SO.Fd>, +fbs: List<&2, SO.Fd>, +r: I.I) -> I.I:
+  match lt:
+    case False{}: r
+    case True{}:
+      +hi0 = I.i_hi(r)
+      +hi1 = nad_seed(fas, fbs, hi0)
+      +eps = eps_of(hi1, 0.0f64)
+      +h = push_m(F64.is_lt(k, hi1), k, x, Ph_e{}, eps)
+      +res = nad_search(40000n, stop_of(h, hi1, eps), h, hi1, V.dbl_max())
+      I.I{F64.min(I.i_lo(r), I.i_lo(res)), F64.min(hi0, I.i_hi(res))}
+
+def pl_nonpar(+a: List<&2, I.I>, +b: List<&2, I.I>) -> Bool:
+  +dn = F64.mul(vlen_lo(a), vlen_lo(b))
+  F64.is_lt(F64.mul(1.0e-6f64, dn), vlen_hi(Im.cross(a, b)))
+
+def pl_oblique_ax(+n: List<&2, I.I>, +a: List<&2, I.I>) -> Bool:
+  +dn = F64.mul(vlen_lo(n), vlen_lo(a))
+  F64.is_lt(F64.mul(1.0e-6f64, dn), I.i_hi(iabs(X.vdot(n, a))))
+
+def taper_pl(ib: Im.Im, +na: List<&2, I.I>) -> Bool:
+  match ib:
+    case Im.M_pl{ob, +nb}: pl_nonpar(na, nb)
+    case Im.M_co{ob, ab, kb}: True{}
+    case Im.M_cy{ob, +ab, rb}: pl_oblique_ax(na, ab)
+    case _: False{}
+
+def taper_cy(ib: Im.Im, +aa: List<&2, I.I>) -> Bool:
+  match ib:
+    case Im.M_pl{ob, +nb}: pl_oblique_ax(nb, aa)
+    case Im.M_co{ob, ab, kb}: True{}
+    case Im.M_cy{ob, +ab, rb}: pl_nonpar(aa, ab)
+    case _: False{}
+
+def taper_co(ib: Im.Im) -> Bool:
+  match ib:
+    case Im.M_pl{ob, nb}: True{}
+    case Im.M_cy{ob, ab, rb}: True{}
+    case Im.M_co{ob, ab, kb}: True{}
+    case _: False{}
+
+def taper_im(ia: Im.Im, +ib: Im.Im) -> Bool:
+  match ia:
+    case Im.M_pl{oa, +na}: taper_pl(ib, na)
+    case Im.M_cy{oa, +aa, ra}: taper_cy(ib, aa)
+    case Im.M_co{oa, aa, ka}: taper_co(ib)
+    case _: False{}
+
+def nad_pair_go(near: Bool, +fas: List<&2, SO.Fd>, +fbs: List<&2, SO.Fd>, +r: I.I) -> I.I:
+  match near:
+    case False{}: r
+    case True{}:
+      +a = en_one(fd1(fas))
+      +b = en_one(fd1(fbs))
+      +x = {Cb{a, b, rr_f(cl_e(a), en_im(cl_e(b))), rr_f(cl_e(b), en_im(cl_e(a)))} : Cb}
+      +k = nad_lb(x)
+      nad_pair_run(F64.is_lt(k, I.i_hi(r)), k, x, fas, fbs, r)
+
+def nad_pair_tap(tap: Bool, +fa: SO.Fd, +fb: SO.Fd, +r: I.I) -> I.I:
+  match tap:
+    case False{}: r
+    case True{}: nad_pair_go(F64.is_lt(box_gap(SO.fd_bx(fa), SO.fd_bx(fb)), I.i_hi(r)), [fa], [fb], r)
+
+def nad_all(ps: List<&2, Fp>, +ft: B.Tb<&2, SO.Fd>, +r: I.I) -> I.I:
+  match ps:
+    case []: r
+    case Fp{+i, +j} <> +t:
+      +fa = B.tb_get(SO.Fd, ft, U32.from_nat(i))
+      +fb = B.tb_get(SO.Fd, ft, U32.from_nat(j))
+      nad_all(t, ft, nad_pair_tap(taper_im(SO.fd_im(fa), SO.fd_im(fb)), fa, fb, r))
+
+def fd_max_fi(fs: List<&2, SO.Fd>, +mx: Nat) -> Nat:
+  match fs:
+    case []: mx
+    case +f <> t: fd_max_fi(t, Nat.max(mx, SO.fd_fi(f)))
+
+def fd_put_all(fs: List<&2, SO.Fd>, +tb: B.Tb<&2, SO.Fd>) -> B.Tb<&2, SO.Fd>:
+  match fs:
+    case []: tb
+    case +f <> t: fd_put_all(t, B.tb_set(SO.Fd, tb, U32.from_nat(SO.fd_fi(f)), f))
+
+def wall_nad_go(fs: List<&2, SO.Fd>, +ps: List<&2, Fp>, +r0: I.I) -> I.I:
+  match fs:
+    case []: r0
+    case +f0 <> r:
+      +all = {f0 <> r : List<&2, SO.Fd>}
+      +n = Nat.add(fd_max_fi(all, 0n), 1n)
+      nad_all(ps, fd_put_all(all, B.tb_of(SO.Fd, B.rep_n(SO.Fd, n, f0), f0)), r0)
+
+def wall_iv_nad(+fs: List<&2, SO.Fd>, +ps: List<&2, Fp>, +cap: F64) -> I.I:
+  wall_nad_go(fs, ps, wall_iv(fs, cap))
+

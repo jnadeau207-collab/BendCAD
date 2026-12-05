@@ -56,5 +56,5 @@ def Laws.bend_edge_refused(it, b, e, nd):
 def Laws.hem_len_refused(it, b, e, nd):
   {==}
 
-def Laws.flat_kzone_refused(sc, e, id):
+def Laws.flat_kzone_refused(sc, ns, e, id):
   {==}

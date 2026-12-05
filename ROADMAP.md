@@ -48,7 +48,7 @@ All gates must pass on **ONE unified release binary** before declaring BendCAD c
   - Update stale `docs/c13-matrix.md` and `docs/c13-limits.md` so no committed doc contradicts receipts.
   - **Verify:** `tools/laws/check.sh` passes 23/23 (`--check-only` + `--verdict`), `tools/readme/ladder.py --check` passes.
 
-- [ ] **`CP-0.5` Fix Known Kernel Correctness Bugs (`load` area, `wall` same-face, `repro` 26/26)**
+- [x] **`CP-0.5` Fix Known Kernel Correctness Bugs (`load` area, `wall` same-face, `repro` 26/26)**
   - Root-cause fix `load.cantilever_tip_force` (`src/k3/mesh.bend` / `src/k3/solve.bend`): ensure sharp-edge snapping and/or boundary-face load integration recovers exact 100.0 mm² face area on axis-aligned and general faces without missed bridging triangles; re-run full `tests/k3/e2e.py` and refresh `tests/k3/e2e-report.json`.
   - Root-cause fix `wall` (`src/c11/qclear.bend`): detect thin spans between non-adjacent loops/edges on the *same* face (fixes `wall_everyday` node 10 reading 10 mm on a 0.5 mm tapered bore lip).
   - Re-run `docs/receipts/briefs/repro.json` on the current binary and verify 26/26 pass (add laws/pins proving old bugs fail).

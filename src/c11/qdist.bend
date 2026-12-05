@@ -435,9 +435,14 @@ def wall_iv_s(+r: I.I, +cap: F64, +x: Wx) -> String:
       Bool.pick(String, F64.is_lt(I.i_hi(r), cap), "hi=witness", "hi=bounding-diagonal") ++ " normals=opposed faces=" ++ Nat.show(wx_nf(x)),
     "min-wall none status=certified reason=no-opposed-faces faces=" ++ Nat.show(wx_nf(x)))
 
+def wp_fps(ps: List<&2, Wp>) -> List<&2, QL.Fp>:
+  match ps:
+    case []: []
+    case Wp{lo, +i, +j} <> t: QL.Fp{i, j} <> wp_fps(t)
+
 def wall_go(cert: Bool, +x: Wx, +fs: List<&2, SO.Fd>) -> String:
   match cert:
-    case True{}: wall_iv_s(QL.wall_iv(fs, QL.diag(SO.bbox(fs, []))), QL.diag(SO.bbox(fs, [])), x)
+    case True{}: wall_iv_s(QL.wall_iv_nad(fs, wp_fps(wall_pairs(x)), QL.diag(SO.bbox(fs, []))), QL.diag(SO.bbox(fs, [])), x)
     case False{}: wall_rep(wp_so(B.msort(~Wp, ~wp_lt, wall_pairs(x))), x)
 
 def wall_out(+x: Wx, cert: Bool, +fs: List<&2, SO.Fd>) -> String:
