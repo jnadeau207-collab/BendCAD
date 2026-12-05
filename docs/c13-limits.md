@@ -69,8 +69,8 @@ file adds the gate each one blocks and the limits the corpus build found.
 | ID | Limit | First gate needing the fix |
 |---|---|---|
 | C13-S1-none | The S1 corpus build added no new kernel limit: every member reuses CLI behaviour already proven green by the C06, C12 and C16 suites, and the G3 `parts` run is the committed v3 reference. Kernel limits encountered at corpus run time are recorded here with the `C13-R*` prefix. | — |
-| C13-R1 | Booleans across the analytic/NURBS boundary are refused (`bezier-patch-operand`); mixed-domain parts must join as assemblies, not unions | G5: first gate likely to boolean NURBS flow surfaces into analytic stock in one part |
-| C13-R2 | `~/bin/bendbuild` embeds its mktemp dir in the binary (`strings` shows `/var/tmp/bendbuild.XXXXXX`, same length every build); same-source rebuilds differ byte-wise at equal size, so the binary sha256 is per-build, not per-source | C13 closeout (reproducible-builds exit); fix by compiling from a stable path or `-ffile-prefix-map`, then rebuild twice and compare |
+| C13-R1 | Booleans across the analytic/NURBS boundary are refused (`bezier-patch-operand`); mixed-domain parts must join as assemblies, not unions | G-KERNEL / `CP-3.5` |
+| C13-R2 | **CLOSED (`CP-0.1`, commit `a350970`)**: `tools/build/fastbuild.sh` now builds with `-g0`, `-ffile-prefix-map=$tmp=.`, `-Wl,--build-id=none`, sorted TU link order, and `strip --strip-debug` (preserving `.symtab`); verified bit-for-bit identical SHA-256 across independent builds. | Closed |
 
 ## Found by the C13 errors+resources build (S2)
 
@@ -81,7 +81,22 @@ file adds the gate each one blocks and the limits the corpus build found.
 | C13-S2-crashraw | A CLI crash (nonzero, no envelope) surfaces raw via MCP with `ok: false` and no diagnostics. | C13 diagnostics |
 | C13-S2-legacy | Legacy error shapes stay byte-stable for the neg suites (listed in `docs/c13-errors.md`); new code must emit grammar or JSON, ratcheted by the sweep. | — |
 | C13-S2-nodebudget | `--max-nodes` bounds design size (node count), not work: `sens` evaluates 3x, tess/mass/STEP keep their own budgets. | Any gate needing work budgets |
-| C13-S2-dead | `src/c00/eval.bend` and `src/c05/arrange.bend` are unreachable from CLI/MCP but kept with green C00/C05 laws+pins; deletion orphans laws, tests, pins, bench and mutants. | C13 closeout |
+| C13-S2-dead | `src/c00/eval.bend` and `src/c05/arrange.bend` are standalone contract/proof modules not imported by `src/c06/cli.bend`, intentionally retained because `laws/c00`, `laws/c05`, `tests/c00`, `tests/c05`, `tools/oracle/c05/arr_oracle.py`, and 5 mutation-tested laws verify them directly. Explicitly checked in CI (`verify-bendcad.yml`). | Retained by design |
+
+## Open Kernel & Usability Limits Tracked in `ROADMAP.md` (2026-12-05)
+
+| ID | Limit | Checkpoint |
+|---|---|---|
+| K3-L1 | `load` boundary-triangle centroid box selection misses triangles bridging sharp edges (~8% area error at h = 2 on a 10 mm box); fails `tests/k3/e2e.py` `load.cantilever_tip_force`. | `CP-0.5` |
+| C11-L1 | `wall` excludes same-face pairs and misses thin lips formed by two edges of the same face (`wall_everyday` node 10 reads 10 mm on a 0.5 mm tapered-bore lip). | `CP-0.5` |
+| C06-L1 | `frame_of` (`src/c06/model.bend:1699`) restricts planar face features to axis-aligned frames (`dir_ax`); angled/drafted faces cannot host sketches, pads, pockets or holes. | `CP-3.1` |
+| C05-L1 | 2D constraint solver (`src/c05/solve.bend`) is not wired into `.bcd` `(sketch ...)` nodes. | `CP-3.2` |
+| C09-L1 | `O_fillet`, `O_chamfer`, `O_draft`, `O_shell` match hard-coded primitive bases (`box`/`cyl`) and refuse general B-rep edges; circular pattern only certifies `N=4`; variable-radius fillets refused. | `CP-3.3` |
+| K2-L1 | Modelled threads (`GV_hx`) are refused by downstream features, queries (`dist`, `section`, `classify`, `mass`, `interf`, `clearance`, `wall` external), assemblies, and `fasten`. | `CP-3.4` |
+| C06-L2 | `(material ...)` binds only to a single node ID and does not propagate down feature chains; `.bcd` files lack first-class multi-part/assembly blocks. | `CP-3.4` |
+| K5-L1 | Unified face-local general intersection solver (K5) not yet replacing K1 surface-pair dispatch patches (`src/k1/ss.bend`). | `CP-3.5` |
+| P-L1 | Severe runtime/kernel performance overhead: 40–43% CPU in Bend 2 `term_drop`/`span_fade`/`rfc_wrap`/`pool_work`, 26,913 CPS trampolines, 0% GPU, zero native `Array` usage, 283 recursive strict-eval traps, OBJ re-parse in STL/3MF, slow FEM SpMV. | `CP-1.1`–`CP-2.7` |
+| UI-L1 | `viewer/` is only an inspector + param slider; lacks interactive human CAD authoring (face/edge/vertex picking, feature tree + rollback bar, 2D constrained sketcher, 3D gizmos + ghosts, AI co-pilot panel). | `CP-5.1`–`CP-5.7` |
 
 ## Disposition rule
 

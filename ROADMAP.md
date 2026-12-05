@@ -43,7 +43,7 @@ All gates must pass on **ONE unified release binary** before declaring BendCAD c
   - Expose all 9 missing CLI verbs (`batch`, `scene`, `std`, `drawing`, `make`, `iface`, `fan`, `seal`, `flange`) with complete typed JSON schemas in `tools/mcp/bendcad-mcp.mjs`, sync `tools/mcp/language.md`, and fix the incomplete unknown-command help string in `src/c06/cli.bend:1727`.
   - **Verify:** Automated Node test script (`tests/mcp/parity.mjs`) asserts every `cmd_code` verb in `src/c06/cli.bend` has a matching MCP tool and exercises every new tool end-to-end against live `bendcad`.
 
-- [ ] **`CP-0.4` Dead Module & Stale Documentation Cleanup**
+- [x] **`CP-0.4` Dead Module & Stale Documentation Cleanup**
   - Audit unreachable modules (`src/c00/eval.bend`, `src/c05/arrange.bend`) against `laws/` and `tests/`; either wire cleanly or clearly mark/archive without breaking any of the 23 law packages.
   - Update stale `docs/c13-matrix.md` and `docs/c13-limits.md` so no committed doc contradicts receipts.
   - **Verify:** `tools/laws/check.sh` passes 23/23 (`--check-only` + `--verdict`), `tools/readme/ladder.py --check` passes.

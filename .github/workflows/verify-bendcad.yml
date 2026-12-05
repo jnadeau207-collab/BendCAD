@@ -128,7 +128,7 @@ jobs:
       - name: Type-check kernel entrypoints and C00-C05 test checks
         run: |
           export PATH="$HOME/.bend/bin:$HOME/.bun/bin:$PATH"
-          for f in src/c06/cli.bend \
+          for f in src/c06/cli.bend src/c00/eval.bend src/c05/arrange.bend \
               tests/c00/check.bend tests/c01/check.bend \
               tests/c02/check.bend tests/c03/check.bend \
               tests/c04/check.bend tests/c05/check.bend; do

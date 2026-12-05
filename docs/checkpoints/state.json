@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-05T00:49:30-05:00",
+  "updated_at": "2026-12-05T00:53:30-05:00",
   "repo_head_at_init": "b271e949dd5cccda67c387aa5e558f0268e9385e",
   "active_phase": "Phase 0",
-  "active_checkpoint": "CP-0.4",
+  "active_checkpoint": "CP-0.5",
   "canonical_binary": "/home/jesse/bc/bendcad",
   "latest_measured_binary": "/home/jesse/bc/bendcad-r138",
   "bend_pin": "jnadeau207-collab/bend@a4d17acecf79c71696610f0683d8d003bc392920",
@@ -30,9 +30,9 @@
   "checkpoints": [
     { "id": "CP-0.1", "gate": "G0", "phase": "Phase 0", "title": "Canonical binary path & reproducible stripped release build (C13-R2)", "status": "done", "commit": "a350970", "evidence": "fastbuild.sh: -g0 -ffile-prefix-map=$tmp=. -Wl,--build-id=none + strip --strip-debug + sorted TU link + optional UPDATE_DEFAULT=1. Verified on tests/c00/positive.bend: 2 independent builds produced identical sha256 c43d0b508a06e7fe3a7c6d62b3b6a45f95973198f4efd44d3ed4eea4e68798d2, 0 .debug sections, 103 WL_FID symtab symbols preserved, selfcheck fails=0. Symlinked /home/jesse/bc/bendcad -> /home/jesse/bc/bendcad-r138 (Nov 9 archived as bendcad-2026-11-09)." },
     { "id": "CP-0.2", "gate": "G0", "phase": "Phase 0", "title": "Fix broken GitHub Actions CI workflow", "status": "done", "commit": "5f7eb14", "evidence": "Overhauled .github/workflows/verify-bendcad.yml (push/PR/dispatch, all 23 laws/*/PROOF.bend matrix, split-C fastbuild, BN-2..5 greps with false-positive fix for Bend var foreign, ladder check, node --check) and added --max-rec/--max-total/--quiet enforcement to tools/speed/strict_lint.py. Verified YAML + all 23 matrix paths + BN greps + strict_lint pass/fail + laws/base --check-only locally." },
-    { "id": "CP-0.3", "gate": "G0", "phase": "Phase 0", "title": "100% CLI to MCP verb parity & language reference sync", "status": "done", "commit": "cp-0.3", "evidence": "Exposed all 9 missing CLI verbs (std, make, drawing, scene, batch, iface, fan, seal, flange) + asm swing + modes clamp/rpm in tools/mcp/bendcad-mcp.mjs (53 tools, v0.8.0), synced tools/mcp/language.md, added tests/mcp/parity.mjs and wired into CI. Verified static parity (45/45 CLI verbs) and live JSON-RPC E2E in both cold (BENDCAD_PORT=0) and warm serve (BENDCAD_PORT=7799) modes against canonical /home/jesse/bc/bendcad." },
-    { "id": "CP-0.4", "gate": "G0", "phase": "Phase 0", "title": "Dead module audit & stale documentation cleanup", "status": "in_progress", "commit": null, "evidence": null },
-    { "id": "CP-0.5", "gate": "G0", "phase": "Phase 0", "title": "Fix known kernel bugs (k3 load area, wall same-face lip, repro 26/26)", "status": "pending", "commit": null, "evidence": null },
+    { "id": "CP-0.3", "gate": "G0", "phase": "Phase 0", "title": "100% CLI to MCP verb parity & language reference sync", "status": "done", "commit": "ec03cce", "evidence": "Exposed all 9 missing CLI verbs (std, make, drawing, scene, batch, iface, fan, seal, flange) + asm swing + modes clamp/rpm in tools/mcp/bendcad-mcp.mjs (53 tools, v0.8.0), synced tools/mcp/language.md, added tests/mcp/parity.mjs and wired into CI. Verified static parity (45/45 CLI verbs) and live JSON-RPC E2E in both cold (BENDCAD_PORT=0) and warm serve (BENDCAD_PORT=7799) modes against canonical /home/jesse/bc/bendcad." },
+    { "id": "CP-0.4", "gate": "G0", "phase": "Phase 0", "title": "Dead module audit & stale documentation cleanup", "status": "done", "commit": "cp-0.4", "evidence": "Audited unreachable-from-cli modules (src/c00/eval.bend, src/c05/arrange.bend): confirmed both are active C00/C05 contract modules imported by laws/c00, laws/c05, tests/c00, tests/c05, arr_oracle.py and 5 mutants; added both to CI --check-only and verified ALL PROOFS CHECK on src/c00/eval.bend, src/c05/arrange.bend, laws/c00/PROOF.bend, laws/c05/PROOF.bend. Updated stale docs/c13-matrix.md and docs/c13-limits.md to match current receipts and ROADMAP.md; ladder.py --check passed." },
+    { "id": "CP-0.5", "gate": "G0", "phase": "Phase 0", "title": "Fix known kernel bugs (k3 load area, wall same-face lip, repro 26/26)", "status": "in_progress", "commit": null, "evidence": null },
 
     { "id": "CP-1.1", "gate": "G-PERF", "phase": "Phase 1", "title": "Eliminate strict-evaluation traps (bg_part 4x bug & 283 -> 0 recursive)", "status": "pending", "commit": null, "evidence": null },
     { "id": "CP-1.2", "gate": "G-PERF", "phase": "Phase 1", "title": "Fixed-width ce_key hashing, serve ev_for/LRU, direct STL/3MF export", "status": "pending", "commit": null, "evidence": null },
