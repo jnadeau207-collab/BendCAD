@@ -44,7 +44,7 @@
     { "id": "CP-2.3", "gate": "G-PERF", "phase": "Phase 2", "title": "Work-stealing host scheduler & thread-local allocator bins (kill bank_lock & spin-wait)", "status": "pending", "commit": null, "evidence": null },
     { "id": "CP-2.4", "gate": "G-PERF", "phase": "Phase 2", "title": "C-stack compilation for fork-free recursion, ThinLTO, and packed ByteBuf/F64Buf", "status": "pending", "commit": null, "evidence": null },
     { "id": "CP-2.5", "gate": "G-PERF", "phase": "Phase 2", "title": "Pure bit-exact SIMD numeric intrinsics in Bend 2 fork (SpMV/BLAS, intervals, serialization)", "status": "pending", "commit": null, "evidence": null },
-    { "id": "CP-2.6", "gate": "G-PERF", "phase": "Phase 2", "title": "GPU backend evaluation (explicit-buffer CUDA & Metal binary64 D3)", "status": "pending", "commit": null, "evidence": null },
+    { "id": "CP-2.6", "gate": "G-PERF", "phase": "Phase 2", "title": "Real GPU execution (WSL2/Linux/Windows CUDA explicit mem + device pruning + macOS Metal binary64) & native Windows/macOS builds", "status": "pending", "commit": null, "evidence": null },
     { "id": "CP-2.7", "gate": "G-PERF", "phase": "Phase 2", "title": "G-PERF gate sign-off on one binary with full 1T/16T scaling & latency receipts", "status": "pending", "commit": null, "evidence": null },
 
     { "id": "CP-3.1", "gate": "G-KERNEL", "phase": "Phase 3", "title": "Lift frame_of axis-alignment lock & add explicit datum planes", "status": "pending", "commit": null, "evidence": null },
