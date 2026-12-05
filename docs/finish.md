@@ -4,17 +4,22 @@ Written 2026-11-27 after a review of the whole build history (U64/F64 for Bend 2
 
 ## Done means
 
-All of these, measured on one binary:
+All of these, measured on **one canonical release binary** (tracked in `ROADMAP.md` and `docs/checkpoints/state.json`):
 
-| Measure | Target | Receipt |
+| Gate / Measure | Target | Receipt |
 |---|---|---|
-| Brief ladder (B1-B14) | 14 of 14 pass | `docs/receipts/briefs/summary.md` |
-| G5 readiness | 10 of 10 pass | `docs/receipts/g5/review/readiness.json` |
-| G6 HUMPHREY-1 | §7 of `docs/gates/g6-humphrey-1.md`, graded by a fresh session that did not build it | `docs/receipts/g6/` |
-| G6a robustness | every check of `tests/gates/g6a.py` passes (99% commit, p95 under 10 s) | `docs/receipts/gates/g6a.json` |
-| Speed budgets | edit 5 s, part 60 s, 25-part scene 60 s, manufacturing export 5 min | the brief ladder and the G6 tess receipt |
+| **G0** Hygiene, CI, Repro & Parity | Automated CI green (all 23 law packages + build + lint), reproducible stripped binary (`C13-R2`), 100% CLI↔MCP parity, `tests/k3/e2e.py` 100%, `repro.json` 26/26, 0 recursive strict-eval traps | `.github/workflows/verify-bendcad.yml`, `tests/k3/e2e-report.json`, `docs/receipts/briefs/repro.json` |
+| **G-PERF** Speed & Scaling | Warm edit < 1 s p95, simple part 16T ≤ 1T, preset-0 display tess < 200 ms, B8 STL < 5 s, G6 turbine mfg export < 60 s (hard cap 300 s), 25-part scene < 30 s, 30k-DOF FEM < 30 s, ≥ 8× 16T scaling on tess/FEM, runtime RC/scheduler overhead < 15% | `docs/receipts/perf/` + brief ladder + G6 tess receipt |
+| **G-KERNEL** General B-Rep | Arbitrary orthonormal planar frames & datum planes (`frame_of`), constrained `(sketch ...)` via `c05/solve.bend`, general B-rep `fillet`/`chamfer`/`draft`/`shell` on durable edge IDs, arbitrary-`N` circular patterns, full `GV_hx` thread queries, `(material ...)` propagation, unified K5 solver | `tests/` + `laws/` + `docs/receipts/gates/g6a.json` |
+| Brief ladder (B1–B14) | 14 of 14 pass on canonical binary | `docs/receipts/briefs/summary.md` |
+| **G5** readiness | 10 of 10 pass (compressor CFD converged + turbine blade Campbell clear), independently graded | `docs/receipts/g5/review/readiness.json` |
+| **G6** HUMPHREY-1 | §7 of `docs/gates/g6-humphrey-1.md`, graded by a fresh session that did not build it | `docs/receipts/g6/` |
+| **G6a** robustness | every check of `tests/gates/g6a.py` passes (≥ 99.5% commit, target 100%, p95 < 2 s, 0 wrong answers) | `docs/receipts/gates/g6a.json` |
+| **G6b** maglev bogie | 10 of 10 pass (frame stress, catalog air spring, independent STEP AP242 grading) | `docs/receipts/g6b/readiness.json` |
+| **G6c** raised jet | Single-prompt, zero-workaround autonomous build passing all functional checks | `docs/receipts/g6c/` |
+| **G7** Human CAD Workbench | Interactive Three.js workbench (`docs/workbench.md`: unified `bendcad serve`, SSE sync, undo/redo, face/edge/vertex picking, feature tree & rollback bar, constrained 2D sketcher, 3D gizmos + 60 FPS ghosts, AI side panel) passing automated browser E2E + full-res visual receipts | `tests/workbench/e2e.mjs`, `docs/receipts/g7/` |
 
-Then G6b (maglev) and G6c (raised jet) run on that kernel. After that, BendCAD is finished as a product by `docs/workbench.md`: the Three.js workbench with an AI side panel that a person can model in.
+Once every gate in this table is green on one binary, BendCAD is complete as both a certified CAD kernel and an interactive human+AI CAD suite.
 
 ## Steps
 

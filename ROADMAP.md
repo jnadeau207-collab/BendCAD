@@ -1,0 +1,210 @@
+# BendCAD Master Roadmap & Checkpoint Plan
+
+**Standard:** World's best CAD suite — fastest, most robust, most trustable, and genuinely usable by both **AI agents** and **humans** in an interactive 3D CAD workbench. Zero shortcuts, zero half-measures, zero silent fallbacks, zero unverified green checkboxes.
+
+**Resumption Protocol (for every new session or after compaction):**
+1. Read `docs/checkpoints/state.json` first to see the exact `active_checkpoint`, completed commit SHAs, binary versions, and open blockers.
+2. Read the active checkpoint's acceptance criteria and verification command below.
+3. Follow `AGENTS.md` (no `bend update`, run `tools/precommit.sh` before kernel commits, pair every semantic fix with a law/pin/E2E test).
+4. After completing a checkpoint: record exact evidence (command + observed output + commit SHA) in `docs/checkpoints/state.json`, update `active_checkpoint`, and commit.
+
+---
+
+## Gate Architecture (Complete Gates = Complete Product)
+
+All gates must pass on **ONE unified release binary** before declaring BendCAD complete (`docs/finish.md`):
+
+| Gate | Name | Completion Standard |
+|---|---|---|
+| **G0** | Hygiene, CI, Reproducibility & Parity | Automated CI green on push/PR (all 23 law packages + build + lint + E2E), reproducible stripped ~60 MB binary (`C13-R2`), canonical binary path, 100% CLI↔MCP verb parity, 0 failing E2E tests (`k3/load`, `repro` 26/26, `wall` same-face). |
+| **G-PERF** | True Speed & Parallel Scaling | Combined Track A (`.bend` fixes) + Track B (`bend` fork rebase + borrowed reads + work stealing + C-stack codegen + packed buffers) + Track C (audited pure SIMD intrinsics in `bend` fork). Budgets: warm edit < 1 s p95, simple part 16T ≤ 1T, preset-0 display tess < 200 ms, B8 STL < 5 s, G6 turbine mfg mesh < 60 s, 25-part scene < 30 s, 30k-DOF FEM < 30 s, ≥ 8× 16T scaling on tess/FEM, Bend runtime RC/scheduler overhead < 15%, 0 recursive strict-eval traps. |
+| **G-KERNEL** | Complete General B-Rep | Arbitrary orthonormal planar frames & datum planes (`frame_of`), first-class constrained `(sketch ...)` wired to `c05/solve.bend`, general B-rep `fillet`/`chamfer`/`draft`/`shell` on durable edge IDs (`edge(faceA, faceB)`), arbitrary-`N` circular patterns, full `GV_hx` modelled-thread support, `(material ...)` propagation, multi-part `.bcd` workspaces, and true unified K5 face-local intersection solver. |
+| **G5** | Micro Turbojet | 10/10 readiness (`docs/receipts/g5/review/readiness.json`): compressor CFD converged & positive flow/PR, turbine blade Campbell diagram clear of EO 1/2/N/2N across 50–110% speed; independently graded. |
+| **G6** | HUMPHREY-1 | Every §7 check green AND graded by a **fresh session** that did not build it (`docs/receipts/g6/`). |
+| **G6a** | Boolean Robustness | 100% commit (≥ 99.5% floor) on expanded adversarial fuzz corpus, 0 OCCT/volume mismatches, p95 < 2 s (`docs/receipts/gates/g6a.json`). |
+| **G6b** | Maglev Bogie | 10/10 readiness (`docs/receipts/g6b/readiness.json`): frame static stress, catalog air spring seated, independent STEP AP242 grading. |
+| **G6c** | Raised Jet | Single-prompt, zero-workaround autonomous build passing every functional check. |
+| **G7** | Interactive Human CAD Workbench | Full Fusion/Onshape-class Three.js workbench (`viewer/` + unified `bendcad serve` daemon + SSE sync + undo/redo + face/edge/vertex picking + feature tree & rollback bar + constrained 2D orthographic sketcher + 3D gizmos with 60 FPS ghost previews + AI co-pilot side panel) verified by automated headless browser E2E suite + full-resolution visual receipts. |
+
+---
+
+## Phase 0 — Immediate Hygiene, CI, Reproducibility & Correctness (`G0`)
+
+- [ ] **`CP-0.1` Canonical Binary Path & Reproducible Stripped Release Build (`C13-R2`)**
+  - Update `tools/build/fastbuild.sh`: emit debug-stripped deterministic release binaries by default (`-g0`, `-ffile-prefix-map=$tmp=.`, `-Wl,--build-id=none`, `-Wl,--strip-debug`; allow `DEBUG=1` to keep symbols for `sample.py` profiling).
+  - Point canonical `/home/jesse/bc/bendcad` to the latest verified binary (symlink/atomic update on build) so `tools/mcp/bendcad-mcp.mjs`, `viewer/live.mjs`, and `tests/k3/e2e.py` never silently execute a stale binary.
+  - **Verify:** Build twice from clean state; confirm binary size drops from ~930 MB to < 80 MB and both builds produce identical `sha256sum`.
+
+- [ ] **`CP-0.2` Fix Broken GitHub Actions CI**
+  - Overhaul `.github/workflows/verify-bendcad.yml`: trigger on `push`, `pull_request`, and `workflow_dispatch`; check all 23 `laws/*/PROOF.bend` packages (`--check-only`); run BN-2..5 static greps; build `cli.bend` via `tools/build/fastbuild.sh` (split C units so CI does not OOM); run `tools/speed/strict_lint.py` regression check; run `tools/readme/ladder.py --check`; run MCP schema & smoke tests.
+  - **Verify:** Validate workflow YAML syntax and execute every CI step locally against current tree with exit code 0.
+
+- [ ] **`CP-0.3` 100% CLI ↔ MCP Verb Parity & Language Reference Sync**
+  - Expose all 9 missing CLI verbs (`batch`, `scene`, `std`, `drawing`, `make`, `iface`, `fan`, `seal`, `flange`) with complete typed JSON schemas in `tools/mcp/bendcad-mcp.mjs`, sync `tools/mcp/language.md`, and fix the incomplete unknown-command help string in `src/c06/cli.bend:1727`.
+  - **Verify:** Automated Node test script (`tests/mcp/parity.mjs`) asserts every `cmd_code` verb in `src/c06/cli.bend` has a matching MCP tool and exercises every new tool end-to-end against live `bendcad`.
+
+- [ ] **`CP-0.4` Dead Module & Stale Documentation Cleanup**
+  - Audit unreachable modules (`src/c00/eval.bend`, `src/c05/arrange.bend`) against `laws/` and `tests/`; either wire cleanly or clearly mark/archive without breaking any of the 23 law packages.
+  - Update stale `docs/c13-matrix.md` and `docs/c13-limits.md` so no committed doc contradicts receipts.
+  - **Verify:** `tools/laws/check.sh` passes 23/23 (`--check-only` + `--verdict`), `tools/readme/ladder.py --check` passes.
+
+- [ ] **`CP-0.5` Fix Known Kernel Correctness Bugs (`load` area, `wall` same-face, `repro` 26/26)**
+  - Root-cause fix `load.cantilever_tip_force` (`src/k3/mesh.bend` / `src/k3/solve.bend`): ensure sharp-edge snapping and/or boundary-face load integration recovers exact 100.0 mm² face area on axis-aligned and general faces without missed bridging triangles; re-run full `tests/k3/e2e.py` and refresh `tests/k3/e2e-report.json`.
+  - Root-cause fix `wall` (`src/c11/qclear.bend`): detect thin spans between non-adjacent loops/edges on the *same* face (fixes `wall_everyday` node 10 reading 10 mm on a 0.5 mm tapered bore lip).
+  - Re-run `docs/receipts/briefs/repro.json` on the current binary and verify 26/26 pass (add laws/pins proving old bugs fail).
+  - **Verify:** `tests/k3/e2e.py` 100% PASS, `repro` 26/26 PASS, `tools/precommit.sh` PASS.
+
+---
+
+## Phase 1 — Performance Track A: BendCAD Kernel `.bend` Fixes (`G-PERF-A`)
+
+- [ ] **`CP-1.1` Eliminate Strict-Evaluation Traps (`283 → 0` recursive)**
+  - Fix `bg_part` in `src/c06/model.bend:5535` (dispatch via `match`, cutting `(bearing 608 inner/outer)` from 5.2 s → < 0.05 s and 4-part bearings by 4×).
+  - Fix `gr_mk` (`model.bend:5565`), `q_say` (`cli.bend:110`), `*_handle_of_go` (`c04/types.bend:1239–1839`), and all 14 recursive validators in `src/c04/ops.bend`.
+  - Drive `tools/speed/strict_lint.py` recursive count from **283 → 0** and enforce `--max-rec 0` in CI.
+  - **Verify:** `strict_lint.py` reports 0 recursive traps; bearing benchmark confirms > 3.5× speedup; `tools/precommit.sh` byte-identical outputs.
+
+- [ ] **`CP-1.2` Daemon, Cache-Key & Direct Export Architecture**
+  - Hash `ce_key` in `src/c06/model.bend:5795` to fixed-width `U64` pair (eliminates $O(N^2)$ / $O(2^d)$ key concatenation).
+  - Upgrade `bendcad serve` (`src/c06/cli.bend:1858`): use `M.ev_for` on single-node queries instead of `M.ev_part`, skip re-parsing unchanged `.bcd` files, and add bounded cache eviction.
+  - Eliminate OBJ text round-trip and double `mo_crc` in STL & 3MF exporters (`src/c12/mesh.bend`, `src/c06/cli.bend:1266–1336`); emit directly from tessellator vertex/triangle structures + add binary mesh output format for the viewer.
+  - **Verify:** B8 O-ring STL export drops from 139 s → < 5 s; `serve` single-node query skips unrelated nodes; `tools/precommit.sh` PASS.
+
+- [ ] **`CP-1.3` Native Contiguous `Array` Migration (FEM, Tessellation, Tables)**
+  - Migrate hot indexed structures off `B.Tb` persistent binary trees and linked `List<&2, F64>` onto Bend 2's native contiguous `Array` (`TAG_ARR`/`TAG_BUF`).
+  - Rewrite `src/k3/fem.bend` SpMV (`blk_op`) to eliminate sequential $O(N \cdot k)$ linked-list transpose (`tcol`/`hds`/`tls`) and `nth_f64` loops.
+  - Migrate `src/c06/tess.bend` refinement/weld tables to `Array`, lower `pmap` default grain where profitable, and apply LPT heaviest-first work partitioning.
+  - **Verify:** 30k-DOF FEM speedup ≥ 5× (verified bit-consistent against `tests/k3/e2e.py`); G6 turbine manufacturing mesh drops below 300 s minimum budget; `tools/precommit.sh` PASS.
+
+- [ ] **`CP-1.4` Incremental Boolean Certification & `C07/RB` Hot-Path Optimization**
+  - Scope C04/C07 embedding and topology verification after booleans to faces touching/modified by the boolean AABB (proven sound via carry-over law in `laws/c08`).
+  - Optimize `C07/RB` rational Bernstein algebra (`zipc`, `blossom`, `hull`, `lvl`, `qdiv` — currently 26.6% of `gearpump eval`).
+  - **Verify:** `gearpump eval` & G6a p95 drop ≥ 2×; G6a stays 429/429 (0 mismatches); `tools/precommit.sh` PASS.
+
+---
+
+## Phase 2 — Performance Track B+C: Bend 2 Fork Rebase, Compiler/Runtime Overhaul & Audited Intrinsics (`G-PERF-BC`)
+
+*(Compiler/runtime work lives in `jnadeau207-collab/bend`, tagged immutably as `numeric/<date>`, and pinned via `BEND_PIN` only after full conformance passes.)*
+
+- [ ] **`CP-2.1` Rebase `jnadeau207-collab/bend` Fork onto Latest Upstream `bendlang/bend` Main**
+  - Audit diff between installed `a4d17ace`, fork main `06b38e08`, and upstream `bendlang/bend` HEAD (`7ac3ae51`+).
+  - Cleanly rebase/port `U64` + `F64` additions onto latest upstream `main`, preserving exact bit-equivalence across interpreter, C, and JS lanes (`conformance/receipts/`).
+  - Tag `numeric/<date>`, rebuild `~/.bend/bin/bend`, update `BEND_PIN`, and verify all 23 BendCAD law packages + `precommit.sh`.
+
+- [ ] **`CP-2.2` Borrowed / Read-Only Destructuring in `bend2/comp.ts` (Kill 40% RC Overhead)**
+  - Add read-only projection / borrowed match compilation in `comp.ts` so destructuring a shared `+` constructor without moving/mutating fields does NOT invoke `span_fade` (atomic `rfc_bump` on every field + `term_drop`).
+  - **Verify:** `tools/speed/sample.py` on `gearpump eval` & `k4blade tess p3` confirms `term_drop + span_fade + rfc_wrap` drops from **39.9%–43.0% → < 12%**, and 16T extra CPU burn drops from +40–106% → < +15%.
+
+- [ ] **`CP-2.3` Work-Stealing Host Scheduler & Lock-Free Thread-Local Allocator**
+  - Replace bulk-synchronous `cube_run`/`pool_turn` barriers + `POOL_SPIN=16384` spin-wait + global `LOCK(bank_lock)` allocator spinlock with a Chase-Lev work-stealing deque scheduler, adaptive park/unpark, and per-thread slab/magazine allocator.
+  - **Verify:** `g1-bracket eval` on 16T ≤ 1T (no regression); `k4blade tess p3` & `stator3 tess p3` scale ≥ 8× on 16T; G6 turbine 40 s run-to-run scheduling spread eliminated (< 5% variance).
+
+- [ ] **`CP-2.4` C-Stack Compilation for Fork-Free Functions, ThinLTO & Packed Buffers**
+  - Compile fork-free non-tail-recursive functions onto the native C call stack instead of CPS `WL_FID_*` continuation trampolines (slashing the 26,913 `WL_FID_*` functions and 49.3 MB `.text`).
+  - Enable `-flto=thin` across split C TUs in `fastbuild.sh`.
+  - Add native contiguous `ByteBuf` and `F64Buf` primitives to the Bend 2 runtime so OBJ/STL/3MF/STEP/DXF/JSON output and numeric vectors stop allocating 16+ B/char linked lists.
+  - **Verify:** `.text` size drops ≥ 3×; binary & peak RAM on G6 turbine drop ≥ 4× (12.8 GB → < 3 GB).
+
+- [ ] **`CP-2.5` Pure, Bit-Exact SIMD Numeric Intrinsics in Bend 2 Fork**
+  - Implement pure, formally-specified, bit-deterministic native SIMD/C intrinsics in `jnadeau207-collab/bend` (with exact Base reference defs for Lean/interpreter conformance, matching the `F64`/`U64` discipline) for:
+    - `F64Buf` sparse CSR block SpMV, dot, axpy, and Jacobi preconditioning (FEM acceleration).
+    - Vectorized interval Bernstein operations (`C07/RB` hot kernels).
+    - Fast IEEE-754 decimal/fixed-point formatting & CRC32 over `ByteBuf`.
+  - **Verify:** Bit-exact lane conformance across interpreter/C/JS; 30k-DOF FEM < 30 s; 81k-node vane < 3 min (down from 2.4 hours!).
+
+- [ ] **`CP-2.6` GPU Backend Evaluation (`CUDA` Explicit Buffers & `Metal` binary64 D3)**
+  - Evaluate explicit-transfer CUDA kernels (bypassing WSL2 broken managed memory) for embarrassingly parallel tessellation & FEM SpMV, plus document/implement Metal binary64 D3 status. Ship GPU offload only if strictly faster and bit-consistent with CPU; otherwise record verified hardware findings honestly.
+
+- [ ] **`CP-2.7` `G-PERF` Gate Sign-Off**
+  - Run full performance & scaling receipt suite (`tests/speed/` + G6 manufacturing meshes + 25-part scene + 30k-DOF FEM + `sample.py` runtime overhead check) on one binary and commit receipts.
+  - **Targets:** warm edit < 1 s p95; `g1-bracket` 16T ≤ 1T; preset-0 display tess < 200 ms; B8 STL < 5 s; G6 turbine mfg mesh < 60 s; 25-part scene < 30 s; 30k-DOF FEM < 30 s; 16T scaling ≥ 8× on tess/FEM; runtime RC/scheduler overhead < 15%.
+
+---
+
+## Phase 3 — Complete General B-Rep Kernel (`G-KERNEL`)
+
+- [ ] **`CP-3.1` Arbitrary Orthonormal Planar Frames & Explicit Datum Planes**
+  - Lift `dir_ax` axis-alignment restriction in `frame_of` (`src/c06/model.bend:1699`); support explicit `(plane ...)` datum nodes and `sketch`/`pad`/`pocket`/`hole`/`sholes` on any angled or drafted planar face.
+  - **Verify:** E2E + OCCT oracle + Lean frame-orthonormality laws on angled/drafted faces.
+
+- [ ] **`CP-3.2` First-Class Constrained `(sketch ...)` Nodes Wired to `src/c05/solve.bend`**
+  - Add `(sketch ...)` operation/node in `.bcd` solved by `src/c05/solve.bend`, emitting DOF counts, `Sv_conflict` certificates, and solving into certified `F.Region` profiles; expose `solve_sketch` CLI/MCP verb for interactive 2D sketching.
+  - **Verify:** Constrained parametric sketches (coincident, tangent, parallel, perpendicular, symmetric, dimensional) pass E2E + over-constrained conflict refusal tests.
+
+- [ ] **`CP-3.3` General B-Rep Edge/Face Features & Durable Edge IDs**
+  - Emit durable edge identities (`edge(faceA, faceB)` and `g e<ei> faceA faceB` in `tess.bend`).
+  - Generalize `O_fillet`, `O_fillet_e`, `O_chamfer`, `O_draft`, and `O_shell` to arbitrary B-rep faces/edges (not hard-coded `box`/`cyl`); support variable-radius fillets and arbitrary `N >= 2` circular patterns.
+  - **Verify:** Edge-picked fillets/chamfers on post-boolean B-reps, arbitrary-`N` patterns (`N=3, 5, 6, 7, 12`), and OCCT volume/topology parity tests.
+
+- [ ] **`CP-3.4` Full Modelled-Thread (`GV_hx`) Integration & Multi-Part `.bcd` Workspaces**
+  - Support `GV_hx` across `mass`, `dist`, `section`, `classify`, `interf`, `clearance`, `wall`, `asm`, `fasten`, and downstream non-thread features; expand `screw` beyond fully-threaded `L <= b`.
+  - Propagate `(material ...)` automatically down feature chains (overrideable per node) and support first-class multi-part / assembly definitions inside `.bcd`.
+  - **Verify:** End-to-end modelled-thread bolt-in-tapped-hole clearance/mass/assembly/fasten tests pass with zero `modelled-thread-not-supported` refusals.
+
+- [ ] **`CP-3.5` True Unified K5 Face-Local Intersection Solver**
+  - Replace patched pair-dispatch special cases in `src/k1/ss.bend` with one general certified face-local intersection solver while preserving or improving G6a robustness and speed.
+  - **Verify:** Expanded G6a adversarial fuzz corpus ≥ 99.5% commit (target 100%), 0 OCCT/volume mismatches, p95 < 2 s, `tools/precommit.sh` PASS.
+
+---
+
+## Phase 4 — Engineering Machine Gates & One-Binary Unification (`G5`, `G6`, `G6a`, `G6b`, `G6c`)
+
+- [ ] **`CP-4.1` Close `G5` Micro Turbojet (10/10)**
+  - Diagnose and fix compressor CFD reverse-flow geometry/MRF boundary setup (`rhoSimpleFoam` positive `mdot` and `PR` converged).
+  - Redesign turbine blade/vane count & root geometry so Campbell diagram clears EO 1, 2, N, 2N across 50–110% operating speed.
+  - **Verify:** `docs/receipts/g5/review/readiness.json` 10/10 PASS.
+
+- [ ] **`CP-4.2` Close `G6b` Maglev Bogie (10/10)**
+  - Run frame static load stress (`frame.json`) using fixed `load` & accelerated FEM, seat catalog air spring, and pass independent STEP AP242 grading.
+  - **Verify:** `docs/receipts/g6b/readiness.json` 10/10 PASS.
+
+- [ ] **`CP-4.3` Fresh-Session Independent Grading of `G5` & `G6` HUMPHREY-1**
+  - Run an isolated fresh grading session (no build-context bias) executing every §7 check of `docs/gates/g6-humphrey-1.md` and `G5` readiness from exported artifacts & kernel queries.
+  - **Verify:** Signed fresh-session grading receipts in `docs/receipts/g5/` and `docs/receipts/g6/`.
+
+- [ ] **`CP-4.4` Close `G6c` Raised Jet (Single-Prompt, Zero Workarounds)**
+  - Execute `docs/gates/g6c-raised-jet.md` end-to-end from a single prompt with zero kernel workarounds.
+  - **Verify:** Full `G6c` functional readiness receipt green.
+
+- [ ] **`CP-4.5` One-Binary Master Unification**
+  - Build one canonical release binary; regenerate ALL receipts (`B1–B14`, `G5`, `G6`, `G6a`, `G6b`, `G6c`, `G-PERF`, `k3/e2e`, `repro` 26/26, `laws` 23/23 `--check-only` + `--verdict`, `mutate` 100%); regenerate `README.md` via `tools/readme/ladder.py`.
+  - **Verify:** Every receipt references the exact same canonical binary SHA-256 and `ladder.py --check` exits 0.
+
+---
+
+## Phase 5 — Interactive Human CAD Workbench (`G7`)
+
+*(Implements and supersedes `docs/workbench.md` as a hard completion gate so humans can pilot BendCAD like Fusion/Onshape while retaining 100% of agent guarantees.)*
+
+- [ ] **`CP-5.1` Unified Workspace Daemon, Document Mutex, SSE Push & Undo/Redo**
+  - Unify `viewer/live.mjs` and `tools/mcp/bendcad-mcp.mjs` on ONE shared `bendcad serve` daemon.
+  - Add `.bcd` write mutex, `fs.watch` + SSE push updates to all connected clients, persistent undo/redo snapshot stack, and `faces -f` durable `faceMeta` (`name`, `kind`, `loops`, `frame`) in `/api/doc`.
+  - **Verify:** Concurrent viewer + MCP edit stays consistent; SSE updates viewport live; undo/redo restores exact `.bcd` and mesh state.
+
+- [ ] **`CP-5.2` Binary Preset-0 Streaming Viewport & Full Part/Face/Edge/Vertex Picking**
+  - Stream binary triangle + edge buffers (`/api/mesh/:id.bin`) cached by `CE` node hash (< 200 ms interactive refresh).
+  - Extend `viewer/app.js` selection modes to `part | face | edge | vertex`, render pickable B-rep edges (`g e<ei> faceA faceB`), fix `liveProps()` to display durable `Fn` names, surface type, area, and contextual feature actions.
+  - **Verify:** Clicking any face or edge in Three.js resolves exact kernel `Fn` / `edge(faceA, faceB)` and planar frame in < 200 ms.
+
+- [ ] **`CP-5.3` Interactive Parametric Feature Tree & Fusion-Style Rollback Bar**
+  - Replace flat part list with full `.bcd` node DAG in sidebar (params, dependencies, inline node edit, insert before/after, delete, suppress, and interactive rollback bar previewing intermediate solids).
+  - **Verify:** User can step rollback bar through a multi-feature part, edit an earlier feature, and watch downstream nodes update or display structured kernel `why / fix` diagnostics.
+
+- [ ] **`CP-5.4` Interactive 2D Orthographic Sketcher on Any Face or Datum Plane**
+  - On "Sketch on face" / datum plane: animate orthographic camera along `-n`, lock orbit, project & snap to origin and B-rep edges, provide Line, Rectangle, Circle, Tangent Arc, Trim, Dimension, and Constraint tools solved live via `solve_sketch` (`c05/solve.bend`) with DOF & `Sv_conflict` visual feedback; commit directly into `(sketch ...)` / `pad` / `pocket` / `prism`.
+  - **Verify:** Full constrained sketch creation, conflict highlight, and extrusion on an angled planar face works end-to-end in browser.
+
+- [ ] **`CP-5.5` 3D Gizmos & 60 FPS Client-Side Ghost Previews**
+  - Mount `TransformControls` & interactive push/pull/radius/angle handles on selected faces/edges/origins (`box`, `cyl`, `pad`, `pocket`, `hole`, `sholes`, `fillet`, `chamfer`, `move`, `rot`, booleans).
+  - Render translucent 60 FPS client-side ghosts with live dimension HUD while dragging; commit atomic `apply` on `pointerup`/Enter and display inline `why / fix` on refusal.
+  - **Verify:** Dragging an extrude or fillet handle previews smoothly at 60 FPS and commits exact certified B-rep geometry on release.
+
+- [ ] **`CP-5.6` Integrated AI Co-Pilot Side Panel (`#acol`)**
+  - Wire `#acol` side panel to live selection context (`.bcd`, selected part/face/edge/frame, last measurement, active `#checks`), invoking MCP tools through the unified workspace queue.
+  - Stream SSE viewport diffs highlighting changed faces, make `[n4.c0.top]` / `[corner 12]` references clickable to focus & outline in 3D, and provide per-turn Revert / Inspect cards tied to the shared undo stack.
+  - **Verify:** Prompting "add 4 M4 counterbored holes on this selected face" edits via MCP, refreshes viewport live via SSE, and 1-click Revert restores prior state cleanly.
+
+- [ ] **`CP-5.7` `G7` Human Usability & Headless Browser E2E Gate**
+  - Build and run automated Playwright/browser E2E suite (`tests/workbench/e2e.mjs`) driving the complete human workflow end-to-end with zero console/page errors, plus full-resolution visual inspection receipts under `docs/receipts/g7/`.
+  - **Verify:** 100% automated E2E browser journeys pass and visual receipts verify crisp shading, edges, gizmos, sketch overlay, and AI side panel at full resolution.

@@ -1,8 +1,13 @@
 # AGENTS
 
-BendCAD is Aethalgard v2: a professional CAD kernel in Bend, built to be the world's best kernel for AI agents (MASTER_PLAN §14). Aethalgard v1 (`C:\dev\Aethalgard_CAD`) is frozen: mine it for UX, vocabulary and lessons, but never modify it.
+BendCAD is Aethalgard v2: a professional CAD kernel in Bend, built to be the world's best CAD suite for both AI agents and humans (MASTER_PLAN §14, `ROADMAP.md`, `docs/workbench.md`). Aethalgard v1 (`C:\dev\Aethalgard_CAD`) is frozen: mine it for UX, vocabulary and lessons, but never modify it.
 
-Judge every design by one question: could an agent drive this alone and trust the answer? Every result must be proven, certified, estimated or assumed, and must say which.
+## Active Roadmap & Checkpoints (Read First Every Session)
+
+- **`ROADMAP.md`** is the single authoritative todo list and gate plan across Hygiene (`G0`), Performance (`G-PERF`), General B-Rep (`G-KERNEL`), Engineering Gates (`G5`/`G6`/`G6a`/`G6b`/`G6c`), and the Human Interactive Workbench (`G7`).
+- **`docs/checkpoints/state.json`** is the live machine-readable checkpoint ledger. At the start of every session or after compaction, read `docs/checkpoints/state.json` first and resume from `active_checkpoint`. After finishing any checkpoint, record its commit SHA and exact verification evidence in `state.json` and commit.
+
+Judge every design by one question: could an agent or a human engineer drive this alone and trust the answer? Every result must be proven, certified, estimated or assumed, and must say which.
 
 ## Mandate
 
