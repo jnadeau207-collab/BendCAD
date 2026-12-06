@@ -197,7 +197,7 @@ def ms_join(~A: Data, ~cmp: A -> A -> Sgn, a: So<&2, A>, b: So<&2, A>, +n: U32) 
   So{ob, xb} = b
   mg_fin(A, mg_go(~A, ~cmp, U32.to_nat(n), Mg{Bool.and(oa, ob), [], xa, xb}))
 
-def ms(~A: Data, ~cmp: A -> A -> Sgn, d: Nat, small: Bool, +n: U32, +xs: List<&2, A>) -> So<&2, A>:
+def ms_seq(~A: Data, ~cmp: A -> A -> Sgn, d: Nat, small: Bool, +n: U32, +xs: List<&2, A>) -> So<&2, A>:
   match d:
     case 0n: So{False{}, xs}
     case 1n+(+e):
@@ -206,12 +206,25 @@ def ms(~A: Data, ~cmp: A -> A -> Sgn, d: Nat, small: Bool, +n: U32, +xs: List<&2
         case False{}:
           +h = U32.shr(n)
           +m = U32.sub(n, h)
-          a b = ms(~A, ~cmp, e, U32.is_lt(h, 2), h, take_u(A, xs, h, U32.is_eq(h, 0))) ms(~A, ~cmp, e, U32.is_lt(m, 2), m, drop_u(A, xs, h, U32.is_eq(h, 0)))
+          a = ms_seq(~A, ~cmp, e, U32.is_lt(h, 2), h, take_u(A, xs, h, U32.is_eq(h, 0)))
+          b = ms_seq(~A, ~cmp, e, U32.is_lt(m, 2), m, drop_u(A, xs, h, U32.is_eq(h, 0)))
+          ms_join(~A, ~cmp, a, b, n)
+
+def ms(~A: Data, ~cmp: A -> A -> Sgn, d: Nat, small: Bool, +n: U32, +xs: List<&2, A>) -> So<&2, A>:
+  match d:
+    case 0n: So{False{}, xs}
+    case 1n+(+e):
+      match small:
+        case True{}: ms_seq(~A, ~cmp, 1n+e, U32.is_lt(n, 2), n, xs)
+        case False{}:
+          +h = U32.shr(n)
+          +m = U32.sub(n, h)
+          a b = ms(~A, ~cmp, e, U32.is_lt(h, 256), h, take_u(A, xs, h, U32.is_eq(h, 0))) ms(~A, ~cmp, e, U32.is_lt(m, 256), m, drop_u(A, xs, h, U32.is_eq(h, 0)))
           ms_join(~A, ~cmp, a, b, n)
 
 def msort(~A: Data, ~cmp: A -> A -> Sgn, +xs: List<&2, A>) -> So<&2, A>:
   +n = ulen(A, xs)
-  ms(~A, ~cmp, 40n, U32.is_lt(n, 2), n, xs)
+  ms(~A, ~cmp, 40n, U32.is_lt(n, 256), n, xs)
 
 def so_cat(-A: Data, a: So<&2, A>, b: So<&2, A>) -> So<&2, A>:
   So{oa, xa} = a
