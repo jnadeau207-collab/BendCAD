@@ -2049,7 +2049,7 @@ def asolve1_init(ir: T2<T2<T2<T2<AC1>>>> & Array<V.Dir>, +nn: U32, +n: Nat, +ks:
   (t0, ra) = ir
   asolve1_s(t16_red(~AC1, ~U32, ~AC1, ~F64, ~ch_d1_f, ~f64_add2, 0, t0), nn, n, ks, ms, rtol)
 
-def asolve1(+fm: FM, +mask: List<&2, F64>, +pc: List<&2, F64>, +rhs: List<&2, F64>, +n: Nat, +rtol: F64) -> SV:
+def asolve1_arr(+fm: FM, +mask: List<&2, F64>, +pc: List<&2, F64>, +rhs: List<&2, F64>, +n: Nat, +rtol: F64) -> SV:
   FM{+nn, +rows, +rho, +sg} = fm
   asolve1_init(t16_arr(~CSR, ~U32, ~AC1, ~V.Dir, ~ch_init1_f, 0, csr_tree_of(nn, rows, mask, pc), dirs_to_arr(trip(rhs), nn)), nn, n, 1.0f64, F64.mul(sg, rho), rtol)
 
@@ -2666,27 +2666,27 @@ def asolvek_fin(res: T2<T2<T2<T2<CSR>>>> & XR, +nn: U32, +k: Nat) -> SV:
   XR{+xs, +rz} = xr
   SV{ac_out(nn, xs, k), rz}
 
-def asolvek(+fm: FM, +mask: List<&2, F64>, +pc: List<&2, F64>, +rs: List<&2, List<&2, F64>>, +n: Nat, +rtol: F64) -> SV:
+def asolvek_arr(+fm: FM, +mask: List<&2, F64>, +pc: List<&2, F64>, +rs: List<&2, List<&2, F64>>, +n: Nat, +rtol: F64) -> SV:
   FM{+nn, +rows, +rho, +sg} = fm
   +k = List.length(&2, List<&2, F64>, rs)
   asolvek_fin(ac_solve(csr_tree_of(nn, rows, mask, pc), nn, 1.0f64, F64.mul(sg, rho), ac_in(nn, rs), n, rtol), nn, k)
 
-def nsolve_sel(one: Bool, +fm: FM, +mask: List<&2, F64>, +pc: List<&2, F64>, +rs: List<&2, List<&2, F64>>, +n: Nat, +rtol: F64) -> SV:
+def nsolve_sel_arr(one: Bool, +fm: FM, +mask: List<&2, F64>, +pc: List<&2, F64>, +rs: List<&2, List<&2, F64>>, +n: Nat, +rtol: F64) -> SV:
   match one:
-    case True{}: asolve1(fm, mask, pc, hd_l(rs), n, rtol)
-    case False{}: asolvek(fm, mask, pc, rs, n, rtol)
+    case True{}: asolve1_arr(fm, mask, pc, hd_l(rs), n, rtol)
+    case False{}: asolvek_arr(fm, mask, pc, rs, n, rtol)
 
-def nsolve(+fm: FM, +mask: List<&2, F64>, +pc: List<&2, F64>, +rs: List<&2, List<&2, F64>>, +n: Nat, +rtol: F64) -> SV:
+def nsolve_arr(+fm: FM, +mask: List<&2, F64>, +pc: List<&2, F64>, +rs: List<&2, List<&2, F64>>, +n: Nat, +rtol: F64) -> SV:
   match rs:
     case []: SV{[], 0.0f64}
-    case +r0 <> +rt: nsolve_sel(Nat.is_eq(List.length(&2, List<&2, F64>, rt), 0n), fm, mask, pc, r0 <> rt, n, rtol)
+    case +r0 <> +rt: nsolve_sel_arr(Nat.is_eq(List.length(&2, List<&2, F64>, rt), 0n), fm, mask, pc, r0 <> rt, n, rtol)
 
 def sv_x(+s: SV) -> List<&2, List<&2, F64>>:
   SV{+x, rz} = s
   x
 
-def bsolve_tol(+fm: FM, +mask: List<&2, F64>, +rs: List<&2, List<&2, F64>>, +n: Nat, +rtol: F64) -> SV:
-  nsolve(fm, mask, precond(fm, mask), rs, n, rtol)
+def bsolve_tol_arr(+fm: FM, +mask: List<&2, F64>, +rs: List<&2, List<&2, F64>>, +n: Nat, +rtol: F64) -> SV:
+  nsolve_arr(fm, mask, precond(fm, mask), rs, n, rtol)
 
 def keep_js(xs: List<&2, F64>, +i: Nat, +tol: F64) -> List<&2, Nat>:
   match xs:
@@ -3237,6 +3237,965 @@ def alob_start0(r: T2<T2<T2<T2<CSR>>>> & DF, +n: Nat, +nn: U32, +rho: F64, +km: 
   (csr1, +d) = r
   alob_start1(ac_nmon2(csr1, nn, rho, dfl(d, ac_in(nn, x0))), n, nn, rho, km, d, k, kw, tol)
 
-def lobpcg(n: Nat, +fm: FM, +mask: List<&2, F64>, +k: Nat, +kw: Nat, +tol: F64, +x0: List<&2, List<&2, F64>>, +rb: List<&2, List<&2, F64>>) -> SI:
+def lobpcg_arr(n: Nat, +fm: FM, +mask: List<&2, F64>, +k: Nat, +kw: Nat, +tol: F64, +x0: List<&2, List<&2, F64>>, +rb: List<&2, List<&2, F64>>) -> SI:
   FM{+nn, +rows, +rho, +sg} = fm
   alob_start0(ac_df_of(Bool.not(Nat.is_eq(List.length(&2, List<&2, F64>, rb), 0n)), csr_tree_of(nn, rows, mask, precond(fm, mask)), nn, rho, rb), n, nn, rho, F64.mul(sg, rho), k, kw, tol, x0)
+
+
+# ==============================================================================
+# CP-2.5: 64-byte-aligned F64Buf + ByteBuf BSR-3x3 CSR, PCG (k=1 & k>=1), LOBPCG
+# ==============================================================================
+
+type D2<A: Data> is Data:
+  D2{ a: A, b: A }
+
+def d2_map(~A: Data, ~C: Data, ~B: Data, ~f: C -> A -> B, +c: C, +x: D2<A>) -> D2<B>:
+  D2{+a, +b} = x
+  a2 b2 = f(c, a) f(c, b)
+  D2{a2, b2}
+
+def d4_map(~A: Data, ~C: Data, ~B: Data, ~f: C -> A -> B, +c: C, +x: D2<D2<A>>) -> D2<D2<B>>:
+  D2{+a, +b} = x
+  a2 b2 = d2_map(~A, ~C, ~B, ~f, c, a) d2_map(~A, ~C, ~B, ~f, c, b)
+  D2{a2, b2}
+
+def d8_map(~A: Data, ~C: Data, ~B: Data, ~f: C -> A -> B, +c: C, +x: D2<D2<D2<A>>>) -> D2<D2<D2<B>>>:
+  D2{+a, +b} = x
+  a2 b2 = d4_map(~A, ~C, ~B, ~f, c, a) d4_map(~A, ~C, ~B, ~f, c, b)
+  D2{a2, b2}
+
+def d16_map(~A: Data, ~C: Data, ~B: Data, ~f: C -> A -> B, +c: C, +x: D2<D2<D2<D2<A>>>>) -> D2<D2<D2<D2<B>>>>:
+  D2{+a, +b} = x
+  a2 b2 = d8_map(~A, ~C, ~B, ~f, c, a) d8_map(~A, ~C, ~B, ~f, c, b)
+  D2{a2, b2}
+
+def d2_red_join(~B: Data, ~R: Data, ~g: R -> R -> R, r1: B & R, r2: B & R) -> D2<B> & R:
+  (+a2, +v1) = r1
+  (+b2, +v2) = r2
+  (D2{a2, b2}, g(v1, v2))
+
+def d2_red(~A: Data, ~C: Data, ~B: Data, ~R: Data, ~f: C -> A -> (B & R), ~g: R -> R -> R, +c: C, +x: D2<A>) -> D2<B> & R:
+  D2{+a, +b} = x
+  r1 r2 = f(c, a) f(c, b)
+  d2_red_join(~B, ~R, ~g, r1, r2)
+
+def d4_red(~A: Data, ~C: Data, ~B: Data, ~R: Data, ~f: C -> A -> (B & R), ~g: R -> R -> R, +c: C, +x: D2<D2<A>>) -> D2<D2<B>> & R:
+  D2{+a, +b} = x
+  r1 r2 = d2_red(~A, ~C, ~B, ~R, ~f, ~g, c, a) d2_red(~A, ~C, ~B, ~R, ~f, ~g, c, b)
+  d2_red_join(~D2<B>, ~R, ~g, r1, r2)
+
+def d8_red(~A: Data, ~C: Data, ~B: Data, ~R: Data, ~f: C -> A -> (B & R), ~g: R -> R -> R, +c: C, +x: D2<D2<D2<A>>>) -> D2<D2<D2<B>>> & R:
+  D2{+a, +b} = x
+  r1 r2 = d4_red(~A, ~C, ~B, ~R, ~f, ~g, c, a) d4_red(~A, ~C, ~B, ~R, ~f, ~g, c, b)
+  d2_red_join(~D2<D2<B>>, ~R, ~g, r1, r2)
+
+def d16_red(~A: Data, ~C: Data, ~B: Data, ~R: Data, ~f: C -> A -> (B & R), ~g: R -> R -> R, +c: C, +x: D2<D2<D2<D2<A>>>>) -> D2<D2<D2<D2<B>>>> & R:
+  D2{+a, +b} = x
+  r1 r2 = d8_red(~A, ~C, ~B, ~R, ~f, ~g, c, a) d8_red(~A, ~C, ~B, ~R, ~f, ~g, c, b)
+  d2_red_join(~D2<D2<D2<B>>>, ~R, ~g, r1, r2)
+
+def d2_seq_r(~B: Data, ~S: Data, +a2: B, r: B & S) -> D2<B> & S:
+  (+b2, +s2) = r
+  (D2{a2, b2}, s2)
+
+def d2_seq_l(~A: Data, ~C: Data, ~B: Data, ~S: Data, ~f: C -> A -> S -> (B & S), +c: C, lr: B & S, +b: A) -> D2<B> & S:
+  (+a2, +s1) = lr
+  d2_seq_r(~B, ~S, a2, f(c, b, s1))
+
+def d2_seq(~A: Data, ~C: Data, ~B: Data, ~S: Data, ~f: C -> A -> S -> (B & S), +c: C, +x: D2<A>, +s: S) -> D2<B> & S:
+  D2{+a, +b} = x
+  d2_seq_l(~A, ~C, ~B, ~S, ~f, c, f(c, a, s), b)
+
+def d4_seq_l(~A: Data, ~C: Data, ~B: Data, ~S: Data, ~f: C -> A -> S -> (B & S), +c: C, lr: D2<B> & S, +b: D2<A>) -> D2<D2<B>> & S:
+  (+a2, +s1) = lr
+  d2_seq_r(~D2<B>, ~S, a2, d2_seq(~A, ~C, ~B, ~S, ~f, c, b, s1))
+
+def d4_seq(~A: Data, ~C: Data, ~B: Data, ~S: Data, ~f: C -> A -> S -> (B & S), +c: C, +x: D2<D2<A>>, +s: S) -> D2<D2<B>> & S:
+  D2{+a, +b} = x
+  d4_seq_l(~A, ~C, ~B, ~S, ~f, c, d2_seq(~A, ~C, ~B, ~S, ~f, c, a, s), b)
+
+def d8_seq_l(~A: Data, ~C: Data, ~B: Data, ~S: Data, ~f: C -> A -> S -> (B & S), +c: C, lr: D2<D2<B>> & S, +b: D2<D2<A>>) -> D2<D2<D2<B>>> & S:
+  (+a2, +s1) = lr
+  d2_seq_r(~D2<D2<B>>, ~S, a2, d4_seq(~A, ~C, ~B, ~S, ~f, c, b, s1))
+
+def d8_seq(~A: Data, ~C: Data, ~B: Data, ~S: Data, ~f: C -> A -> S -> (B & S), +c: C, +x: D2<D2<D2<A>>>, +s: S) -> D2<D2<D2<B>>> & S:
+  D2{+a, +b} = x
+  d8_seq_l(~A, ~C, ~B, ~S, ~f, c, d4_seq(~A, ~C, ~B, ~S, ~f, c, a, s), b)
+
+def d16_seq_l(~A: Data, ~C: Data, ~B: Data, ~S: Data, ~f: C -> A -> S -> (B & S), +c: C, lr: D2<D2<D2<B>>> & S, +b: D2<D2<D2<A>>>) -> D2<D2<D2<D2<B>>>> & S:
+  (+a2, +s1) = lr
+  d2_seq_r(~D2<D2<D2<B>>>, ~S, a2, d8_seq(~A, ~C, ~B, ~S, ~f, c, b, s1))
+
+def d16_seq(~A: Data, ~C: Data, ~B: Data, ~S: Data, ~f: C -> A -> S -> (B & S), +c: C, +x: D2<D2<D2<D2<A>>>>, +s: S) -> D2<D2<D2<D2<B>>>> & S:
+  D2{+a, +b} = x
+  d16_seq_l(~A, ~C, ~B, ~S, ~f, c, d8_seq(~A, ~C, ~B, ~S, ~f, c, a, s), b)
+
+type FCSR is Data:
+  FCSR{ base: U32, nrow: U32, ptr: ByteBuf, col: ByteBuf, val: F64Buf, m: F64Buf, pc: F64Buf }
+
+type FCSRB is Data:
+  FCSRB{ ptr: ByteBuf, col: ByteBuf, val: F64Buf, off: U32 }
+
+def fcsr_fill_row(es: List<&2, BE>, ptr: ByteBuf, col: ByteBuf, val: F64Buf, +off: U32) -> FCSRB:
+  match es:
+    case []: FCSRB{ByteBuf.push_u32_le(ptr, off), col, val, off}
+    case +h <> +t:
+      BE{rr, +c, +k, +m} = h
+      M9{+a, +b, +c2, +d, +e, +f, +g, +hh, +i} = k
+      +v1 = F64Buf.push(F64Buf.push(F64Buf.push(F64Buf.push(F64Buf.push(val, a), b), c2), d), e)
+      +v2 = F64Buf.push(F64Buf.push(F64Buf.push(F64Buf.push(F64Buf.push(v1, f), g), hh), i), m)
+      fcsr_fill_row(t, ptr, ByteBuf.push_u32_le(col, c), v2, U32.add(off, 1))
+
+def fcsr_fill_rows(rows: List<&2, List<&2, BE>>, st: FCSRB) -> FCSRB:
+  match rows:
+    case []: st
+    case +r <> +t:
+      FCSRB{ptr, col, val, +off} = st
+      fcsr_fill_rows(t, fcsr_fill_row(r, ptr, col, val, off))
+
+def dirs_to_fb_go(ds: List<&2, V.Dir>, acc: F64Buf) -> F64Buf:
+  match ds:
+    case []: acc
+    case +d <> +t:
+      dirs_to_fb_go(t, F64Buf.push(F64Buf.push(F64Buf.push(acc, S.dx(d)), S.dy(d)), S.dz(d)))
+
+def dirs_to_fb(+ds: List<&2, V.Dir>, +n: U32) -> F64Buf:
+  dirs_to_fb_go(ds, F64Buf.with_cap(U32.mul(n, 3)))
+
+def f64s_to_fb_go(xs: List<&2, F64>, acc: F64Buf) -> F64Buf:
+  match xs:
+    case []: acc
+    case +x <> +t: f64s_to_fb_go(t, F64Buf.push(acc, x))
+
+def f64s_to_fb(+xs: List<&2, F64>) -> F64Buf:
+  f64s_to_fb_go(xs, F64Buf.with_cap(U32.from_nat(List.length(&2, F64, xs))))
+
+def fb_to_f64s_rev(rem: Nat, +i: U32, +b: F64Buf, +acc: List<&2, F64>) -> List<&2, F64>:
+  match rem:
+    case 0n: acc
+    case 1n+j:
+      +p = U32.sub(i, 1)
+      fb_to_f64s_rev(j, p, b, F64Buf.get(b, p) <> acc)
+
+def fb_to_f64s(+b: F64Buf, +acc: List<&2, F64>) -> List<&2, F64>:
+  +n = F64Buf.len(b)
+  fb_to_f64s_rev(U32.to_nat(n), n, b, acc)
+
+def fcsr_pack(+base: U32, +nrow: U32, st: FCSRB, +ms: List<&2, V.Dir>, +pcs: List<&2, V.Dir>) -> FCSR:
+  FCSRB{ptr, col, val, off} = st
+  FCSR{base, nrow, ptr, col, val, dirs_to_fb(ms, nrow), dirs_to_fb(pcs, nrow)}
+
+def fcsr_of(+sp: CSpec) -> FCSR:
+  CSpec{+base, +rows, +ms, +pcs} = sp
+  +nrow = B.ulen(List<&2, BE>, rows)
+  +nnz = rows_nnz(rows, 0)
+  +p0 = ByteBuf.push_u32_le(ByteBuf.with_cap(U32.mul(U32.add(nrow, 1), 4)), 0)
+  fcsr_pack(base, nrow, fcsr_fill_rows(rows, FCSRB{p0, ByteBuf.with_cap(U32.mul(nnz, 4)), F64Buf.with_cap(U32.mul(nnz, 10)), 0}), ms, pcs)
+
+def fcsr_t2(+sps: List<&2, CSpec>, +i: Nat) -> D2<FCSR>:
+  a b = fcsr_of(nth_cspec(sps, i)) fcsr_of(nth_cspec(sps, Nat.add(i, 1n)))
+  D2{a, b}
+
+def fcsr_t4(+sps: List<&2, CSpec>, +i: Nat) -> D2<D2<FCSR>>:
+  a b = fcsr_t2(sps, i) fcsr_t2(sps, Nat.add(i, 2n))
+  D2{a, b}
+
+def fcsr_t8(+sps: List<&2, CSpec>, +i: Nat) -> D2<D2<D2<FCSR>>>:
+  a b = fcsr_t4(sps, i) fcsr_t4(sps, Nat.add(i, 4n))
+  D2{a, b}
+
+def fcsr_t16(+sps: List<&2, CSpec>) -> D2<D2<D2<D2<FCSR>>>>:
+  a b = fcsr_t8(sps, 0n) fcsr_t8(sps, 8n)
+  D2{a, b}
+
+
+
+# --- Parallel zip combinators on T16 ---
+
+def d2_zmap(~A: Data, ~B: Data, ~C: Data, ~R: Data, ~f: C -> A -> B -> R, +c: C, x: D2<A>, y: D2<B>) -> D2<R>:
+  D2{xa, xb} = x
+  D2{ya, yb} = y
+  ra rb = f(c, xa, ya) f(c, xb, yb)
+  D2{ra, rb}
+
+def d4_zmap(~A: Data, ~B: Data, ~C: Data, ~R: Data, ~f: C -> A -> B -> R, +c: C, x: D2<D2<A>>, y: D2<D2<B>>) -> D2<D2<R>>:
+  D2{xa, xb} = x
+  D2{ya, yb} = y
+  ra rb = d2_zmap(~A, ~B, ~C, ~R, ~f, c, xa, ya) d2_zmap(~A, ~B, ~C, ~R, ~f, c, xb, yb)
+  D2{ra, rb}
+
+def d8_zmap(~A: Data, ~B: Data, ~C: Data, ~R: Data, ~f: C -> A -> B -> R, +c: C, x: D2<D2<D2<A>>>, y: D2<D2<D2<B>>>) -> D2<D2<D2<R>>>:
+  D2{xa, xb} = x
+  D2{ya, yb} = y
+  ra rb = d4_zmap(~A, ~B, ~C, ~R, ~f, c, xa, ya) d4_zmap(~A, ~B, ~C, ~R, ~f, c, xb, yb)
+  D2{ra, rb}
+
+def d16_zmap(~A: Data, ~B: Data, ~C: Data, ~R: Data, ~f: C -> A -> B -> R, +c: C, x: D2<D2<D2<D2<A>>>>, y: D2<D2<D2<D2<B>>>>) -> D2<D2<D2<D2<R>>>>:
+  D2{xa, xb} = x
+  D2{ya, yb} = y
+  ra rb = d8_zmap(~A, ~B, ~C, ~R, ~f, c, xa, ya) d8_zmap(~A, ~B, ~C, ~R, ~f, c, xb, yb)
+  D2{ra, rb}
+
+def d2_zred(~A: Data, ~B: Data, ~C: Data, ~R: Data, ~f: C -> A -> B -> R, ~g: R -> R -> R, +c: C, x: D2<A>, y: D2<B>) -> R:
+  D2{xa, xb} = x
+  D2{ya, yb} = y
+  ra rb = f(c, xa, ya) f(c, xb, yb)
+  g(ra, rb)
+
+def d4_zred(~A: Data, ~B: Data, ~C: Data, ~R: Data, ~f: C -> A -> B -> R, ~g: R -> R -> R, +c: C, x: D2<D2<A>>, y: D2<D2<B>>) -> R:
+  D2{xa, xb} = x
+  D2{ya, yb} = y
+  ra rb = d2_zred(~A, ~B, ~C, ~R, ~f, ~g, c, xa, ya) d2_zred(~A, ~B, ~C, ~R, ~f, ~g, c, xb, yb)
+  g(ra, rb)
+
+def d8_zred(~A: Data, ~B: Data, ~C: Data, ~R: Data, ~f: C -> A -> B -> R, ~g: R -> R -> R, +c: C, x: D2<D2<D2<A>>>, y: D2<D2<D2<B>>>) -> R:
+  D2{xa, xb} = x
+  D2{ya, yb} = y
+  ra rb = d4_zred(~A, ~B, ~C, ~R, ~f, ~g, c, xa, ya) d4_zred(~A, ~B, ~C, ~R, ~f, ~g, c, xb, yb)
+  g(ra, rb)
+
+def d16_zred(~A: Data, ~B: Data, ~C: Data, ~R: Data, ~f: C -> A -> B -> R, ~g: R -> R -> R, +c: C, x: D2<D2<D2<D2<A>>>>, y: D2<D2<D2<D2<B>>>>) -> R:
+  D2{xa, xb} = x
+  D2{ya, yb} = y
+  ra rb = d8_zred(~A, ~B, ~C, ~R, ~f, ~g, c, xa, ya) d8_zred(~A, ~B, ~C, ~R, ~f, ~g, c, xb, yb)
+  g(ra, rb)
+
+def d2_zseq(~A: Data, ~B: Data, ~C: Data, ~S: Data, ~f: C -> A -> B -> S -> S, +c: C, x: D2<A>, y: D2<B>, s: S) -> S:
+  D2{xa, xb} = x
+  D2{ya, yb} = y
+  f(c, xb, yb, f(c, xa, ya, s))
+
+def d4_zseq(~A: Data, ~B: Data, ~C: Data, ~S: Data, ~f: C -> A -> B -> S -> S, +c: C, x: D2<D2<A>>, y: D2<D2<B>>, s: S) -> S:
+  D2{xa, xb} = x
+  D2{ya, yb} = y
+  d2_zseq(~A, ~B, ~C, ~S, ~f, c, xb, yb, d2_zseq(~A, ~B, ~C, ~S, ~f, c, xa, ya, s))
+
+def d8_zseq(~A: Data, ~B: Data, ~C: Data, ~S: Data, ~f: C -> A -> B -> S -> S, +c: C, x: D2<D2<D2<A>>>, y: D2<D2<D2<B>>>, s: S) -> S:
+  D2{xa, xb} = x
+  D2{ya, yb} = y
+  d4_zseq(~A, ~B, ~C, ~S, ~f, c, xb, yb, d4_zseq(~A, ~B, ~C, ~S, ~f, c, xa, ya, s))
+
+def d16_zseq(~A: Data, ~B: Data, ~C: Data, ~S: Data, ~f: C -> A -> B -> S -> S, +c: C, x: D2<D2<D2<D2<A>>>>, y: D2<D2<D2<D2<B>>>>, s: S) -> S:
+  D2{xa, xb} = x
+  D2{ya, yb} = y
+  d8_zseq(~A, ~B, ~C, ~S, ~f, c, xb, yb, d8_zseq(~A, ~B, ~C, ~S, ~f, c, xa, ya, s))
+
+def fb_add2(a: F64Buf, b: F64Buf) -> F64Buf:
+  F64Buf.axpy(a, 1.0f64, b)
+
+type FT<A: Data> is Data:
+  F1{ a: A }
+  F4{ t: D2<D2<A>> }
+  F16{ t: D2<D2<D2<D2<A>>>> }
+
+def ft_map(~A: Data, ~C: Data, ~B: Data, ~f: C -> A -> B, +c: C, +x: FT<A>) -> FT<B>:
+  match x:
+    case F1{+a}: F1{f(c, a)}
+    case F4{+t}: F4{d4_map(~A, ~C, ~B, ~f, c, t)}
+    case F16{+t}: F16{d16_map(~A, ~C, ~B, ~f, c, t)}
+
+def f1_red_w(~B: Data, ~R: Data, r: B & R) -> FT<B> & R:
+  (+b, +v) = r
+  (F1{b}, v)
+
+def f4_red_w(~B: Data, ~R: Data, r: D2<D2<B>> & R) -> FT<B> & R:
+  (+b, +v) = r
+  (F4{b}, v)
+
+def f16_red_w(~B: Data, ~R: Data, r: D2<D2<D2<D2<B>>>> & R) -> FT<B> & R:
+  (+b, +v) = r
+  (F16{b}, v)
+
+def ft_red(~A: Data, ~C: Data, ~B: Data, ~R: Data, ~f: C -> A -> (B & R), ~g: R -> R -> R, +c: C, +x: FT<A>) -> FT<B> & R:
+  match x:
+    case F1{+a}: f1_red_w(~B, ~R, f(c, a))
+    case F4{+t}: f4_red_w(~B, ~R, d4_red(~A, ~C, ~B, ~R, ~f, ~g, c, t))
+    case F16{+t}: f16_red_w(~B, ~R, d16_red(~A, ~C, ~B, ~R, ~f, ~g, c, t))
+
+def ft_seq(~A: Data, ~C: Data, ~B: Data, ~S: Data, ~f: C -> A -> S -> (B & S), +c: C, +x: FT<A>, +s: S) -> FT<B> & S:
+  match x:
+    case F1{+a}: f1_red_w(~B, ~S, f(c, a, s))
+    case F4{+t}: f4_red_w(~B, ~S, d4_seq(~A, ~C, ~B, ~S, ~f, c, t, s))
+    case F16{+t}: f16_red_w(~B, ~S, d16_seq(~A, ~C, ~B, ~S, ~f, c, t, s))
+
+def d4_hd(~A: Data, +t: D2<D2<A>>) -> A:
+  D2{+a, b} = t
+  D2{+x, y} = a
+  x
+
+def d16_hd4(~A: Data, +t: D2<D2<D2<D2<A>>>>) -> D2<D2<A>>:
+  D2{+a, b} = t
+  D2{+x, y} = a
+  x
+
+def d16_hd(~A: Data, +t: D2<D2<D2<D2<A>>>>) -> A:
+  d4_hd(~A, d16_hd4(~A, t))
+
+def ft_zmap(~A: Data, ~B: Data, ~C: Data, ~R: Data, ~f: C -> A -> B -> R, +c: C, +x: FT<A>, +y: FT<B>) -> FT<R>:
+  match x y:
+    case F1{+xa} F1{+ya}: F1{f(c, xa, ya)}
+    case F4{+xt} F4{+yt}: F4{d4_zmap(~A, ~B, ~C, ~R, ~f, c, xt, yt)}
+    case F16{+xt} F16{+yt}: F16{d16_zmap(~A, ~B, ~C, ~R, ~f, c, xt, yt)}
+    case F1{+xa} F4{+yt}: F1{f(c, xa, d4_hd(~B, yt))}
+    case F1{+xa} F16{+yt}: F1{f(c, xa, d16_hd(~B, yt))}
+    case F4{+xt} F1{+ya}: F1{f(c, d4_hd(~A, xt), ya)}
+    case F4{+xt} F16{+yt}: F4{d4_zmap(~A, ~B, ~C, ~R, ~f, c, xt, d16_hd4(~B, yt))}
+    case F16{+xt} F1{+ya}: F1{f(c, d16_hd(~A, xt), ya)}
+    case F16{+xt} F4{+yt}: F4{d4_zmap(~A, ~B, ~C, ~R, ~f, c, d16_hd4(~A, xt), yt)}
+
+def ft_zred(~A: Data, ~B: Data, ~C: Data, ~R: Data, ~f: C -> A -> B -> R, ~g: R -> R -> R, +c: C, +x: FT<A>, +y: FT<B>) -> R:
+  match x y:
+    case F1{+xa} F1{+ya}: f(c, xa, ya)
+    case F4{+xt} F4{+yt}: d4_zred(~A, ~B, ~C, ~R, ~f, ~g, c, xt, yt)
+    case F16{+xt} F16{+yt}: d16_zred(~A, ~B, ~C, ~R, ~f, ~g, c, xt, yt)
+    case F1{+xa} F4{+yt}: f(c, xa, d4_hd(~B, yt))
+    case F1{+xa} F16{+yt}: f(c, xa, d16_hd(~B, yt))
+    case F4{+xt} F1{+ya}: f(c, d4_hd(~A, xt), ya)
+    case F4{+xt} F16{+yt}: d4_zred(~A, ~B, ~C, ~R, ~f, ~g, c, xt, d16_hd4(~B, yt))
+    case F16{+xt} F1{+ya}: f(c, d16_hd(~A, xt), ya)
+    case F16{+xt} F4{+yt}: d4_zred(~A, ~B, ~C, ~R, ~f, ~g, c, d16_hd4(~A, xt), yt)
+
+def ft_zseq(~A: Data, ~B: Data, ~C: Data, ~S: Data, ~f: C -> A -> B -> S -> S, +c: C, +x: FT<A>, +y: FT<B>, +s: S) -> S:
+  match x y:
+    case F1{+xa} F1{+ya}: f(c, xa, ya, s)
+    case F4{+xt} F4{+yt}: d4_zseq(~A, ~B, ~C, ~S, ~f, c, xt, yt, s)
+    case F16{+xt} F16{+yt}: d16_zseq(~A, ~B, ~C, ~S, ~f, c, xt, yt, s)
+    case _ _: s
+
+def fcsr_tree_m(med: Bool, +nn: U32, +rows: List<&2, List<&2, BE>>, +mask: List<&2, F64>, +pc: List<&2, F64>) -> FT<FCSR>:
+  match med:
+    case True{}:
+      +w = U32.add(U32.div(nn, 4), 1)
+      +sps = cspecs_zip(cut_g(List<&2, BE>, 4n, rows, w), cut_g(V.Dir, 4n, trip(mask), w), cut_g(V.Dir, 4n, trip(pc), w), 0)
+      F4{fcsr_t4(sps, 0n)}
+    case False{}:
+      +w = U32.add(U32.div(nn, 16), 1)
+      +sps = cspecs_zip(cut_g(List<&2, BE>, 16n, rows, w), cut_g(V.Dir, 16n, trip(mask), w), cut_g(V.Dir, 16n, trip(pc), w), 0)
+      F16{fcsr_t16(sps)}
+
+def fcsr_tree_s(small: Bool, +nn: U32, +rows: List<&2, List<&2, BE>>, +mask: List<&2, F64>, +pc: List<&2, F64>) -> FT<FCSR>:
+  match small:
+    case True{}: F1{fcsr_of(CSpec{0, rows, trip(mask), trip(pc)})}
+    case False{}: fcsr_tree_m(U32.is_lt(nn, 8192), nn, rows, mask, pc)
+
+def fcsr_tree_of(+nn: U32, +rows: List<&2, List<&2, BE>>, +mask: List<&2, F64>, +pc: List<&2, F64>) -> FT<FCSR>:
+  fcsr_tree_s(U32.is_lt(nn, 2048), nn, rows, mask, pc)
+
+# --- Fast F64Buf k=1 PCG (fsolve1) ---
+
+type FC1 is Data:
+  FC1{ csr: FCSR, x: F64Buf, r: F64Buf, p: F64Buf, q: F64Buf }
+
+type Q1F is Data:
+  Q1F{ pa: F64Buf, ks: F64, ms: F64 }
+
+def fc1_init_f(rhs: F64Buf, csr: FCSR) -> FC1 & F64:
+  FCSR{+base, +nrow, +ptr, +col, +val, +m, +pc} = csr
+  +n3 = U32.mul(nrow, 3)
+  +r0 = F64Buf.slice(rhs, U32.mul(base, 3), n3)
+  +p0 = F64Buf.hadam(F64Buf.clone(r0), pc)
+  +d0 = F64Buf.dot(r0, p0)
+  (FC1{FCSR{base, nrow, ptr, col, val, m, pc}, F64Buf.new(n3, 0.0f64), r0, p0, F64Buf.new(n3, 0.0f64)}, d0)
+
+def fc1_q_f(qc: Q1F, c: FC1) -> FC1 & F64:
+  Q1F{+pa, +ks, +ms} = qc
+  FC1{+csr, x, r, +p, q} = c
+  FCSR{+base, +nrow, +ptr, +col, +val, +m, +pc} = csr
+  +q2 = F64Buf.bsr3_spmv(q, ptr, col, val, pa, m, ks, ms, 1)
+  +pq = F64Buf.dot(p, q2)
+  (FC1{csr, x, r, p, q2}, pq)
+
+def fc1_r_f(rc: R1C, c: FC1) -> FC1 & F64:
+  R1C{+al, +na} = rc
+  FC1{+csr, x, r, +p, +q} = c
+  FCSR{base, nrow, ptr, col, val, m, +pc} = csr
+  +x2 = F64Buf.axpy(x, al, p)
+  +r2 = F64Buf.axpy(r, na, q)
+  +z2 = F64Buf.hadam(F64Buf.copy_at(q, 0, r2), pc)
+  +rz = F64Buf.dot(r2, z2)
+  (FC1{csr, x2, r2, p, z2}, rz)
+
+def fc1_p_f(be: F64, c: FC1) -> FC1:
+  FC1{+csr, x, r, p, +q} = c
+  FC1{csr, x, r, F64Buf.xpay(p, be, q), q}
+
+def fc1_g_f(u: U32, c: FC1, pa: F64Buf) -> FC1 & F64Buf:
+  FC1{+csr, x, r, +p, q} = c
+  FCSR{+base, nrow, ptr, col, val, m, pc} = csr
+  (FC1{csr, x, r, p, q}, F64Buf.copy_at(pa, U32.mul(base, 3), p))
+
+type FP1S is Data:
+  FP1S{ done: Bool, t: FT<FC1>, pa: F64Buf, rz: F64 }
+
+def fpcg1_pack(g: FT<FC1> & F64Buf, +rz2: F64) -> FP1S:
+  (t3, pa2) = g
+  FP1S{False{}, t3, pa2, rz2}
+
+def fpcg1_done(done2: Bool, t2: FT<FC1>, pa: F64Buf, +rz: F64, +rz2: F64) -> FP1S:
+  match done2:
+    case True{}: FP1S{True{}, t2, pa, rz2}
+    case False{}: fpcg1_pack(ft_seq(~FC1, ~U32, ~FC1, ~F64Buf, ~fc1_g_f, 0, ft_map(~FC1, ~F64, ~FC1, ~fc1_p_f, sdiv(rz2, rz), t2), pa), rz2)
+
+def fpcg1_s2(r2: FT<FC1> & F64, pa: F64Buf, +rz: F64, +tol: F64) -> FP1S:
+  (t2, +rz2) = r2
+  fpcg1_done(F64.is_le(rz2, tol), t2, pa, rz, rz2)
+
+def fpcg1_s1(rq: FT<FC1> & F64, pa: F64Buf, +rz: F64, +tol: F64) -> FP1S:
+  (t1, +pq) = rq
+  +al = sdiv(rz, pq)
+  fpcg1_s2(ft_red(~FC1, ~R1C, ~FC1, ~F64, ~fc1_r_f, ~f64_add2, R1C{al, F64.neg(al)}, t1), pa, rz, tol)
+
+def fpcg1_run(f: Nat, st: FP1S, +ks: F64, +ms: F64, +tol: F64) -> FP1S:
+  match f:
+    case 0n: st
+    case 1n+g:
+      FP1S{done, t, +pa, +rz} = st
+      match done:
+        case True{}: FP1S{True{}, t, pa, rz}
+        case False{}: fpcg1_run(g, fpcg1_s1(ft_red(~FC1, ~Q1F, ~FC1, ~F64, ~fc1_q_f, ~f64_add2, Q1F{pa, ks, ms}, t), pa, rz, tol), ks, ms, tol)
+
+def fc1_ext_x(c: FC1, +acc: List<&2, F64>) -> List<&2, F64>:
+  FC1{csr, +x, r, p, q} = c
+  fb_to_f64s(x, acc)
+
+def t2_ext_fx1(t: D2<FC1>, +acc: List<&2, F64>) -> List<&2, F64>:
+  D2{a, b} = t
+  fc1_ext_x(a, fc1_ext_x(b, acc))
+
+def t4_ext_fx1(t: D2<D2<FC1>>, +acc: List<&2, F64>) -> List<&2, F64>:
+  D2{a, b} = t
+  t2_ext_fx1(a, t2_ext_fx1(b, acc))
+
+def t8_ext_fx1(t: D2<D2<D2<FC1>>>, +acc: List<&2, F64>) -> List<&2, F64>:
+  D2{a, b} = t
+  t4_ext_fx1(a, t4_ext_fx1(b, acc))
+
+def t16_ext_fx1(t: FT<FC1>) -> List<&2, F64>:
+  match t:
+    case F1{a}: fc1_ext_x(a, [])
+    case F4{x}: t4_ext_fx1(x, [])
+    case F16{x}:
+      D2{a, b} = x
+      t8_ext_fx1(a, t8_ext_fx1(b, []))
+
+def fsolve1_fin(st: FP1S) -> SV:
+  FP1S{done, t, pa, +rz} = st
+  SV{[t16_ext_fx1(t)], F64.max(rz, 0.0f64)}
+
+def fsolve1_go(g: FT<FC1> & F64Buf, +n: Nat, +ks: F64, +ms: F64, +rz0: F64, +rtol: F64) -> SV:
+  (t, pa) = g
+  fsolve1_fin(fpcg1_run(n, FP1S{False{}, t, pa, rz0}, ks, ms, F64.mul(F64.mul(rtol, rtol), F64.max(rz0, 0.0f64))))
+
+def fsolve1_s(ir: FT<FC1> & F64, +nn: U32, +n: Nat, +ks: F64, +ms: F64, +rtol: F64) -> SV:
+  (t0, +rz0) = ir
+  fsolve1_go(ft_seq(~FC1, ~U32, ~FC1, ~F64Buf, ~fc1_g_f, 0, t0, F64Buf.new(U32.mul(nn, 3), 0.0f64)), n, ks, ms, rz0, rtol)
+
+def asolve1(+fm: FM, +mask: List<&2, F64>, +pc: List<&2, F64>, +rhs: List<&2, F64>, +n: Nat, +rtol: F64) -> SV:
+  FM{+nn, +rows, +rho, +sg} = fm
+  fsolve1_s(ft_red(~FCSR, ~F64Buf, ~FC1, ~F64, ~fc1_init_f, ~f64_add2, f64s_to_fb(rhs), fcsr_tree_of(nn, rows, mask, pc)), nn, n, 1.0f64, F64.mul(sg, rho), rtol)
+
+# --- Fast F64Buf multi-RHS Block Vector (FCV), Block-SpMV (fc_op), Block-PCG (fc_solve) & LOBPCG ---
+
+type FCV is Data:
+  FCV{ k: U32, ch: FT<F64Buf> }
+
+def fcv_k(+v: FCV) -> U32:
+  FCV{+k, ch} = v
+  k
+
+def fcv_ch(+v: FCV) -> FT<F64Buf>:
+  FCV{k, +ch} = v
+  ch
+
+def col_sc_fb(fs: List<&2, F64>, +idx: U32, +st: U32, b: F64Buf) -> F64Buf:
+  match fs:
+    case []: b
+    case +x <> +t1:
+      match t1:
+        case []: b
+        case +y <> +t2:
+          match t2:
+            case []: b
+            case +z <> +t3:
+              +b1 = F64Buf.set(F64Buf.set(F64Buf.set(b, idx, x), U32.add(idx, 1), y), U32.add(idx, 2), z)
+              col_sc_fb(t3, U32.add(idx, st), st, b1)
+
+def cols_sc_fb(cols: List<&2, List<&2, F64>>, +j: U32, +st: U32, b: F64Buf) -> F64Buf:
+  match cols:
+    case []: b
+    case +c <> +t: cols_sc_fb(t, U32.add(j, 1), st, col_sc_fb(c, U32.mul(j, 3), st, b))
+
+type SlC is Data:
+  SlC{ all: F64Buf, k: U32 }
+
+def fcv_sl_f(c: SlC, csr: FCSR) -> F64Buf:
+  SlC{+all, +k} = c
+  FCSR{+base, +nrow, ptr, col, val, m, pc} = csr
+  +st = U32.mul(k, 3)
+  F64Buf.slice(all, U32.mul(base, st), U32.mul(nrow, st))
+
+def fcv_in(+csr: FT<FCSR>, +nn: U32, +cols: List<&2, List<&2, F64>>) -> FCV:
+  +ku = U32.from_nat(List.length(&2, List<&2, F64>, cols))
+  +st = U32.mul(ku, 3)
+  +all = cols_sc_fb(cols, 0, st, F64Buf.new(U32.mul(nn, st), 0.0f64))
+  FCV{ku, ft_map(~FCSR, ~SlC, ~F64Buf, ~fcv_sl_f, SlC{all, ku}, csr)}
+
+def fcv_g_f(k: U32, csr: FCSR, x: F64Buf, acc: F64Buf) -> F64Buf:
+  FCSR{+base, nrow, ptr, col, val, m, pc} = csr
+  F64Buf.copy_at(acc, U32.mul(base, U32.mul(k, 3)), x)
+
+def fcv_ga_col_rev(rem: Nat, +idx: U32, +st: U32, +b: F64Buf, +acc: List<&2, F64>) -> List<&2, F64>:
+  match rem:
+    case 0n: F64Buf.get(b, idx) <> F64Buf.get(b, U32.add(idx, 1)) <> F64Buf.get(b, U32.add(idx, 2)) <> acc
+    case 1n+j:
+      +p = U32.sub(idx, st)
+      fcv_ga_col_rev(j, p, st, b, F64Buf.get(b, idx) <> F64Buf.get(b, U32.add(idx, 1)) <> F64Buf.get(b, U32.add(idx, 2)) <> acc)
+
+def fcv_ga_col(nr: Nat, +col: U32, +st: U32, +b: F64Buf) -> List<&2, F64>:
+  match nr:
+    case 0n: []
+    case 1n+(+j):
+      +last = U32.add(U32.mul(U32.from_nat(j), st), U32.mul(col, 3))
+      fcv_ga_col_rev(j, last, st, b, [])
+
+def fcv_ga_cols(rem: Nat, +j: U32, +nn: U32, +st: U32, +b: F64Buf) -> List<&2, List<&2, F64>>:
+  match rem:
+    case 0n: []
+    case 1n+r: fcv_ga_col(U32.to_nat(nn), j, st, b) <> fcv_ga_cols(r, U32.add(j, 1), nn, st, b)
+
+def fcv_out(+csr: FT<FCSR>, +nn: U32, +v: FCV) -> List<&2, List<&2, F64>>:
+  FCV{+k, +ch} = v
+  +st = U32.mul(k, 3)
+  +all = ft_zseq(~FCSR, ~F64Buf, ~U32, ~F64Buf, ~fcv_g_f, k, csr, ch, F64Buf.new(U32.mul(nn, st), 0.0f64))
+  fcv_ga_cols(U32.to_nat(k), 0, nn, st, all)
+
+def fcv_mask_g_go(+k: U32, csr: FCSR, x: F64Buf, acc: F64Buf) -> F64Buf:
+  FCSR{+base, nrow, ptr, col, val, +m, pc} = csr
+  F64Buf.copy_at(acc, U32.mul(base, U32.mul(k, 3)), F64Buf.mask_k(F64Buf.clone(x), m, k))
+
+def fcv_mask_g_f(k: U32, csr: FCSR, x: F64Buf, acc: F64Buf) -> F64Buf:
+  fcv_mask_g_go(k, csr, x, acc)
+
+type FOpC is Data:
+  FOpC{ x: F64Buf, ks: F64, ms: F64, k: U32 }
+
+def fop_ch_f(c: FOpC, csr: FCSR) -> F64Buf:
+  FOpC{+x, +ks, +ms, +k} = c
+  FCSR{base, nrow, +ptr, +col, +val, +m, pc} = csr
+  F64Buf.bsr3_spmv(F64Buf.empty(), ptr, col, val, x, m, ks, ms, k)
+
+def fc_op(+csr: FT<FCSR>, +nn: U32, +ks: F64, +ms: F64, +v: FCV) -> FCV:
+  FCV{+k, +ch} = v
+  +xa = ft_zseq(~FCSR, ~F64Buf, ~U32, ~F64Buf, ~fcv_mask_g_f, k, csr, ch, F64Buf.new(U32.mul(nn, U32.mul(k, 3)), 0.0f64))
+  FCV{k, ft_map(~FCSR, ~FOpC, ~F64Buf, ~fop_ch_f, FOpC{xa, ks, ms, k}, csr)}
+
+type FGrC is Data:
+  FGrC{ ka: U32, kb: U32 }
+
+def fgr_ch_f(c: FGrC, a: F64Buf, b: F64Buf) -> F64Buf:
+  FGrC{+ka, +kb} = c
+  F64Buf.gram_k(a, b, ka, kb)
+
+def fb_mat_row(rem: Nat, +g: F64Buf, +sym: Bool, +i: U32, +j: U32, +kb: U32) -> List<&2, F64>:
+  match rem:
+    case 0n: []
+    case 1n+r:
+      +idx = Bool.pick(U32, Bool.and(sym, U32.is_lt(j, i)), U32.add(U32.mul(j, kb), i), U32.add(U32.mul(i, kb), j))
+      F64Buf.get(g, idx) <> fb_mat_row(r, g, sym, i, U32.add(j, 1), kb)
+
+def fb_mat_rows(rem: Nat, +g: F64Buf, +sym: Bool, +i: U32, +kb: U32) -> List<&2, List<&2, F64>>:
+  match rem:
+    case 0n: []
+    case 1n+r: fb_mat_row(U32.to_nat(kb), g, sym, i, 0, kb) <> fb_mat_rows(r, g, sym, U32.add(i, 1), kb)
+
+def fc_gram(+sym: Bool, +a: FCV, +b: FCV) -> List<&2, List<&2, F64>>:
+  FCV{+ka, +ca} = a
+  FCV{+kb, +cb} = b
+  +g = ft_zred(~F64Buf, ~F64Buf, ~FGrC, ~F64Buf, ~fgr_ch_f, ~fb_add2, FGrC{ka, kb}, ca, cb)
+  fb_mat_rows(U32.to_nat(ka), g, sym, 0, kb)
+
+def pack_mat_go(rs: List<&2, List<&2, F64>>, acc: F64Buf) -> F64Buf:
+  match rs:
+    case []: acc
+    case +r <> +t: pack_mat_go(t, f64s_to_fb_go(r, acc))
+
+type FCmbC is Data:
+  FCmbC{ cs: F64Buf, kx: U32, km: U32 }
+
+def fcmb_ch_f(c: FCmbC, x: F64Buf) -> F64Buf:
+  FCmbC{+cs, +kx, +km} = c
+  F64Buf.comb_k(x, cs, kx, km)
+
+def fc_comb(+x: FCV, +cs: List<&2, List<&2, F64>>) -> FCV:
+  FCV{+kx, +ch} = x
+  +km = U32.from_nat(List.length(&2, List<&2, F64>, cs))
+  +cfb = pack_mat_go(cs, F64Buf.with_cap(U32.mul(km, kx)))
+  FCV{km, ft_map(~F64Buf, ~FCmbC, ~F64Buf, ~fcmb_ch_f, FCmbC{cfb, kx, km}, ch)}
+
+type FAxC is Data:
+  FAxC{ al: F64Buf, k: U32 }
+
+def fax_ch_f(c: FAxC, x: F64Buf, y: F64Buf) -> F64Buf:
+  FAxC{+al, +k} = c
+  F64Buf.axpy_k(F64Buf.clone(y), al, x, k)
+
+def fc_axpy(+al: List<&2, F64>, +x: FCV, +y: FCV) -> FCV:
+  FCV{+k, +cx} = x
+  FCV{ky, +cy} = y
+  FCV{k, ft_zmap(~F64Buf, ~F64Buf, ~FAxC, ~F64Buf, ~fax_ch_f, FAxC{f64s_to_fb(al), k}, cx, cy)}
+
+def fdt_ch_f(k: U32, a: F64Buf, b: F64Buf) -> F64Buf:
+  F64Buf.dots_k(a, b, k)
+
+def fc_dots(+a: FCV, +b: FCV) -> List<&2, F64>:
+  FCV{+k, +ca} = a
+  FCV{kb, +cb} = b
+  fb_to_f64s(ft_zred(~F64Buf, ~F64Buf, ~U32, ~F64Buf, ~fdt_ch_f, ~fb_add2, k, ca, cb), [])
+
+def fcat_copy(rem: Nat, +src: F64Buf, +si: U32, dst: F64Buf) -> F64Buf:
+  match rem:
+    case 0n: dst
+    case 1n+r: fcat_copy(r, src, U32.add(si, 1), F64Buf.push(dst, F64Buf.get(src, si)))
+
+def fcat_rows(rem: Nat, +a: F64Buf, +b: F64Buf, +sa: U32, +sb: U32, +ri: U32, out: F64Buf) -> F64Buf:
+  match rem:
+    case 0n: out
+    case 1n+r:
+      +o1 = fcat_copy(U32.to_nat(sa), a, U32.mul(ri, sa), out)
+      +o2 = fcat_copy(U32.to_nat(sb), b, U32.mul(ri, sb), o1)
+      fcat_rows(r, a, b, sa, sb, U32.add(ri, 1), o2)
+
+def fcat_ch_go(+ka: U32, +kb: U32, +a: F64Buf, +b: F64Buf) -> F64Buf:
+  +sa = U32.mul(ka, 3)
+  +sb = U32.mul(kb, 3)
+  +nn = Bool.pick(U32, U32.is_zero(sa), 0, U32.div(F64Buf.len(a), sa))
+  fcat_rows(U32.to_nat(nn), a, b, sa, sb, 0, F64Buf.with_cap(U32.mul(nn, U32.add(sa, sb))))
+
+def fcat_ch_f(c: FGrC, a: F64Buf, b: F64Buf) -> F64Buf:
+  FGrC{+ka, +kb} = c
+  fcat_ch_go(ka, kb, a, b)
+
+def fc_cat_go(empty: Bool, +a: FCV, +b: FCV) -> FCV:
+  match empty:
+    case True{}: a
+    case False{}:
+      FCV{+ka, +ca} = a
+      FCV{+kb, +cb} = b
+      FCV{U32.add(ka, kb), ft_zmap(~F64Buf, ~F64Buf, ~FGrC, ~F64Buf, ~fcat_ch_f, FGrC{ka, kb}, ca, cb)}
+
+def fc_cat(+a: FCV, +b: FCV) -> FCV:
+  fc_cat_go(U32.is_zero(fcv_k(b)), a, b)
+
+def drop_mat_row(rem: Nat, +j: U32, +tgt: U32) -> List<&2, F64>:
+  match rem:
+    case 0n: []
+    case 1n+r: Bool.pick(F64, U32.is_eq(j, tgt), 1.0f64, 0.0f64) <> drop_mat_row(r, U32.add(j, 1), tgt)
+
+def drop_mat_rows(rem: Nat, +k: U32, +tgt: U32) -> List<&2, List<&2, F64>>:
+  match rem:
+    case 0n: []
+    case 1n+r: drop_mat_row(U32.to_nat(k), 0, tgt) <> drop_mat_rows(r, k, U32.add(tgt, 1))
+
+def fc_drop_go(empty: Bool, +nx: U32, +k: U32, +x: FCV) -> FCV:
+  match empty:
+    case True{}: FCV{0, fcv_ch(x)}
+    case False{}: fc_comb(x, drop_mat_rows(U32.to_nat(U32.sub(k, nx)), k, nx))
+
+def fc_drop(+nx: Nat, +x: FCV) -> FCV:
+  +k = fcv_k(x)
+  +nxu = U32.from_nat(nx)
+  fc_drop_go(U32.is_le(k, nxu), nxu, k, x)
+
+# --- Fast F64Buf Multi-RHS Block-PCG (fc_solve) ---
+
+type FCK is Data:
+  FCK{ csr: FCSR, x: F64Buf, r: F64Buf, p: F64Buf, q: F64Buf }
+
+type QKF is Data:
+  QKF{ pa: F64Buf, ks: F64, ms: F64, k: U32 }
+
+type RKF is Data:
+  RKF{ al: F64Buf, nal: F64Buf, k: U32 }
+
+type PKF is Data:
+  PKF{ be: F64Buf, k: U32 }
+
+def fck_init_go(+k: U32, csr: FCSR, +rc: F64Buf) -> FCK:
+  FCSR{+base, +nrow, +ptr, +col, +val, +m, +pc} = csr
+  +len = U32.mul(nrow, U32.mul(k, 3))
+  +p0 = F64Buf.mask_k(F64Buf.clone(rc), pc, k)
+  FCK{FCSR{base, nrow, ptr, col, val, m, pc}, F64Buf.new(len, 0.0f64), rc, p0, F64Buf.new(len, 0.0f64)}
+
+def fck_init_f(k: U32, csr: FCSR, rc: F64Buf) -> FCK:
+  fck_init_go(k, csr, rc)
+
+def fck_d0_f(k: U32, c: FCK) -> FCK & F64Buf:
+  FCK{+csr, x, +r, +p, q} = c
+  (FCK{csr, x, r, p, q}, F64Buf.dots_k(r, p, k))
+
+def fck_q_f(qc: QKF, c: FCK) -> FCK & F64Buf:
+  QKF{+pa, +ks, +ms, +k} = qc
+  FCK{+csr, x, r, +p, q} = c
+  FCSR{+base, +nrow, +ptr, +col, +val, +m, +pc} = csr
+  +q2 = F64Buf.bsr3_spmv(q, ptr, col, val, pa, m, ks, ms, k)
+  +pq = F64Buf.dots_k(p, q2, k)
+  (FCK{csr, x, r, p, q2}, pq)
+
+def fck_r_f(rc: RKF, c: FCK) -> FCK & F64Buf:
+  RKF{+al, +nal, +k} = rc
+  FCK{+csr, x, r, +p, +q} = c
+  FCSR{base, nrow, ptr, col, val, m, +pc} = csr
+  +x2 = F64Buf.axpy_k(x, al, p, k)
+  +r2 = F64Buf.axpy_k(r, nal, q, k)
+  +z2 = F64Buf.mask_k(F64Buf.copy_at(q, 0, r2), pc, k)
+  +rz = F64Buf.dots_k(r2, z2, k)
+  (FCK{csr, x2, r2, p, z2}, rz)
+
+def fck_p_f(pc2: PKF, c: FCK) -> FCK:
+  PKF{+be, +k} = pc2
+  FCK{+csr, x, r, p, +q} = c
+  FCK{csr, x, r, F64Buf.xpay_k(p, be, q, k), q}
+
+def fck_g_f(k: U32, c: FCK, pa: F64Buf) -> FCK & F64Buf:
+  FCK{+csr, x, r, +p, q} = c
+  FCSR{+base, nrow, ptr, col, val, m, pc} = csr
+  (FCK{csr, x, r, p, q}, F64Buf.copy_at(pa, U32.mul(base, U32.mul(k, 3)), p))
+
+def fck_ext_f(u: U32, c: FCK) -> F64Buf:
+  FCK{csr, +x, r, p, q} = c
+  x
+
+type FPKS is Data:
+  FPKS{ done: Bool, t: FT<FCK>, pa: F64Buf, rz: List<&2, F64> }
+
+def fpcgk_pack(g: FT<FCK> & F64Buf, +rz2: List<&2, F64>) -> FPKS:
+  (t3, pa2) = g
+  FPKS{False{}, t3, pa2, rz2}
+
+def fpcgk_done(done2: Bool, t2: FT<FCK>, pa: F64Buf, +k: U32, +rz: List<&2, F64>, +rz2: List<&2, F64>) -> FPKS:
+  match done2:
+    case True{}: FPKS{True{}, t2, pa, rz2}
+    case False{}: fpcgk_pack(ft_seq(~FCK, ~U32, ~FCK, ~F64Buf, ~fck_g_f, k, ft_map(~FCK, ~PKF, ~FCK, ~fck_p_f, PKF{f64s_to_fb(zdiv(rz2, rz)), k}, t2), pa), rz2)
+
+def fpcgk_s2(r2: FT<FCK> & F64Buf, pa: F64Buf, +k: U32, +rz: List<&2, F64>, +tol: F64) -> FPKS:
+  (t2, +rz2b) = r2
+  +rz2 = fb_to_f64s(rz2b, [])
+  fpcgk_done(F64.is_le(fmax(rz2, 0.0f64), tol), t2, pa, k, rz, rz2)
+
+def fpcgk_s1(rq: FT<FCK> & F64Buf, pa: F64Buf, +k: U32, +rz: List<&2, F64>, +tol: F64) -> FPKS:
+  (t1, +pqb) = rq
+  +al = zdiv(rz, fb_to_f64s(pqb, []))
+  fpcgk_s2(ft_red(~FCK, ~RKF, ~FCK, ~F64Buf, ~fck_r_f, ~fb_add2, RKF{f64s_to_fb(al), f64s_to_fb(negs(al)), k}, t1), pa, k, rz, tol)
+
+def fpcgk_run(f: Nat, st: FPKS, +k: U32, +ks: F64, +ms: F64, +tol: F64) -> FPKS:
+  match f:
+    case 0n: st
+    case 1n+g:
+      FPKS{done, t, +pa, +rz} = st
+      match done:
+        case True{}: FPKS{True{}, t, pa, rz}
+        case False{}: fpcgk_run(g, fpcgk_s1(ft_red(~FCK, ~QKF, ~FCK, ~F64Buf, ~fck_q_f, ~fb_add2, QKF{pa, ks, ms, k}, t), pa, k, rz, tol), k, ks, ms, tol)
+
+type FXR is Data:
+  FXR{ x: FCV, rz: F64 }
+
+def fc_solve_fin(st: FPKS, +k: U32) -> FXR:
+  FPKS{done, t, pa, +rz} = st
+  FXR{FCV{k, ft_map(~FCK, ~U32, ~F64Buf, ~fck_ext_f, 0, t)}, fmax(rz, 0.0f64)}
+
+def fc_solve_go(g: FT<FCK> & F64Buf, +n: Nat, +k: U32, +ks: F64, +ms: F64, +rz0: List<&2, F64>, +rtol: F64) -> FXR:
+  (t, pa) = g
+  fc_solve_fin(fpcgk_run(n, FPKS{False{}, t, pa, rz0}, k, ks, ms, F64.mul(F64.mul(rtol, rtol), fmax(rz0, 0.0f64))), k)
+
+def fc_solve_s(s: FT<FCK> & F64Buf, +nn: U32, +n: Nat, +k: U32, +ks: F64, +ms: F64, +rtol: F64) -> FXR:
+  (t0, +rz0b) = s
+  fc_solve_go(ft_seq(~FCK, ~U32, ~FCK, ~F64Buf, ~fck_g_f, k, t0, F64Buf.new(U32.mul(nn, U32.mul(k, 3)), 0.0f64)), n, k, ks, ms, fb_to_f64s(rz0b, []), rtol)
+
+def fc_solve(+csr: FT<FCSR>, +nn: U32, +ks: F64, +ms: F64, +rs: FCV, +n: Nat, +rtol: F64) -> FXR:
+  FCV{+k, +rch} = rs
+  +t0 = ft_zmap(~FCSR, ~F64Buf, ~U32, ~FCK, ~fck_init_f, k, csr, rch)
+  fc_solve_s(ft_red(~FCK, ~U32, ~FCK, ~F64Buf, ~fck_d0_f, ~fb_add2, k, t0), nn, n, k, ks, ms, rtol)
+
+def fsolvek_fin(r: FXR, +csr: FT<FCSR>, +nn: U32) -> SV:
+  FXR{+x, +rz} = r
+  SV{fcv_out(csr, nn, x), rz}
+
+def asolvek(+fm: FM, +mask: List<&2, F64>, +pc: List<&2, F64>, +rs: List<&2, List<&2, F64>>, +n: Nat, +rtol: F64) -> SV:
+  FM{+nn, +rows, +rho, +sg} = fm
+  +csr = fcsr_tree_of(nn, rows, mask, pc)
+  fsolvek_fin(fc_solve(csr, nn, 1.0f64, F64.mul(sg, rho), fcv_in(csr, nn, rs), n, rtol), csr, nn)
+
+def nsolve_sel(one: Bool, +fm: FM, +mask: List<&2, F64>, +pc: List<&2, F64>, +rs: List<&2, List<&2, F64>>, +n: Nat, +rtol: F64) -> SV:
+  match one:
+    case True{}: asolve1(fm, mask, pc, hd_l(rs), n, rtol)
+    case False{}: asolvek(fm, mask, pc, rs, n, rtol)
+
+def nsolve(+fm: FM, +mask: List<&2, F64>, +pc: List<&2, F64>, +rs: List<&2, List<&2, F64>>, +n: Nat, +rtol: F64) -> SV:
+  match rs:
+    case []: SV{[], 0.0f64}
+    case +r0 <> +rt: nsolve_sel(Nat.is_eq(List.length(&2, List<&2, F64>, rt), 0n), fm, mask, pc, r0 <> rt, n, rtol)
+
+def bsolve_tol(+fm: FM, +mask: List<&2, F64>, +rs: List<&2, List<&2, F64>>, +n: Nat, +rtol: F64) -> SV:
+  nsolve(fm, mask, precond(fm, mask), rs, n, rtol)
+
+# --- Fast F64Buf-native LOBPCG (flobpcg) ---
+
+type FQB is Data:
+  FQB{ q: FCV, mq: FCV }
+
+def fqb_q(+q: FQB) -> FCV:
+  FQB{+x, mq} = q
+  x
+
+def fnmon_ja4(+cs: List<&2, List<&2, F64>>, +qs: FCV, +mq: FCV) -> FQB:
+  FQB{fc_comb(qs, cs), fc_comb(mq, cs)}
+
+def fnmon_ja3(+js: List<&2, Nat>, +d: List<&2, F64>, +v: List<&2, List<&2, F64>>, +qs: FCV, +mq: FCV) -> FQB:
+  fnmon_ja4(ccols(v, js, inv_sq(js, d)), qs, mq)
+
+def fnmon_ja2(+d: List<&2, F64>, +v: List<&2, List<&2, F64>>, +qs: FCV, +mq: FCV) -> FQB:
+  fnmon_ja3(keep_js(d, 0n, F64.mul(1.0e-13f64, fmax(d, 0.0f64))), d, v, qs, mq)
+
+def fnmon_ja(j: JA, +qs: FCV, +mq: FCV, +m: Nat) -> FQB:
+  JA{+a, +v} = j
+  fnmon_ja2(diag_of(a, L.nat_range(m)), v, qs, mq)
+
+def fnmon_go(+mq: FCV, +m: Nat, +qs: FCV) -> FQB:
+  fnmon_ja(jacobi(fc_gram(True{}, qs, mq), m), qs, mq, m)
+
+def fnmon(+csr: FT<FCSR>, +nn: U32, +rho: F64, +qs: FCV) -> FQB:
+  fnmon_go(fc_op(csr, nn, 0.0f64, rho, qs), U32.to_nat(fcv_k(qs)), qs)
+
+def fnmon2(+csr: FT<FCSR>, +nn: U32, +rho: F64, +qs: FCV) -> FQB:
+  fnmon(csr, nn, rho, fqb_q(fnmon(csr, nn, rho, qs)))
+
+def fnproj_go(+m: Nat, +xs: FCV, +mxs: FCV, +ys: FCV) -> FCV:
+  fc_axpy(mones(m), fc_comb(xs, cols_of(fc_gram(False{}, mxs, ys), L.nat_range(m))), ys)
+
+def fnproj(+xs: FCV, +mxs: FCV, +ys: FCV) -> FCV:
+  fnproj_go(U32.to_nat(fcv_k(ys)), xs, mxs, ys)
+
+def fnext_go(+mxs: FCV, +csr: FT<FCSR>, +nn: U32, +rho: F64, +xs: FCV, +ys: FCV) -> FCV:
+  fc_cat(xs, fqb_q(fnmon2(csr, nn, rho, fnproj(xs, mxs, fnproj(xs, mxs, ys)))))
+
+def fnext(+csr: FT<FCSR>, +nn: U32, +rho: F64, +xs: FCV, +ys: FCV) -> FCV:
+  fnext_go(fc_op(csr, nn, 0.0f64, rho, xs), csr, nn, rho, xs, ys)
+
+type FNB is Data:
+  FNB{ x: FCV, kx: FCV, lam: List<&2, F64>, p: FCV }
+
+def fnlob_ja3(+cs: List<&2, List<&2, F64>>, +sel: List<&2, IX>, +js: List<&2, Nat>, +one: List<&2, F64>, +v: List<&2, List<&2, F64>>, +qs: FCV, +kq: FCV, +nx: Nat) -> FNB:
+  FNB{fc_comb(qs, cs), fc_comb(kq, cs), ix_v(sel), fc_comb(fc_drop(nx, qs), ccols(drop_l(nx, v), js, one))}
+
+def fnlob_ja2b(+js: List<&2, Nat>, +sel: List<&2, IX>, +one: List<&2, F64>, +v: List<&2, List<&2, F64>>, +qs: FCV, +kq: FCV, +nx: Nat) -> FNB:
+  fnlob_ja3(ccols(v, js, one), sel, js, one, v, qs, kq, nx)
+
+def fnlob_ja2(+sel: List<&2, IX>, +one: List<&2, F64>, +v: List<&2, List<&2, F64>>, +qs: FCV, +kq: FCV, +nx: Nat) -> FNB:
+  fnlob_ja2b(ix_i(sel), sel, one, v, qs, kq, nx)
+
+def fnlob_ja(j: JA, +qs: FCV, +kq: FCV, +m: Nat, +k: Nat, +nx: Nat) -> FNB:
+  JA{+a, +v} = j
+  fnlob_ja2(ix_take(k, so_ix(B.msort(~IX, ~ix_cmp, ixs(diag_of(a, L.nat_range(m)), 0n)))), ones_l(k), v, qs, kq, nx)
+
+def fnlob_rr_go(+kq: FCV, +m: Nat, +qs: FCV, +k: Nat, +nx: Nat) -> FNB:
+  fnlob_ja(jacobi(fc_gram(True{}, qs, kq), m), qs, kq, m, k, nx)
+
+def fnlob_rr(+csr: FT<FCSR>, +nn: U32, +km: F64, +qs: FCV, +k: Nat, +nx: Nat) -> FNB:
+  fnlob_rr_go(fc_op(csr, nn, 1.0f64, km, qs), U32.to_nat(fcv_k(qs)), qs, k, nx)
+
+def fnb_res_go2(+rs: FCV, +mxs: FCV, +lam: List<&2, F64>, +kw: Nat) -> F64:
+  rel_res(take_l(kw, fc_dots(rs, rs)), take_l(kw, fc_dots(mxs, mxs)), fmax(take_l(kw, lam), 0.0f64), 0.0f64)
+
+def fnb_res_go(+mxs: FCV, +kxs: FCV, +lam: List<&2, F64>, +kw: Nat) -> F64:
+  fnb_res_go2(fc_axpy(negs(lam), mxs, kxs), mxs, lam, kw)
+
+def fnb_res(+s: FNB, +csr: FT<FCSR>, +nn: U32, +rho: F64, +kw: Nat) -> F64:
+  FNB{+xs, +kxs, +lam, ps} = s
+  fnb_res_go(fc_op(csr, nn, 0.0f64, rho, xs), kxs, lam, kw)
+
+type FDF is Data:
+  FDF{ on: Bool, q: FQB }
+
+def fdfl_go(on: Bool, +q: FQB, +y: FCV) -> FCV:
+  match on:
+    case True{}:
+      FQB{+r, +mr} = q
+      fnproj(r, mr, y)
+    case False{}: y
+
+def fdfl(+d: FDF, +y: FCV) -> FCV:
+  FDF{+on, +q} = d
+  fdfl_go(on, q, y)
+
+def fdf_of(on: Bool, +csr: FT<FCSR>, +nn: U32, +rho: F64, +rb: List<&2, List<&2, F64>>, +emp: FCV) -> FDF:
+  match on:
+    case True{}: FDF{True{}, fnmon(csr, nn, rho, fcv_in(csr, nn, rb))}
+    case False{}: FDF{False{}, FQB{emp, emp}}
+
+def fnb_np(+s: FNB, +emp: FCV) -> FNB:
+  FNB{+xs, +kxs, +lam, ps} = s
+  FNB{xs, kxs, lam, emp}
+
+def fxr_x(+r: FXR) -> FCV:
+  FXR{+x, rz} = r
+  x
+
+type FNL is Data:
+  FNL{ s: FNB, it: Nat, res: F64 }
+
+type FLS is Data:
+  FLS{ done: Bool, it: Nat, s: FNB, res: F64 }
+
+def flob_s3(+r2: F64, +s2: FNB, +tol: F64, +it: Nat) -> FLS:
+  FLS{F64.is_lt(r2, tol), Nat.add(it, 1n), s2, r2}
+
+def flob_s2(+s2: FNB, +csr: FT<FCSR>, +nn: U32, +rho: F64, +kw: Nat, +tol: F64, +it: Nat) -> FLS:
+  flob_s3(fnb_res(s2, csr, nn, rho, kw), s2, tol, it)
+
+def flob_s1(+ws: FCV, +csr: FT<FCSR>, +nn: U32, +rho: F64, +km: F64, +k: Nat, +kw: Nat, +tol: F64, +it: Nat, +xs: FCV, +ps: FCV) -> FLS:
+  flob_s2(fnlob_rr(csr, nn, km, fnext(csr, nn, rho, xs, fc_cat(ws, ps)), k, k), csr, nn, rho, kw, tol, it)
+
+def flob_s0(+mxs: FCV, +csr: FT<FCSR>, +nn: U32, +rho: F64, +km: F64, +d: FDF, +k: Nat, +kw: Nat, +tol: F64, +it: Nat, +xs: FCV, +kxs: FCV, +lam: List<&2, F64>, +ps: FCV) -> FLS:
+  flob_s1(fdfl(d, fxr_x(fc_solve(csr, nn, 1.0f64, km, fc_axpy(negs(lam), mxs, kxs), 30n, 0.0f64))), csr, nn, rho, km, k, kw, tol, it, xs, ps)
+
+def flob_step(+csr: FT<FCSR>, +nn: U32, +rho: F64, +km: F64, +d: FDF, +k: Nat, +kw: Nat, +tol: F64, +it: Nat, +s: FNB) -> FLS:
+  FNB{+xs, +kxs, +lam, +ps} = s
+  flob_s0(fc_op(csr, nn, 0.0f64, rho, xs), csr, nn, rho, km, d, k, kw, tol, it, xs, kxs, lam, ps)
+
+def flob_it(n: Nat, st: FLS, +csr: FT<FCSR>, +nn: U32, +rho: F64, +km: F64, +d: FDF, +k: Nat, +kw: Nat, +tol: F64) -> FNL:
+  match n:
+    case 0n:
+      FLS{done, +it, +s, +rr} = st
+      FNL{s, it, rr}
+    case 1n+j:
+      FLS{done, +it, +s, +rr} = st
+      match done:
+        case True{}: FNL{s, it, rr}
+        case False{}: flob_it(j, flob_step(csr, nn, rho, km, d, k, kw, tol, it, s), csr, nn, rho, km, d, k, kw, tol)
+
+def fnl_si(+t: FNL, +csr: FT<FCSR>, +nn: U32) -> SI:
+  FNL{+s, +it, +rr} = t
+  FNB{+xs, kxs, +lam, ps} = s
+  SI{fcv_out(csr, nn, xs), lam, it, rr}
+
+def flob_st4(+r0: F64, +s0: FNB, +emp: FCV, +d: FDF, +csr: FT<FCSR>, n: Nat, +nn: U32, +rho: F64, +km: F64, +k: Nat, +kw: Nat, +tol: F64) -> SI:
+  fnl_si(flob_it(n, FLS{F64.is_lt(r0, tol), 0n, fnb_np(s0, emp), r0}, csr, nn, rho, km, d, k, kw, tol), csr, nn)
+
+def flob_st3(+s0: FNB, +emp: FCV, +d: FDF, +csr: FT<FCSR>, n: Nat, +nn: U32, +rho: F64, +km: F64, +k: Nat, +kw: Nat, +tol: F64) -> SI:
+  flob_st4(fnb_res(s0, csr, nn, rho, kw), s0, emp, d, csr, n, nn, rho, km, k, kw, tol)
+
+def flob_st2(+d: FDF, +x0v: FCV, +emp: FCV, +csr: FT<FCSR>, n: Nat, +nn: U32, +rho: F64, +km: F64, +k: Nat, +kw: Nat, +tol: F64) -> SI:
+  flob_st3(fnlob_rr(csr, nn, km, fqb_q(fnmon2(csr, nn, rho, fdfl(d, x0v))), k, k), emp, d, csr, n, nn, rho, km, k, kw, tol)
+
+def flob_st1(+x0v: FCV, +emp: FCV, +csr: FT<FCSR>, n: Nat, +nn: U32, +rho: F64, +km: F64, +k: Nat, +kw: Nat, +tol: F64, +rb: List<&2, List<&2, F64>>) -> SI:
+  flob_st2(fdf_of(Bool.not(Nat.is_eq(List.length(&2, List<&2, F64>, rb), 0n)), csr, nn, rho, rb, emp), x0v, emp, csr, n, nn, rho, km, k, kw, tol)
+
+def flob_st0b(+x0v: FCV, +csr: FT<FCSR>, n: Nat, +nn: U32, +rho: F64, +km: F64, +k: Nat, +kw: Nat, +tol: F64, +rb: List<&2, List<&2, F64>>) -> SI:
+  flob_st1(x0v, FCV{0, fcv_ch(x0v)}, csr, n, nn, rho, km, k, kw, tol, rb)
+
+def flob_st0(+csr: FT<FCSR>, n: Nat, +nn: U32, +rho: F64, +km: F64, +k: Nat, +kw: Nat, +tol: F64, +x0: List<&2, List<&2, F64>>, +rb: List<&2, List<&2, F64>>) -> SI:
+  flob_st0b(fcv_in(csr, nn, x0), csr, n, nn, rho, km, k, kw, tol, rb)
+
+def lobpcg(n: Nat, +fm: FM, +mask: List<&2, F64>, +k: Nat, +kw: Nat, +tol: F64, +x0: List<&2, List<&2, F64>>, +rb: List<&2, List<&2, F64>>) -> SI:
+  FM{+nn, +rows, +rho, +sg} = fm
+  flob_st0(fcsr_tree_of(nn, rows, mask, precond(fm, mask)), n, nn, rho, F64.mul(sg, rho), k, kw, tol, x0, rb)

@@ -383,7 +383,7 @@ def alg_go(+hx: List<&2, I.I>, +hy: List<&2, I.I>, +hz: List<&2, I.I>, +w: List<
   Bool.pick(I.I, F64.is_lt(0.0f64, wm), I.I{F64.max(0.0f64, I.i_lo(I.isub(r2, I.ipt(d)))), I.i_hi(I.iadd(r2, I.ipt(d)))}, I.I{0.0f64, V.dbl_max()})
 
 def alg_pc(+o: List<&2, I.I>, +a: List<&2, I.I>, +rb: R.Rb, +rm: F64, +t: I.I) -> I.I:
-  R.Rb{+x, +y, +z, +w} = rb
+  R.Rb{+x, +y, +z, +w, b} = rb
   +ws = R.rs(w, t)
   +q = alg_go(ladd(R.rs(x, t), lsc(I.ineg(X.vn(o, 0n)), ws)), ladd(R.rs(y, t), lsc(I.ineg(X.vn(o, 1n)), ws)), ladd(R.rs(z, t), lsc(I.ineg(X.vn(o, 2n)), ws)), ws, a, I.isq(I.ipt(rm)))
   I.I{I.i_lo(I.isqrt(I.I{I.i_lo(q), I.i_lo(q)})), I.i_hi(I.isqrt(I.I{I.i_hi(q), I.i_hi(q)}))}

@@ -147,7 +147,7 @@ type SD is Data:
   SD{ neg: Bool, pos: Bool }
 
 def cv0() -> R.Cv:
-  R.Cv{R.Rb{[], [], [], []}, 0.0f64, 1.0f64}
+  R.Cv{R.rb_mk([], [], [], []), 0.0f64, 1.0f64}
 
 def hv_i(h: Ty.HVertex) -> Nat:
   Ty.HV{i, g} = h
@@ -498,7 +498,7 @@ def hp_go(xs: List<&2, I.I>, ys: List<&2, I.I>, zs: List<&2, I.I>, ws: List<&2, 
                 case w <> wt: [x, y, z, w] <> hp_go(xt, yt, zt, wt)
 
 def hps(r: R.Rb) -> List<&2, List<&2, I.I>>:
-  R.Rb{x, y, z, w} = r
+  R.Rb{x, y, z, w, b} = r
   hp_go(x, y, z, w)
 
 def rev_go(xs: List<&2, List<&2, I.I>>, +acc: List<&2, List<&2, I.I>>) -> List<&2, List<&2, I.I>>:

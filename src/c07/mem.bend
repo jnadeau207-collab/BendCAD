@@ -277,7 +277,7 @@ def flat_go(xs: List<&2, I.I>, ys: List<&2, I.I>, zs: List<&2, I.I>, ws: List<&2
   flat_go_zz(xs, True{}, ys, zs, ws, o, n)
 
 def flat_rb(r: R.Rb, +o: List<&2, I.I>, +n: List<&2, I.I>) -> Bool:
-  R.Rb{x, y, z, w} = r
+  R.Rb{x, y, z, w, b} = r
   flat_go(x, y, z, w, o, n)
 
 def flat(+c: R.Cv, s: M.Im) -> Bool:
@@ -386,7 +386,7 @@ def pc_rb_go(x: List<&2, I.I>, y: List<&2, I.I>, z: List<&2, I.I>, w: List<&2, I
     case []: pc_gen_zz([], False{}, y, z, w, o, n, True{}, True{}, True{}, True{})
 
 def pc_rb(r: R.Rb, +o: List<&2, I.I>, +n: List<&2, I.I>) -> PC:
-  R.Rb{x, y, z, w} = r
+  R.Rb{x, y, z, w, b} = r
   pc_rb_go(x, y, z, w, o, n)
 
 def plane_cls(+c: R.Cv, s: M.Im) -> PC:
@@ -450,7 +450,7 @@ def count_go(es: List<&2, Er>, +l: Lg, +ri: Nat, +tau: F64, +i: Nat, +acc: Cn) -
 
 def er_at(es: List<&2, Er>, +i: Nat) -> Er:
   match es:
-    case []: Er{R.Cv{R.Rb{[], [], [], []}, 0.0f64, 1.0f64}, True{}}
+    case []: Er{R.Cv{R.rb_mk([], [], [], []), 0.0f64, 1.0f64}, True{}}
     case e <> t:
       match i:
         case 0n: e
@@ -891,7 +891,7 @@ def er_uv(+e: Er, +sf: KS.SF, +t: F64) -> V.Vec2:
   KS.sf_uv(sf, q_mid(R.cv_box(er_c(e), I.ipt(Bool.pick(F64, er_fwd(e), t, F64.sub(1.0f64, t))))))
 
 def rb_line(r: R.Rb) -> Bool:
-  R.Rb{x, y, z, w} = r
+  R.Rb{x, y, z, w, b} = r
   Nat.is_le(List.length(&2, I.I, x), 2n)
 
 def er_line(+e: Er) -> Bool:

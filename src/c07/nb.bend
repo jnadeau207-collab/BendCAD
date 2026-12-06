@@ -47,7 +47,7 @@ def take_p(n: Nat, xs: List<&2, V.Point>) -> List<&2, V.Point>:
 
 def span_cv(+kw: List<&2, F64>, +ps: List<&2, V.Point>, +ws: List<&2, F64>) -> R.Cv:
   +wi = X.vpts(ws)
-  R.Cv{R.Rb{bz_ctrl(R.wmul(R.pts_x(ps), wi), kw), bz_ctrl(R.wmul(R.pts_y(ps), wi), kw), bz_ctrl(R.wmul(R.pts_z(ps), wi), kw), bz_ctrl(wi, kw)},
+  R.Cv{R.rb_mk(bz_ctrl(R.wmul(R.pts_x(ps), wi), kw), bz_ctrl(R.wmul(R.pts_y(ps), wi), kw), bz_ctrl(R.wmul(R.pts_z(ps), wi), kw), bz_ctrl(wi, kw)),
     X.fn_(kw, 2n), X.fn_(kw, 3n)}
 
 def tl_f(xs: List<&2, F64>) -> List<&2, F64>:

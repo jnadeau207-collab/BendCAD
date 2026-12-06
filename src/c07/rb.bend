@@ -5,7 +5,17 @@ import ../c06/iv.bend as I
 import ./ivx.bend as X
 
 type Rb is Data:
-  Rb{ x: List<&2, I.I>, y: List<&2, I.I>, z: List<&2, I.I>, w: List<&2, I.I> }
+  Rb{ x: List<&2, I.I>, y: List<&2, I.I>, z: List<&2, I.I>, w: List<&2, I.I>, b: F64Buf }
+
+def iv_pack_go(xs: List<&2, I.I>, acc: F64Buf) -> F64Buf:
+  match xs:
+    case []: acc
+    case +c <> t: iv_pack_go(t, F64Buf.push(F64Buf.push(acc, I.i_lo(c)), I.i_hi(c)))
+
+def rb_mk(+x: List<&2, I.I>, +y: List<&2, I.I>, +z: List<&2, I.I>, +w: List<&2, I.I>) -> Rb:
+  +n = U32.from_nat(List.length(&2, I.I, x))
+  +b3 = iv_pack_go(w, iv_pack_go(z, iv_pack_go(y, iv_pack_go(x, F64Buf.with_cap(U32.mul(n, 8))))))
+  Rb{x, y, z, w, b3}
 
 type Cv is Data:
   Cv{ rb: Rb, a: F64, b: F64 }
@@ -22,7 +32,13 @@ def imul_pt(+s: F64, +d: I.I) -> I.I:
   I.I{I.dn(F64.min(p1, p2)), I.up(F64.max(p1, p2))}
 
 def comb_pt(+a: I.I, +b: I.I, +s: F64) -> I.I:
-  I.iadd(a, imul_pt(s, I.isub(b, a)))
+  +al = I.i_lo(a)
+  +ah = I.i_hi(a)
+  +dl = F64.next_down(F64.sub(I.i_lo(b), ah))
+  +dh = F64.next_up(F64.sub(I.i_hi(b), al))
+  +p1 = F64.mul(s, dl)
+  +p2 = F64.mul(s, dh)
+  I.I{F64.next_down(F64.add(al, F64.next_down(F64.min(p1, p2)))), F64.next_up(F64.add(ah, F64.next_up(F64.max(p1, p2))))}
 
 def tl(cs: List<&2, I.I>) -> List<&2, I.I>:
   match cs:
@@ -659,10 +675,9 @@ def rb_box_pt(pt: Bool, +x: List<&2, I.I>, +y: List<&2, I.I>, +z: List<&2, I.I>,
     case False{}: rb_box_seg(w, x, y, z, full, lo, hi)
 
 def rb_box(r: Rb, +t: I.I) -> List<&2, I.I>:
-  Rb{+x, +y, +z, +w} = r
-  +lo = I.i_lo(t)
-  +hi = I.i_hi(t)
-  rb_box_pt(same_f(lo, hi), x, y, z, w, Bool.and(F64.is_eq(lo, 0.0f64), F64.is_eq(hi, 1.0f64)), lo, hi)
+  Rb{x, y, z, w, +b} = r
+  +q = F64Buf.bern_rbox_iv(b, I.i_lo(t), I.i_hi(t))
+  [I.I{F64Buf.get(q, 0), F64Buf.get(q, 1)}, I.I{F64Buf.get(q, 2), F64Buf.get(q, 3)}, I.I{F64Buf.get(q, 4), F64Buf.get(q, 5)}]
 
 def qder(+n: I.I, +dn: I.I, +w: I.I, +dw: I.I) -> I.I:
   I.idiv(I.isub(I.imul(dn, w), I.imul(n, dw)), I.isq(w))
@@ -882,16 +897,15 @@ def bd_k(poly: Bool, +x: List<&2, I.I>, +y: List<&2, I.I>, +z: List<&2, I.I>, +w
     case False{}: bd_rat(w, x, y, z, full, pt, lo, hi)
 
 def rb_der(r: Rb, +t: I.I) -> List<&2, I.I>:
-  Rb{+x, +y, +z, +w} = r
-  +lo = I.i_lo(t)
-  +hi = I.i_hi(t)
-  der_k(allone(w), x, y, z, w, Bool.and(F64.is_eq(lo, 0.0f64), F64.is_eq(hi, 1.0f64)), same_f(lo, hi), lo, hi)
+  Rb{x, y, z, w, +b} = r
+  +q = F64Buf.bern_rbd_iv(b, I.i_lo(t), I.i_hi(t))
+  [I.I{F64Buf.get(q, 6), F64Buf.get(q, 7)}, I.I{F64Buf.get(q, 8), F64Buf.get(q, 9)}, I.I{F64Buf.get(q, 10), F64Buf.get(q, 11)}]
 
 def rb_bd(r: Rb, +t: I.I) -> Bd:
-  Rb{+x, +y, +z, +w} = r
-  +lo = I.i_lo(t)
-  +hi = I.i_hi(t)
-  bd_k(allone(w), x, y, z, w, Bool.and(F64.is_eq(lo, 0.0f64), F64.is_eq(hi, 1.0f64)), same_f(lo, hi), lo, hi)
+  Rb{x, y, z, w, +b} = r
+  +q = F64Buf.bern_rbd_iv(b, I.i_lo(t), I.i_hi(t))
+  Bd{[I.I{F64Buf.get(q, 0), F64Buf.get(q, 1)}, I.I{F64Buf.get(q, 2), F64Buf.get(q, 3)}, I.I{F64Buf.get(q, 4), F64Buf.get(q, 5)}],
+     [I.I{F64Buf.get(q, 6), F64Buf.get(q, 7)}, I.I{F64Buf.get(q, 8), F64Buf.get(q, 9)}, I.I{F64Buf.get(q, 10), F64Buf.get(q, 11)}]}
 
 def cv_box(c: Cv, +t: I.I) -> List<&2, I.I>:
   Cv{rb, a, b} = c
@@ -927,7 +941,7 @@ def ones(n: Nat) -> List<&2, I.I>:
 def cv_line(p: V.Point, d: V.Dir, +lo: F64, +hi: F64) -> Cv:
   V.Pt{+px, +py, +pz} = p
   V.Dr{+dx, +dy, +dz} = d
-  Cv{Rb{lin_c(px, dx, lo, hi), lin_c(py, dy, lo, hi), lin_c(pz, dz, lo, hi), ones(2n)}, lo, hi}
+  Cv{rb_mk(lin_c(px, dx, lo, hi), lin_c(py, dy, lo, hi), lin_c(pz, dz, lo, hi), ones(2n)), lo, hi}
 
 def pts_x(ps: List<&2, V.Point>) -> List<&2, I.I>:
   match ps:
@@ -959,10 +973,10 @@ def wmul(xs: List<&2, I.I>, ws: List<&2, I.I>) -> List<&2, I.I>:
         case w <> u: I.imul(x, w) <> wmul(t, u)
 
 def rb_cut(r: Rb, +lo: F64, +hi: F64) -> Rb:
-  Rb{x, y, z, w} = r
+  Rb{x, y, z, w, b} = r
   +a = I.ipt(lo)
-  +b = I.ipt(hi)
-  Rb{restr(x, a, b), restr(y, a, b), restr(z, a, b), restr(w, a, b)}
+  +b2 = I.ipt(hi)
+  rb_mk(restr(x, a, b2), restr(y, a, b2), restr(z, a, b2), restr(w, a, b2))
 
 def rb_sel(whole: Bool, +r: Rb, +lo: F64, +hi: F64) -> Rb:
   match whole:
@@ -973,11 +987,11 @@ def rb_restr(+r: Rb, +lo: F64, +hi: F64) -> Rb:
   rb_sel(Bool.and(F64.is_eq(lo, 0.0f64), F64.is_eq(hi, 1.0f64)), r, lo, hi)
 
 def cv_bez(+ps: List<&2, V.Point>, +lo: F64, +hi: F64) -> Cv:
-  Cv{rb_restr(Rb{pts_x(ps), pts_y(ps), pts_z(ps), ones(List.length(&2, V.Point, ps))}, lo, hi), lo, hi}
+  Cv{rb_restr(rb_mk(pts_x(ps), pts_y(ps), pts_z(ps), ones(List.length(&2, V.Point, ps))), lo, hi), lo, hi}
 
 def cv_rat(+ps: List<&2, V.Point>, +ws: List<&2, F64>, +lo: F64, +hi: F64) -> Cv:
   +wi = X.vpts(ws)
-  Cv{rb_restr(Rb{wmul(pts_x(ps), wi), wmul(pts_y(ps), wi), wmul(pts_z(ps), wi), wi}, lo, hi), lo, hi}
+  Cv{rb_restr(rb_mk(wmul(pts_x(ps), wi), wmul(pts_y(ps), wi), wmul(pts_z(ps), wi), wi), lo, hi), lo, hi}
 
 def pw_d() -> List<&2, F64>:
   [1.0f64, 0.0f64, 2.0f64, 0.0f64, 1.0f64]
@@ -1068,8 +1082,8 @@ def cv_circle(c: V.Point, u: V.Dir, v: V.Dir, +r: F64, +lo: F64, +hi: F64) -> Cv
   V.Pt{+cx, +cy, +cz} = c
   V.Dr{+ux, +uy, +uz} = u
   V.Dr{+vx, +vy, +vz} = v
-  Cv{Rb{circ_coord(cx, r, ux, vx, lo, hi), circ_coord(cy, r, uy, vy, lo, hi), circ_coord(cz, r, uz, vz, lo, hi),
-    p2b(tshift(X.vpts(pw_d()), lo, hi))}, lo, hi}
+  Cv{rb_mk(circ_coord(cx, r, ux, vx, lo, hi), circ_coord(cy, r, uy, vy, lo, hi), circ_coord(cz, r, uz, vz, lo, hi),
+    p2b(tshift(X.vpts(pw_d()), lo, hi))), lo, hi}
 
 def box_go(d: Nat, fin: Bool, +b: List<&2, I.I>, +c: Cv, +lo: F64, +hi: F64) -> List<&2, I.I>:
   match d:

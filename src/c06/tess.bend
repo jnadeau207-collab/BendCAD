@@ -1230,8 +1230,32 @@ def cs_go(xs: List<&2, U64>, +prev: U64, +need: Bool, +ok: Bool, +first: Bool) -
       +pair = Bool.pick(Bool, need, U64.is_eq(x, U64.add(prev, 1u64)), Bool.not(odd))
       cs_go(t, x, Bool.and(Bool.not(need), Bool.and(Bool.not(odd), Bool.not(uk_self(x)))), Bool.and(ok, Bool.and(inc, pair)), False{})
 
+def und_es_bb(ts: List<&2, Tri>, acc: ByteBuf) -> ByteBuf:
+  match ts:
+    case []: acc
+    case t <> +r:
+      Tri{+a, +b, +c} = t
+      und_es_bb(r, ByteBuf.push_u64_le(ByteBuf.push_u64_le(ByteBuf.push_u64_le(acc, uk(a, b)), uk(b, c)), uk(c, a)))
+
+def u64s_to_bb(xs: List<&2, U64>, acc: ByteBuf) -> ByteBuf:
+  match xs:
+    case []: acc
+    case +x <> t: u64s_to_bb(t, ByteBuf.push_u64_le(acc, x))
+
+def cs_go_bb(rem: Nat, +i: U32, +ks: ByteBuf, +prev: U64, +need: Bool, +ok: Bool, +first: Bool) -> Bool:
+  match rem:
+    case 0n: Bool.and(ok, Bool.not(need))
+    case 1n+m:
+      +x = ByteBuf.get_u64_le(ks, i)
+      +inc = Bool.or(first, U64.is_lt(prev, x))
+      +odd = U64.is_eq(U64.mod(x, 2u64), 1u64)
+      +pair = Bool.pick(Bool, need, U64.is_eq(x, U64.add(prev, 1u64)), Bool.not(odd))
+      cs_go_bb(m, U32.add(i, 1), ks, x, Bool.and(Bool.not(need), Bool.and(Bool.not(odd), Bool.not(uk_self(x)))), Bool.and(ok, Bool.and(inc, pair)), False{})
+
 def closed(+ts: List<&2, Tri>) -> Bool:
-  cs_go(so_u(B.msort(~U64, ~u_cmp, und_es(ts, []))), 0u64, False{}, True{}, True{})
+  +nt = U32.from_nat(List.length(&2, Tri, ts))
+  +ks = ByteBuf.sort_u64_le(und_es_bb(ts, ByteBuf.with_cap(U32.mul(nt, 24))))
+  cs_go_bb(U32.to_nat(U32.div(ByteBuf.len(ks), 8)), 0, ks, 0u64, False{}, True{}, True{})
 
 def use_gen(f: Ty.Face, +x: Ctx) -> Bool:
   Ty.Fa{g, +s, +ls, same, slv, sla} = f
@@ -1482,14 +1506,19 @@ def er_b(+e: ER2) -> Nat:
   ER2{k, t, a, +b} = e
   b
 
+def bp_nrm_go(deg: Bool, +w: G.BezP, +u: F64, +v: F64, +n: V.Dir) -> V.Dir:
+  match deg:
+    case True{}:
+      +u2 = F64.add(u, F64.mul(1.0e-3f64, F64.sub(0.5f64, u)))
+      +v2 = F64.add(v, F64.mul(1.0e-3f64, F64.sub(0.5f64, v)))
+      KS.bp_nrm(w, u2, v2)
+    case False{}: KS.dunit(n)
+
 def bp_nrm_r(+w: G.BezP, +u: F64, +v: F64) -> V.Dir:
   +su = KS.bp_su(w, u, v)
   +sv = KS.bp_sv(w, u, v)
   +n = KS.cross(su, sv)
-  +deg = F64.is_le(KS.dlen(n), F64.mul(1.0e-6f64, F64.mul(KS.dlen(su), KS.dlen(sv))))
-  +u2 = F64.add(u, F64.mul(1.0e-3f64, F64.sub(0.5f64, u)))
-  +v2 = F64.add(v, F64.mul(1.0e-3f64, F64.sub(0.5f64, v)))
-  Bool.pick(V.Dir, deg, KS.bp_nrm(w, u2, v2), KS.dunit(n))
+  bp_nrm_go(F64.is_le(KS.dlen(n), F64.mul(1.0e-6f64, F64.mul(KS.dlen(su), KS.dlen(sv)))), w, u, v, n)
 
 def sf_nrm(+sf: KS.SF, +w: VX) -> V.Dir:
   match sf:
@@ -1549,26 +1578,127 @@ def loc(+t: Tri, +x: Nat) -> Nat:
 def ent(+tt: B.Tb<&2, Tri>, +e: ER2) -> Nat:
   Nat.add(Nat.mul(3n, er_t(e)), loc(B.tb_get(Tri, tt, U32.from_nat(er_t(e))), er_a(e)))
 
-def tw_go(n: Nat, es: List<&2, ER2>, +tt: B.Tb<&2, Tri>, +tw: B.Tb<&2, Nat>) -> B.Tb<&2, Nat>:
-  match n:
-    case 0n: tw
-    case 1n+(+m):
-      match es:
-        case []: tw
+type TWS is Data:
+  TWS{ es: List<&2, ER2>, tw: B.Tb<&2, Nat> }
+
+def tw_step(pair: Bool, +e: ER2, +f: ER2, +t2: List<&2, ER2>, +tt: B.Tb<&2, Tri>, +tw: B.Tb<&2, Nat>) -> TWS:
+  match pair:
+    case False{}: TWS{f <> t2, tw}
+    case True{}:
+      +ie = ent(tt, e)
+      +jf = ent(tt, f)
+      TWS{t2, B.tb_set(Nat, B.tb_set(Nat, tw, U32.from_nat(ie), jf), U32.from_nat(jf), ie)}
+
+def tw_go_unpack(m: Nat, s: TWS, +tt: B.Tb<&2, Tri>) -> B.Tb<&2, Nat>:
+  match m:
+    case 0n:
+      TWS{es2, +tw2} = s
+      tw2
+    case 1n+(+m2):
+      TWS{es2, +tw2} = s
+      match es2:
+        case []: tw2
         case +e <> +t:
           match t:
-            case []: tw
-            case +f <> +t2:
-              +pair = U64.is_eq(er_k(e), er_k(f))
-              +ie = ent(tt, e)
-              +jf = ent(tt, f)
-              tw_go(m, Bool.pick(List<&2, ER2>, pair, t2, f <> t2), tt,
-                Bool.pick(B.Tb<&2, Nat>, pair, B.tb_set(Nat, B.tb_set(Nat, tw, U32.from_nat(ie), jf), U32.from_nat(jf), ie), tw))
+            case []: tw2
+            case +f <> +t2: tw_go_unpack(m2, tw_step(U64.is_eq(er_k(e), er_k(f)), e, f, t2, tt, tw2), tt)
+
+def tw_go(n: Nat, es: List<&2, ER2>, +tt: B.Tb<&2, Tri>, +tw: B.Tb<&2, Nat>) -> B.Tb<&2, Nat>:
+  tw_go_unpack(n, TWS{es, tw}, tt)
+
+def er_pack(+a: Nat, +b: Nat, +he: U64) -> U64:
+  +ua = U64.from_nat(a)
+  +ub = U64.from_nat(b)
+  +lo = Bool.pick(U64, U64.is_lt(ua, ub), ua, ub)
+  +hi = Bool.pick(U64, U64.is_lt(ua, ub), ub, ua)
+  U64.or(U64.or(U64.mul(lo, 8796093022208u64), U64.mul(hi, 4194304u64)), he)
+
+type PKE is Data:
+  PKE{ ok: Bool, bb: ByteBuf }
+
+def tri_ers_push(fit: Bool, +a: Nat, +b: Nat, +c: Nat, +he: U64, bb: ByteBuf) -> PKE:
+  match fit:
+    case False{}: PKE{False{}, bb}
+    case True{}:
+      +b1 = ByteBuf.push_u64_le(bb, er_pack(a, b, he))
+      +b2 = ByteBuf.push_u64_le(b1, er_pack(b, c, U64.add(he, 1u64)))
+      PKE{True{}, ByteBuf.push_u64_le(b2, er_pack(c, a, U64.add(he, 2u64)))}
+
+def tri_ers_bb_go(ts: List<&2, Tri>, p: PKE, +he: U64) -> PKE:
+  match ts:
+    case []: p
+    case +t <> +r:
+      Tri{+a, +b, +c} = t
+      PKE{ok, bb} = p
+      match ok:
+        case False{}: PKE{False{}, bb}
+        case True{}:
+          tri_ers_bb_go(r,
+            tri_ers_push(
+              Bool.and(Bool.and(Nat.is_lt(a, 2097152n), Bool.and(Nat.is_lt(b, 2097152n), Nat.is_lt(c, 2097152n))),
+                Bool.and(Bool.not(Nat.is_eq(a, b)), Bool.and(Bool.not(Nat.is_eq(b, c)), Bool.not(Nat.is_eq(c, a))))),
+              a, b, c, he, bb),
+            U64.add(he, 3u64))
+
+def tri_ers_bb(ts: List<&2, Tri>, +he: U64, bb: ByteBuf) -> PKE:
+  tri_ers_bb_go(ts, PKE{True{}, bb}, he)
+
+type TBB is Data:
+  TBB{ go: Bool, ni: U32, tw: B.Tb<&2, Nat> }
+
+def tw_bb_eq(eq: Bool, +i: U32, +k0: U64, +k1: U64, +tw: B.Tb<&2, Nat>) -> TBB:
+  match eq:
+    case True{}:
+      +ie = U64.to_u32(U64.and(k0, 4194303u64))
+      +jf = U64.to_u32(U64.and(k1, 4194303u64))
+      TBB{True{}, U32.add(i, 2), B.tb_set(Nat, B.tb_set(Nat, tw, ie, U32.to_nat(jf)), jf, U32.to_nat(ie))}
+    case False{}: TBB{True{}, U32.add(i, 1), tw}
+
+def tw_bb_chk(lt: Bool, +i: U32, +bb: ByteBuf, +tw: B.Tb<&2, Nat>) -> TBB:
+  match lt:
+    case False{}: TBB{False{}, i, tw}
+    case True{}:
+      +k0 = ByteBuf.get_u64_le(bb, i)
+      +k1 = ByteBuf.get_u64_le(bb, U32.add(i, 1))
+      tw_bb_eq(U64.is_eq(U64.div(k0, 4194304u64), U64.div(k1, 4194304u64)), i, k0, k1, tw)
+
+def tw_bb_loop(rem: Nat, s: TBB, +n: U32, +bb: ByteBuf) -> B.Tb<&2, Nat>:
+  match rem:
+    case 0n:
+      TBB{go, i, +tw} = s
+      tw
+    case 1n+r:
+      TBB{go, +i, +tw} = s
+      match go:
+        case False{}: tw
+        case True{}: tw_bb_loop(r, tw_bb_chk(U32.is_lt(U32.add(i, 1), n), i, bb, tw), n, bb)
+
+def tw_bb_go(rem: Nat, +i: U32, +n: U32, +bb: ByteBuf, +tw: B.Tb<&2, Nat>) -> B.Tb<&2, Nat>:
+  tw_bb_loop(rem, TBB{True{}, i, tw}, n, bb)
+
+def tw_build_pke(p: PKE, +ne: Nat, +ts: List<&2, Tri>, +tt: B.Tb<&2, Tri>, +tw0: B.Tb<&2, Nat>) -> B.Tb<&2, Nat>:
+  PKE{ok, bb} = p
+  match ok:
+    case True{}: tw_bb_go(ne, 0, U32.from_nat(ne), ByteBuf.sort_u64_le(bb), tw0)
+    case False{}: tw_go(ne, so_er(B.msort(~ER2, ~er_cmp, tri_ers(ts, 0n))), tt, tw0)
+
+def tw_build_fit(fit: Bool, +ne: Nat, +ts: List<&2, Tri>, +tt: B.Tb<&2, Tri>, +tw0: B.Tb<&2, Nat>) -> B.Tb<&2, Nat>:
+  match fit:
+    case True{}: tw_build_pke(tri_ers_bb(ts, 0u64, ByteBuf.with_cap(U32.mul(U32.from_nat(ne), 8))), ne, ts, tt, tw0)
+    case False{}: tw_go(ne, so_er(B.msort(~ER2, ~er_cmp, tri_ers(ts, 0n))), tt, tw0)
+
+def tw_build(+ne: Nat, +ts: List<&2, Tri>, +tt: B.Tb<&2, Tri>, +tw0: B.Tb<&2, Nat>) -> B.Tb<&2, Nat>:
+  tw_build_fit(Nat.is_lt(ne, 4194304n), ne, ts, tt, tw0)
 
 def mk_hit(c: Bool, +t: Tri, +l: Nat, +g: GS, +vt: B.Tb<&2, VX>, +tol: TL) -> Bool:
   match c:
     case False{}: False{}
     case True{}: e_bad(g, B.tb_get(VX, vt, U32.from_nat(ed_a(t, l))), B.tb_get(VX, vt, U32.from_nat(ed_b(t, l))), tol)
+
+def mk_set(hit: Bool, +e: Nat, +o: Nat, +mk: B.Tb<&2, Bool>) -> B.Tb<&2, Bool>:
+  match hit:
+    case False{}: mk
+    case True{}: B.tb_set(Bool, B.tb_set(Bool, mk, U32.from_nat(e), True{}), U32.from_nat(o), True{})
 
 def mk_k(first: Bool, +t: Tri, +i: Nat, +l: Nat, +e: Nat, +o: Nat, +g: GS, +vt: B.Tb<&2, VX>, +tol: TL, +fat: B.Tb<&2, Bool>,
     +mk: B.Tb<&2, Bool>) -> B.Tb<&2, Bool>:
@@ -1576,7 +1706,7 @@ def mk_k(first: Bool, +t: Tri, +i: Nat, +l: Nat, +e: Nat, +o: Nat, +g: GS, +vt: 
     case False{}: mk
     case True{}:
       +both = Bool.and(B.tb_get(Bool, fat, U32.from_nat(i)), B.tb_get(Bool, fat, U32.from_nat(Nat.div(o, 3n))))
-      Bool.pick(B.Tb<&2, Bool>, mk_hit(both, t, l, g, vt, tol), B.tb_set(Bool, B.tb_set(Bool, mk, U32.from_nat(e), True{}), U32.from_nat(o), True{}), mk)
+      mk_set(mk_hit(both, t, l, g, vt, tol), e, o, mk)
 
 def mk_l(+t: Tri, +i: Nat, +l: Nat, +g: GS, +vt: B.Tb<&2, VX>, +tw: B.Tb<&2, Nat>, +sent: Nat, +tol: TL, +fat: B.Tb<&2, Bool>, +mk: B.Tb<&2, Bool>) -> B.Tb<&2, Bool>:
   +e = Nat.add(Nat.mul(3n, i), l)
@@ -1589,9 +1719,12 @@ def p3(+vt: B.Tb<&2, VX>, +i: Nat) -> V.Point:
 
 def t_fat(+t: Tri, +vt: B.Tb<&2, VX>) -> Bool:
   Tri{+a, +b, +c} = t
-  +u = KS.psub(p3(vt, b), p3(vt, a))
-  +v = KS.psub(p3(vt, c), p3(vt, a))
-  +w = KS.psub(p3(vt, c), p3(vt, b))
+  +pa = p3(vt, a)
+  +pb = p3(vt, b)
+  +pc = p3(vt, c)
+  +u = KS.psub(pb, pa)
+  +v = KS.psub(pc, pa)
+  +w = KS.psub(pc, pb)
   +l2 = F64.max(KS.dot(u, u), F64.max(KS.dot(v, v), KS.dot(w, w)))
   F64.is_lt(F64.mul(1.0e-4f64, l2), KS.dlen(KS.cross(u, v)))
 
@@ -1670,35 +1803,45 @@ def sub_go(ts: List<&2, Tri>, +i: Nat, +mk: B.Tb<&2, Bool>, +md: B.Tb<&2, Nat>, 
     case []: []
     case +t <> r: List.append(&2, Tri, sub_tri(t, i, mk, md, vt), sub_go(r, Nat.add(i, 1n), mk, md, vt))
 
-def uvo(+vt: B.Tb<&2, VX>, +a: Nat, +b: Nat, +c: Nat) -> F64:
-  +pa = B.tb_get(VX, vt, U32.from_nat(a))
-  +pb = B.tb_get(VX, vt, U32.from_nat(b))
-  +pc = B.tb_get(VX, vt, U32.from_nat(c))
+def uvo_vx(+pa: VX, +pb: VX, +pc: VX) -> F64:
   F64.sub(F64.mul(F64.sub(vx_u(pb), vx_u(pa)), F64.sub(vx_v(pc), vx_v(pa))), F64.mul(F64.sub(vx_v(pb), vx_v(pa)), F64.sub(vx_u(pc), vx_u(pa))))
 
-def opq(+vt: B.Tb<&2, VX>, +a: Nat, +b: Nat, +c: Nat) -> F64:
-  +u = KS.psub(p3(vt, a), p3(vt, c))
-  +v = KS.psub(p3(vt, b), p3(vt, c))
+def uvo(+vt: B.Tb<&2, VX>, +a: Nat, +b: Nat, +c: Nat) -> F64:
+  uvo_vx(B.tb_get(VX, vt, U32.from_nat(a)), B.tb_get(VX, vt, U32.from_nat(b)), B.tb_get(VX, vt, U32.from_nat(c)))
+
+def opq_vx(+pa: VX, +pb: VX, +pc: VX) -> F64:
+  +u = KS.psub(vx_p(pa), vx_p(pc))
+  +v = KS.psub(vx_p(pb), vx_p(pc))
   F64.div(KS.dot(u, v), F64.max(KS.dlen(KS.cross(u, v)), 1.0e-300f64))
 
 def opp(+t: Tri, +a: Nat) -> Nat:
   ed_b(t, l_nx(loc(t, a)))
 
-def uvl2(+vt: B.Tb<&2, VX>, +a: Nat, +b: Nat) -> F64:
-  +pa = B.tb_get(VX, vt, U32.from_nat(a))
-  +pb = B.tb_get(VX, vt, U32.from_nat(b))
+def uvl2_vx(+pa: VX, +pb: VX) -> F64:
   +du = F64.sub(vx_u(pb), vx_u(pa))
   +dv = F64.sub(vx_v(pb), vx_v(pa))
   F64.add(F64.mul(du, du), F64.mul(dv, dv))
 
-def uv_fat(+vt: B.Tb<&2, VX>, +s: F64, +a: Nat, +b: Nat, +c: Nat) -> Bool:
-  F64.is_lt(F64.mul(1.0e-9f64, F64.max(uvl2(vt, a, b), F64.max(uvl2(vt, b, c), uvl2(vt, c, a)))), F64.mul(s, uvo(vt, a, b, c)))
+def uv_fat_vx(+s: F64, +pa: VX, +pb: VX, +pc: VX) -> Bool:
+  F64.is_lt(F64.mul(1.0e-9f64, F64.max(uvl2_vx(pa, pb), F64.max(uvl2_vx(pb, pc), uvl2_vx(pc, pa)))), F64.mul(s, uvo_vx(pa, pb, pc)))
+
+def fl_ok_2(ok2: Bool, +va: VX, +vb: VX, +vc: VX, +vd: VX) -> Bool:
+  match ok2:
+    case False{}: False{}
+    case True{}: F64.is_lt(F64.add(opq_vx(va, vb, vc), opq_vx(va, vb, vd)), F64.neg(1.0e-9f64))
+
+def fl_ok_1(ok1: Bool, +s: F64, +va: VX, +vb: VX, +vc: VX, +vd: VX) -> Bool:
+  match ok1:
+    case False{}: False{}
+    case True{}: fl_ok_2(uv_fat_vx(s, vd, vb, vc), va, vb, vc, vd)
+
+def fl_ok_vx(+va: VX, +vb: VX, +vc: VX, +vd: VX) -> Bool:
+  +o = F64.sub(uvo_vx(va, vb, vc), uvo_vx(va, vb, vd))
+  +s = Bool.pick(F64, F64.is_lt(0.0f64, o), 1.0f64, F64.neg(1.0f64))
+  fl_ok_1(uv_fat_vx(s, va, vd, vc), s, va, vb, vc, vd)
 
 def fl_ok(+vt: B.Tb<&2, VX>, +a: Nat, +b: Nat, +c: Nat, +d: Nat) -> Bool:
-  +o = F64.sub(uvo(vt, a, b, c), uvo(vt, a, b, d))
-  +s = Bool.pick(F64, F64.is_lt(0.0f64, o), 1.0f64, F64.neg(1.0f64))
-  Bool.and(Bool.and(uv_fat(vt, s, a, d, c), uv_fat(vt, s, d, b, c)),
-    F64.is_lt(F64.add(opq(vt, a, b, c), opq(vt, a, b, d)), F64.neg(1.0e-9f64)))
+  fl_ok_vx(B.tb_get(VX, vt, U32.from_nat(a)), B.tb_get(VX, vt, U32.from_nat(b)), B.tb_get(VX, vt, U32.from_nat(c)), B.tb_get(VX, vt, U32.from_nat(d)))
 
 def ct_cn(+sf: KS.SF, +nf: V.Dir, +ln: F64, +p: V.Point) -> F64:
   +g = KS.sf_grad(sf, p)
@@ -1714,16 +1857,26 @@ type FM is Data:
   FM_cot{}
   FM_nrm{ k: U64, sf: KS.SF }
 
-def fn_ok(+vt: B.Tb<&2, VX>, +k: U64, +sf: KS.SF, +a: Nat, +b: Nat, +c: Nat, +d: Nat) -> Bool:
-  +o = F64.sub(uvo(vt, a, b, c), uvo(vt, a, b, d))
+def fn_ok_2(ok2: Bool, +k: U64, +sf: KS.SF, +va: VX, +vb: VX, +vc: VX, +vd: VX) -> Bool:
+  match ok2:
+    case False{}: False{}
+    case True{}:
+      +q0 = F64.min(ct_cs(k, sf, va, vb, vc), ct_cs(k, sf, va, vb, vd))
+      +q1 = F64.min(ct_cs(k, sf, va, vd, vc), ct_cs(k, sf, vd, vb, vc))
+      F64.is_lt(F64.add(q0, 1.0e-9f64), q1)
+
+def fn_ok_1(ok1: Bool, +s: F64, +k: U64, +sf: KS.SF, +va: VX, +vb: VX, +vc: VX, +vd: VX) -> Bool:
+  match ok1:
+    case False{}: False{}
+    case True{}: fn_ok_2(uv_fat_vx(s, vd, vb, vc), k, sf, va, vb, vc, vd)
+
+def fn_ok_vx(+k: U64, +sf: KS.SF, +va: VX, +vb: VX, +vc: VX, +vd: VX) -> Bool:
+  +o = F64.sub(uvo_vx(va, vb, vc), uvo_vx(va, vb, vd))
   +s = Bool.pick(F64, F64.is_lt(0.0f64, o), 1.0f64, F64.neg(1.0f64))
-  +va = B.tb_get(VX, vt, U32.from_nat(a))
-  +vb = B.tb_get(VX, vt, U32.from_nat(b))
-  +vc = B.tb_get(VX, vt, U32.from_nat(c))
-  +vd = B.tb_get(VX, vt, U32.from_nat(d))
-  +q0 = F64.min(ct_cs(k, sf, va, vb, vc), ct_cs(k, sf, va, vb, vd))
-  +q1 = F64.min(ct_cs(k, sf, va, vd, vc), ct_cs(k, sf, vd, vb, vc))
-  Bool.and(Bool.and(uv_fat(vt, s, a, d, c), uv_fat(vt, s, d, b, c)), F64.is_lt(F64.add(q0, 1.0e-9f64), q1))
+  fn_ok_1(uv_fat_vx(s, va, vd, vc), s, k, sf, va, vb, vc, vd)
+
+def fn_ok(+vt: B.Tb<&2, VX>, +k: U64, +sf: KS.SF, +a: Nat, +b: Nat, +c: Nat, +d: Nat) -> Bool:
+  fn_ok_vx(k, sf, B.tb_get(VX, vt, U32.from_nat(a)), B.tb_get(VX, vt, U32.from_nat(b)), B.tb_get(VX, vt, U32.from_nat(c)), B.tb_get(VX, vt, U32.from_nat(d)))
 
 def fl_pick(md: FM, +vt: B.Tb<&2, VX>, +a: Nat, +b: Nat, +c: Nat, +d: Nat) -> Bool:
   match md:
@@ -1814,6 +1967,29 @@ def lws_tw(+x: LWS) -> B.Tb<&2, Nat>:
   LWS{st, tt, +tw} = x
   tw
 
+def lw_edge_ne(same: Bool, +e: Nat, +o: Nat, +t: Nat, +u: Nat, +r: List<&2, Nat>, +md: FM, +tt: B.Tb<&2, Tri>, +tw: B.Tb<&2, Nat>, +ne: Nat, +vt: B.Tb<&2, VX>) -> LWS:
+  match same:
+    case True{}: LWS{r, tt, tw}
+    case False{}:
+      +l = Nat.sub(e, Nat.mul(3n, t))
+      +m = Nat.sub(o, Nat.mul(3n, u))
+      +p = B.tb_get(Tri, tt, U32.from_nat(t))
+      +q = B.tb_get(Tri, tt, U32.from_nat(u))
+      +a = ed_a(p, l)
+      +b = ed_b(p, l)
+      +c = ed_b(p, l_nx(l))
+      +d = ed_b(q, l_nx(m))
+      +sane = Bool.and(Bool.and(Nat.is_eq(ed_a(q, m), b), Nat.is_eq(ed_b(q, m), a)), Bool.not(Nat.is_eq(c, d)))
+      lw_next(lw_cand(sane, md, vt, a, b, c, d), r, tt, tw, t, u, l, m, a, b, c, d, ne)
+
+def lw_edge(has_o: Bool, +e: Nat, +o: Nat, +r: List<&2, Nat>, +md: FM, +tt: B.Tb<&2, Tri>, +tw: B.Tb<&2, Nat>, +ne: Nat, +vt: B.Tb<&2, VX>) -> LWS:
+  match has_o:
+    case False{}: LWS{r, tt, tw}
+    case True{}:
+      +t = Nat.div(e, 3n)
+      +u = Nat.div(o, 3n)
+      lw_edge_ne(Nat.is_eq(t, u), e, o, t, u, r, md, tt, tw, ne, vt)
+
 def lw_go(fuel: Nat, st: List<&2, Nat>, +md: FM, +tt: B.Tb<&2, Tri>, +tw: B.Tb<&2, Nat>, +ne: Nat, +vt: B.Tb<&2, VX>) -> LWR:
   match fuel:
     case 0n: LWR{tt, tw}
@@ -1822,24 +1998,13 @@ def lw_go(fuel: Nat, st: List<&2, Nat>, +md: FM, +tt: B.Tb<&2, Tri>, +tw: B.Tb<&
         case []: LWR{tt, tw}
         case +e <> +r:
           +o = B.tb_get(Nat, tw, U32.from_nat(e))
-          +t = Nat.div(e, 3n)
-          +l = Nat.sub(e, Nat.mul(3n, t))
-          +u = Nat.div(o, 3n)
-          +m = Nat.sub(o, Nat.mul(3n, u))
-          +p = B.tb_get(Tri, tt, U32.from_nat(t))
-          +q = B.tb_get(Tri, tt, U32.from_nat(u))
-          +a = ed_a(p, l)
-          +b = ed_b(p, l)
-          +c = ed_b(p, l_nx(l))
-          +d = ed_b(q, l_nx(m))
-          +sane = Bool.and(Bool.and(Nat.is_lt(o, ne), Bool.not(Nat.is_eq(t, u))), Bool.and(Bool.and(Nat.is_eq(ed_a(q, m), b), Nat.is_eq(ed_b(q, m), a)), Bool.not(Nat.is_eq(c, d))))
-          +nx = lw_next(lw_cand(sane, md, vt, a, b, c, d), r, tt, tw, t, u, l, m, a, b, c, d, ne)
+          +nx = lw_edge(Nat.is_lt(o, ne), e, o, r, md, tt, tw, ne, vt)
           lw_go(f, lws_st(nx), md, lws_tt(nx), lws_tw(nx), ne, vt)
 
 def lawson_r(+md: FM, +ts: List<&2, Tri>, +vt: B.Tb<&2, VX>) -> LWR:
   +ne = Nat.mul(3n, List.length(&2, Tri, ts))
   +tt = B.tb_of(Tri, ts, Tri{0n, 0n, 0n})
-  +tw = tw_go(ne, so_er(B.msort(~ER2, ~er_cmp, tri_ers(ts, 0n))), tt, B.tb_of(Nat, rep_nn(ne, ne), ne))
+  +tw = tw_build(ne, ts, tt, B.tb_of(Nat, rep_nn(ne, ne), ne))
   lw_go(Nat.add(Nat.mul(64n, ne), 64n), lw_ids(ne, 0n), md, tt, tw, ne, vt)
 
 def lawson(+md: FM, +ts: List<&2, Tri>, +vt: B.Tb<&2, VX>) -> List<&2, Tri>:
@@ -4586,8 +4751,16 @@ def pw_cat(xs: List<&2, PW>) -> List<&2, Tri>:
     case []: []
     case +x <> t: List.append(&2, Tri, pw_ts(x), pw_cat(t))
 
+def pws_closed_go(ok: Bool, +es: List<&2, U64>) -> Bool:
+  match ok:
+    case False{}: False{}
+    case True{}:
+      +n = U32.from_nat(List.length(&2, U64, es))
+      +ks = ByteBuf.sort_u64_le(u64s_to_bb(es, ByteBuf.with_cap(U32.mul(n, 8))))
+      cs_go_bb(U32.to_nat(U32.div(ByteBuf.len(ks), 8)), 0, ks, 0u64, False{}, True{}, True{})
+
 def pws_closed(+s: PWS) -> Bool:
-  Bool.and(pws_ok(s), cs_go(so_u(B.msort(~U64, ~u_cmp, pws_es(s))), 0u64, False{}, True{}, True{}))
+  pws_closed_go(pws_ok(s), pws_es(s))
 
 type PS is Data:
   PS{ x: PW, h: Bool, i: Nat }
@@ -4766,10 +4939,32 @@ def pf_weld_fin(r: Array<U64> & CL, +w: List<&2, Tri>, +ps: List<&2, V.Point>, +
   (a, +cl) = r
   (a, PW{w, ps, k, List.length(&2, Tri, w), cl_ok(cl), cl_es(cl)})
 
+def cl_go_bb(rem: Nat, done: Bool, +i: U32, +n: U32, +ks: ByteBuf, +prev: U64, +first: Bool, +ok: Bool, +g0u: U32, st: Array<U64> & List<&2, U64>) -> Array<U64> & CL:
+  match rem:
+    case 0n:
+      (a, +acc) = st
+      (a, CL{ok, acc})
+    case 1n+m:
+      match done:
+        case True{}:
+          (a, +acc) = st
+          (a, CL{ok, acc})
+        case False{}:
+          (a, +acc) = st
+          +x = ByteBuf.get_u64_le(ks, i)
+          +i1 = U32.add(i, 1)
+          +has_y = U32.is_lt(i1, n)
+          +y = Bool.pick(U64, has_y, ByteBuf.get_u64_le(ks, i1), 0u64)
+          +pr = Bool.and(Bool.and(U64.is_eq(U64.mod(x, 2u64), 0u64), has_y), U64.is_eq(y, U64.add(x, 1u64)))
+          +ni = Bool.pick(U32, pr, U32.add(i, 2), i1)
+          cl_go_bb(m, U32.is_ge(ni, n), ni, n, ks, Bool.pick(U64, pr, y, x), False{}, Bool.and(ok, Bool.or(first, U64.is_lt(prev, x))), g0u, cl_push_a(pr, x, a, g0u, acc))
+
 def pf_weld_cl(r: Array<U64> & List<&2, Tri>, +ps: List<&2, V.Point>, +k: String, +g0u: U32) -> Array<U64> & PW:
   (a, +w) = r
-  +ks = so_u(B.msort(~U64, ~u_cmp, und_es(w, [])))
-  pf_weld_fin(cl_go_a(Nat.add(List.length(&2, U64, ks), 1n), ks, 0u64, True{}, True{}, g0u, (a, [])), w, ps, k)
+  +nt = U32.from_nat(List.length(&2, Tri, w))
+  +ks = ByteBuf.sort_u64_le(und_es_bb(w, ByteBuf.with_cap(U32.mul(nt, 24))))
+  +n = U32.div(ByteBuf.len(ks), 8)
+  pf_weld_fin(cl_go_bb(U32.to_nat(U32.add(n, 1)), U32.is_zero(n), 0, n, ks, 0u64, True{}, True{}, g0u, (a, [])), w, ps, k)
 
 def pf_weld_a(+g0u: U32, +x: PF, a: Array<U64>) -> Array<U64> & PW:
   PF{+ts, +ps, +k} = x
