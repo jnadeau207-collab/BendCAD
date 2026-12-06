@@ -226,8 +226,8 @@ type TL is Data:
   TL{ ch: F64, ca: F64, sd: Bool }
 
 
-type RF is Data:
-  RF{ ts: List<&2, Tri>, vt: B.Tb<&2, VX>, nv: Nat }
+type RF is Type:
+  RF{ ts: List<&2, Tri>, vt: Array<VX>, nv: Nat }
 
 def nf(+n: Nat) -> F64:
   U64.to_f64(U64.from_nat(n))
@@ -1614,8 +1614,155 @@ def e_bad(+g: GS, +va: VX, +vb: VX, +tol: TL) -> Bool:
   +sf = gs_sf(g)
   eb_k(F64.is_lt(ch, e_dev(g, va, vb)), F64.is_lt(ch, p_dist(vx_p(va), vx_p(vb))), sf, va, vb, ca)
 
-def vxl(+vt: B.Tb<&2, VX>, +a: Nat, +b: Nat) -> F64:
-  p_dist(vx_p(B.tb_get(VX, vt, U32.from_nat(a))), vx_p(B.tb_get(VX, vt, U32.from_nat(b))))
+def t_arr_dep_go(rem: Nat, done: Bool, +n: U32, +cap: U32, +d: Nat) -> Nat:
+  match rem:
+    case 0n: d
+    case 1n+j:
+      match done:
+        case True{}: d
+        case False{}:
+          +c2 = U32.mul(cap, 2)
+          t_arr_dep_go(j, U32.is_le(n, c2), n, c2, Nat.add(d, 1n))
+
+def t_arr_dep(+n: U32) -> Nat:
+  t_arr_dep_go(30n, U32.is_le(n, 1), n, 1, 0n)
+
+def arr_fill_tri(ts: List<&2, Tri>, +i: U32, a: Array<Tri>) -> Array<Tri>:
+  match ts:
+    case []: a
+    case +t <> r: arr_fill_tri(r, U32.add(i, 1), Array.set(Tri, a, i, t))
+
+def arr_fill_vx(vs: List<&2, VX>, +i: U32, a: Array<VX>) -> Array<VX>:
+  match vs:
+    case []: a
+    case +v <> r: arr_fill_vx(r, U32.add(i, 1), Array.set(VX, a, i, v))
+
+def pick_arr_vx(c: Bool, a: Array<VX>, b: Array<VX>) -> Array<VX>:
+  match c:
+    case True{}: a
+    case False{}: b
+
+type VX2 is Type:
+  VX2{ vt: Array<VX>, a: VX, b: VX }
+
+type VX3 is Type:
+  VX3{ vt: Array<VX>, a: VX, b: VX, c: VX }
+
+type VX4 is Type:
+  VX4{ vt: Array<VX>, a: VX, b: VX, c: VX, d: VX }
+
+def vx2_b(g: Array<VX> & VX, +a: VX) -> VX2:
+  (vt, b) = g
+  VX2{vt, a, b}
+
+def vx2_a(g: Array<VX> & VX, +bi: Nat) -> VX2:
+  (vt, a) = g
+  vx2_b(Array.get(VX, vt, U32.from_nat(bi)), a)
+
+def vx_get2(vt: Array<VX>, +ai: Nat, +bi: Nat) -> VX2:
+  vx2_a(Array.get(VX, vt, U32.from_nat(ai)), bi)
+
+def vx3_c(g: Array<VX> & VX, +a: VX, +b: VX) -> VX3:
+  (vt, c) = g
+  VX3{vt, a, b, c}
+
+def vx3_b(g: Array<VX> & VX, +a: VX, +ci: Nat) -> VX3:
+  (vt, b) = g
+  vx3_c(Array.get(VX, vt, U32.from_nat(ci)), a, b)
+
+def vx3_a(g: Array<VX> & VX, +bi: Nat, +ci: Nat) -> VX3:
+  (vt, a) = g
+  vx3_b(Array.get(VX, vt, U32.from_nat(bi)), a, ci)
+
+def vx_get3(vt: Array<VX>, +ai: Nat, +bi: Nat, +ci: Nat) -> VX3:
+  vx3_a(Array.get(VX, vt, U32.from_nat(ai)), bi, ci)
+
+def vx4_d(g: Array<VX> & VX, +a: VX, +b: VX, +c: VX) -> VX4:
+  (vt, d) = g
+  VX4{vt, a, b, c, d}
+
+def vx4_c(g: Array<VX> & VX, +a: VX, +b: VX, +di: Nat) -> VX4:
+  (vt, c) = g
+  vx4_d(Array.get(VX, vt, U32.from_nat(di)), a, b, c)
+
+def vx4_b(g: Array<VX> & VX, +a: VX, +ci: Nat, +di: Nat) -> VX4:
+  (vt, b) = g
+  vx4_c(Array.get(VX, vt, U32.from_nat(ci)), a, b, di)
+
+def vx4_a(g: Array<VX> & VX, +bi: Nat, +ci: Nat, +di: Nat) -> VX4:
+  (vt, a) = g
+  vx4_b(Array.get(VX, vt, U32.from_nat(bi)), a, ci, di)
+
+def vx_get4(vt: Array<VX>, +ai: Nat, +bi: Nat, +ci: Nat, +di: Nat) -> VX4:
+  vx4_a(Array.get(VX, vt, U32.from_nat(ai)), bi, ci, di)
+
+type TR2 is Type:
+  TR2{ tt: Array<Tri>, p: Tri, q: Tri }
+
+def tr2_b(g: Array<Tri> & Tri, +p: Tri) -> TR2:
+  (tt, q) = g
+  TR2{tt, p, q}
+
+def tr2_a(g: Array<Tri> & Tri, +ui: U32) -> TR2:
+  (tt, p) = g
+  tr2_b(Array.get(Tri, tt, ui), p)
+
+def tt_get2(tt: Array<Tri>, +ti: U32, +ui: U32) -> TR2:
+  tr2_a(Array.get(Tri, tt, ti), ui)
+
+type N4 is Type:
+  N4{ tw: Array<Nat>, v0: Nat, v1: Nat, v2: Nat, v3: Nat }
+
+def n4_d(g: Array<Nat> & Nat, +v0: Nat, +v1: Nat, +v2: Nat) -> N4:
+  (tw, v3) = g
+  N4{tw, v0, v1, v2, v3}
+
+def n4_c(g: Array<Nat> & Nat, +v0: Nat, +v1: Nat, +i3: U32) -> N4:
+  (tw, v2) = g
+  n4_d(Array.get(Nat, tw, i3), v0, v1, v2)
+
+def n4_b(g: Array<Nat> & Nat, +v0: Nat, +i2: U32, +i3: U32) -> N4:
+  (tw, v1) = g
+  n4_c(Array.get(Nat, tw, i2), v0, v1, i3)
+
+def n4_a(g: Array<Nat> & Nat, +i1: U32, +i2: U32, +i3: U32) -> N4:
+  (tw, v0) = g
+  n4_b(Array.get(Nat, tw, i1), v0, i2, i3)
+
+def tw_get4(tw: Array<Nat>, +i0: U32, +i1: U32, +i2: U32, +i3: U32) -> N4:
+  n4_a(Array.get(Nat, tw, i0), i1, i2, i3)
+
+type B3 is Type:
+  B3{ mk: Array<Bool>, b0: Bool, b1: Bool, b2: Bool }
+
+def b3_c(g: Array<Bool> & Bool, +b0: Bool, +b1: Bool) -> B3:
+  (mk, b2) = g
+  B3{mk, b0, b1, b2}
+
+def b3_b(g: Array<Bool> & Bool, +b0: Bool, +i2: U32) -> B3:
+  (mk, b1) = g
+  b3_c(Array.get(Bool, mk, i2), b0, b1)
+
+def b3_a(g: Array<Bool> & Bool, +i1: U32, +i2: U32) -> B3:
+  (mk, b0) = g
+  b3_b(Array.get(Bool, mk, i1), b0, i2)
+
+def mk_get3(mk: Array<Bool>, +e0: U32) -> B3:
+  b3_a(Array.get(Bool, mk, e0), U32.add(e0, 1), U32.add(e0, 2))
+
+type B2 is Type:
+  B2{ fat: Array<Bool>, b0: Bool, b1: Bool }
+
+def b2_b(g: Array<Bool> & Bool, +b0: Bool) -> B2:
+  (fat, b1) = g
+  B2{fat, b0, b1}
+
+def b2_a(g: Array<Bool> & Bool, +i1: U32) -> B2:
+  (fat, b0) = g
+  b2_b(Array.get(Bool, fat, i1), b0)
+
+def fat_get2(fat: Array<Bool>, +i0: U32, +i1: U32) -> B2:
+  b2_a(Array.get(Bool, fat, i0), i1)
 
 def vx_mid(+g: GS, +va: VX, +vb: VX) -> VX:
   +um = F64.mul(0.5f64, F64.add(vx_u(va), vx_u(vb)))
@@ -1653,36 +1800,49 @@ def loc(+t: Tri, +x: Nat) -> Nat:
   Tri{+a, +b, c} = t
   Bool.pick(Nat, Nat.is_eq(x, a), 0n, Bool.pick(Nat, Nat.is_eq(x, b), 1n, 2n))
 
-def ent(+tt: B.Tb<&2, Tri>, +e: ER2) -> Nat:
-  Nat.add(Nat.mul(3n, er_t(e)), loc(B.tb_get(Tri, tt, U32.from_nat(er_t(e))), er_a(e)))
+def ent_get(g: Array<Tri> & Tri, +et: Nat, +ea: Nat) -> Array<Tri> & Nat:
+  (tt, t) = g
+  (tt, Nat.add(Nat.mul(3n, et), loc(t, ea)))
 
-type TWS is Data:
-  TWS{ es: List<&2, ER2>, tw: B.Tb<&2, Nat> }
+def ent_a(tt: Array<Tri>, +e: ER2) -> Array<Tri> & Nat:
+  +et = er_t(e)
+  ent_get(Array.get(Tri, tt, U32.from_nat(et)), et, er_a(e))
 
-def tw_step(pair: Bool, +e: ER2, +f: ER2, +t2: List<&2, ER2>, +tt: B.Tb<&2, Tri>, +tw: B.Tb<&2, Nat>) -> TWS:
+type TTW is Type:
+  TTW{ tt: Array<Tri>, tw: Array<Nat> }
+
+type TWS is Type:
+  TWS{ es: List<&2, ER2>, tt: Array<Tri>, tw: Array<Nat> }
+
+def tw_step_2(g2: Array<Tri> & Nat, +ie: Nat, +t2: List<&2, ER2>, tw: Array<Nat>) -> TWS:
+  (tt2, +jf) = g2
+  TWS{t2, tt2, Array.set(Nat, Array.set(Nat, tw, U32.from_nat(ie), jf), U32.from_nat(jf), ie)}
+
+def tw_step_1(g1: Array<Tri> & Nat, +f: ER2, +t2: List<&2, ER2>, tw: Array<Nat>) -> TWS:
+  (tt1, +ie) = g1
+  tw_step_2(ent_a(tt1, f), ie, t2, tw)
+
+def tw_step(pair: Bool, +e: ER2, +f: ER2, +t2: List<&2, ER2>, tt: Array<Tri>, tw: Array<Nat>) -> TWS:
   match pair:
-    case False{}: TWS{f <> t2, tw}
-    case True{}:
-      +ie = ent(tt, e)
-      +jf = ent(tt, f)
-      TWS{t2, B.tb_set(Nat, B.tb_set(Nat, tw, U32.from_nat(ie), jf), U32.from_nat(jf), ie)}
+    case False{}: TWS{f <> t2, tt, tw}
+    case True{}: tw_step_1(ent_a(tt, e), f, t2, tw)
 
-def tw_go_unpack(m: Nat, s: TWS, +tt: B.Tb<&2, Tri>) -> B.Tb<&2, Nat>:
+def tw_go_unpack(m: Nat, s: TWS) -> TTW:
   match m:
     case 0n:
-      TWS{es2, +tw2} = s
-      tw2
+      TWS{es2, tt2, tw2} = s
+      TTW{tt2, tw2}
     case 1n+(+m2):
-      TWS{es2, +tw2} = s
+      TWS{es2, tt2, tw2} = s
       match es2:
-        case []: tw2
+        case []: TTW{tt2, tw2}
         case +e <> +t:
           match t:
-            case []: tw2
-            case +f <> +t2: tw_go_unpack(m2, tw_step(U64.is_eq(er_k(e), er_k(f)), e, f, t2, tt, tw2), tt)
+            case []: TTW{tt2, tw2}
+            case +f <> +t2: tw_go_unpack(m2, tw_step(U64.is_eq(er_k(e), er_k(f)), e, f, t2, tt2, tw2))
 
-def tw_go(n: Nat, es: List<&2, ER2>, +tt: B.Tb<&2, Tri>, +tw: B.Tb<&2, Nat>) -> B.Tb<&2, Nat>:
-  tw_go_unpack(n, TWS{es, tw}, tt)
+def tw_go(n: Nat, es: List<&2, ER2>, tt: Array<Tri>, tw: Array<Nat>) -> TTW:
+  tw_go_unpack(n, TWS{es, tt, tw})
 
 def er_pack(+a: Nat, +b: Nat, +he: U64) -> U64:
   +ua = U64.from_nat(a)
@@ -1721,18 +1881,18 @@ def tri_ers_bb_go(ts: List<&2, Tri>, p: PKE, +he: U64) -> PKE:
 def tri_ers_bb(ts: List<&2, Tri>, +he: U64, bb: ByteBuf) -> PKE:
   tri_ers_bb_go(ts, PKE{True{}, bb}, he)
 
-type TBB is Data:
-  TBB{ go: Bool, ni: U32, tw: B.Tb<&2, Nat> }
+type TBB is Type:
+  TBB{ go: Bool, ni: U32, tw: Array<Nat> }
 
-def tw_bb_eq(eq: Bool, +i: U32, +k0: U64, +k1: U64, +tw: B.Tb<&2, Nat>) -> TBB:
+def tw_bb_eq(eq: Bool, +i: U32, +k0: U64, +k1: U64, tw: Array<Nat>) -> TBB:
   match eq:
     case True{}:
       +ie = U64.to_u32(U64.and(k0, 4194303u64))
       +jf = U64.to_u32(U64.and(k1, 4194303u64))
-      TBB{True{}, U32.add(i, 2), B.tb_set(Nat, B.tb_set(Nat, tw, ie, U32.to_nat(jf)), jf, U32.to_nat(ie))}
+      TBB{True{}, U32.add(i, 2), Array.set(Nat, Array.set(Nat, tw, ie, U32.to_nat(jf)), jf, U32.to_nat(ie))}
     case False{}: TBB{True{}, U32.add(i, 1), tw}
 
-def tw_bb_chk(lt: Bool, +i: U32, +bb: ByteBuf, +tw: B.Tb<&2, Nat>) -> TBB:
+def tw_bb_chk(lt: Bool, +i: U32, +bb: ByteBuf, tw: Array<Nat>) -> TBB:
   match lt:
     case False{}: TBB{False{}, i, tw}
     case True{}:
@@ -1740,152 +1900,225 @@ def tw_bb_chk(lt: Bool, +i: U32, +bb: ByteBuf, +tw: B.Tb<&2, Nat>) -> TBB:
       +k1 = ByteBuf.get_u64_le(bb, U32.add(i, 1))
       tw_bb_eq(U64.is_eq(U64.div(k0, 4194304u64), U64.div(k1, 4194304u64)), i, k0, k1, tw)
 
-def tw_bb_loop(rem: Nat, s: TBB, +n: U32, +bb: ByteBuf) -> B.Tb<&2, Nat>:
+def tw_bb_loop(rem: Nat, s: TBB, +n: U32, +bb: ByteBuf) -> Array<Nat>:
   match rem:
     case 0n:
-      TBB{go, i, +tw} = s
+      TBB{go, i, tw} = s
       tw
     case 1n+r:
-      TBB{go, +i, +tw} = s
+      TBB{go, +i, tw} = s
       match go:
         case False{}: tw
         case True{}: tw_bb_loop(r, tw_bb_chk(U32.is_lt(U32.add(i, 1), n), i, bb, tw), n, bb)
 
-def tw_bb_go(rem: Nat, +i: U32, +n: U32, +bb: ByteBuf, +tw: B.Tb<&2, Nat>) -> B.Tb<&2, Nat>:
+def tw_bb_go(rem: Nat, +i: U32, +n: U32, +bb: ByteBuf, tw: Array<Nat>) -> Array<Nat>:
   tw_bb_loop(rem, TBB{True{}, i, tw}, n, bb)
 
-def tw_build_pke(p: PKE, +ne: Nat, +ts: List<&2, Tri>, +tt: B.Tb<&2, Tri>, +tw0: B.Tb<&2, Nat>) -> B.Tb<&2, Nat>:
+def tw_build_slow(+ne: Nat, +ts: List<&2, Tri>, tt: Array<Tri>, tw0: Array<Nat>) -> TTW:
+  +ers = tri_ers(ts, 0n)
+  +nu = B.ulen(ER2, ers)
+  tw_go(ne, so_er(B.ms_seq(~ER2, ~er_cmp, 40n, U32.is_lt(nu, 2), nu, ers)), tt, tw0)
+
+def tw_build_pke(p: PKE, +ne: Nat, +ts: List<&2, Tri>, tt: Array<Tri>, tw0: Array<Nat>) -> TTW:
   PKE{ok, bb} = p
   match ok:
-    case True{}: tw_bb_go(ne, 0, U32.from_nat(ne), ByteBuf.sort_u64_le(bb), tw0)
-    case False{}: tw_go(ne, so_er(B.msort(~ER2, ~er_cmp, tri_ers(ts, 0n))), tt, tw0)
+    case True{}: TTW{tt, tw_bb_go(ne, 0, U32.from_nat(ne), ByteBuf.sort_u64_le(bb), tw0)}
+    case False{}: tw_build_slow(ne, ts, tt, tw0)
 
-def tw_build_fit(fit: Bool, +ne: Nat, +ts: List<&2, Tri>, +tt: B.Tb<&2, Tri>, +tw0: B.Tb<&2, Nat>) -> B.Tb<&2, Nat>:
+def tw_build_fit(fit: Bool, +ne: Nat, +ts: List<&2, Tri>, tt: Array<Tri>, tw0: Array<Nat>) -> TTW:
   match fit:
     case True{}: tw_build_pke(tri_ers_bb(ts, 0u64, ByteBuf.with_cap(U32.mul(U32.from_nat(ne), 8))), ne, ts, tt, tw0)
-    case False{}: tw_go(ne, so_er(B.msort(~ER2, ~er_cmp, tri_ers(ts, 0n))), tt, tw0)
+    case False{}: tw_build_slow(ne, ts, tt, tw0)
 
-def tw_build(+ne: Nat, +ts: List<&2, Tri>, +tt: B.Tb<&2, Tri>, +tw0: B.Tb<&2, Nat>) -> B.Tb<&2, Nat>:
+def tw_build(+ne: Nat, +ts: List<&2, Tri>, tt: Array<Tri>, tw0: Array<Nat>) -> TTW:
   tw_build_fit(Nat.is_lt(ne, 4194304n), ne, ts, tt, tw0)
 
-def mk_hit(c: Bool, +t: Tri, +l: Nat, +g: GS, +vt: B.Tb<&2, VX>, +tol: TL) -> Bool:
-  match c:
-    case False{}: False{}
-    case True{}: e_bad(g, B.tb_get(VX, vt, U32.from_nat(ed_a(t, l))), B.tb_get(VX, vt, U32.from_nat(ed_b(t, l))), tol)
-
-def mk_set(hit: Bool, +e: Nat, +o: Nat, +mk: B.Tb<&2, Bool>) -> B.Tb<&2, Bool>:
-  match hit:
-    case False{}: mk
-    case True{}: B.tb_set(Bool, B.tb_set(Bool, mk, U32.from_nat(e), True{}), U32.from_nat(o), True{})
-
-def mk_k(first: Bool, +t: Tri, +i: Nat, +l: Nat, +e: Nat, +o: Nat, +g: GS, +vt: B.Tb<&2, VX>, +tol: TL, +fat: B.Tb<&2, Bool>,
-    +mk: B.Tb<&2, Bool>) -> B.Tb<&2, Bool>:
-  match first:
-    case False{}: mk
-    case True{}:
-      +both = Bool.and(B.tb_get(Bool, fat, U32.from_nat(i)), B.tb_get(Bool, fat, U32.from_nat(Nat.div(o, 3n))))
-      mk_set(mk_hit(both, t, l, g, vt, tol), e, o, mk)
-
-def mk_l(+t: Tri, +i: Nat, +l: Nat, +g: GS, +vt: B.Tb<&2, VX>, +tw: B.Tb<&2, Nat>, +sent: Nat, +tol: TL, +fat: B.Tb<&2, Bool>, +mk: B.Tb<&2, Bool>) -> B.Tb<&2, Bool>:
-  +e = Nat.add(Nat.mul(3n, i), l)
-  +o = B.tb_get(Nat, tw, U32.from_nat(e))
-  +first = Bool.and(Nat.is_lt(o, sent), Nat.is_lt(e, o))
-  mk_k(first, t, i, l, e, o, g, vt, tol, fat, mk)
-
-def p3(+vt: B.Tb<&2, VX>, +i: Nat) -> V.Point:
-  vx_p(B.tb_get(VX, vt, U32.from_nat(i)))
-
-def t_fat(+t: Tri, +vt: B.Tb<&2, VX>) -> Bool:
-  Tri{+a, +b, +c} = t
-  +pa = p3(vt, a)
-  +pb = p3(vt, b)
-  +pc = p3(vt, c)
+def t_fat_vx(+va: VX, +vb: VX, +vc: VX) -> Bool:
+  +pa = vx_p(va)
+  +pb = vx_p(vb)
+  +pc = vx_p(vc)
   +u = KS.psub(pb, pa)
   +v = KS.psub(pc, pa)
   +w = KS.psub(pc, pb)
   +l2 = F64.max(KS.dot(u, u), F64.max(KS.dot(v, v), KS.dot(w, w)))
   F64.is_lt(F64.mul(1.0e-4f64, l2), KS.dlen(KS.cross(u, v)))
 
-def fats(ts: List<&2, Tri>, +vt: B.Tb<&2, VX>) -> List<&2, Bool>:
-  match ts:
-    case []: []
-    case +t <> r: t_fat(t, vt) <> fats(r, vt)
+type FTS is Type:
+  FTS{ vt: Array<VX>, fat: Array<Bool> }
 
-def mk_go(ts: List<&2, Tri>, +i: Nat, +g: GS, +vt: B.Tb<&2, VX>, +tw: B.Tb<&2, Nat>, +sent: Nat, +tol: TL, +fat: B.Tb<&2, Bool>, +mk: B.Tb<&2, Bool>) -> B.Tb<&2, Bool>:
-  match ts:
-    case []: mk
-    case +t <> r: mk_go(r, Nat.add(i, 1n), g, vt, tw, sent, tol, fat, mk_l(t, i, 2n, g, vt, tw, sent, tol, fat, mk_l(t, i, 1n, g, vt, tw, sent, tol, fat, mk_l(t, i, 0n, g, vt, tw, sent, tol, fat, mk))))
+def fats_step(g: VX3, +i: U32, fat: Array<Bool>) -> FTS:
+  VX3{vt, +va, +vb, +vc} = g
+  FTS{vt, Array.set(Bool, fat, i, t_fat_vx(va, vb, vc))}
 
-def t_ll(+t: Tri, +vt: B.Tb<&2, VX>, +w0: F64, +w1: F64, +w2: F64) -> Nat:
+def fats_go(ts: List<&2, Tri>, +i: U32, st: FTS) -> FTS:
+  match ts:
+    case []: st
+    case +t <> r:
+      Tri{+a, +b, +c} = t
+      FTS{vt, fat} = st
+      fats_go(r, U32.add(i, 1), fats_step(vx_get3(vt, a, b, c), i, fat))
+
+type MKS is Type:
+  MKS{ vt: Array<VX>, tw: Array<Nat>, fat: Array<Bool>, mk: Array<Bool> }
+
+def mk_set(hit: Bool, +e: Nat, +o: Nat, mk: Array<Bool>) -> Array<Bool>:
+  match hit:
+    case False{}: mk
+    case True{}: Array.set(Bool, Array.set(Bool, mk, U32.from_nat(e), True{}), U32.from_nat(o), True{})
+
+def mk_hit_eval(gv: VX2, +e: Nat, +o: Nat, +g: GS, +tol: TL, tw: Array<Nat>, fat: Array<Bool>, mk: Array<Bool>) -> MKS:
+  VX2{vt2, +va, +vb} = gv
+  MKS{vt2, tw, fat, mk_set(e_bad(g, va, vb, tol), e, o, mk)}
+
+def mk_hit_vx(c: Bool, +t: Tri, +l: Nat, +e: Nat, +o: Nat, +g: GS, +tol: TL, vt: Array<VX>, tw: Array<Nat>, fat: Array<Bool>, mk: Array<Bool>) -> MKS:
+  match c:
+    case False{}: MKS{vt, tw, fat, mk}
+    case True{}: mk_hit_eval(vx_get2(vt, ed_a(t, l), ed_b(t, l)), e, o, g, tol, tw, fat, mk)
+
+def mk_fat_chk(bf: B2, +t: Tri, +l: Nat, +e: Nat, +o: Nat, +g: GS, +tol: TL, vt: Array<VX>, tw: Array<Nat>, mk: Array<Bool>) -> MKS:
+  B2{fat2, +b0, +b1} = bf
+  mk_hit_vx(Bool.and(b0, b1), t, l, e, o, g, tol, vt, tw, fat2, mk)
+
+def mk_k(first: Bool, +t: Tri, +i: Nat, +l: Nat, +e: Nat, +o: Nat, +g: GS, +tol: TL, vt: Array<VX>, tw: Array<Nat>, fat: Array<Bool>, mk: Array<Bool>) -> MKS:
+  match first:
+    case False{}: MKS{vt, tw, fat, mk}
+    case True{}: mk_fat_chk(fat_get2(fat, U32.from_nat(i), U32.from_nat(Nat.div(o, 3n))), t, l, e, o, g, tol, vt, tw, mk)
+
+def mk_l_got(gtw: Array<Nat> & Nat, +t: Tri, +i: Nat, +l: Nat, +e: Nat, +g: GS, +sent: Nat, +tol: TL, vt: Array<VX>, fat: Array<Bool>, mk: Array<Bool>) -> MKS:
+  (tw2, +o) = gtw
+  mk_k(Bool.and(Nat.is_lt(o, sent), Nat.is_lt(e, o)), t, i, l, e, o, g, tol, vt, tw2, fat, mk)
+
+def mk_l(+t: Tri, +i: Nat, +l: Nat, +g: GS, +sent: Nat, +tol: TL, st: MKS) -> MKS:
+  MKS{vt, tw, fat, mk} = st
+  +e = Nat.add(Nat.mul(3n, i), l)
+  mk_l_got(Array.get(Nat, tw, U32.from_nat(e)), t, i, l, e, g, sent, tol, vt, fat, mk)
+
+def mk_go(ts: List<&2, Tri>, +i: Nat, +g: GS, +sent: Nat, +tol: TL, st: MKS) -> MKS:
+  match ts:
+    case []: st
+    case +t <> r:
+      mk_go(r, Nat.add(i, 1n), g, sent, tol, mk_l(t, i, 2n, g, sent, tol, mk_l(t, i, 1n, g, sent, tol, mk_l(t, i, 0n, g, sent, tol, st))))
+
+def t_ll(+w0: F64, +w1: F64, +w2: F64) -> Nat:
   Bool.pick(Nat, Bool.and(F64.is_le(w1, w0), F64.is_le(w2, w0)), 0n, Bool.pick(Nat, F64.is_le(w2, w1), 1n, 2n))
 
-def t_len(+t: Tri, +vt: B.Tb<&2, VX>, +l: Nat) -> F64:
-  vxl(vt, ed_a(t, l), ed_b(t, l))
+type CNS is Type:
+  CNS{ mk: Array<Bool>, tw: Array<Nat>, acc: Nat }
 
-def own(+mk: B.Tb<&2, Bool>, +tw: B.Tb<&2, Nat>, +e: Nat) -> Bool:
-  Bool.and(B.tb_get(Bool, mk, U32.from_nat(e)), Nat.is_lt(e, B.tb_get(Nat, tw, U32.from_nat(e))))
+def cnt_tw(gtw: Array<Nat> & Nat, +e: Nat, mk: Array<Bool>, +acc: Nat) -> CNS:
+  (tw2, +o) = gtw
+  CNS{mk, tw2, Bool.pick(Nat, Nat.is_lt(e, o), Nat.add(acc, 1n), acc)}
 
-def cnt_go(n: Nat, +e: Nat, +mk: B.Tb<&2, Bool>, +tw: B.Tb<&2, Nat>, +acc: Nat) -> Nat:
+def cnt_mk(gmk: Array<Bool> & Bool, +e: Nat, tw: Array<Nat>, +acc: Nat) -> CNS:
+  (mk2, b) = gmk
+  match b:
+    case False{}: CNS{mk2, tw, acc}
+    case True{}: cnt_tw(Array.get(Nat, tw, U32.from_nat(e)), e, mk2, acc)
+
+def cnt_go(n: Nat, +e: Nat, st: CNS) -> CNS:
   match n:
-    case 0n: acc
-    case 1n+(+m): cnt_go(m, Nat.add(e, 1n), mk, tw, Bool.pick(Nat, own(mk, tw, e), Nat.add(acc, 1n), acc))
+    case 0n: st
+    case 1n+(+m):
+      CNS{mk, tw, +acc} = st
+      cnt_go(m, Nat.add(e, 1n), cnt_mk(Array.get(Bool, mk, U32.from_nat(e)), e, tw, acc))
 
-type MD is Data:
-  MD{ md: B.Tb<&2, Nat>, vt: B.Tb<&2, VX>, k: Nat }
+type MDS is Type:
+  MDS{ md: Array<Nat>, vt: Array<VX>, mk: Array<Bool>, tw: Array<Nat>, k: Nat }
 
-def md_put(on: Bool, +t: Tri, +l: Nat, +e: Nat, +o: Nat, +g: GS, +r: MD) -> MD:
+def md_put_vx(gv: VX2, +e: Nat, +o: Nat, +g: GS, md: Array<Nat>, mk: Array<Bool>, tw: Array<Nat>, +k: Nat) -> MDS:
+  VX2{vt2, +va, +vb} = gv
+  +m = vx_mid(g, va, vb)
+  MDS{Array.set(Nat, Array.set(Nat, md, U32.from_nat(e), k), U32.from_nat(o), k),
+    Array.set(VX, vt2, U32.from_nat(k), m), mk, tw, Nat.add(k, 1n)}
+
+def md_put(on: Bool, +t: Tri, +l: Nat, +e: Nat, +o: Nat, +g: GS, md: Array<Nat>, vt: Array<VX>, mk: Array<Bool>, tw: Array<Nat>, +k: Nat) -> MDS:
   match on:
-    case False{}: r
-    case True{}:
-      MD{+md, +vt, +k} = r
-      +m = vx_mid(g, B.tb_get(VX, vt, U32.from_nat(ed_a(t, l))), B.tb_get(VX, vt, U32.from_nat(ed_b(t, l))))
-      MD{B.tb_set(Nat, B.tb_set(Nat, md, U32.from_nat(e), k), U32.from_nat(o), k), B.tb_set(VX, vt, U32.from_nat(k), m), Nat.add(k, 1n)}
+    case False{}: MDS{md, vt, mk, tw, k}
+    case True{}: md_put_vx(vx_get2(vt, ed_a(t, l), ed_b(t, l)), e, o, g, md, mk, tw, k)
 
-def md_l(+t: Tri, +i: Nat, +l: Nat, +g: GS, +mk: B.Tb<&2, Bool>, +tw: B.Tb<&2, Nat>, +r: MD) -> MD:
+def md_tw(gtw: Array<Nat> & Nat, +t: Tri, +l: Nat, +e: Nat, +g: GS, md: Array<Nat>, vt: Array<VX>, mk: Array<Bool>, +k: Nat) -> MDS:
+  (tw2, +o) = gtw
+  md_put(Nat.is_lt(e, o), t, l, e, o, g, md, vt, mk, tw2, k)
+
+def md_mk(gmk: Array<Bool> & Bool, +t: Tri, +l: Nat, +e: Nat, +g: GS, md: Array<Nat>, vt: Array<VX>, tw: Array<Nat>, +k: Nat) -> MDS:
+  (mk2, b) = gmk
+  match b:
+    case False{}: MDS{md, vt, mk2, tw, k}
+    case True{}: md_tw(Array.get(Nat, tw, U32.from_nat(e)), t, l, e, g, md, vt, mk2, k)
+
+def md_l(+t: Tri, +i: Nat, +l: Nat, +g: GS, st: MDS) -> MDS:
+  MDS{md, vt, mk, tw, +k} = st
   +e = Nat.add(Nat.mul(3n, i), l)
-  md_put(own(mk, tw, e), t, l, e, B.tb_get(Nat, tw, U32.from_nat(e)), g, r)
+  md_mk(Array.get(Bool, mk, U32.from_nat(e)), t, l, e, g, md, vt, tw, k)
 
-def md_go(ts: List<&2, Tri>, +i: Nat, +g: GS, +mk: B.Tb<&2, Bool>, +tw: B.Tb<&2, Nat>, +r: MD) -> MD:
+def md_go(ts: List<&2, Tri>, +i: Nat, +g: GS, st: MDS) -> MDS:
   match ts:
-    case []: r
-    case +t <> rest: md_go(rest, Nat.add(i, 1n), g, mk, tw, md_l(t, i, 2n, g, mk, tw, md_l(t, i, 1n, g, mk, tw, md_l(t, i, 0n, g, mk, tw, r))))
+    case []: st
+    case +t <> rest: md_go(rest, Nat.add(i, 1n), g, md_l(t, i, 2n, g, md_l(t, i, 1n, g, md_l(t, i, 0n, g, st))))
 
-def w_of(+mk: B.Tb<&2, Bool>, +e: Nat, +t: Tri, +vt: B.Tb<&2, VX>, +l: Nat) -> F64:
-  Bool.pick(F64, B.tb_get(Bool, mk, U32.from_nat(e)), t_len(t, vt, l), F64.neg(1.0f64))
-
-def sub_half(on: Bool, +x: Nat, +y: Nat, +z: Nat, +h: Nat) -> List<&2, Tri>:
+def sub_half_acc(on: Bool, +x: Nat, +y: Nat, +z: Nat, +h: Nat, +acc: List<&2, Tri>) -> List<&2, Tri>:
   match on:
-    case False{}: [Tri{x, y, z}]
-    case True{}: [Tri{x, y, h}, Tri{x, h, z}]
+    case False{}: Tri{x, y, z} <> acc
+    case True{}: Tri{x, h, z} <> Tri{x, y, h} <> acc
 
-def sub_any(on: Bool, +t: Tri, +e0: Nat, +mk: B.Tb<&2, Bool>, +md: B.Tb<&2, Nat>, +vt: B.Tb<&2, VX>) -> List<&2, Tri>:
+def w_pick(on: Bool, +d: F64) -> F64:
+  Bool.pick(F64, on, d, F64.neg(1.0f64))
+
+type SBS is Type:
+  SBS{ mk: Array<Bool>, md: Array<Nat>, vt: Array<VX>, acc: List<&2, Tri> }
+
+def sub_md_finish(gmd2: Array<Nat> & Nat, +b_lr: Bool, +b_lq: Bool, +m: Nat, +p: Nat, +q: Nat, +rr: Nat, +mlr: Nat,
+    mk: Array<Bool>, vt: Array<VX>, +acc: List<&2, Tri>) -> SBS:
+  (md3, +mlq) = gmd2
+  +acc1 = sub_half_acc(b_lr, m, rr, p, mlr, acc)
+  SBS{mk, md3, vt, sub_half_acc(b_lq, m, q, rr, mlq, acc1)}
+
+def sub_md_2(gmd1: Array<Nat> & Nat, +e0: U32, +lq: Nat, +b_lr: Bool, +b_lq: Bool, +m: Nat, +p: Nat, +q: Nat, +rr: Nat,
+    mk: Array<Bool>, vt: Array<VX>, +acc: List<&2, Tri>) -> SBS:
+  (md2, +mlr) = gmd1
+  sub_md_finish(Array.get(Nat, md2, U32.add(e0, U32.from_nat(lq))), b_lr, b_lq, m, p, q, rr, mlr, mk, vt, acc)
+
+def sub_md_1(gmd0: Array<Nat> & Nat, +e0: U32, +lq: Nat, +lr: Nat, +b_lr: Bool, +b_lq: Bool, +p: Nat, +q: Nat, +rr: Nat,
+    mk: Array<Bool>, vt: Array<VX>, +acc: List<&2, Tri>) -> SBS:
+  (md1, +m) = gmd0
+  sub_md_2(Array.get(Nat, md1, U32.add(e0, U32.from_nat(lr))), e0, lq, b_lr, b_lq, m, p, q, rr, mk, vt, acc)
+
+def b_at(+l: Nat, +b0: Bool, +b1: Bool, +b2: Bool) -> Bool:
+  Bool.pick(Bool, Nat.is_eq(l, 0n), b0, Bool.pick(Bool, Nat.is_eq(l, 1n), b1, b2))
+
+def sub_any_vx(gv: VX3, +t: Tri, +e0: U32, +b0: Bool, +b1: Bool, +b2: Bool, mk: Array<Bool>, md: Array<Nat>, +acc: List<&2, Tri>) -> SBS:
+  VX3{vt2, +va, +vb, +vc} = gv
+  +pa = vx_p(va)
+  +pb = vx_p(vb)
+  +pc = vx_p(vc)
+  +l = t_ll(w_pick(b0, p_dist(pa, pb)), w_pick(b1, p_dist(pb, pc)), w_pick(b2, p_dist(pc, pa)))
+  +lq = l_nx(l)
+  +lr = l_nx(lq)
+  sub_md_1(Array.get(Nat, md, U32.add(e0, U32.from_nat(l))), e0, lq, lr, b_at(lr, b0, b1, b2), b_at(lq, b0, b1, b2),
+    ed_a(t, l), ed_b(t, l), ed_b(t, lq), mk, vt2, acc)
+
+def sub_any(on: Bool, +t: Tri, +e0: U32, +b0: Bool, +b1: Bool, +b2: Bool, mk: Array<Bool>, md: Array<Nat>, vt: Array<VX>, +acc: List<&2, Tri>) -> SBS:
   match on:
-    case False{}: [t]
+    case False{}: SBS{mk, md, vt, t <> acc}
     case True{}:
-      +l = t_ll(t, vt, w_of(mk, e0, t, vt, 0n), w_of(mk, Nat.add(e0, 1n), t, vt, 1n), w_of(mk, Nat.add(e0, 2n), t, vt, 2n))
-      +lq = l_nx(l)
-      +lr = l_nx(lq)
-      +p = ed_a(t, l)
-      +q = ed_b(t, l)
-      +rr = ed_b(t, lq)
-      +m = B.tb_get(Nat, md, U32.from_nat(Nat.add(e0, l)))
-      List.append(&2, Tri, sub_half(B.tb_get(Bool, mk, U32.from_nat(Nat.add(e0, lr))), m, rr, p, B.tb_get(Nat, md, U32.from_nat(Nat.add(e0, lr)))),
-        sub_half(B.tb_get(Bool, mk, U32.from_nat(Nat.add(e0, lq))), m, q, rr, B.tb_get(Nat, md, U32.from_nat(Nat.add(e0, lq)))))
+      Tri{+a, +b, +c} = t
+      sub_any_vx(vx_get3(vt, a, b, c), t, e0, b0, b1, b2, mk, md, acc)
 
-def sub_tri(+t: Tri, +i: Nat, +mk: B.Tb<&2, Bool>, +md: B.Tb<&2, Nat>, +vt: B.Tb<&2, VX>) -> List<&2, Tri>:
-  +e0 = Nat.mul(3n, i)
-  sub_any(Bool.or(B.tb_get(Bool, mk, U32.from_nat(e0)), Bool.or(B.tb_get(Bool, mk, U32.from_nat(Nat.add(e0, 1n))), B.tb_get(Bool, mk, U32.from_nat(Nat.add(e0, 2n))))), t, e0, mk, md, vt)
+def sub_tri_b3(gb: B3, +t: Tri, +e0: U32, md: Array<Nat>, vt: Array<VX>, +acc: List<&2, Tri>) -> SBS:
+  B3{mk2, +b0, +b1, +b2} = gb
+  sub_any(Bool.or(b0, Bool.or(b1, b2)), t, e0, b0, b1, b2, mk2, md, vt, acc)
 
-def sub_go(ts: List<&2, Tri>, +i: Nat, +mk: B.Tb<&2, Bool>, +md: B.Tb<&2, Nat>, +vt: B.Tb<&2, VX>) -> List<&2, Tri>:
+def sub_tri(+t: Tri, +e0: U32, st: SBS) -> SBS:
+  SBS{mk, md, vt, +acc} = st
+  sub_tri_b3(mk_get3(mk, e0), t, e0, md, vt, acc)
+
+def sub_go(ts: List<&2, Tri>, +e0: U32, st: SBS) -> SBS:
   match ts:
-    case []: []
-    case +t <> r: List.append(&2, Tri, sub_tri(t, i, mk, md, vt), sub_go(r, Nat.add(i, 1n), mk, md, vt))
+    case []: st
+    case +t <> r: sub_go(r, U32.add(e0, 3), sub_tri(t, e0, st))
 
 def uvo_vx(+pa: VX, +pb: VX, +pc: VX) -> F64:
   F64.sub(F64.mul(F64.sub(vx_u(pb), vx_u(pa)), F64.sub(vx_v(pc), vx_v(pa))), F64.mul(F64.sub(vx_v(pb), vx_v(pa)), F64.sub(vx_u(pc), vx_u(pa))))
-
-def uvo(+vt: B.Tb<&2, VX>, +a: Nat, +b: Nat, +c: Nat) -> F64:
-  uvo_vx(B.tb_get(VX, vt, U32.from_nat(a)), B.tb_get(VX, vt, U32.from_nat(b)), B.tb_get(VX, vt, U32.from_nat(c)))
 
 def opq_vx(+pa: VX, +pb: VX, +pc: VX) -> F64:
   +u = KS.psub(vx_p(pa), vx_p(pc))
@@ -1917,9 +2150,6 @@ def fl_ok_vx(+va: VX, +vb: VX, +vc: VX, +vd: VX) -> Bool:
   +o = F64.sub(uvo_vx(va, vb, vc), uvo_vx(va, vb, vd))
   +s = Bool.pick(F64, F64.is_lt(0.0f64, o), 1.0f64, F64.neg(1.0f64))
   fl_ok_1(uv_fat_vx(s, va, vd, vc), s, va, vb, vc, vd)
-
-def fl_ok(+vt: B.Tb<&2, VX>, +a: Nat, +b: Nat, +c: Nat, +d: Nat) -> Bool:
-  fl_ok_vx(B.tb_get(VX, vt, U32.from_nat(a)), B.tb_get(VX, vt, U32.from_nat(b)), B.tb_get(VX, vt, U32.from_nat(c)), B.tb_get(VX, vt, U32.from_nat(d)))
 
 def ct_cn(+sf: KS.SF, +nf: V.Dir, +ln: F64, +p: V.Point) -> F64:
   +g = KS.sf_grad(sf, p)
@@ -1953,18 +2183,25 @@ def fn_ok_vx(+k: U64, +sf: KS.SF, +va: VX, +vb: VX, +vc: VX, +vd: VX) -> Bool:
   +s = Bool.pick(F64, F64.is_lt(0.0f64, o), 1.0f64, F64.neg(1.0f64))
   fn_ok_1(uv_fat_vx(s, va, vd, vc), s, k, sf, va, vb, vc, vd)
 
-def fn_ok(+vt: B.Tb<&2, VX>, +k: U64, +sf: KS.SF, +a: Nat, +b: Nat, +c: Nat, +d: Nat) -> Bool:
-  fn_ok_vx(k, sf, B.tb_get(VX, vt, U32.from_nat(a)), B.tb_get(VX, vt, U32.from_nat(b)), B.tb_get(VX, vt, U32.from_nat(c)), B.tb_get(VX, vt, U32.from_nat(d)))
-
-def fl_pick(md: FM, +vt: B.Tb<&2, VX>, +a: Nat, +b: Nat, +c: Nat, +d: Nat) -> Bool:
+def fl_pick_vx(md: FM, +va: VX, +vb: VX, +vc: VX, +vd: VX) -> Bool:
   match md:
-    case FM_cot{}: fl_ok(vt, a, b, c, d)
-    case FM_nrm{+k, +sf}: fn_ok(vt, k, sf, a, b, c, d)
+    case FM_cot{}: fl_ok_vx(va, vb, vc, vd)
+    case FM_nrm{+k, +sf}: fn_ok_vx(k, sf, va, vb, vc, vd)
 
-def tb_tris(n: Nat, +tt: B.Tb<&2, Tri>, +i: Nat) -> List<&2, Tri>:
-  match n:
-    case 0n: []
-    case 1n+(+m): B.tb_get(Tri, tt, U32.from_nat(i)) <> tb_tris(m, tt, Nat.add(i, 1n))
+def arr_tris_push(g: Array<Tri> & Tri, +acc: List<&2, Tri>) -> Array<Tri> & List<&2, Tri>:
+  (tt, t) = g
+  (tt, t <> acc)
+
+def arr_tris_go(rem: Nat, +i: U32, st: Array<Tri> & List<&2, Tri>) -> Array<Tri> & List<&2, Tri>:
+  match rem:
+    case 0n: st
+    case 1n+j:
+      (tt, +acc) = st
+      +p = U32.sub(i, 1)
+      arr_tris_go(j, p, arr_tris_push(Array.get(Tri, tt, p), acc))
+
+def arr_tris(+nt: Nat, tt: Array<Tri>) -> Array<Tri> & List<&2, Tri>:
+  arr_tris_go(nt, U32.from_nat(nt), (tt, []))
 
 def lw_ids(n: Nat, +i: Nat) -> List<&2, Nat>:
   match n:
@@ -1975,199 +2212,253 @@ def lw_nin(+x: Nat, +t: Nat, +u: Nat) -> Bool:
   +q = Nat.div(x, 3n)
   Bool.not(Bool.or(Nat.is_eq(q, t), Nat.is_eq(q, u)))
 
-def lw_back(on: Bool, +tw: B.Tb<&2, Nat>, +x: Nat, +i: Nat) -> B.Tb<&2, Nat>:
+def lw_back(on: Bool, tw: Array<Nat>, +x: Nat, +i: Nat) -> Array<Nat>:
   match on:
-    case True{}: B.tb_set(Nat, tw, U32.from_nat(x), i)
+    case True{}: Array.set(Nat, tw, U32.from_nat(x), i)
     case False{}: tw
 
-def lw_link(+tw: B.Tb<&2, Nat>, +i: Nat, +x: Nat, +ne: Nat) -> B.Tb<&2, Nat>:
-  lw_back(Nat.is_lt(x, ne), B.tb_set(Nat, tw, U32.from_nat(i), x), x, i)
+def lw_link(tw: Array<Nat>, +i: Nat, +x: Nat, +ne: Nat) -> Array<Nat>:
+  lw_back(Nat.is_lt(x, ne), Array.set(Nat, tw, U32.from_nat(i), x), x, i)
 
-def lw_tw(ok: Bool, +tw: B.Tb<&2, Nat>, +t0: Nat, +u0: Nat, +xad: Nat, +xca: Nat, +xdb: Nat, +xbc: Nat, +ne: Nat) -> B.Tb<&2, Nat>:
+def lw_tw(ok: Bool, tw: Array<Nat>, +t0: Nat, +u0: Nat, +xad: Nat, +xca: Nat, +xdb: Nat, +xbc: Nat, +ne: Nat) -> Array<Nat>:
   match ok:
     case False{}: tw
     case True{}:
-      +w = lw_link(tw, Nat.add(t0, 1n), Nat.add(u0, 2n), ne)
-      lw_link(lw_link(lw_link(lw_link(w, t0, xad, ne), Nat.add(t0, 2n), xca, ne), u0, xdb, ne), Nat.add(u0, 1n), xbc, ne)
+      lw_link(lw_link(lw_link(lw_link(lw_link(tw, Nat.add(t0, 1n), Nat.add(u0, 2n), ne),
+        t0, xad, ne), Nat.add(t0, 2n), xca, ne), u0, xdb, ne), Nat.add(u0, 1n), xbc, ne)
 
-def lw_tt(ok: Bool, +tt: B.Tb<&2, Tri>, +t: Nat, +u: Nat, +a: Nat, +b: Nat, +c: Nat, +d: Nat) -> B.Tb<&2, Tri>:
+def lw_tt(ok: Bool, tt: Array<Tri>, +t: Nat, +u: Nat, +a: Nat, +b: Nat, +c: Nat, +d: Nat) -> Array<Tri>:
   match ok:
     case False{}: tt
-    case True{}: B.tb_set(Tri, B.tb_set(Tri, tt, U32.from_nat(t), Tri{a, d, c}), U32.from_nat(u), Tri{d, b, c})
+    case True{}: Array.set(Tri, Array.set(Tri, tt, U32.from_nat(t), Tri{a, d, c}), U32.from_nat(u), Tri{d, b, c})
 
 def lw_st(ok: Bool, +t0: Nat, +u0: Nat, +r: List<&2, Nat>) -> List<&2, Nat>:
   match ok:
     case False{}: r
     case True{}: t0 <> Nat.add(t0, 2n) <> u0 <> Nat.add(u0, 1n) <> r
 
-type LWS is Data:
-  LWS{ st: List<&2, Nat>, tt: B.Tb<&2, Tri>, tw: B.Tb<&2, Nat> }
+type LWS is Type:
+  LWS{ st: List<&2, Nat>, tt: Array<Tri>, tw: Array<Nat>, vt: Array<VX> }
 
-type LWR is Data:
-  LWR{ tt: B.Tb<&2, Tri>, tw: B.Tb<&2, Nat> }
+type LWR is Type:
+  LWR{ tt: Array<Tri>, tw: Array<Nat>, vt: Array<VX> }
 
-def lr_tt(+r: LWR) -> B.Tb<&2, Tri>:
-  LWR{+tt, tw} = r
-  tt
+def lw_next_n4(gn: N4, +r: List<&2, Nat>, tt: Array<Tri>, vt: Array<VX>, +t: Nat, +u: Nat, +t0: Nat, +u0: Nat,
+    +a: Nat, +b: Nat, +c: Nat, +d: Nat, +ne: Nat) -> LWS:
+  N4{tw2, +xbc, +xca, +xad, +xdb} = gn
+  +ok = Bool.and(Bool.and(lw_nin(xbc, t, u), lw_nin(xca, t, u)), Bool.and(lw_nin(xad, t, u), lw_nin(xdb, t, u)))
+  LWS{lw_st(ok, t0, u0, r), lw_tt(ok, tt, t, u, a, b, c, d), lw_tw(ok, tw2, t0, u0, xad, xca, xdb, xbc, ne), vt}
 
-def lr_tw(+r: LWR) -> B.Tb<&2, Nat>:
-  LWR{tt, +tw} = r
-  tw
-
-def lw_cand(sane: Bool, +md: FM, +vt: B.Tb<&2, VX>, +a: Nat, +b: Nat, +c: Nat, +d: Nat) -> Bool:
-  match sane:
-    case False{}: False{}
-    case True{}: fl_pick(md, vt, a, b, c, d)
-
-def lw_next(cand: Bool, +r: List<&2, Nat>, +tt: B.Tb<&2, Tri>, +tw: B.Tb<&2, Nat>, +t: Nat, +u: Nat, +l: Nat, +m: Nat,
+def lw_next(cand: Bool, +r: List<&2, Nat>, tt: Array<Tri>, tw: Array<Nat>, vt: Array<VX>, +t: Nat, +u: Nat, +l: Nat, +m: Nat,
     +a: Nat, +b: Nat, +c: Nat, +d: Nat, +ne: Nat) -> LWS:
   match cand:
-    case False{}: LWS{r, tt, tw}
+    case False{}: LWS{r, tt, tw, vt}
     case True{}:
       +t0 = Nat.mul(3n, t)
       +u0 = Nat.mul(3n, u)
-      +xbc = B.tb_get(Nat, tw, U32.from_nat(Nat.add(t0, l_nx(l))))
-      +xca = B.tb_get(Nat, tw, U32.from_nat(Nat.add(t0, l_nx(l_nx(l)))))
-      +xad = B.tb_get(Nat, tw, U32.from_nat(Nat.add(u0, l_nx(m))))
-      +xdb = B.tb_get(Nat, tw, U32.from_nat(Nat.add(u0, l_nx(l_nx(m)))))
-      +ok = Bool.and(Bool.and(lw_nin(xbc, t, u), lw_nin(xca, t, u)), Bool.and(lw_nin(xad, t, u), lw_nin(xdb, t, u)))
-      LWS{lw_st(ok, t0, u0, r), lw_tt(ok, tt, t, u, a, b, c, d), lw_tw(ok, tw, t0, u0, xad, xca, xdb, xbc, ne)}
+      lw_next_n4(tw_get4(tw, U32.from_nat(Nat.add(t0, l_nx(l))), U32.from_nat(Nat.add(t0, l_nx(l_nx(l)))),
+        U32.from_nat(Nat.add(u0, l_nx(m))), U32.from_nat(Nat.add(u0, l_nx(l_nx(m))))), r, tt, vt, t, u, t0, u0, a, b, c, d, ne)
 
-def lws_st(+x: LWS) -> List<&2, Nat>:
-  LWS{+st, tt, tw} = x
-  st
+def lw_cand_vx(gv: VX4, +md: FM, +r: List<&2, Nat>, tt: Array<Tri>, tw: Array<Nat>, +t: Nat, +u: Nat, +l: Nat, +m: Nat,
+    +a: Nat, +b: Nat, +c: Nat, +d: Nat, +ne: Nat) -> LWS:
+  VX4{vt2, +va, +vb, +vc, +vd} = gv
+  lw_next(fl_pick_vx(md, va, vb, vc, vd), r, tt, tw, vt2, t, u, l, m, a, b, c, d, ne)
 
-def lws_tt(+x: LWS) -> B.Tb<&2, Tri>:
-  LWS{st, +tt, tw} = x
-  tt
+def lw_cand_go(sane: Bool, +md: FM, +r: List<&2, Nat>, tt: Array<Tri>, tw: Array<Nat>, vt: Array<VX>, +t: Nat, +u: Nat, +l: Nat, +m: Nat,
+    +a: Nat, +b: Nat, +c: Nat, +d: Nat, +ne: Nat) -> LWS:
+  match sane:
+    case False{}: LWS{r, tt, tw, vt}
+    case True{}: lw_cand_vx(vx_get4(vt, a, b, c, d), md, r, tt, tw, t, u, l, m, a, b, c, d, ne)
 
-def lws_tw(+x: LWS) -> B.Tb<&2, Nat>:
-  LWS{st, tt, +tw} = x
-  tw
+def lw_edge_tr(gt: TR2, +t: Nat, +u: Nat, +l: Nat, +m: Nat, +r: List<&2, Nat>, +md: FM, tw: Array<Nat>, +ne: Nat, vt: Array<VX>) -> LWS:
+  TR2{tt2, +p, +q} = gt
+  +a = ed_a(p, l)
+  +b = ed_b(p, l)
+  +c = ed_b(p, l_nx(l))
+  +d = ed_b(q, l_nx(m))
+  +sane = Bool.and(Bool.and(Nat.is_eq(ed_a(q, m), b), Nat.is_eq(ed_b(q, m), a)), Bool.not(Nat.is_eq(c, d)))
+  lw_cand_go(sane, md, r, tt2, tw, vt, t, u, l, m, a, b, c, d, ne)
 
-def lw_edge_ne(same: Bool, +e: Nat, +o: Nat, +t: Nat, +u: Nat, +r: List<&2, Nat>, +md: FM, +tt: B.Tb<&2, Tri>, +tw: B.Tb<&2, Nat>, +ne: Nat, +vt: B.Tb<&2, VX>) -> LWS:
+def lw_edge_ne(same: Bool, +e: Nat, +o: Nat, +t: Nat, +u: Nat, +r: List<&2, Nat>, +md: FM, tt: Array<Tri>, tw: Array<Nat>, +ne: Nat, vt: Array<VX>) -> LWS:
   match same:
-    case True{}: LWS{r, tt, tw}
+    case True{}: LWS{r, tt, tw, vt}
     case False{}:
       +l = Nat.sub(e, Nat.mul(3n, t))
       +m = Nat.sub(o, Nat.mul(3n, u))
-      +p = B.tb_get(Tri, tt, U32.from_nat(t))
-      +q = B.tb_get(Tri, tt, U32.from_nat(u))
-      +a = ed_a(p, l)
-      +b = ed_b(p, l)
-      +c = ed_b(p, l_nx(l))
-      +d = ed_b(q, l_nx(m))
-      +sane = Bool.and(Bool.and(Nat.is_eq(ed_a(q, m), b), Nat.is_eq(ed_b(q, m), a)), Bool.not(Nat.is_eq(c, d)))
-      lw_next(lw_cand(sane, md, vt, a, b, c, d), r, tt, tw, t, u, l, m, a, b, c, d, ne)
+      lw_edge_tr(tt_get2(tt, U32.from_nat(t), U32.from_nat(u)), t, u, l, m, r, md, tw, ne, vt)
 
-def lw_edge(has_o: Bool, +e: Nat, +o: Nat, +r: List<&2, Nat>, +md: FM, +tt: B.Tb<&2, Tri>, +tw: B.Tb<&2, Nat>, +ne: Nat, +vt: B.Tb<&2, VX>) -> LWS:
+def lw_edge(has_o: Bool, +e: Nat, +o: Nat, +r: List<&2, Nat>, +md: FM, tt: Array<Tri>, tw: Array<Nat>, +ne: Nat, vt: Array<VX>) -> LWS:
   match has_o:
-    case False{}: LWS{r, tt, tw}
+    case False{}: LWS{r, tt, tw, vt}
     case True{}:
       +t = Nat.div(e, 3n)
       +u = Nat.div(o, 3n)
       lw_edge_ne(Nat.is_eq(t, u), e, o, t, u, r, md, tt, tw, ne, vt)
 
-def lw_go(fuel: Nat, st: List<&2, Nat>, +md: FM, +tt: B.Tb<&2, Tri>, +tw: B.Tb<&2, Nat>, +ne: Nat, +vt: B.Tb<&2, VX>) -> LWR:
+def lw_step_o(gtw: Array<Nat> & Nat, +e: Nat, +r: List<&2, Nat>, +md: FM, tt: Array<Tri>, +ne: Nat, vt: Array<VX>) -> LWS:
+  (tw2, +o) = gtw
+  lw_edge(Nat.is_lt(o, ne), e, o, r, md, tt, tw2, ne, vt)
+
+def lw_go(fuel: Nat, s: LWS, +md: FM, +ne: Nat) -> LWR:
   match fuel:
-    case 0n: LWR{tt, tw}
+    case 0n:
+      LWS{st, tt, tw, vt} = s
+      LWR{tt, tw, vt}
     case 1n+(+f):
+      LWS{st, tt, tw, vt} = s
       match st:
-        case []: LWR{tt, tw}
+        case []: LWR{tt, tw, vt}
         case +e <> +r:
-          +o = B.tb_get(Nat, tw, U32.from_nat(e))
-          +nx = lw_edge(Nat.is_lt(o, ne), e, o, r, md, tt, tw, ne, vt)
-          lw_go(f, lws_st(nx), md, lws_tt(nx), lws_tw(nx), ne, vt)
+          lw_go(f, lw_step_o(Array.get(Nat, tw, U32.from_nat(e)), e, r, md, tt, ne, vt), md, ne)
 
-def lawson_r(+md: FM, +ts: List<&2, Tri>, +vt: B.Tb<&2, VX>) -> LWR:
-  +ne = Nat.mul(3n, List.length(&2, Tri, ts))
-  +tt = B.tb_of(Tri, ts, Tri{0n, 0n, 0n})
-  +tw = tw_build(ne, ts, tt, B.tb_of(Nat, rep_nn(ne, ne), ne))
-  lw_go(Nat.add(Nat.mul(64n, ne), 64n), lw_ids(ne, 0n), md, tt, tw, ne, vt)
+def lawson_r_run(w: TTW, +md: FM, +ne: Nat, vt: Array<VX>) -> LWR:
+  TTW{tt, tw} = w
+  lw_go(Nat.add(Nat.mul(64n, ne), 64n), LWS{lw_ids(ne, 0n), tt, tw, vt}, md, ne)
 
-def lawson(+md: FM, +ts: List<&2, Tri>, +vt: B.Tb<&2, VX>) -> List<&2, Tri>:
-  tb_tris(List.length(&2, Tri, ts), lr_tt(lawson_r(md, ts, vt)), 0n)
+def lawson_r(+md: FM, +ts: List<&2, Tri>, vt: Array<VX>) -> LWR:
+  +nt = List.length(&2, Tri, ts)
+  +ne = Nat.mul(3n, nt)
+  tt0 = arr_fill_tri(ts, 0, Array.new(Tri, t_arr_dep(U32.from_nat(Nat.add(nt, 1n))), Tri{0n, 0n, 0n}))
+  tw0 = Array.new(Nat, t_arr_dep(U32.from_nat(Nat.add(ne, 1n))), ne)
+  lawson_r_run(tw_build(ne, ts, tt0, tw0), md, ne, vt)
 
-def rf_sub(+ts: List<&2, Tri>, +mk: B.Tb<&2, Bool>, +d: MD, +vt0: B.Tb<&2, VX>) -> RF:
-  MD{+md, +vt, +nv} = d
-  RF{sub_go(ts, 0n, mk, md, vt0), vt, nv}
+def lawson_fin_2(g: Array<Tri> & List<&2, Tri>, vt: Array<VX>) -> Array<VX> & List<&2, Tri>:
+  (tt2, ts2) = g
+  (vt, ts2)
 
-def rf_step(go: Bool, +r: RF, +g: GS, +mk: B.Tb<&2, Bool>, +tw: B.Tb<&2, Nat>, +ne: Nat) -> RF:
+def lawson_fin(nt: Nat, r: LWR) -> Array<VX> & List<&2, Tri>:
+  LWR{tt, tw, vt} = r
+  lawson_fin_2(arr_tris(nt, tt), vt)
+
+def lawson(+md: FM, +ts: List<&2, Tri>, vt: Array<VX>) -> Array<VX> & List<&2, Tri>:
+  lawson_fin(List.length(&2, Tri, ts), lawson_r(md, ts, vt))
+
+def rf_sub_fin(s: SBS, +nv: Nat) -> RF:
+  SBS{mk2, md2, vt2, +acc} = s
+  RF{List.reverse(&2, Tri, acc), vt2, nv}
+
+def rf_sub(+ts: List<&2, Tri>, d: MDS) -> RF:
+  MDS{md, vt, mk, tw, +nv} = d
+  rf_sub_fin(sub_go(ts, 0, SBS{mk, md, vt, []}), nv)
+
+def rf_step(go: Bool, +ts: List<&2, Tri>, vt: Array<VX>, +nv: Nat, +g: GS, mk: Array<Bool>, tw: Array<Nat>, +ne: Nat) -> RF:
   match go:
-    case False{}: r
+    case False{}: RF{ts, vt, nv}
     case True{}:
-      RF{+ts, +vt, +nv} = r
-      rf_sub(ts, mk, md_go(ts, 0n, g, mk, tw, MD{B.tb_of(Nat, rep_nn(ne, 0n), 0n), vt, nv}), vt)
+      rf_sub(ts, md_go(ts, 0n, g, MDS{Array.new(Nat, t_arr_dep(U32.from_nat(Nat.add(ne, 1n))), 0n), vt, mk, tw, nv}))
 
-def cw_mk(need: Bool, +mk: B.Tb<&2, Bool>, +el: Nat, +o: Nat) -> B.Tb<&2, Bool>:
+def cw_mk(need: Bool, mk: Array<Bool>, +el: Nat, +o: Nat) -> Array<Bool>:
   match need:
     case False{}: mk
-    case True{}: B.tb_set(Bool, B.tb_set(Bool, mk, U32.from_nat(el), True{}), U32.from_nat(o), True{})
+    case True{}: Array.set(Bool, Array.set(Bool, mk, U32.from_nat(el), True{}), U32.from_nat(o), True{})
 
 def cw_st(need: Bool, +j: Nat, +r: List<&2, Nat>) -> List<&2, Nat>:
   match need:
     case False{}: r
     case True{}: j <> r
 
-type CWS is Data:
-  CWS{ st: List<&2, Nat>, mk: B.Tb<&2, Bool> }
+type CWS is Type:
+  CWS{ st: List<&2, Nat>, tt: Array<Tri>, vt: Array<VX>, tw: Array<Nat>, mk: Array<Bool> }
 
-def cws_st(+x: CWS) -> List<&2, Nat>:
-  CWS{+st, mk} = x
-  st
+type CWR is Type:
+  CWR{ tt: Array<Tri>, vt: Array<VX>, tw: Array<Nat>, mk: Array<Bool> }
 
-def cws_mk(+x: CWS) -> B.Tb<&2, Bool>:
-  CWS{st, +mk} = x
-  mk
+def cw_mk_chk(gmk: Array<Bool> & Bool, +el: Nat, +o: Nat, +r: List<&2, Nat>, tt: Array<Tri>, vt: Array<VX>, tw: Array<Nat>, +sent: Nat) -> CWS:
+  (mk2, +already) = gmk
+  +need = Bool.and(Bool.not(already), Nat.is_lt(o, sent))
+  CWS{cw_st(need, Nat.div(o, 3n), r), tt, vt, tw, cw_mk(need, mk2, el, o)}
 
-def cw_next(any: Bool, +i: Nat, +e0: Nat, +r: List<&2, Nat>, +tt: B.Tb<&2, Tri>, +vt: B.Tb<&2, VX>, +tw: B.Tb<&2, Nat>, +sent: Nat,
-    +mk: B.Tb<&2, Bool>) -> CWS:
+def cw_tw_chk(gtw: Array<Nat> & Nat, +el: Nat, +r: List<&2, Nat>, tt: Array<Tri>, vt: Array<VX>, mk: Array<Bool>, +sent: Nat) -> CWS:
+  (tw2, +o) = gtw
+  cw_mk_chk(Array.get(Bool, mk, U32.from_nat(el)), el, o, r, tt, vt, tw2, sent)
+
+def cw_tri_vx(gv: VX3, +e0: Nat, +r: List<&2, Nat>, tt2: Array<Tri>, tw: Array<Nat>, mk: Array<Bool>, +sent: Nat) -> CWS:
+  VX3{vt2, +va, +vb, +vc} = gv
+  +pa = vx_p(va)
+  +pb = vx_p(vb)
+  +pc = vx_p(vc)
+  +el = Nat.add(e0, t_ll(p_dist(pa, pb), p_dist(pb, pc), p_dist(pc, pa)))
+  cw_tw_chk(Array.get(Nat, tw, U32.from_nat(el)), el, r, tt2, vt2, mk, sent)
+
+def cw_tri_got(gtt: Array<Tri> & Tri, +e0: Nat, +r: List<&2, Nat>, vt: Array<VX>, tw: Array<Nat>, mk: Array<Bool>, +sent: Nat) -> CWS:
+  (tt2, +t) = gtt
+  Tri{+a, +b, +c} = t
+  cw_tri_vx(vx_get3(vt, a, b, c), e0, r, tt2, tw, mk, sent)
+
+def cw_next(any: Bool, +i: Nat, +e0: Nat, +r: List<&2, Nat>, tt: Array<Tri>, vt: Array<VX>, tw: Array<Nat>, +sent: Nat, mk: Array<Bool>) -> CWS:
   match any:
-    case False{}: CWS{r, mk}
-    case True{}:
-      +t = B.tb_get(Tri, tt, U32.from_nat(i))
-      +el = Nat.add(e0, t_ll(t, vt, t_len(t, vt, 0n), t_len(t, vt, 1n), t_len(t, vt, 2n)))
-      +o = B.tb_get(Nat, tw, U32.from_nat(el))
-      +need = Bool.and(Bool.not(B.tb_get(Bool, mk, U32.from_nat(el))), Nat.is_lt(o, sent))
-      CWS{cw_st(need, Nat.div(o, 3n), r), cw_mk(need, mk, el, o)}
+    case False{}: CWS{r, tt, vt, tw, mk}
+    case True{}: cw_tri_got(Array.get(Tri, tt, U32.from_nat(i)), e0, r, vt, tw, mk, sent)
 
-def cw_go(fuel: Nat, st: List<&2, Nat>, +tt: B.Tb<&2, Tri>, +vt: B.Tb<&2, VX>, +tw: B.Tb<&2, Nat>, +sent: Nat, +mk: B.Tb<&2, Bool>) -> B.Tb<&2, Bool>:
+def cw_go_b3(gb: B3, +i: Nat, +e0: Nat, +r: List<&2, Nat>, tt: Array<Tri>, vt: Array<VX>, tw: Array<Nat>, +sent: Nat) -> CWS:
+  B3{mk2, +b0, +b1, +b2} = gb
+  cw_next(Bool.or(b0, Bool.or(b1, b2)), i, e0, r, tt, vt, tw, sent, mk2)
+
+def cw_go(fuel: Nat, s: CWS, +sent: Nat) -> CWR:
   match fuel:
-    case 0n: mk
+    case 0n:
+      CWS{st, tt, vt, tw, mk} = s
+      CWR{tt, vt, tw, mk}
     case 1n+(+f):
+      CWS{st, tt, vt, tw, mk} = s
       match st:
-        case []: mk
+        case []: CWR{tt, vt, tw, mk}
         case +i <> +r:
           +e0 = Nat.mul(3n, i)
-          +any = Bool.or(B.tb_get(Bool, mk, U32.from_nat(e0)), Bool.or(B.tb_get(Bool, mk, U32.from_nat(Nat.add(e0, 1n))), B.tb_get(Bool, mk, U32.from_nat(Nat.add(e0, 2n)))))
-          +nx = cw_next(any, i, e0, r, tt, vt, tw, sent, mk)
-          cw_go(f, cws_st(nx), tt, vt, tw, sent, cws_mk(nx))
+          cw_go(f, cw_go_b3(mk_get3(mk, U32.from_nat(e0)), i, e0, r, tt, vt, tw, sent), sent)
 
-def mk_cl(cl: Bool, +nt: Nat, +tt: B.Tb<&2, Tri>, +vt: B.Tb<&2, VX>, +tw: B.Tb<&2, Nat>, +ne: Nat, +mk0: B.Tb<&2, Bool>) -> B.Tb<&2, Bool>:
+def mk_cl(cl: Bool, +nt: Nat, tt: Array<Tri>, vt: Array<VX>, tw: Array<Nat>, +ne: Nat, mk0: Array<Bool>) -> CWR:
   match cl:
-    case True{}: cw_go(Nat.add(Nat.add(nt, ne), 64n), lw_ids(nt, 0n), tt, vt, tw, ne, mk0)
-    case False{}: mk0
+    case True{}: cw_go(Nat.add(Nat.add(nt, ne), 64n), CWS{lw_ids(nt, 0n), tt, vt, tw, mk0}, ne)
+    case False{}: CWR{tt, vt, tw, mk0}
 
-def ref_go(n: Nat, done: Bool, +r: RF, +g: GS, +nx: B.Tb<&2, Nat>, +nb: Nat, +cap: Nat, +tol: TL, +cl: Bool) -> RF:
+type RFS is Type:
+  RFS{ done: Bool, r: RF }
+
+def ref_go_cnt(cn: CNS, +ts: List<&2, Tri>, vt: Array<VX>, +nv: Nat, +ne: Nat, +g: GS, +cap: Nat) -> RFS:
+  CNS{mk2, tw2, +k} = cn
+  +fits = Nat.is_le(Nat.add(nv, k), cap)
+  +go = Bool.and(Nat.is_lt(0n, k), fits)
+  RFS{Bool.not(go), rf_step(go, ts, vt, nv, g, mk2, tw2, ne)}
+
+def ref_go_after(c: CWR, +ts: List<&2, Tri>, +nv: Nat, +ne: Nat, +g: GS, +cap: Nat) -> RFS:
+  CWR{tt, vt, tw, mk} = c
+  ref_go_cnt(cnt_go(ne, 0n, CNS{mk, tw, 0n}), ts, vt, nv, ne, g, cap)
+
+def ref_go_mk(m: MKS, tt2: Array<Tri>, +ts: List<&2, Tri>, +nt: Nat, +ne: Nat, +nv: Nat, +g: GS, +cap: Nat, +cl: Bool) -> RFS:
+  MKS{vt3, tw2, fat2, mk0} = m
+  ref_go_after(mk_cl(cl, nt, tt2, vt3, tw2, ne, mk0), ts, nv, ne, g, cap)
+
+def ref_go_ft(ft: FTS, tt2: Array<Tri>, tw: Array<Nat>, +ts: List<&2, Tri>, +nt: Nat, +ne: Nat, +nv: Nat, +g: GS, +cap: Nat, +tol: TL, +cl: Bool) -> RFS:
+  FTS{vt2, fat} = ft
+  ref_go_mk(mk_go(ts, 0n, g, ne, tol, MKS{vt2, tw, fat, Array.new(Bool, t_arr_dep(U32.from_nat(Nat.add(ne, 1n))), False{})}), tt2, ts, nt, ne, nv, g, cap, cl)
+
+def ref_go_ts(gt: Array<Tri> & List<&2, Tri>, tw: Array<Nat>, vt: Array<VX>, +nt: Nat, +ne: Nat, +nv: Nat, +g: GS, +cap: Nat, +tol: TL, +cl: Bool) -> RFS:
+  (tt2, +ts) = gt
+  ref_go_ft(fats_go(ts, 0, FTS{vt, Array.new(Bool, t_arr_dep(U32.from_nat(Nat.add(nt, 1n))), False{})}), tt2, tw, ts, nt, ne, nv, g, cap, tol, cl)
+
+def ref_go_lr(lr: LWR, +nt: Nat, +ne: Nat, +nv: Nat, +g: GS, +cap: Nat, +tol: TL, +cl: Bool) -> RFS:
+  LWR{tt, tw, vt} = lr
+  ref_go_ts(arr_tris(nt, tt), tw, vt, nt, ne, nv, g, cap, tol, cl)
+
+def ref_go_step(r: RF, +g: GS, +cap: Nat, +tol: TL, +cl: Bool) -> RFS:
+  RF{+ts0, vt, +nv} = r
+  +nt = List.length(&2, Tri, ts0)
+  ref_go_lr(lawson_r(FM_cot{}, ts0, vt), nt, Nat.mul(3n, nt), nv, g, cap, tol, cl)
+
+def ref_go_loop(n: Nat, s: RFS, +g: GS, +nx: B.Tb<&2, Nat>, +nb: Nat, +cap: Nat, +tol: TL, +cl: Bool) -> RF:
   match n:
-    case 0n: r
+    case 0n:
+      RFS{done, r} = s
+      r
     case 1n+(+m):
+      RFS{done, r} = s
       match done:
         case True{}: r
-        case False{}:
-          RF{+ts0, +vt, +nv} = r
-          +lr = lawson_r(FM_cot{}, ts0, vt)
-          +nt = List.length(&2, Tri, ts0)
-          +ne = Nat.mul(3n, nt)
-          +tt = lr_tt(lr)
-          +tw = lr_tw(lr)
-          +ts = tb_tris(nt, tt, 0n)
-          +mk0 = mk_go(ts, 0n, g, vt, tw, ne, tol, B.tb_of(Bool, List.append(&2, Bool, fats(ts, vt), [False{}]), False{}), B.tb_of(Bool, rep_bl(ne), False{}))
-          +mk = mk_cl(cl, nt, tt, vt, tw, ne, mk0)
-          +k = cnt_go(ne, 0n, mk, tw, 0n)
-          +fits = Nat.is_le(Nat.add(nv, k), cap)
-          +go = Bool.and(Nat.is_lt(0n, k), fits)
-          ref_go(m, Bool.not(go), rf_step(go, RF{ts, vt, nv}, g, mk, tw, ne), g, nx, nb, cap, tol, cl)
+        case False{}: ref_go_loop(m, ref_go_step(r, g, cap, tol, cl), g, nx, nb, cap, tol, cl)
+
+def ref_go(n: Nat, done: Bool, r: RF, +g: GS, +nx: B.Tb<&2, Nat>, +nb: Nat, +cap: Nat, +tol: TL, +cl: Bool) -> RF:
+  ref_go_loop(n, RFS{done, r}, g, nx, nb, cap, tol, cl)
 
 def v3sub(+a: V.Point, +b: V.Point) -> V.Dir:
   V.Dr{F64.sub(V.pt_x(a), V.pt_x(b)), F64.sub(V.pt_y(a), V.pt_y(b)), F64.sub(V.pt_z(a), V.pt_z(b))}
@@ -2184,17 +2475,26 @@ def p3c(+a: V.Point, +b: V.Point, +c: V.Point) -> V.Point:
   V.Pt{F64.div(F64.add(F64.add(V.pt_x(a), V.pt_x(b)), V.pt_x(c)), 3.0f64), F64.div(F64.add(F64.add(V.pt_y(a), V.pt_y(b)), V.pt_y(c)), 3.0f64),
     F64.div(F64.add(F64.add(V.pt_z(a), V.pt_z(b)), V.pt_z(c)), 3.0f64)}
 
-def t_dot(+t: Tri, +vt: B.Tb<&2, VX>, +sf: KS.SF) -> F64:
-  Tri{+a, +b, +c} = t
-  +pa = vx_p(B.tb_get(VX, vt, U32.from_nat(a)))
-  +pb = vx_p(B.tb_get(VX, vt, U32.from_nat(b)))
-  +pc = vx_p(B.tb_get(VX, vt, U32.from_nat(c)))
+def t_dot_vx(+va: VX, +vb: VX, +vc: VX, +sf: KS.SF) -> F64:
+  +pa = vx_p(va)
+  +pb = vx_p(vb)
+  +pc = vx_p(vc)
   v3dot(v3cross(v3sub(pb, pa), v3sub(pc, pa)), KS.sf_grad(sf, p3c(pa, pb, pc)))
 
-def ts_dot(ts: List<&2, Tri>, +vt: B.Tb<&2, VX>, +sf: KS.SF, +acc: F64) -> F64:
+def ts_dot_step(gv: VX3, +sf: KS.SF, +acc: F64) -> Array<VX> & F64:
+  VX3{vt2, +va, +vb, +vc} = gv
+  (vt2, F64.add(acc, t_dot_vx(va, vb, vc, sf)))
+
+def ts_dot_loop(ts: List<&2, Tri>, st: Array<VX> & F64, +sf: KS.SF) -> Array<VX> & F64:
   match ts:
-    case []: acc
-    case +t <> r: ts_dot(r, vt, sf, F64.add(acc, t_dot(t, vt, sf)))
+    case []: st
+    case +t <> r:
+      Tri{+a, +b, +c} = t
+      (vt, +acc) = st
+      ts_dot_loop(r, ts_dot_step(vx_get3(vt, a, b, c), sf, acc), sf)
+
+def ts_dot(ts: List<&2, Tri>, vt: Array<VX>, +sf: KS.SF, +acc: F64) -> Array<VX> & F64:
+  ts_dot_loop(ts, (vt, acc), sf)
 
 def g_flip(+t: Tri, +rev: Bool) -> Tri:
   Tri{+a, +b, +c} = t
@@ -2213,10 +2513,24 @@ def g_out(ts: List<&2, Tri>, +rev: Bool, +gid: B.Tb<&2, Nat>, +nb: Nat, +base: N
     case +t <> r:
       g_map(g_flip(t, rev), gid, nb, base) <> g_out(r, rev, gid, nb, base)
 
-def g_newps(n: Nat, +vt: B.Tb<&2, VX>, +i: Nat) -> List<&2, V.Point>:
-  match n:
-    case 0n: []
-    case 1n+(+m): vx_p(B.tb_get(VX, vt, U32.from_nat(i))) <> g_newps(m, vt, Nat.add(i, 1n))
+def g_newps_push(g: Array<VX> & VX, +acc: List<&2, V.Point>) -> Array<VX> & List<&2, V.Point>:
+  (vt, v) = g
+  (vt, vx_p(v) <> acc)
+
+def g_newps_go(rem: Nat, +i: U32, st: Array<VX> & List<&2, V.Point>) -> Array<VX> & List<&2, V.Point>:
+  match rem:
+    case 0n: st
+    case 1n+j:
+      (vt, +acc) = st
+      +p = U32.sub(i, 1)
+      g_newps_go(j, p, g_newps_push(Array.get(VX, vt, p), acc))
+
+def g_newps_fin(g: Array<VX> & List<&2, V.Point>) -> List<&2, V.Point>:
+  (vt2, ps) = g
+  ps
+
+def g_newps(+n: Nat, vt: Array<VX>, +base: Nat) -> List<&2, V.Point>:
+  g_newps_fin(g_newps_go(n, U32.from_nat(Nat.add(base, n)), (vt, [])))
 
 def nx_is(+x: Nat, +y: Nat, +nx: B.Tb<&2, Nat>, +nb: Nat) -> Nat:
   Bool.pick(Nat, Bool.and(Bool.and(Nat.is_lt(x, nb), Nat.is_lt(y, nb)), Nat.is_eq(B.tb_get(Nat, nx, U32.from_nat(x)), y)), 1n, 0n)
@@ -2239,13 +2553,16 @@ def ts_bw(ts: List<&2, Tri>, +nx: B.Tb<&2, Nat>, +nb: Nat, +acc: Nat) -> Nat:
     case []: acc
     case +t <> r: ts_bw(r, nx, nb, Nat.add(acc, t_bw(t, nx, nb)))
 
-def gen_fin(+r: RF, +sf: KS.SF, +same: Bool, +gid: B.Tb<&2, Nat>, +nb: Nat, +base: Nat, +ok: Bool, +nx: B.Tb<&2, Nat>) -> TGO:
-  RF{+ts, +vt, +nv} = r
+def gen_fin_go(gd: Array<VX> & F64, +ts: List<&2, Tri>, +nv: Nat, +fw: Nat, +bw: Nat, +same: Bool, +gid: B.Tb<&2, Nat>, +nb: Nat, +base: Nat, +ok: Bool) -> TGO:
+  (vt2, +d) = gd
+  +rev = Bool.pick(Bool, Nat.is_eq(fw, bw), F64.is_lt(Bool.pick(F64, same, d, F64.neg(d)), 0.0f64), Nat.is_lt(fw, bw))
+  TGO{g_out(ts, rev, gid, nb, base), g_newps(Nat.sub(nv, nb), vt2, nb), ok, fs0()}
+
+def gen_fin(r: RF, +sf: KS.SF, +same: Bool, +gid: B.Tb<&2, Nat>, +nb: Nat, +base: Nat, +ok: Bool, +nx: B.Tb<&2, Nat>) -> TGO:
+  RF{+ts, vt, +nv} = r
   +fw = ts_fw(ts, nx, nb, 0n)
   +bw = ts_bw(ts, nx, nb, 0n)
-  +d = ts_dot(ts, vt, sf, 0.0f64)
-  +rev = Bool.pick(Bool, Nat.is_eq(fw, bw), F64.is_lt(Bool.pick(F64, same, d, F64.neg(d)), 0.0f64), Nat.is_lt(fw, bw))
-  TGO{g_out(ts, rev, gid, nb, base), g_newps(Nat.sub(nv, nb), vt, nb), ok, fs0()}
+  gen_fin_go(ts_dot(ts, vt, sf, 0.0f64), ts, nv, fw, bw, same, gid, nb, base, ok)
 
 def uw_next(+g: GS, +prev: V.Vec2, +w: V.Vec2) -> V.Vec2:
   +pu = gs_pu(g)
@@ -2543,12 +2860,20 @@ def ct_one(+k: U64, +sf: KS.SF, +a: VX, +b: VX, +c: VX, +acc: CT) -> CT:
   CT{+ch, +cs} = acc
   CT{F64.max(ch, ct_tri(k, sf, a, b, c)), F64.min(cs, ct_cs(k, sf, a, b, c))}
 
-def ct_go(ts: List<&2, Tri>, +k: U64, +sf: KS.SF, +vt: B.Tb<&2, VX>, +acc: CT) -> CT:
+def ct_go_step(gv: VX3, +k: U64, +sf: KS.SF, +acc: CT) -> Array<VX> & CT:
+  VX3{vt2, +va, +vb, +vc} = gv
+  (vt2, ct_one(k, sf, va, vb, vc, acc))
+
+def ct_go_loop(ts: List<&2, Tri>, +k: U64, +sf: KS.SF, st: Array<VX> & CT) -> Array<VX> & CT:
   match ts:
-    case []: acc
+    case []: st
     case +t <> r:
       Tri{+a, +b, +c} = t
-      ct_go(r, k, sf, vt, ct_one(k, sf, B.tb_get(VX, vt, U32.from_nat(a)), B.tb_get(VX, vt, U32.from_nat(b)), B.tb_get(VX, vt, U32.from_nat(c)), acc))
+      (vt, +acc) = st
+      ct_go_loop(r, k, sf, ct_go_step(vx_get3(vt, a, b, c), k, sf, acc))
+
+def ct_go(ts: List<&2, Tri>, +k: U64, +sf: KS.SF, vt: Array<VX>, +acc: CT) -> Array<VX> & CT:
+  ct_go_loop(ts, k, sf, (vt, acc))
 
 def cq_ts(+c: EA.CQ) -> List<&2, Tri>:
   EA.CQ{+ts, ok} = c
@@ -3211,28 +3536,31 @@ def dr_ts(+d: DR) -> List<&2, Tri>:
   DR{+ts, +gt, vs, ok} = d
   List.append(&2, Tri, ts, gt)
 
-type FQ is Data:
-  FQ{ ts: List<&2, Tri>, ct: CT }
+type FQ is Type:
+  FQ{ ts: List<&2, Tri>, ct: CT, vt: Array<VX> }
 
-def fq_ts(+x: FQ) -> List<&2, Tri>:
-  FQ{+ts, ct} = x
-  ts
-
-def fq_ct(+x: FQ) -> CT:
-  FQ{ts, +ct} = x
-  ct
-
-def fq_dl(on: Bool, +st: List<&2, Tri>, +vt: B.Tb<&2, VX>) -> List<&2, Tri>:
+def fq_dl(on: Bool, +st: List<&2, Tri>, vt: Array<VX>) -> Array<VX> & List<&2, Tri>:
   match on:
-    case False{}: st
+    case False{}: (vt, st)
     case True{}: lawson(FM_cot{}, st, vt)
 
-def fq_go(bad: Bool, +dl: Bool, +st: List<&2, Tri>, +gt: List<&2, Tri>, +ts: List<&2, Tri>, +ct: CT, +k: U64, +sf: KS.SF, +vt: B.Tb<&2, VX>) -> FQ:
+def fq_ct_fin(g: Array<VX> & CT, +t2: List<&2, Tri>) -> FQ:
+  (vt, ct) = g
+  FQ{t2, ct, vt}
+
+def fq_nrm_fin(g: Array<VX> & List<&2, Tri>, +gt: List<&2, Tri>, +k: U64, +sf: KS.SF) -> FQ:
+  (vt, +s2) = g
+  +t2 = List.append(&2, Tri, s2, gt)
+  fq_ct_fin(ct_go(t2, k, sf, vt, CT{0.0f64, 1.0f64}), t2)
+
+def fq_dl_fin(g: Array<VX> & List<&2, Tri>, +gt: List<&2, Tri>, +k: U64, +sf: KS.SF) -> FQ:
+  (vt, +s1) = g
+  fq_nrm_fin(lawson(FM_nrm{k, sf}, s1, vt), gt, k, sf)
+
+def fq_go(bad: Bool, +dl: Bool, +st: List<&2, Tri>, +gt: List<&2, Tri>, +ts: List<&2, Tri>, +ct: CT, +k: U64, +sf: KS.SF, vt: Array<VX>) -> FQ:
   match bad:
-    case False{}: FQ{ts, ct}
-    case True{}:
-      +t2 = List.append(&2, Tri, lawson(FM_nrm{k, sf}, fq_dl(dl, st, vt), vt), gt)
-      FQ{t2, ct_go(t2, k, sf, vt, CT{0.0f64, 1.0f64})}
+    case False{}: FQ{ts, ct, vt}
+    case True{}: fq_dl_fin(fq_dl(dl, st, vt), gt, k, sf)
 
 def dr_vs(+d: DR) -> List<&2, VX>:
   DR{ts, gt, +vs, ok} = d
@@ -3242,42 +3570,76 @@ def dr_ok(+d: DR) -> Bool:
   DR{ts, gt, vs, +ok} = d
   ok
 
-def uv_sgn(ts: List<&2, Tri>, +vt: B.Tb<&2, VX>, +p: Nat, +n: Nat) -> Bool:
+type UVS is Type:
+  UVS{ vt: Array<VX>, p: Nat, n: Nat }
+
+def uv_sgn_step(gv: VX3, +p: Nat, +n: Nat) -> UVS:
+  VX3{vt2, +va, +vb, +vc} = gv
+  +o = uvo_vx(va, vb, vc)
+  UVS{vt2, Bool.pick(Nat, F64.is_lt(0.0f64, o), Nat.add(p, 1n), p), Bool.pick(Nat, F64.is_lt(0.0f64, o), n, Nat.add(n, 1n))}
+
+def uv_sgn_loop(ts: List<&2, Tri>, s: UVS) -> Array<VX> & Bool:
   match ts:
-    case []: Bool.or(Nat.is_eq(p, 0n), Nat.is_eq(n, 0n))
+    case []:
+      UVS{vt, +p, +n} = s
+      (vt, Bool.or(Nat.is_eq(p, 0n), Nat.is_eq(n, 0n)))
     case +t <> r:
       Tri{+a, +b, +c} = t
-      +o = uvo(vt, a, b, c)
-      uv_sgn(r, vt, Bool.pick(Nat, F64.is_lt(0.0f64, o), Nat.add(p, 1n), p), Bool.pick(Nat, F64.is_lt(0.0f64, o), n, Nat.add(n, 1n)))
+      UVS{vt, +p, +n} = s
+      uv_sgn_loop(r, uv_sgn_step(vx_get3(vt, a, b, c), p, n))
 
-def t_sound(+t: Tri, +vt: B.Tb<&2, VX>) -> Bool:
-  Tri{+a, +b, +c} = t
-  +u = KS.psub(p3(vt, b), p3(vt, a))
-  +v = KS.psub(p3(vt, c), p3(vt, a))
-  +w = KS.psub(p3(vt, c), p3(vt, b))
+def uv_sgn(ts: List<&2, Tri>, vt: Array<VX>, +p: Nat, +n: Nat) -> Array<VX> & Bool:
+  uv_sgn_loop(ts, UVS{vt, p, n})
+
+def t_sound_vx(+va: VX, +vb: VX, +vc: VX) -> Bool:
+  +pa = vx_p(va)
+  +pb = vx_p(vb)
+  +pc = vx_p(vc)
+  +u = KS.psub(pb, pa)
+  +v = KS.psub(pc, pa)
+  +w = KS.psub(pc, pb)
   +l2 = F64.min(KS.dot(u, u), F64.min(KS.dot(v, v), KS.dot(w, w)))
   +m2 = F64.max(KS.dot(u, u), F64.max(KS.dot(v, v), KS.dot(w, w)))
   Bool.and(F64.is_lt(1.0e-10f64, l2), F64.is_lt(F64.mul(1.0e-12f64, m2), KS.dlen(KS.cross(u, v))))
 
-def ts_sound_zz(ts: List<&2, Tri>, zz: Bool, +vt: B.Tb<&2, VX>) -> Bool:
+def ts_sound_step(gv: VX3) -> Array<VX> & Bool:
+  VX3{vt2, +va, +vb, +vc} = gv
+  (vt2, t_sound_vx(va, vb, vc))
+
+def ts_sound_one(+t: Tri, vt: Array<VX>) -> Array<VX> & Bool:
+  Tri{+a, +b, +c} = t
+  ts_sound_step(vx_get3(vt, a, b, c))
+
+def ts_sound_loop(ts: List<&2, Tri>, st: Array<VX> & Bool) -> Array<VX> & Bool:
   match ts:
-    case []: zz
+    case []: st
     case +t <> r:
+      (vt, zz) = st
       match zz:
-        case False{}: False{}
-        case True{}: ts_sound_zz(r, t_sound(t, vt), vt)
+        case False{}: (vt, False{})
+        case True{}: ts_sound_loop(r, ts_sound_one(t, vt))
 
-def ts_sound(ts: List<&2, Tri>, +vt: B.Tb<&2, VX>) -> Bool:
-  ts_sound_zz(ts, True{}, vt)
+def rf_fall_lw(g: Array<VX> & List<&2, Tri>, +g0: GS, +nx: B.Tb<&2, Nat>, +nb: Nat, +cap: Nat, +tol: TL) -> RF:
+  (vt, +td) = g
+  ref_go(48n, False{}, RF{td, vt, nb}, g0, nx, nb, Nat.add(nb, cap), tol, True{})
 
-def rf_sound(+r: RF) -> Bool:
-  RF{+ts, +vt, nv} = r
-  ts_sound(ts, vt)
-
-def rf_fall(bad: Bool, +r1: RF, +qs: List<&2, List<&2, QP>>, +vt: B.Tb<&2, VX>, +g: GS, +nx: B.Tb<&2, Nat>, +nb: Nat, +cap: Nat, +tol: TL) -> RF:
+def rf_fall(bad: Bool, r1: RF, +qs: List<&2, List<&2, QP>>, +g: GS, +nx: B.Tb<&2, Nat>, +nb: Nat, +cap: Nat, +tol: TL) -> RF:
   match bad:
     case False{}: r1
-    case True{}: ref_go(48n, False{}, RF{lawson(FM_cot{}, clip_rings(ql_hd(qs), ql_tl(qs)), vt), vt, nb}, g, nx, nb, Nat.add(nb, cap), tol, True{})
+    case True{}:
+      RF{ts1, vt, nv1} = r1
+      rf_fall_lw(lawson(FM_cot{}, clip_rings(ql_hd(qs), ql_tl(qs)), vt), g, nx, nb, cap, tol)
+
+def rf_fall_got(gs: Array<VX> & Bool, +ts: List<&2, Tri>, +nv: Nat, +qs: List<&2, List<&2, QP>>, +g: GS, +nx: B.Tb<&2, Nat>, +nb: Nat, +cap: Nat, +tol: TL) -> RF:
+  (vt2, +ok) = gs
+  rf_fall(Bool.not(ok), RF{ts, vt2, nv}, qs, g, nx, nb, cap, tol)
+
+def rf_fall_chk(use: Bool, r1: RF, +qs: List<&2, List<&2, QP>>, +g: GS, +nx: B.Tb<&2, Nat>, +nb: Nat, +cap: Nat, +tol: TL) -> RF:
+  match use:
+    case False{}: r1
+    case True{}:
+      RF{+ts, vt, +nv} = r1
+      rf_fall_got(ts_sound_loop(ts, (vt, True{})), ts, nv, qs, g, nx, nb, cap, tol)
 
 def rf_seed_on(on: Bool, +sf: KS.SF, +qs: List<&2, List<&2, QP>>, +nb: Nat, +g: GS, +tol: TL) -> DR:
   match on:
@@ -3289,23 +3651,33 @@ def rf_seed(+sf: KS.SF, +qs: List<&2, List<&2, QP>>, +nb: Nat, +g: GS, +tol: TL)
     case KS.SF_bp{gw}: rf_seed_on(tl_sd(tol), KS.SF_bp{gw}, qs, nb, g, tol)
     case _: DR{[], [], [], False{}}
 
-def gen_ref(+rs: List<&2, List<&2, TP>>, +g: GS, +qs: List<&2, List<&2, QP>>, +vxs: List<&2, VX>, +sf: KS.SF, +same: Bool, +base: Nat, +tol: TL) -> TGO:
-  +nb = rings_n(rs)
-  +d = rf_seed(sf, qs, List.length(&2, VX, vxs), g, tol)
-  +vs = Bool.pick(List<&2, VX>, dr_ok(d), dr_vs(d), [])
-  +ng = List.length(&2, VX, vs)
-  +cap = sf_cap(sf, nb, tol)
-  +vt = B.tb_of(VX, List.append(&2, VX, List.append(&2, VX, vxs, vs), rep_vx(cap)), vx0())
-  +use = Bool.and(Bool.and(dr_ok(d), Nat.is_le(ng, cap)), uv_sgn(dr_ts(d), vt, 0n, 0n))
+def gen_ref_run(lw: Array<VX> & List<&2, Tri>, +use: Bool, +has_t0: Bool, +nv: Nat, +rs: List<&2, List<&2, TP>>, +g: GS, +qs: List<&2, List<&2, QP>>,
+    +sf: KS.SF, +same: Bool, +nb: Nat, +cap: Nat, +base: Nat, +tol: TL, +nx: B.Tb<&2, Nat>) -> TGO:
+  (vt, +td) = lw
+  gen_fin(rf_fall_chk(use, ref_go(48n, False{}, RF{td, vt, nv}, g, nx, nb, Nat.add(nb, cap), tol, Bool.not(use)), qs, g, nx, nb, cap, tol),
+    sf, same, B.tb_of(Nat, g_ids(rs), 0n), nb, base, has_t0, nx)
+
+def gen_ref_uv(guv: Array<VX> & Bool, +d: DR, +ng: Nat, +rs: List<&2, List<&2, TP>>, +g: GS, +qs: List<&2, List<&2, QP>>,
+    +sf: KS.SF, +same: Bool, +nb: Nat, +cap: Nat, +base: Nat, +tol: TL) -> TGO:
+  (vt, +uvok) = guv
+  +use = Bool.and(Bool.and(dr_ok(d), Nat.is_le(ng, cap)), uvok)
   +t0 = Bool.pick(List<&2, Tri>, use, dr_ts(d), clip_rings(ql_hd(qs), ql_tl(qs)))
   +nv = Bool.pick(Nat, use, Nat.add(nb, ng), nb)
   +nx = B.tb_of(Nat, g_nx(rs, 0n), 0n)
-  +td = lawson(FM_cot{}, t0, vt)
-  +r1 = ref_go(48n, False{}, RF{td, vt, nv}, g, nx, nb, Nat.add(nb, cap), tol, Bool.not(use))
-  +r = rf_fall(Bool.and(use, Bool.not(rf_sound(r1))), r1, qs, vt, g, nx, nb, cap, tol)
-  gen_fin(r, sf, same, B.tb_of(Nat, g_ids(rs), 0n), nb, base, Bool.not(Nat.is_eq(List.length(&2, Tri, t0), 0n)), nx)
+  gen_ref_run(lawson(FM_cot{}, t0, vt), use, Bool.not(Nat.is_eq(List.length(&2, Tri, t0), 0n)), nv, rs, g, qs, sf, same, nb, cap, base, tol, nx)
 
-def gen_end(ok: Bool, +ts: List<&2, Tri>, +ng: Nat, +dok: Bool, +vt: B.Tb<&2, VX>, +ch: F64, +cs: F64, +rs: List<&2, List<&2, TP>>, +g: GS, +qs: List<&2, List<&2, QP>>, +vxs: List<&2, VX>, +sf: KS.SF, +same: Bool, +base: Nat, +tol: TL) -> TGO:
+def gen_ref(+rs: List<&2, List<&2, TP>>, +g: GS, +qs: List<&2, List<&2, QP>>, +vxs: List<&2, VX>, +sf: KS.SF, +same: Bool, +base: Nat, +tol: TL) -> TGO:
+  +nb = rings_n(rs)
+  +nvx = List.length(&2, VX, vxs)
+  +d = rf_seed(sf, qs, nvx, g, tol)
+  +vs = Bool.pick(List<&2, VX>, dr_ok(d), dr_vs(d), [])
+  +ng = List.length(&2, VX, vs)
+  +cap = sf_cap(sf, nb, tol)
+  +tot = Nat.add(Nat.add(Nat.max(nb, nvx), ng), cap)
+  vt0 = arr_fill_vx(vs, U32.from_nat(nvx), arr_fill_vx(vxs, 0, Array.new(VX, t_arr_dep(U32.from_nat(Nat.add(tot, 1n))), vx0())))
+  gen_ref_uv(uv_sgn(dr_ts(d), vt0, 0n, 0n), d, ng, rs, g, qs, sf, same, nb, cap, base, tol)
+
+def gen_end(ok: Bool, +ts: List<&2, Tri>, +ng: Nat, +dok: Bool, vt: Array<VX>, +ch: F64, +cs: F64, +rs: List<&2, List<&2, TP>>, +g: GS, +qs: List<&2, List<&2, QP>>, +vxs: List<&2, VX>, +sf: KS.SF, +same: Bool, +base: Nat, +tol: TL) -> TGO:
   match ok:
     case True{}:
       +nb = List.length(&2, VX, vxs)
@@ -3314,40 +3686,56 @@ def gen_end(ok: Bool, +ts: List<&2, Tri>, +ng: Nat, +dok: Bool, +vt: B.Tb<&2, VX
         FS{ch, cs, Bool.pick(Nat, gr, 0n, 1n), Bool.pick(Nat, gr, 1n, 0n), 0n, []})
     case False{}: tg_st(gen_ref(rs, g, qs, vxs, sf, same, base, tol), FS{0.0f64, 1.0f64, 0n, 0n, 1n, [FW{0n, ch, dok}]})
 
-def gen_at(f: Nat, ok: Bool, skip: Bool, +keep: Bool, +ts: List<&2, Tri>, +ng: Nat, +dok: Bool, +vt: B.Tb<&2, VX>, +ch: F64, +cs: F64, +rs: List<&2, List<&2, TP>>, +g: GS, +qs: List<&2, List<&2, QP>>, +vxs: List<&2, VX>, +sf: KS.SF, +same: Bool, +base: Nat, +tol: TL) -> TGO:
+type GAS is Type:
+  GAS{ ok: Bool, skip: Bool, keep: Bool, ts: List<&2, Tri>, ng: Nat, dok: Bool, vt: Array<VX>, ch: F64, cs: F64 }
+
+def gen_at_fin(+m: Nat, fq: FQ, +k: U64, +dk: Bool, +nvs: Nat, +keep: Bool, +ts: List<&2, Tri>, +ng: Nat, +dok: Bool, vt: Array<VX>, +ch: F64, +cs: F64, +tol: TL) -> GAS:
+  FQ{+ts2, +ct2, vt2} = fq
+  +ch2 = ct_ch(ct2)
+  +cs2 = ct_mc(ct2)
+  +chk = Bool.and(dk, F64.is_le(ch2, tl_ch(tol)))
+  +acc = Bool.and(chk, Bool.or(U64.is_eq(k, 5u64), F64.is_le(tl_c2(tol), cs2)))
+  +old = Bool.and(keep, Bool.or(Bool.not(chk), Bool.and(Bool.not(acc), F64.is_lt(cs2, cs))))
+  GAS{Bool.or(acc, Bool.and(Bool.or(chk, keep), Nat.is_eq(m, 0n))), U64.is_eq(k, 1u64), Bool.or(chk, keep),
+    Bool.pick(List<&2, Tri>, old, ts, ts2), Bool.pick(Nat, old, ng, nvs),
+    Bool.pick(Bool, old, dok, dk), pick_arr_vx(old, vt, vt2), Bool.pick(F64, old, ch, ch2), Bool.pick(F64, old, cs, cs2)}
+
+def gen_at_ct(+m: Nat, gct: Array<VX> & CT, +d: DR, +ts1: List<&2, Tri>, +k: U64, +dk: Bool, +nvs: Nat, +keep: Bool, +ts: List<&2, Tri>, +ng: Nat, +dok: Bool, vt: Array<VX>, +ch: F64, +cs: F64, +sf: KS.SF, +tol: TL) -> GAS:
+  (vt2, +ct1) = gct
+  +over = F64.is_lt(tl_ch(tol), ct_ch(ct1))
+  +ruled = Bool.and(over, Bool.or(U64.is_eq(k, 2u64), U64.is_eq(k, 3u64)))
+  +bad = Bool.or(ruled, Bool.and(U64.is_le(2u64, k), Bool.or(Bool.and(U64.is_le(4u64, k), over), Bool.and(Bool.not(over), F64.is_lt(ct_mc(ct1), tl_c2(tol))))))
+  gen_at_fin(m, fq_go(bad, ruled, dr_st(d), dr_gt(d), ts1, ct1, k, sf, vt2), k, dk, nvs, keep, ts, ng, dok, vt, ch, cs, tol)
+
+def gen_at_step(+m: Nat, +keep: Bool, +ts: List<&2, Tri>, +ng: Nat, +dok: Bool, vt: Array<VX>, +ch: F64, +cs: F64, +g: GS, +qs: List<&2, List<&2, QP>>, +vxs: List<&2, VX>, +sf: KS.SF, +tol: TL) -> GAS:
+  +nvx = List.length(&2, VX, vxs)
+  +d = dx_try(qs, nvx, g, sf, tol, Nat.sub(3n, m))
+  +vs = dr_vs(d)
+  +nvs = List.length(&2, VX, vs)
+  +dk = dr_ok(d)
+  vt2 = arr_fill_vx(vs, U32.from_nat(nvx), arr_fill_vx(vxs, 0, Array.new(VX, t_arr_dep(U32.from_nat(Nat.add(Nat.add(nvx, nvs), 1n))), vx0())))
+  +k = KS.sf_kind(sf)
+  +ts1 = dr_ts(d)
+  gen_at_ct(m, ct_go(ts1, k, sf, vt2, CT{0.0f64, 1.0f64}), d, ts1, k, dk, nvs, keep, ts, ng, dok, vt, ch, cs, sf, tol)
+
+def gen_at_loop(f: Nat, s: GAS, +rs: List<&2, List<&2, TP>>, +g: GS, +qs: List<&2, List<&2, QP>>, +vxs: List<&2, VX>, +sf: KS.SF, +same: Bool, +base: Nat, +tol: TL) -> TGO:
   match f:
-    case 0n: gen_end(ok, ts, ng, dok, vt, ch, cs, rs, g, qs, vxs, sf, same, base, tol)
+    case 0n:
+      GAS{ok, skip, keep, +ts, +ng, +dok, vt, +ch, +cs} = s
+      gen_end(ok, ts, ng, dok, vt, ch, cs, rs, g, qs, vxs, sf, same, base, tol)
     case 1n+(+m):
+      GAS{ok, skip, +keep, +ts, +ng, +dok, vt, +ch, +cs} = s
       match ok:
         case True{}: gen_end(True{}, ts, ng, dok, vt, ch, cs, rs, g, qs, vxs, sf, same, base, tol)
         case False{}:
           match skip:
             case True{}: gen_end(False{}, ts, ng, dok, vt, ch, cs, rs, g, qs, vxs, sf, same, base, tol)
-            case False{}:
-              +d = dx_try(qs, List.length(&2, VX, vxs), g, sf, tol, Nat.sub(3n, m))
-              +vs = dr_vs(d)
-              +dk = dr_ok(d)
-              +vt2 = B.tb_of(VX, List.append(&2, VX, vxs, vs), vx0())
-              +k = KS.sf_kind(sf)
-              +ts1 = dr_ts(d)
-              +ct1 = ct_go(ts1, k, sf, vt2, CT{0.0f64, 1.0f64})
-              +over = F64.is_lt(tl_ch(tol), ct_ch(ct1))
-              +ruled = Bool.and(over, Bool.or(U64.is_eq(k, 2u64), U64.is_eq(k, 3u64)))
-              +bad = Bool.or(ruled, Bool.and(U64.is_le(2u64, k), Bool.or(Bool.and(U64.is_le(4u64, k), over), Bool.and(Bool.not(over), F64.is_lt(ct_mc(ct1), tl_c2(tol))))))
-              +fq = fq_go(bad, ruled, dr_st(d), dr_gt(d), ts1, ct1, k, sf, vt2)
-              +ts2 = fq_ts(fq)
-              +ch2 = ct_ch(fq_ct(fq))
-              +cs2 = ct_mc(fq_ct(fq))
-              +chk = Bool.and(dk, F64.is_le(ch2, tl_ch(tol)))
-              +acc = Bool.and(chk, Bool.or(U64.is_eq(k, 5u64), F64.is_le(tl_c2(tol), cs2)))
-              +old = Bool.and(keep, Bool.or(Bool.not(chk), Bool.and(Bool.not(acc), F64.is_lt(cs2, cs))))
-              gen_at(m, Bool.or(acc, Bool.and(Bool.or(chk, keep), Nat.is_eq(m, 0n))), U64.is_eq(k, 1u64), Bool.or(chk, keep), Bool.pick(List<&2, Tri>, old, ts, ts2), Bool.pick(Nat, old, ng, List.length(&2, VX, vs)),
-                Bool.pick(Bool, old, dok, dk), Bool.pick(B.Tb<&2, VX>, old, vt, vt2), Bool.pick(F64, old, ch, ch2), Bool.pick(F64, old, cs, cs2), rs, g, qs, vxs, sf, same, base, tol)
+            case False{}: gen_at_loop(m, gen_at_step(m, keep, ts, ng, dok, vt, ch, cs, g, qs, vxs, sf, tol), rs, g, qs, vxs, sf, same, base, tol)
 
 def gen_dir(an: Bool, +rs: List<&2, List<&2, TP>>, +g: GS, +qs: List<&2, List<&2, QP>>, +vxs: List<&2, VX>, +sf: KS.SF, +same: Bool, +base: Nat, +tol: TL) -> TGO:
   match an:
     case False{}: tg_st(gen_ref(rs, g, qs, vxs, sf, same, base, tol), FS{0.0f64, 1.0f64, 0n, 0n, 1n, [FW{0n, F64.neg(1.0f64), False{}}]})
-    case True{}: gen_at(4n, False{}, False{}, False{}, [], 0n, False{}, B.tb_of(VX, [], vx0()), 0.0f64, 1.0f64, rs, g, qs, vxs, sf, same, base, tol)
+    case True{}: gen_at_loop(4n, GAS{False{}, False{}, False{}, [], 0n, False{}, Array.new(VX, 0n, vx0()), 0.0f64, 1.0f64}, rs, g, qs, vxs, sf, same, base, tol)
 
 def ax_e1(+c: V.Dir) -> V.Dir:
   +x = F64.abs(V.dr_x(c))
@@ -4888,19 +5276,6 @@ def pws_out(ok: Bool, +xs: List<&2, PW>, +s: PWS, +r: M10.Tres) -> M10.Tres:
   match ok:
     case True{}: r
     case False{}: pri_out(False{}, pw_cat(xs), pws_ns(s), r)
-
-def t_arr_dep_go(rem: Nat, done: Bool, +n: U32, +cap: U32, +d: Nat) -> Nat:
-  match rem:
-    case 0n: d
-    case 1n+j:
-      match done:
-        case True{}: d
-        case False{}:
-          +c2 = U32.mul(cap, 2)
-          t_arr_dep_go(j, U32.is_le(n, c2), n, c2, Nat.add(d, 1n))
-
-def t_arr_dep(+n: U32) -> Nat:
-  t_arr_dep_go(30n, U32.is_le(n, 1), n, 1, 0n)
 
 def wa_init(rem: Nat, +i: U32, a: Array<U64>) -> Array<U64>:
   match rem:

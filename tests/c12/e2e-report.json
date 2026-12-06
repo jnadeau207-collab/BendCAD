@@ -1,5 +1,5 @@
 {
- "binary_sha256": "168ae6ad8d58df847482dc5e1fa0c37fb783842e9768bb1be8076b7cdcf60fe5",
+ "binary_sha256": "33ce4b80115046c1630361fba205af54f7c2932ba0ea0ac68bacea1232e5999c",
  "passed": 17,
  "total": 17,
  "results": [
@@ -57,15 +57,14 @@
   {
    "name": "step.slanted",
    "ok": true,
-   "bspline_surfaces": 1,
+   "bspline_surfaces": 0,
    "oracle": {
     "nsol": 1,
     "vols": [
-     499.99999999999875
+     500.0
     ],
     "nfaces": 5,
     "kinds": [
-     "GeomType.BSPLINE",
      "GeomType.PLANE"
     ],
     "bbox": [
@@ -159,7 +158,7 @@
     999.9999999999998
    ],
    "nfaces": 6,
-   "seconds": 0.05
+   "seconds": 0.01
   },
   {
    "name": "imp.hole",
@@ -172,7 +171,7 @@
     874.3362938564036
    ],
    "nfaces": 7,
-   "seconds": 0.07
+   "seconds": 0.01
   },
   {
    "name": "imp.multi",
@@ -205,7 +204,7 @@
     ],
     "valid": true
    },
-   "seconds": 0.15
+   "seconds": 0.02
   },
   {
    "name": "stl.box",

@@ -334,6 +334,310 @@ def assemble(+es: List<&2, EL>, +lam: F64, +mu: F64) -> List<&2, List<&2, BE>>:
   +all = so_be(B.msort(~BE, ~be_cmp, cat_be(B.pmap_g(~EL, ~LM, ~List<&2, BE>, ~el_bes, 16, LM{lam, mu}, es))))
   merge_be(tl_be(all), MG{hd_be(all), [], []})
 
+def dm_d(+d: B.Dm) -> Nat:
+  B.Dm{dp, k} = d
+  dp
+
+def arr_dep(+n: U32) -> Nat:
+  dm_d(B.dims(n))
+
+type D2<A: Data> is Data:
+  D2{ a: A, b: A }
+
+def d2_map(~A: Data, ~C: Data, ~B: Data, ~f: C -> A -> B, +c: C, +x: D2<A>) -> D2<B>:
+  D2{+a, +b} = x
+  a2 b2 = f(c, a) f(c, b)
+  D2{a2, b2}
+
+def d4_map(~A: Data, ~C: Data, ~B: Data, ~f: C -> A -> B, +c: C, +x: D2<D2<A>>) -> D2<D2<B>>:
+  D2{+a, +b} = x
+  a2 b2 = d2_map(~A, ~C, ~B, ~f, c, a) d2_map(~A, ~C, ~B, ~f, c, b)
+  D2{a2, b2}
+
+def d8_map(~A: Data, ~C: Data, ~B: Data, ~f: C -> A -> B, +c: C, +x: D2<D2<D2<A>>>) -> D2<D2<D2<B>>>:
+  D2{+a, +b} = x
+  a2 b2 = d4_map(~A, ~C, ~B, ~f, c, a) d4_map(~A, ~C, ~B, ~f, c, b)
+  D2{a2, b2}
+
+def d16_map(~A: Data, ~C: Data, ~B: Data, ~f: C -> A -> B, +c: C, +x: D2<D2<D2<D2<A>>>>) -> D2<D2<D2<D2<B>>>>:
+  D2{+a, +b} = x
+  a2 b2 = d8_map(~A, ~C, ~B, ~f, c, a) d8_map(~A, ~C, ~B, ~f, c, b)
+  D2{a2, b2}
+
+type B4 is Data:
+  B4{ a: List<&2, BE>, b: List<&2, BE>, c: List<&2, BE>, d: List<&2, BE> }
+
+type B16 is Data:
+  B16{ q0: B4, q1: B4, q2: B4, q3: B4 }
+
+def b4z() -> B4:
+  B4{[], [], [], []}
+
+def b16z() -> B16:
+  B16{b4z(), b4z(), b4z(), b4z()}
+
+def b4_put_lo(lt: Bool, +be: BE, +q: B4) -> B4:
+  match lt:
+    case True{}:
+      B4{+a, +b, +c, +d} = q
+      B4{be <> a, b, c, d}
+    case False{}:
+      B4{+a, +b, +c, +d} = q
+      B4{a, be <> b, c, d}
+
+def b4_put_hi(lt: Bool, +be: BE, +q: B4) -> B4:
+  match lt:
+    case True{}:
+      B4{+a, +b, +c, +d} = q
+      B4{a, b, be <> c, d}
+    case False{}:
+      B4{+a, +b, +c, +d} = q
+      B4{a, b, c, be <> d}
+
+def b4_put(lt2: Bool, +r: U32, +t1: U32, +t3: U32, +be: BE, +q: B4) -> B4:
+  match lt2:
+    case True{}: b4_put_lo(U32.is_lt(r, t1), be, q)
+    case False{}: b4_put_hi(U32.is_lt(r, t3), be, q)
+
+def b16_put_lo(lt4: Bool, +r: U32, +s: U32, +be: BE, +b: B16) -> B16:
+  match lt4:
+    case True{}:
+      B16{+q0, +q1, +q2, +q3} = b
+      +s2 = U32.mul(s, 2)
+      B16{b4_put(U32.is_lt(r, s2), r, s, U32.add(s2, s), be, q0), q1, q2, q3}
+    case False{}:
+      B16{+q0, +q1, +q2, +q3} = b
+      +s4 = U32.mul(s, 4)
+      +s6 = U32.mul(s, 6)
+      B16{q0, b4_put(U32.is_lt(r, s6), r, U32.add(s4, s), U32.add(s6, s), be, q1), q2, q3}
+
+def b16_put_hi(lt12: Bool, +r: U32, +s: U32, +be: BE, +b: B16) -> B16:
+  match lt12:
+    case True{}:
+      B16{+q0, +q1, +q2, +q3} = b
+      +s8 = U32.mul(s, 8)
+      +s10 = U32.mul(s, 10)
+      B16{q0, q1, b4_put(U32.is_lt(r, s10), r, U32.add(s8, s), U32.add(s10, s), be, q2), q3}
+    case False{}:
+      B16{+q0, +q1, +q2, +q3} = b
+      +s12 = U32.mul(s, 12)
+      +s14 = U32.mul(s, 14)
+      B16{q0, q1, q2, b4_put(U32.is_lt(r, s14), r, U32.add(s12, s), U32.add(s14, s), be, q3)}
+
+def b16_put(lt8: Bool, +r: U32, +s: U32, +be: BE, +b: B16) -> B16:
+  match lt8:
+    case True{}: b16_put_lo(U32.is_lt(r, U32.mul(s, 4)), r, s, be, b)
+    case False{}: b16_put_hi(U32.is_lt(r, U32.mul(s, 12)), r, s, be, b)
+
+def b16_add_bes(xs: List<&2, BE>, +s: U32, +acc: B16) -> B16:
+  match xs:
+    case []: acc
+    case +be <> +t:
+      +r = be_r(be)
+      b16_add_bes(t, s, b16_put(U32.is_lt(r, U32.mul(s, 8)), r, s, be, acc))
+
+def b4_get(+q: B4, +j: U32) -> List<&2, BE>:
+  B4{+a, +b, +c, +d} = q
+  Bool.pick(List<&2, BE>, U32.is_eq(j, 0), a, Bool.pick(List<&2, BE>, U32.is_eq(j, 1), b, Bool.pick(List<&2, BE>, U32.is_eq(j, 2), c, d)))
+
+def b16_get(+x: B16, +idx: U32) -> List<&2, BE>:
+  B16{+q0, +q1, +q2, +q3} = x
+  +hi = U32.div(idx, 4)
+  +lo = U32.mod(idx, 4)
+  +q = Bool.pick(B4, U32.is_eq(hi, 0), q0, Bool.pick(B4, U32.is_eq(hi, 1), q1, Bool.pick(B4, U32.is_eq(hi, 2), q2, q3)))
+  b4_get(q, lo)
+
+def b16_to_ls(+x: B16) -> List<&2, List<&2, BE>>:
+  B16{+q0, +q1, +q2, +q3} = x
+  B4{+a0, +b0, +c0, +d0} = q0
+  B4{+a1, +b1, +c1, +d1} = q1
+  B4{+a2, +b2, +c2, +d2} = q2
+  B4{+a3, +b3, +c3, +d3} = q3
+  [a0, b0, c0, d0, a1, b1, c1, d1, a2, b2, c2, d2, a3, b3, c3, d3]
+
+def ls_be_nth(xs: List<&2, List<&2, BE>>, +i: Nat) -> List<&2, BE>:
+  match xs:
+    case []: []
+    case +h <> +t:
+      match i:
+        case 0n: h
+        case 1n+j: ls_be_nth(t, j)
+
+type AC is Data:
+  AC{ lam: F64, mu: F64, s: U32 }
+
+def asm_el_go(es: List<&2, EL>, +lam: F64, +mu: F64, +s: U32, +acc: B16) -> B16:
+  match es:
+    case []: acc
+    case +e <> +t: asm_el_go(t, lam, mu, s, b16_add_bes(el_bes_go(LM{lam, mu}, e), s, acc))
+
+def asm_el_chunk(c: AC, es: List<&2, EL>) -> List<&2, List<&2, BE>>:
+  AC{+lam, +mu, +s} = c
+  b16_to_ls(asm_el_go(es, lam, mu, s, b16z()))
+
+def el_sp2(+xs: List<&2, EL>, +n: U32) -> D2<List<&2, EL>>:
+  +h = U32.shr(n)
+  +z = U32.is_eq(h, 0)
+  D2{B.take_u(EL, xs, h, z), B.drop_u(EL, xs, h, z)}
+
+def el_sp4(+xs: List<&2, EL>, +n: U32) -> D2<D2<List<&2, EL>>>:
+  +h = U32.shr(n)
+  +z = U32.is_eq(h, 0)
+  D2{el_sp2(B.take_u(EL, xs, h, z), h), el_sp2(B.drop_u(EL, xs, h, z), U32.sub(n, h))}
+
+def el_sp8(+xs: List<&2, EL>, +n: U32) -> D2<D2<D2<List<&2, EL>>>>:
+  +h = U32.shr(n)
+  +z = U32.is_eq(h, 0)
+  D2{el_sp4(B.take_u(EL, xs, h, z), h), el_sp4(B.drop_u(EL, xs, h, z), U32.sub(n, h))}
+
+def el_sp16(+xs: List<&2, EL>, +n: U32) -> D2<D2<D2<D2<List<&2, EL>>>>>:
+  +h = U32.shr(n)
+  +z = U32.is_eq(h, 0)
+  D2{el_sp8(B.take_u(EL, xs, h, z), h), el_sp8(B.drop_u(EL, xs, h, z), U32.sub(n, h))}
+
+def d2_b16_col(+x: D2<List<&2, List<&2, BE>>>, +bn: Nat, +acc: List<&2, List<&2, BE>>) -> List<&2, List<&2, BE>>:
+  D2{+l, +r} = x
+  ls_be_nth(r, bn) <> ls_be_nth(l, bn) <> acc
+
+def d4_b16_col(+x: D2<D2<List<&2, List<&2, BE>>>>, +bn: Nat, +acc: List<&2, List<&2, BE>>) -> List<&2, List<&2, BE>>:
+  D2{+l, +r} = x
+  d2_b16_col(r, bn, d2_b16_col(l, bn, acc))
+
+def d8_b16_col(+x: D2<D2<D2<List<&2, List<&2, BE>>>>>, +bn: Nat, +acc: List<&2, List<&2, BE>>) -> List<&2, List<&2, BE>>:
+  D2{+l, +r} = x
+  d4_b16_col(r, bn, d4_b16_col(l, bn, acc))
+
+def d16_b16_col(+x: D2<D2<D2<D2<List<&2, List<&2, BE>>>>>>, +bn: Nat, +acc: List<&2, List<&2, BE>>) -> List<&2, List<&2, BE>>:
+  D2{+l, +r} = x
+  d8_b16_col(r, bn, d8_b16_col(l, bn, acc))
+
+type RB is Data:
+  RB{ lo: U32, len: U32, ls: List<&2, List<&2, BE>> }
+
+def rb_mk(+b: U32, +s: U32, +nn: U32, +xs: D2<D2<D2<D2<List<&2, List<&2, BE>>>>>>, +tail: List<&2, List<&2, BE>>) -> RB:
+  +lo = U32.mul(b, s)
+  +hi0 = U32.add(lo, s)
+  +hi = Bool.pick(U32, U32.is_lt(hi0, nn), hi0, nn)
+  +len = Bool.pick(U32, U32.is_lt(lo, hi), U32.sub(hi, lo), 0)
+  RB{lo, len, d16_b16_col(xs, U32.to_nat(b), tail)}
+
+def rb_t2(+b0: U32, +s: U32, +nn: U32, +xs: D2<D2<D2<D2<List<&2, List<&2, BE>>>>>>) -> D2<RB>:
+  +e = {[] : List<&2, List<&2, BE>>}
+  D2{rb_mk(b0, s, nn, xs, e), rb_mk(U32.add(b0, 1), s, nn, xs, e)}
+
+def rb_t4(+b0: U32, +s: U32, +nn: U32, +xs: D2<D2<D2<D2<List<&2, List<&2, BE>>>>>>) -> D2<D2<RB>>:
+  D2{rb_t2(b0, s, nn, xs), rb_t2(U32.add(b0, 2), s, nn, xs)}
+
+def rb_t8(+b0: U32, +s: U32, +nn: U32, +xs: D2<D2<D2<D2<List<&2, List<&2, BE>>>>>>) -> D2<D2<D2<RB>>>:
+  D2{rb_t4(b0, s, nn, xs), rb_t4(U32.add(b0, 4), s, nn, xs)}
+
+def rb_tree(+s: U32, +nn: U32, +xs: D2<D2<D2<D2<List<&2, List<&2, BE>>>>>>) -> D2<D2<D2<D2<RB>>>>:
+  D2{rb_t8(0, s, nn, xs), rb_t8(8, s, nn, xs)}
+
+def be_col_cmp2(+x: BE, +y: BE) -> B.Sgn:
+  BE{r, +c, k, m} = x
+  BE{r2, +c2, k2, m2} = y
+  B.sgn_pick(U32.is_lt(c, c2), U32.is_lt(c2, c))
+
+def be_col_cmp(x: BE, y: BE) -> B.Sgn:
+  be_col_cmp2(x, y)
+
+type MR is Data:
+  MR{ cur: BE, out: List<&2, BE> }
+
+def mr_step(same: Bool, +x: BE, +cur: BE, +out: List<&2, BE>) -> MR:
+  match same:
+    case True{}: MR{be_add(cur, x), out}
+    case False{}: MR{x, cur <> out}
+
+def merge_row_go(xs: List<&2, BE>, +g: MR) -> List<&2, BE>:
+  match xs:
+    case []:
+      MR{+cur, +out} = g
+      List.reverse(&2, BE, cur <> out)
+    case +x <> +t:
+      MR{+cur, +out} = g
+      merge_row_go(t, mr_step(be_same(x, cur), x, cur, out))
+
+def sort_merge_row(+raw: List<&2, BE>) -> List<&2, BE>:
+  +nu = B.ulen(BE, raw)
+  +s = so_be(B.ms_seq(~BE, ~be_col_cmp, 40n, U32.is_lt(nu, 2), nu, raw))
+  merge_row_go(tl_be(s), MR{hd_be(s), []})
+
+def rb_put_one(g: Array<List<&2, BE>> & List<&2, BE>, +idx: U32, +be: BE) -> Array<List<&2, BE>>:
+  (arr, cur) = g
+  Array.set(List<&2, BE>, arr, idx, be <> cur)
+
+def rb_put_list(xs: List<&2, BE>, +lo: U32, arr: Array<List<&2, BE>>) -> Array<List<&2, BE>>:
+  match xs:
+    case []: arr
+    case +be <> +t:
+      +idx = U32.sub(be_r(be), lo)
+      rb_put_list(t, lo, rb_put_one(Array.get(List<&2, BE>, arr, idx), idx, be))
+
+def rb_put_lists(ls: List<&2, List<&2, BE>>, +lo: U32, arr: Array<List<&2, BE>>) -> Array<List<&2, BE>>:
+  match ls:
+    case []: arr
+    case +xs <> +t: rb_put_lists(t, lo, rb_put_list(xs, lo, arr))
+
+def rb_emit_one(g: Array<List<&2, BE>> & List<&2, BE>, +acc: List<&2, List<&2, BE>>) -> Array<List<&2, BE>> & List<&2, List<&2, BE>>:
+  (arr, raw) = g
+  match raw:
+    case []: (arr, acc)
+    case +h <> +t: (arr, sort_merge_row(h <> t) <> acc)
+
+def rb_emit_go(rem: Nat, +j: U32, st: Array<List<&2, BE>> & List<&2, List<&2, BE>>) -> Array<List<&2, BE>> & List<&2, List<&2, BE>>:
+  match rem:
+    case 0n: st
+    case 1n+k:
+      (arr, +acc) = st
+      +p = U32.sub(j, 1)
+      rb_emit_go(k, p, rb_emit_one(Array.get(List<&2, BE>, arr, p), acc))
+
+def rb_emit_fin(g: Array<List<&2, BE>> & List<&2, List<&2, BE>>) -> List<&2, List<&2, BE>>:
+  (arr, rows) = g
+  rows
+
+def rb_solve_nz(zero: Bool, +lo: U32, +len: U32, +ls: List<&2, List<&2, BE>>) -> List<&2, List<&2, BE>>:
+  match zero:
+    case True{}: []
+    case False{}:
+      arr0 = Array.new(List<&2, BE>, arr_dep(len), [])
+      arr1 = rb_put_lists(ls, lo, arr0)
+      rb_emit_fin(rb_emit_go(U32.to_nat(len), len, (arr1, [])))
+
+def rb_solve(u: U32, b: RB) -> List<&2, List<&2, BE>>:
+  RB{+lo, +len, +ls} = b
+  rb_solve_nz(U32.is_eq(len, 0), lo, len, ls)
+
+def d2_cat_r(+x: D2<List<&2, List<&2, BE>>>, +acc: List<&2, List<&2, BE>>) -> List<&2, List<&2, BE>>:
+  D2{+a, +b} = x
+  List.append(&2, List<&2, BE>, a, List.append(&2, List<&2, BE>, b, acc))
+
+def d4_cat_r(+x: D2<D2<List<&2, List<&2, BE>>>>, +acc: List<&2, List<&2, BE>>) -> List<&2, List<&2, BE>>:
+  D2{+a, +b} = x
+  d2_cat_r(a, d2_cat_r(b, acc))
+
+def d8_cat_r(+x: D2<D2<D2<List<&2, List<&2, BE>>>>>, +acc: List<&2, List<&2, BE>>) -> List<&2, List<&2, BE>>:
+  D2{+a, +b} = x
+  d4_cat_r(a, d4_cat_r(b, acc))
+
+def d16_cat_r(+x: D2<D2<D2<D2<List<&2, List<&2, BE>>>>>>, +acc: List<&2, List<&2, BE>>) -> List<&2, List<&2, BE>>:
+  D2{+a, +b} = x
+  d8_cat_r(a, d8_cat_r(b, acc))
+
+def assemble_n_go(small: Bool, +nn: U32, +es: List<&2, EL>, +n_el: U32, +lam: F64, +mu: F64) -> List<&2, List<&2, BE>>:
+  match small:
+    case True{}: assemble(es, lam, mu)
+    case False{}:
+      +s = U32.div(U32.add(nn, 15), 16)
+      +b16s = d16_map(~List<&2, EL>, ~AC, ~List<&2, List<&2, BE>>, ~asm_el_chunk, AC{lam, mu, s}, el_sp16(es, n_el))
+      d16_cat_r(d16_map(~RB, ~U32, ~List<&2, List<&2, BE>>, ~rb_solve, 0, rb_tree(s, nn, b16s)), [])
+
+def assemble_n(+nn: U32, +es: List<&2, EL>, +lam: F64, +mu: F64) -> List<&2, List<&2, BE>>:
+  +n_el = B.ulen(EL, es)
+  assemble_n_go(Bool.or(U32.is_lt(nn, 16), U32.is_lt(n_el, 32)), nn, es, n_el, lam, mu)
+
 type SX is Data:
   SX{ x: B.Tb<&2, V.Dir>, ks: F64, ms: F64 }
 
@@ -567,13 +871,58 @@ def rows_be(rs: List<&2, List<&2, BE>>) -> List<&2, BE>:
     case []: []
     case +r <> +t: List.append(&2, BE, r, rows_be(t))
 
+type PRC is Data:
+  PRC{ pr: PR, s: U32 }
+
+def pre_el_go(es: List<&2, EL>, +pr: PR, +s: U32, +acc: B16) -> B16:
+  match es:
+    case []: acc
+    case +e <> +t: pre_el_go(t, pr, s, b16_add_bes(pre_go(pr, e), s, acc))
+
+def pre_el_chunk(c: PRC, es: List<&2, EL>) -> List<&2, List<&2, BE>>:
+  PRC{+pr, +s} = c
+  b16_to_ls(pre_el_go(es, pr, s, b16z()))
+
+def rows_b16_go(rs: List<&2, List<&2, BE>>, +s: U32, +acc: B16) -> B16:
+  match rs:
+    case []: acc
+    case +r <> +t: rows_b16_go(t, s, b16_add_bes(r, s, acc))
+
+def rb_mk_pre(+b: U32, +s: U32, +nn: U32, +xs: D2<D2<D2<D2<List<&2, List<&2, BE>>>>>>, +rb0: B16) -> RB:
+  rb_mk(b, s, nn, xs, [b16_get(rb0, b)])
+
+def rb_p2(+b0: U32, +s: U32, +nn: U32, +xs: D2<D2<D2<D2<List<&2, List<&2, BE>>>>>>, +rb0: B16) -> D2<RB>:
+  D2{rb_mk_pre(b0, s, nn, xs, rb0), rb_mk_pre(U32.add(b0, 1), s, nn, xs, rb0)}
+
+def rb_p4(+b0: U32, +s: U32, +nn: U32, +xs: D2<D2<D2<D2<List<&2, List<&2, BE>>>>>>, +rb0: B16) -> D2<D2<RB>>:
+  D2{rb_p2(b0, s, nn, xs, rb0), rb_p2(U32.add(b0, 2), s, nn, xs, rb0)}
+
+def rb_p8(+b0: U32, +s: U32, +nn: U32, +xs: D2<D2<D2<D2<List<&2, List<&2, BE>>>>>>, +rb0: B16) -> D2<D2<D2<RB>>>:
+  D2{rb_p4(b0, s, nn, xs, rb0), rb_p4(U32.add(b0, 4), s, nn, xs, rb0)}
+
+def rb_tree_pre(+s: U32, +nn: U32, +xs: D2<D2<D2<D2<List<&2, List<&2, BE>>>>>>, +rb0: B16) -> D2<D2<D2<D2<RB>>>>:
+  D2{rb_p8(0, s, nn, xs, rb0), rb_p8(8, s, nn, xs, rb0)}
+
+def pre_merge_run(+s: U32, +nn: U32, +rows: List<&2, List<&2, BE>>, +es: List<&2, EL>, +n_el: U32, +pr: PR) -> List<&2, List<&2, BE>>:
+  d16_cat_r(d16_map(~RB, ~U32, ~List<&2, List<&2, BE>>, ~rb_solve, 0,
+    rb_tree_pre(s, nn, d16_map(~List<&2, EL>, ~PRC, ~List<&2, List<&2, BE>>, ~pre_el_chunk, PRC{pr, s}, el_sp16(es, n_el)), rows_b16_go(rows, s, b16z()))), [])
+
+def pre_merge_go(small: Bool, +nn: U32, +rows: List<&2, List<&2, BE>>, +es: List<&2, EL>, +n_el: U32, +pr: PR) -> List<&2, List<&2, BE>>:
+  match small:
+    case True{}:
+      +extra = cat_be(B.pmap_g(~EL, ~PR, ~List<&2, BE>, ~pre_f, 16, pr, es))
+      +all = so_be(B.msort(~BE, ~be_cmp, List.append(&2, BE, rows_be(rows), extra)))
+      merge_be(tl_be(all), MG{hd_be(all), [], []})
+    case False{}: pre_merge_run(U32.div(U32.add(nn, 15), 16), nn, rows, es, n_el, pr)
+
+def pre_merge(+nn: U32, +rows: List<&2, List<&2, BE>>, +es: List<&2, EL>, +n_el: U32, +pr: PR) -> List<&2, List<&2, BE>>:
+  pre_merge_go(Bool.or(U32.is_lt(nn, 16), U32.is_lt(n_el, 32)), nn, rows, es, n_el, pr)
+
 def prestress(+fm: FM, +es: List<&2, EL>, +u: List<&2, F64>, +e: F64, +nu: F64, +w: F64, +d: V.Dir) -> FM:
   FM{+nn, +rows, +rho, +sg} = fm
   +lam = F64.div(F64.mul(e, nu), F64.mul(F64.add(1.0f64, nu), F64.sub(1.0f64, F64.mul(2.0f64, nu))))
   +mu = F64.div(e, F64.mul(2.0f64, F64.add(1.0f64, nu)))
-  +extra = cat_be(B.pmap_g(~EL, ~PR, ~List<&2, BE>, ~pre_f, 16, PR{B.tb_of(F64, u, 0.0f64), lam, mu, rho, F64.mul(w, w), d}, es))
-  +all = so_be(B.msort(~BE, ~be_cmp, List.append(&2, BE, rows_be(rows), extra)))
-  FM{nn, merge_be(tl_be(all), MG{hd_be(all), [], []}), rho, sg}
+  FM{nn, pre_merge(nn, rows, es, B.ulen(EL, es), PR{B.tb_of(F64, u, 0.0f64), lam, mu, rho, F64.mul(w, w), d}), rho, sg}
 
 def apply_op_go(mass: Bool, +rows: List<&2, List<&2, BE>>, +rho: F64, +sg: F64, +xs: List<&2, F64>) -> List<&2, F64>:
   match mass:
@@ -589,7 +938,7 @@ def k_diag(+fm: FM) -> List<&2, F64>:
 def fm_of(+nn: U32, +es: List<&2, EL>, +e: F64, +nu: F64, +rho: F64) -> FM:
   +lam = F64.div(F64.mul(e, nu), F64.mul(F64.add(1.0f64, nu), F64.sub(1.0f64, F64.mul(2.0f64, nu))))
   +mu = F64.div(e, F64.mul(2.0f64, F64.add(1.0f64, nu)))
-  FM{nn, assemble(es, lam, mu), rho, 0.0f64}
+  FM{nn, assemble_n(nn, es, lam, mu), rho, 0.0f64}
 
 def fm_sig(+fm: FM, +sg: F64) -> FM:
   FM{+nn, +rows, +rho, s0} = fm
@@ -1504,13 +1853,6 @@ type CSR is Type:
 
 type T2<A: Type> is Type:
   T2{ a: A, b: A }
-
-def dm_d(+d: B.Dm) -> Nat:
-  B.Dm{dp, k} = d
-  dp
-
-def arr_dep(+n: U32) -> Nat:
-  dm_d(B.dims(n))
 
 def zdir() -> V.Dir:
   S.dr(0.0f64, 0.0f64, 0.0f64)
@@ -3235,29 +3577,6 @@ def lobpcg_arr(n: Nat, +fm: FM, +mask: List<&2, F64>, +k: Nat, +kw: Nat, +tol: F
   alob_start0(ac_df_of(Bool.not(Nat.is_eq(List.length(&2, List<&2, F64>, rb), 0n)), csr_tree_of(nn, rows, mask, precond(fm, mask)), nn, rho, rb), n, nn, rho, F64.mul(sg, rho), k, kw, tol, x0)
 
 
-
-type D2<A: Data> is Data:
-  D2{ a: A, b: A }
-
-def d2_map(~A: Data, ~C: Data, ~B: Data, ~f: C -> A -> B, +c: C, +x: D2<A>) -> D2<B>:
-  D2{+a, +b} = x
-  a2 b2 = f(c, a) f(c, b)
-  D2{a2, b2}
-
-def d4_map(~A: Data, ~C: Data, ~B: Data, ~f: C -> A -> B, +c: C, +x: D2<D2<A>>) -> D2<D2<B>>:
-  D2{+a, +b} = x
-  a2 b2 = d2_map(~A, ~C, ~B, ~f, c, a) d2_map(~A, ~C, ~B, ~f, c, b)
-  D2{a2, b2}
-
-def d8_map(~A: Data, ~C: Data, ~B: Data, ~f: C -> A -> B, +c: C, +x: D2<D2<D2<A>>>) -> D2<D2<D2<B>>>:
-  D2{+a, +b} = x
-  a2 b2 = d4_map(~A, ~C, ~B, ~f, c, a) d4_map(~A, ~C, ~B, ~f, c, b)
-  D2{a2, b2}
-
-def d16_map(~A: Data, ~C: Data, ~B: Data, ~f: C -> A -> B, +c: C, +x: D2<D2<D2<D2<A>>>>) -> D2<D2<D2<D2<B>>>>:
-  D2{+a, +b} = x
-  a2 b2 = d8_map(~A, ~C, ~B, ~f, c, a) d8_map(~A, ~C, ~B, ~f, c, b)
-  D2{a2, b2}
 
 def d2_red_join(~B: Data, ~R: Data, ~g: R -> R -> R, r1: B & R, r2: B & R) -> D2<B> & R:
   (+a2, +v1) = r1

@@ -1,27 +1,27 @@
 {
- "binary_sha256": "168ae6ad8d58df847482dc5e1fa0c37fb783842e9768bb1be8076b7cdcf60fe5",
+ "binary_sha256": "33ce4b80115046c1630361fba205af54f7c2932ba0ea0ac68bacea1232e5999c",
  "passed": 24,
  "total": 24,
  "results": [
   {
    "name": "step.node_failed",
    "ok": true,
-   "detail": "error: node failed; nothing exported"
+   "detail": "error: node failed; nothing exported | invalid-input node @ id 99 | why: missing-input-node: no node with this id in the design | fix: reference a node id that "
   },
   {
    "name": "archive.node_failed",
    "ok": true,
-   "detail": "error: node failed; nothing archived"
+   "detail": "error: node failed; nothing archived | invalid-input node @ id 99 | why: missing-input-node: no node with this id in the design | fix: reference a node id that "
   },
   {
    "name": "stl.node_failed",
    "ok": true,
-   "detail": "error: node failed; nothing exported"
+   "detail": "error: node failed; nothing exported | invalid-input node @ id 99 | why: missing-input-node: no node with this id in the design | fix: reference a node id that "
   },
   {
    "name": "mf3.node_failed",
    "ok": true,
-   "detail": "error: node failed; nothing exported"
+   "detail": "error: node failed; nothing exported | invalid-input node @ id 99 | why: missing-input-node: no node with this id in the design | fix: reference a node id that "
   },
   {
    "name": "stl.budget",
@@ -116,12 +116,12 @@
   {
    "name": "stl_of.garbage",
    "ok": true,
-   "detail": "error: node failed; nothing exported"
+   "detail": "error: node failed; nothing exported | invalid-input import @ archive data | why: archive-sections-count | fix: use a BendCAD BCAD2 archive"
   },
   {
    "name": "mf3_of.garbage",
    "ok": true,
-   "detail": "error: node failed; nothing exported"
+   "detail": "error: node failed; nothing exported | invalid-input import @ archive data | why: archive-sections-count | fix: use a BendCAD BCAD2 archive"
   }
  ]
 }
