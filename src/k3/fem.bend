@@ -3579,7 +3579,7 @@ def fcsr_tree_s(small: Bool, +nn: U32, +rows: List<&2, List<&2, BE>>, +mask: Lis
     case False{}: fcsr_tree_m(U32.is_lt(nn, 8192), nn, rows, mask, pc)
 
 def fcsr_tree_of(+nn: U32, +rows: List<&2, List<&2, BE>>, +mask: List<&2, F64>, +pc: List<&2, F64>) -> FT<FCSR>:
-  fcsr_tree_s(U32.is_lt(nn, 2048), nn, rows, mask, pc)
+  F1{fcsr_of(CSpec{0, rows, trip(mask), trip(pc)})}
 
 # --- Fast F64Buf k=1 PCG (fsolve1) ---
 
@@ -3686,9 +3686,55 @@ def fsolve1_go(g: FT<FC1> & F64Buf, +n: Nat, +ks: F64, +ms: F64, +rz0: F64, +rto
   (t, pa) = g
   fsolve1_fin(fpcg1_run(n, FP1S{False{}, t, pa, rz0}, ks, ms, F64.mul(F64.mul(rtol, rtol), F64.max(rz0, 0.0f64))))
 
+type FP1F is Data:
+  FP1F{ done: Bool, c: FC1, rz: F64 }
+
+def fpcg1_f1_fin(done: Bool, +csr: FCSR, x2: F64Buf, r2: F64Buf, p: F64Buf, +z2: F64Buf, +rz: F64, +rz2: F64) -> FP1F:
+  match done:
+    case True{}: FP1F{True{}, FC1{csr, x2, r2, p, z2}, rz2}
+    case False{}: FP1F{False{}, FC1{csr, x2, r2, F64Buf.xpay(p, sdiv(rz2, rz), z2), z2}, rz2}
+
+def fpcg1_f1_s3(+csr: FCSR, x2: F64Buf, +r2: F64Buf, p: F64Buf, +z2: F64Buf, +rz: F64, +tol: F64) -> FP1F:
+  +rz2 = F64Buf.dot(r2, z2)
+  fpcg1_f1_fin(F64.is_le(rz2, tol), csr, x2, r2, p, z2, rz, rz2)
+
+def fpcg1_f1_s2(+csr: FCSR, x: F64Buf, r: F64Buf, +p: F64Buf, +q: F64Buf, +rz: F64, +tol: F64, +al: F64) -> FP1F:
+  FCSR{base, nrow, ptr, col, val, m, +pc} = csr
+  +x2 = F64Buf.axpy(x, al, p)
+  +r2 = F64Buf.axpy(r, F64.neg(al), q)
+  +z2 = F64Buf.hadam(F64Buf.copy_at(q, 0, r2), pc)
+  fpcg1_f1_s3(csr, x2, r2, p, z2, rz, tol)
+
+def fpcg1_f1_s1(+csr: FCSR, x: F64Buf, r: F64Buf, +p: F64Buf, +q: F64Buf, +rz: F64, +tol: F64) -> FP1F:
+  +pq = F64Buf.dot(p, q)
+  fpcg1_f1_s2(csr, x, r, p, q, rz, tol, sdiv(rz, pq))
+
+def fpcg1_f1_step(c: FC1, +ks: F64, +ms: F64, +rz: F64, +tol: F64) -> FP1F:
+  FC1{+csr, x, r, +p, q} = c
+  FCSR{base, nrow, +ptr, +col, +val, +m, pc} = csr
+  +q2 = F64Buf.bsr3_spmv(q, ptr, col, val, p, m, ks, ms, 1)
+  fpcg1_f1_s1(csr, x, r, p, q2, rz, tol)
+
+def fpcg1_f1_run(f: Nat, st: FP1F, +ks: F64, +ms: F64, +tol: F64) -> FP1F:
+  match f:
+    case 0n: st
+    case 1n+g:
+      FP1F{done, c, +rz} = st
+      match done:
+        case True{}: FP1F{True{}, c, rz}
+        case False{}: fpcg1_f1_run(g, fpcg1_f1_step(c, ks, ms, rz, tol), ks, ms, tol)
+
+def fpcg1_f1_out(st: FP1F) -> SV:
+  FP1F{done, c, +rz} = st
+  FC1{csr, +x, r, p, q} = c
+  SV{[fb_to_f64s(x, [])], F64.max(rz, 0.0f64)}
+
 def fsolve1_s(ir: FT<FC1> & F64, +nn: U32, +n: Nat, +ks: F64, +ms: F64, +rtol: F64) -> SV:
   (t0, +rz0) = ir
-  fsolve1_go(ft_seq(~FC1, ~U32, ~FC1, ~F64Buf, ~fc1_g_f, 0, t0, F64Buf.new(U32.mul(nn, 3), 0.0f64)), n, ks, ms, rz0, rtol)
+  match t0:
+    case F1{c}: fpcg1_f1_out(fpcg1_f1_run(n, FP1F{False{}, c, rz0}, ks, ms, F64.mul(F64.mul(rtol, rtol), F64.max(rz0, 0.0f64))))
+    case F4{x}: fsolve1_go(ft_seq(~FC1, ~U32, ~FC1, ~F64Buf, ~fc1_g_f, 0, F4{x}, F64Buf.new(U32.mul(nn, 3), 0.0f64)), n, ks, ms, rz0, rtol)
+    case F16{x}: fsolve1_go(ft_seq(~FC1, ~U32, ~FC1, ~F64Buf, ~fc1_g_f, 0, F16{x}, F64Buf.new(U32.mul(nn, 3), 0.0f64)), n, ks, ms, rz0, rtol)
 
 def asolve1(+fm: FM, +mask: List<&2, F64>, +pc: List<&2, F64>, +rhs: List<&2, F64>, +n: Nat, +rtol: F64) -> SV:
   FM{+nn, +rows, +rho, +sg} = fm

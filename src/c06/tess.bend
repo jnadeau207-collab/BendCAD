@@ -678,12 +678,90 @@ def bp_est() -> Nat:
 def bp_solo(ls: List<&2, Ty.HLoop>) -> Bool:
   Nat.is_eq(List.length(&2, Ty.HLoop, ls), 1n)
 
-def bp_ps_of(fs: List<&2, Ty.Face>) -> List<&2, V.Point>:
+type BpT is Data:
+  BpE{}
+  BpL{ b: G.BezP }
+  BpN{ a: BpT, b: BpT }
+
+def bp_row_pts(rem: Nat, +i: U32, +n: U32, +b: G.BezP, +v: F64, +acc: List<&2, V.Point>) -> List<&2, V.Point>:
+  match rem:
+    case 0n: bp_ev(b, 0.0f64, v) <> acc
+    case 1n+j:
+      bp_row_pts(j, U32.sub(i, 1), n, b, v,
+        bp_ev(b, F64.div(U64.to_f64(U64{i, 0}), U64.to_f64(U64{n, 0})), v) <> acc)
+
+def bp_row_one(ok: Bool, +lo: U32, +n: Nat, +nu: U32, +b: G.BezP) -> List<&2, V.Point>:
+  match ok:
+    case False{}: []
+    case True{}: bp_row_pts(n, nu, nu, b, F64.div(U64.to_f64(U64{lo, 0}), U64.to_f64(U64{nu, 0})), [])
+
+def bp_rows_par(d: Nat, +lo: U32, +hi: U32, +n: Nat, +nu: U32, +b: G.BezP) -> List<&2, V.Point>:
+  match d:
+    case 0n: bp_row_one(U32.is_lt(lo, hi), lo, n, nu, b)
+    case 1n+(+p):
+      +mid = U32.add(lo, U32.div(U32.sub(hi, lo), 2))
+      +a = bp_rows_par(p, lo, mid, n, nu, b)
+      +c = bp_rows_par(p, mid, hi, n, nu, b)
+      List.append(&2, V.Point, a, c)
+
+def bp_batch_go(t: BpT, +n: Nat, +nu: U32) -> List<&2, V.Point>:
+  match t:
+    case BpE{}: []
+    case BpL{+b}: bp_rows_par(4n, 0, U32.add(nu, 1), n, nu, b)
+    case BpN{a, b}:
+      +pa = bp_batch_go(a, n, nu)
+      +pb = bp_batch_go(b, n, nu)
+      List.append(&2, V.Point, pa, pb)
+
+def bp_batch_gpu(t: BpT, +n: Nat) -> List<&2, V.Point>:
+  bp_batch_go(t, n, U32.from_nat(n))
+
+def bp_pair(xs: List<&2, BpT>) -> List<&2, BpT>:
+  match xs:
+    case []: []
+    case a <> t:
+      match t:
+        case []: [a]
+        case b <> r: BpN{a, b} <> bp_pair(r)
+
+def bp_fold_t(f: Nat, xs: List<&2, BpT>) -> BpT:
+  match f:
+    case 0n: BpE{}
+    case 1n+p:
+      match xs:
+        case []: BpE{}
+        case a <> t:
+          match t:
+            case []: a
+            case b <> r: bp_fold_t(p, BpN{a, b} <> bp_pair(r))
+
+def bp_collect_pl(pl: Bool, +w: G.BezP, rest: List<&2, BpT>) -> List<&2, BpT>:
+  match pl:
+    case True{}: rest
+    case False{}: BpL{w} <> rest
+
+def bp_collect_solo(solo: Bool, +s: G.GVal, rest: List<&2, BpT>) -> List<&2, BpT>:
+  match solo:
+    case False{}: rest
+    case True{}:
+      match s:
+        case G.GV_bp{+w}: bp_collect_pl(bp_planar(w), w, rest)
+        case _: rest
+
+def bp_collect(fs: List<&2, Ty.Face>) -> List<&2, BpT>:
   match fs:
     case []: []
     case f <> t:
       Ty.Fa{g, +s, ls, +same, slv, sla} = f
-      List.append(&2, V.Point, face_bp_go(bp_solo(ls), s), bp_ps_of(t))
+      bp_collect_solo(bp_solo(ls), s, bp_collect(t))
+
+def bp_ps_run(ts: List<&2, BpT>) -> List<&2, V.Point>:
+  match ts:
+    case []: []
+    case a <> t: bp_batch_gpu!(bp_fold_t(32n, a <> t), bp_n())
+
+def bp_ps_of(fs: List<&2, Ty.Face>) -> List<&2, V.Point>:
+  bp_ps_run(bp_collect(fs))
 
 def tp_ids(r: List<&2, TP>) -> List<&2, Nat>:
   match r:

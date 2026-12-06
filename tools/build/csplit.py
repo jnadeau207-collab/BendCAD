@@ -41,7 +41,7 @@ def unstatic(ls):
 def unstatic_defs(ls):
     out = []
     for l in ls:
-        if l.startswith('static ') and not l.rstrip().endswith(';'):
+        if l.startswith('static '):
             for nm in late:
                 if re.match(r'^static [^=;(]*\b' + nm + r'\s*\(', l):
                     l = l[len('static '):]
@@ -60,7 +60,16 @@ rt_fn_re = re.compile(r'^(FAR|OUTLINE)\s+([^{;]+?)\s*\{$')
 
 def globals_as(kind):
     out = []
+    skip_dev = False
     for l in lines[g0:t0]:
+        if l == '/* BEND_DEV_SRC_BEGIN */':
+            if kind == 'ext':
+                skip_dev = True
+                continue
+        if skip_dev:
+            if l == '/* BEND_DEV_SRC_END */':
+                skip_dev = False
+            continue
         m = glob_re.match(l)
         if m and 'CONSTV' not in l:
             out.append(l[len('static '):] if kind == 'def' else 'extern ' + m.group(1) + ';')
@@ -70,12 +79,18 @@ def globals_as(kind):
 
 
 def fix_common(ls):
-    out = []
+    out = [
+        '#ifdef _WIN32',
+        '#define BEND_VIS',
+        '#else',
+        '#define BEND_VIS __attribute__((visibility("hidden")))',
+        '#endif',
+    ]
     for l in ls:
         if l.startswith('#define WL_FN      static '):
-            l = l.replace('static ', '__attribute__((visibility("hidden"))) ', 1)
+            l = l.replace('static ', 'BEND_VIS ', 1)
         elif l.startswith('#define WL_FN      FAR '):
-            l = l.replace('FAR ', '__attribute__((noinline, visibility("hidden"))) ', 1)
+            l = l.replace('FAR ', '__attribute__((noinline)) BEND_VIS ', 1)
         out.append(l)
     return out
 
@@ -90,7 +105,7 @@ def tables_rt_as(ls, kind):
         mc = constv_re.match(l)
         if mc:
             if kind == 'def':
-                out.append('__attribute__((visibility("hidden"))) const ' + l[len('CONSTV '):])
+                out.append('BEND_VIS const ' + l[len('CONSTV '):])
             else:
                 out.append(f'extern const {mc.group(1)} {mc.group(2)}[];')
             i += 1
@@ -99,10 +114,10 @@ def tables_rt_as(ls, kind):
         if mf:
             sig = mf.group(2)
             if kind == 'def':
-                out.append(f'__attribute__((noinline, visibility("hidden"))) {sig} {{')
+                out.append(f'__attribute__((noinline)) BEND_VIS {sig} {{')
                 i += 1
             else:
-                out.append(f'extern __attribute__((noinline, visibility("hidden"))) {sig};')
+                out.append(f'extern __attribute__((noinline)) BEND_VIS {sig};')
                 # Skip function body until matching top-level '}'
                 depth = l.count('{') - l.count('}')
                 i += 1
@@ -134,7 +149,7 @@ for j, p in enumerate(sp_pieces):
     if p.startswith('// Spins'):
         continue
     if p.startswith('CONSTV u64 STAT_IMG[]'):
-        stat_def_lines.append('__attribute__((visibility("hidden"))) const ' + p[len('CONSTV '):])
+        stat_def_lines.append('BEND_VIS const ' + p[len('CONSTV '):])
         stat_ext_lines.append('extern const u64 STAT_IMG[];')
         continue
     md = spin_def_re.match(p)
@@ -144,7 +159,7 @@ for j, p in enumerate(sp_pieces):
             inl_defs[nm] = p
             inl_deps[nm] = set(spin_call_re.findall(p)) - {nm}
         else:
-            attr = '__attribute__((noinline, visibility("hidden"))) ' if qual == 'FAR' else '__attribute__((visibility("hidden"))) '
+            attr = '__attribute__((noinline)) BEND_VIS ' if qual == 'FAR' else 'BEND_VIS '
             body_p = guard + attr + p[len(guard) + len(qual) + 1:]
             shared_spin_defs.append((nm, body_p))
         continue
@@ -158,7 +173,7 @@ for j, p in enumerate(sp_pieces):
             ms = spin_decl_re.match(inner)
             mi = inl_decl_re.match(inner)
             if ms:
-                attr = 'extern __attribute__((noinline, visibility("hidden"))) ' if ms.group(1) == 'FAR' else 'extern __attribute__((visibility("hidden"))) '
+                attr = 'extern __attribute__((noinline)) BEND_VIS ' if ms.group(1) == 'FAR' else 'extern BEND_VIS '
                 shared_decls.append('#if !DEVICE\n' + attr + ms.group(2) + '\n#endif')
             elif mi:
                 inl_decls[mi.group(2)] = '#if !DEVICE\n' + inner + '\n#endif'
@@ -169,7 +184,7 @@ for j, p in enumerate(sp_pieces):
         ms = spin_decl_re.match(l)
         mi = inl_decl_re.match(l)
         if ms:
-            attr = 'extern __attribute__((noinline, visibility("hidden"))) ' if ms.group(1) == 'FAR' else 'extern __attribute__((visibility("hidden"))) '
+            attr = 'extern __attribute__((noinline)) BEND_VIS ' if ms.group(1) == 'FAR' else 'extern BEND_VIS '
             shared_decls.append(attr + ms.group(2))
         elif mi:
             inl_decls[mi.group(2)] = l
@@ -223,7 +238,7 @@ moved_segs = set(i for grp in tu_segs[1:] for i in grp)
 pre_def = fix_common(lines[:g0] + globals_as('def') + tables_rt_as(lines[t0:sp0], 'def'))
 pre_ext = fix_common(lines[:g0] + globals_as('ext') + tables_rt_as(lines[t0:sp0], 'ext'))
 
-work_def = [l.replace('static const WlFn wl_tab[]', '__attribute__((visibility("hidden"))) const WlFn wl_tab[]') for l in lines[w0:s0]]
+work_def = [l.replace('static const WlFn wl_tab[]', 'BEND_VIS const WlFn wl_tab[]') for l in lines[w0:s0]]
 work_ext = [('extern const WlFn wl_tab[];' if l.startswith('static const WlFn wl_tab[]') else l) for l in lines[w0:s0]]
 
 # Emit tu0.c
