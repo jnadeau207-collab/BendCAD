@@ -97,10 +97,10 @@ DBG="${DBG:--g0}"
 LTO="${LTO--flto=thin}"
 INL="${INL:-}"
 if [ "$TGT" = "macos" ] && [ "$GPU_ENABLED" = "1" ]; then
-  (cd "$tmp" && $CC -x objective-c -fobjc-arc -fmodules -O3 $DBG $LTO $INL $GPU_CFLAGS -ffunction-sections -fdata-sections -ffile-prefix-map=$tmp=. ${XCFLAGS:-} -c tu0.c -o tu0.c.o)
-  (cd "$tmp" && ls tu*.c | grep -v '^tu0\.c$' | sort | xargs -P ${JOBS:-$(nproc)} -I{} $CC -std=c11 -O3 $DBG $LTO $INL $GPU_CFLAGS -ffunction-sections -fdata-sections -ffile-prefix-map=$tmp=. ${XCFLAGS:-} -c {} -o {}.o)
+  (cd "$tmp" && $CC -x objective-c -fobjc-arc -fmodules -O3 -ffp-contract=off $DBG $LTO $INL $GPU_CFLAGS -ffunction-sections -fdata-sections -ffile-prefix-map=$tmp=. ${XCFLAGS:-} -c tu0.c -o tu0.c.o)
+  (cd "$tmp" && ls tu*.c | grep -v '^tu0\.c$' | sort | xargs -P ${JOBS:-$(nproc)} -I{} $CC -std=c11 -O3 -ffp-contract=off $DBG $LTO $INL $GPU_CFLAGS -ffunction-sections -fdata-sections -ffile-prefix-map=$tmp=. ${XCFLAGS:-} -c {} -o {}.o)
 else
-  (cd "$tmp" && ls tu*.c | sort | xargs -P ${JOBS:-$(nproc)} -I{} $CC -std=c11 -O3 $DBG $LTO $INL $GPU_CFLAGS -ffunction-sections -fdata-sections -ffile-prefix-map=$tmp=. ${XCFLAGS:-} -c {} -o {}.o)
+  (cd "$tmp" && ls tu*.c | sort | xargs -P ${JOBS:-$(nproc)} -I{} $CC -std=c11 -O3 -ffp-contract=off $DBG $LTO $INL $GPU_CFLAGS -ffunction-sections -fdata-sections -ffile-prefix-map=$tmp=. ${XCFLAGS:-} -c {} -o {}.o)
 fi
 t3=$(date +%s)
 LTO_LD=""

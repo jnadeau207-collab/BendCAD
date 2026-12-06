@@ -5759,7 +5759,6 @@ def mesh_of(+b: M.Body, +q: M10.Q) -> Mp:
   mp_fin(faces_tg(Ty.brep_fas(br), ctx_of(br, ss), tb, List.length(&2, V.Point, ps), List.length(&2, V.Point, all), TL{M10.q_chord(q), KS.fcos(M10.q_angle(q)), True{}}),
     all, br, ss)
 
-# --- Native ByteBuf OBJ emitter (100% byte-identical to body_q, zero SCon heap bloat) ---
 
 type TresB is Data:
   TresB{ t: M10.Tres, bufs: List<&2, ByteBuf> }

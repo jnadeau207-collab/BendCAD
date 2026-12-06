@@ -535,7 +535,6 @@ def mo_threemf(+obj: String) -> MO_B:
   +g = mo_mesh(obj)
   mo_threemf_t(mo_g_ok(g), g)
 
-# --- Fast parallel direct STL, 3MF (chunked), and binary .bmesh emitters ---
 
 type MO_VP is Data:
   MO_VP{ p: V.Point, s: String }
@@ -867,7 +866,6 @@ def mo_bmesh_chunks(+vs: List<&2, V.Point>, +ts: List<&2, MO_F>) -> List<&2, Lis
   +tcs = B.pmap_g(~List<&2, MO_F>, ~U32, ~List<&2, U32>, ~mo_bm_t_f, 1, 0, mo_f_split(ts, 1024n))
   hdr <> List.append(&2, List<&2, U32>, vcs, tcs)
 
-# --- Zero-copy native ByteBuf exporters (100% byte-identical to String/List) ---
 
 def mo_push_f_fin(ok: Bool, b: ByteBuf, +v: F64) -> ByteBuf:
   match ok:

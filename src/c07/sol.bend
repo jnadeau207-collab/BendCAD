@@ -1554,7 +1554,6 @@ def tags_or(xs: List<&2, U64>, ys: List<&2, U64>) -> List<&2, U64>:
         case []: x <> xt
         case +y <> yt: U64.or(x, y) <> tags_or(xt, yt)
 
-# Exact-key face index lookup (for O(log N) unmodified parent matching in k1_fns_f)
 
 def kfind_fi_res(hit: Bool, +e: KF) -> Maybe<&2, Nat>:
   match hit:
@@ -1572,7 +1571,6 @@ def kfind_fi(+k: KA, +t: B.Tr<&2, KF>) -> Maybe<&2, Nat>:
   KA{+ok, +ks} = k
   kfind_fi_go(ok, ks, t)
 
-# AABB-scoped Z-complement face-identity keys (proving f \ Z == f_orig \ Z)
 
 def cv_bx_m(m: Maybe<&2, R.Cv>) -> Maybe<&2, List<&2, I.I>>:
   match m:

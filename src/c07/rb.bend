@@ -306,7 +306,6 @@ def allone_zz(ws: List<&2, I.I>, zz: Bool) -> Bool:
 def allone(ws: List<&2, I.I>) -> Bool:
   allone_zz(ws, True{})
 
-# Fast register-only evaluation & restriction for F64 endpoints (degrees 0..4)
 
 def eval_pt(cs: List<&2, I.I>, +s: F64) -> I.I:
   match cs:
@@ -431,7 +430,6 @@ def box_k(pos: Bool, +xs: List<&2, I.I>, +ws: List<&2, I.I>) -> I.I:
 def coord_box(+xs: List<&2, I.I>, +ws: List<&2, I.I>) -> I.I:
   box_k(allpos(ws), xs, ws)
 
-# Register-only fused coord_box for degrees 1..4 (zero intermediate list allocations)
 
 def qh2(+r0: I.I, +r1: I.I, +w0: I.I, +w1: I.I) -> I.I:
   I.ihull(I.idiv(r0, w0), I.idiv(r1, w1))

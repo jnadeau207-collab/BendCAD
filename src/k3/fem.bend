@@ -1492,7 +1492,6 @@ def ns_x(+s: NS, +k: Nat) -> SV:
   NS{+cs, +rz} = s
   SV{B.pmap_g(~List<&2, V.Dir>, ~F64, ~List<&2, F64>, ~flat_f, 1, 0.0f64, tcol(k, cat_x(cs))), fmax(rz, 0.0f64)}
 
-# --- Native contiguous Array CSR + zero-RC PCG & block-SpMV engine (CP-1.3) ---
 
 type CRow is Data:
   CRow{ off: U32, len: U32 }
@@ -1519,7 +1518,6 @@ def zdir() -> V.Dir:
 def be0() -> BE:
   BE{0, 0, m9z(), 0.0f64}
 
-# --- Generic 16-leaf parallel binary tree combinators (T16 = T2<T2<T2<T2<A>>>>) ---
 
 def t2_map(~A: Type, ~C: Data, ~B: Type, ~f: C -> A -> B, +c: C, x: T2<A>) -> T2<B>:
   T2{a, b} = x
@@ -1772,7 +1770,6 @@ def m9_mac_p(+stiff: Bool, +sk: M9, +km: F64, +u: V.Dir, +w: V.Dir) -> V.Dir:
            F64.add(S.dy(w), F64.add(F64.add(F64.mul(d, x), F64.mul(F64.add(e, km), y)), F64.mul(f, z))),
            F64.add(S.dz(w), F64.add(F64.add(F64.mul(g, x), F64.mul(h, y)), F64.mul(F64.add(i, km), z))))
 
-# --- Fast k=1 zero-RC PCG (asolve1) ---
 
 type AC1 is Type:
   AC1{ csr: CSR, x: Array<V.Dir>, r: Array<V.Dir>, p: Array<V.Dir>, q: Array<V.Dir>, d: F64 }
@@ -2053,7 +2050,6 @@ def asolve1_arr(+fm: FM, +mask: List<&2, F64>, +pc: List<&2, F64>, +rhs: List<&2
   FM{+nn, +rows, +rho, +sg} = fm
   asolve1_init(t16_arr(~CSR, ~U32, ~AC1, ~V.Dir, ~ch_init1_f, 0, csr_tree_of(nn, rows, mask, pc), dirs_to_arr(trip(rhs), nn)), nn, n, 1.0f64, F64.mul(sg, rho), rtol)
 
-# --- General multi-RHS k>=1 zero-RC CSR block SpMV (ac_op) and PCG (ac_solve) ---
 
 def spmvk_col_w(wg: Array<V.Dir> & V.Dir, x: Array<V.Dir>, +qi: U32, +stiff: Bool, +sk: M9, +km: F64, +u: V.Dir) -> Array<V.Dir> & Array<V.Dir>:
   (q2, +w) = wg
@@ -2222,7 +2218,6 @@ def ac_op(csr: T2<T2<T2<T2<CSR>>>>, +nn: U32, +ks: F64, +ms: F64, +xs: List<&2, 
   +ku = U32.from_nat(k)
   ac_op_go(t16_seq(~CSR, ~U32, ~CSR, ~ScS, ~ch_sc_f, ku, csr, ScS{xs, Array.new(V.Dir, arr_dep(U32.mul(nn, ku)), zdir())}), k, ku, ks, ms)
 
-# --- General multi-RHS k>=1 zero-RC PCG (ac_solve) ---
 
 type ACK is Type:
   ACK{ csr: CSR, x: Array<V.Dir>, r: Array<V.Dir>, p: Array<V.Dir>, q: Array<V.Dir>, d: Array<F64> }
@@ -2559,7 +2554,6 @@ def ac_solve(csr: T2<T2<T2<T2<CSR>>>>, +nn: U32, +ks: F64, +ms: F64, +rs: List<&
   +ku = U32.from_nat(k)
   ac_solve_init(t16_seq(~CSR, ~U32, ~ACK, ~List<&2, List<&2, List<&2, V.Dir>>>, ~ch_initk_f, ku, csr, rs), nn, n, k, ku, ks, ms, rtol)
 
-# --- Fast Array-based column scatter/gather (eliminating tcol!) ---
 
 def col_scatter_go(fs: List<&2, F64>, +idx: U32, +ku: U32, a: Array<V.Dir>) -> Array<V.Dir>:
   match fs:
@@ -3122,7 +3116,6 @@ def nl_si(+t: NL, +k: Nat) -> SI:
   NB{+xs, kxs, +lam, ps} = s
   SI{cb_out(xs, k), lam, it, rr}
 
-# --- Native Array CSR threaded LOBPCG (replaces B.Tb + tcol in lobpcg) ---
 
 def ac_nmon_go(op: T2<T2<T2<T2<CSR>>>> & List<&2, List<&2, List<&2, V.Dir>>>, +qs: List<&2, List<&2, List<&2, V.Dir>>>) -> T2<T2<T2<T2<CSR>>>> & QB:
   (csr2, +mq) = op
@@ -3242,9 +3235,6 @@ def lobpcg_arr(n: Nat, +fm: FM, +mask: List<&2, F64>, +k: Nat, +kw: Nat, +tol: F
   alob_start0(ac_df_of(Bool.not(Nat.is_eq(List.length(&2, List<&2, F64>, rb), 0n)), csr_tree_of(nn, rows, mask, precond(fm, mask)), nn, rho, rb), n, nn, rho, F64.mul(sg, rho), k, kw, tol, x0)
 
 
-# ==============================================================================
-# CP-2.5: 64-byte-aligned F64Buf + ByteBuf BSR-3x3 CSR, PCG (k=1 & k>=1), LOBPCG
-# ==============================================================================
 
 type D2<A: Data> is Data:
   D2{ a: A, b: A }
@@ -3410,7 +3400,6 @@ def fcsr_t16(+sps: List<&2, CSpec>) -> D2<D2<D2<D2<FCSR>>>>:
 
 
 
-# --- Parallel zip combinators on T16 ---
 
 def d2_zmap(~A: Data, ~B: Data, ~C: Data, ~R: Data, ~f: C -> A -> B -> R, +c: C, x: D2<A>, y: D2<B>) -> D2<R>:
   D2{xa, xb} = x
@@ -3581,7 +3570,6 @@ def fcsr_tree_s(small: Bool, +nn: U32, +rows: List<&2, List<&2, BE>>, +mask: Lis
 def fcsr_tree_of(+nn: U32, +rows: List<&2, List<&2, BE>>, +mask: List<&2, F64>, +pc: List<&2, F64>) -> FT<FCSR>:
   F1{fcsr_of(CSpec{0, rows, trip(mask), trip(pc)})}
 
-# --- Fast F64Buf k=1 PCG (fsolve1) ---
 
 type FC1 is Data:
   FC1{ csr: FCSR, x: F64Buf, r: F64Buf, p: F64Buf, q: F64Buf }
@@ -3740,7 +3728,6 @@ def asolve1(+fm: FM, +mask: List<&2, F64>, +pc: List<&2, F64>, +rhs: List<&2, F6
   FM{+nn, +rows, +rho, +sg} = fm
   fsolve1_s(ft_red(~FCSR, ~F64Buf, ~FC1, ~F64, ~fc1_init_f, ~f64_add2, f64s_to_fb(rhs), fcsr_tree_of(nn, rows, mask, pc)), nn, n, 1.0f64, F64.mul(sg, rho), rtol)
 
-# --- Fast F64Buf multi-RHS Block Vector (FCV), Block-SpMV (fc_op), Block-PCG (fc_solve) & LOBPCG ---
 
 type FCV is Data:
   FCV{ k: U32, ch: FT<F64Buf> }
@@ -3952,7 +3939,6 @@ def fc_drop(+nx: Nat, +x: FCV) -> FCV:
   +nxu = U32.from_nat(nx)
   fc_drop_go(U32.is_le(k, nxu), nxu, k, x)
 
-# --- Fast F64Buf Multi-RHS Block-PCG (fc_solve) ---
 
 type FCK is Data:
   FCK{ csr: FCSR, x: F64Buf, r: F64Buf, p: F64Buf, q: F64Buf }
@@ -4084,7 +4070,6 @@ def nsolve(+fm: FM, +mask: List<&2, F64>, +pc: List<&2, F64>, +rs: List<&2, List
 def bsolve_tol(+fm: FM, +mask: List<&2, F64>, +rs: List<&2, List<&2, F64>>, +n: Nat, +rtol: F64) -> SV:
   nsolve(fm, mask, precond(fm, mask), rs, n, rtol)
 
-# --- Fast F64Buf-native LOBPCG (flobpcg) ---
 
 type FQB is Data:
   FQB{ q: FCV, mq: FCV }
