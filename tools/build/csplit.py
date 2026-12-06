@@ -71,6 +71,8 @@ def fix_common(ls):
     for l in ls:
         if l.startswith('#define WL_FN      static '):
             l = l.replace('static ', '__attribute__((visibility("hidden"))) ', 1)
+        elif l.startswith('#define WL_FN      FAR '):
+            l = l.replace('FAR ', '__attribute__((noinline, visibility("hidden"))) ', 1)
         out.append(l)
     return out
 
@@ -99,11 +101,11 @@ head_ext = [('extern const WlFn wl_tab[];' if l.startswith('static const WlFn wl
 
 sp0 = find('// Spins')
 sp_pieces = '\n'.join(lines[sp0:w0]).split('\n\n')
-spin_re = re.compile(r'\bspin_(\d+)\b')
+spin_re = re.compile(r'\bspin_([A-Za-z0-9_]+)\b')
 sp_name = {}
 sp_deps = {}
 for j, p in enumerate(sp_pieces):
-    m = re.match(r'^(INLINE|FAR)[^\n(]*\bspin_(\d+)\(', p)
+    m = re.match(r'^(INLINE|FAR|DFAR)[^\n{]*\bspin_([A-Za-z0-9_]+)\([^{]*\{', p)
     if m:
         sp_name[j] = m.group(2)
         sp_deps[m.group(2)] = set(spin_re.findall(p)) - {m.group(2)}

@@ -2111,7 +2111,7 @@ def req_args(xs: List<&2, String>) -> List<&2, String>:
   req_args_zz(xs, False{}, [])
 
 law srv_close:
-  for m: Socket & Result<&1, &1, (U32 & String), Unit>
+  for m: Socket & Result<&1, &1, (U32 & String) & List<&2, U32>, Unit>
   for sc: List<&2, SE>
   IO(List<&2, SE>)
 
@@ -2130,7 +2130,7 @@ law srv_answer:
 def srv_answer(s, act, sc):
   do IO<List<&2, SE>>:
     out : String <- act
-    m : Socket & Result<&1, &1, (U32 & String), Unit> <- TCP.send(s, out ++ "\n")
+    m : Socket & Result<&1, &1, (U32 & String) & List<&2, U32>, Unit> <- TCP.send(s, out ++ "\n")
     srv_close(m, sc)
 
 def srv_commit_go(ok: Bool, s: Socket, +path: String, +p: M.Part, +cs: List<&2, M.CE>, +errs: String, +sc: List<&2, SE>) -> IO(List<&2, SE>):
@@ -2191,17 +2191,27 @@ def srv_handle(s: Socket, +args: List<&2, String>, +sc: List<&2, SE>) -> IO(List
 def trim_nl(+t: String) -> String:
   S.arg_at(MO.mo_lines(t), 0n)
 
+def srv_req_go(s: Socket, m: Maybe<&1, String>, sc: List<&2, SE>) -> IO(List<&2, SE>):
+  match m:
+    case None{}:
+      do IO<List<&2, SE>>:
+        u : Unit <- Socket.close(s)
+        IO.pure(List<&2, SE>, sc)
+    case Some{path}:
+      do IO<List<&2, SE>>:
+        text : String <- read_file(trim_nl(path))
+        srv_handle(s, req_args(MO.mo_lines(text)), sc)
+
 law srv_req:
-  for q: Socket & Result<&1, &1, (U32 & String), String>
+  for q: Socket & Result<&1, &1, (U32 & String), Maybe<&1, String>>
   for sc: List<&2, SE>
   IO(List<&2, SE>)
 
 def srv_req(q, sc):
   (s, r) = q
   do IO<List<&2, SE>>:
-    path : String <- IO.pass(String, r)
-    text : String <- read_file(trim_nl(path))
-    srv_handle(s, req_args(MO.mo_lines(text)), sc)
+    m : Maybe<&1, String> <- IO.pass(Maybe<&1, String>, r)
+    srv_req_go(s, m, sc)
 
 law srv_conn:
   for m: Listener & Result<&1, &1, (U32 & String), Socket>
@@ -2212,7 +2222,7 @@ def srv_conn(m, sc):
   (l, r) = m
   do IO<Listener & List<&2, SE>>:
     s : Socket <- IO.pass(Socket, r)
-    q : Socket & Result<&1, &1, (U32 & String), String> <- TCP.recv(s, 4096)
+    q : Socket & Result<&1, &1, (U32 & String), Maybe<&1, String>> <- TCP.recv(s, 4096)
     sc2 : List<&2, SE> <- srv_req(q, sc)
     IO.pure(Listener & List<&2, SE>, (l, sc2))
 

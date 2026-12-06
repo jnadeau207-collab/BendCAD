@@ -91,7 +91,7 @@ def v_read(path):
     v_open(r)
 
 law v_done:
-  for m: Socket & Result<&1, &1, (U32 & String), Unit>
+  for m: Socket & Result<&1, &1, (U32 & String) & List<&2, U32>, Unit>
   IO(Unit)
 
 def v_done(m):
@@ -108,11 +108,11 @@ def v_send(s, ct, res):
   match res:
     case Done{body}:
       do IO<Unit>:
-        m : Socket & Result<&1, &1, (U32 & String), Unit> <- TCP.send(s, v_hdr("200 OK", ct) ++ body)
+        m : Socket & Result<&1, &1, (U32 & String) & List<&2, U32>, Unit> <- TCP.send(s, v_hdr("200 OK", ct) ++ body)
         v_done(m)
     case Fail{e}:
       do IO<Unit>:
-        m : Socket & Result<&1, &1, (U32 & String), Unit> <- TCP.send(s, v_hdr("404 Not Found", "text/plain") ++ "not found\n")
+        m : Socket & Result<&1, &1, (U32 & String) & List<&2, U32>, Unit> <- TCP.send(s, v_hdr("404 Not Found", "text/plain") ++ "not found\n")
         v_done(m)
 
 def v_serve_go(ok: Bool, s: Socket, +dir: String, +path: String) -> IO(Unit):
@@ -126,12 +126,17 @@ def v_serve_go(ok: Bool, s: Socket, +dir: String, +path: String) -> IO(Unit):
 def v_serve(s: Socket, +dir: String, +path: String) -> IO(Unit):
   v_serve_go(v_safe(path), s, dir, path)
 
-def v_req2(s: Socket, r: Result<&1, &1, (U32 & String), String>, +dir: String) -> IO(Unit):
+def v_req3(s: Socket, m: Maybe<&1, String>, +dir: String) -> IO(Unit):
+  match m:
+    case None{}: Socket.close(s)
+    case Some{req}: v_serve(s, dir, v_path(req))
+
+def v_req2(s: Socket, r: Result<&1, &1, (U32 & String), Maybe<&1, String>>, +dir: String) -> IO(Unit):
   match r:
     case Fail{e}: Socket.close(s)
-    case Done{req}: v_serve(s, dir, v_path(req))
+    case Done{m}: v_req3(s, m, dir)
 
-def v_req(q: Socket & Result<&1, &1, (U32 & String), String>, +dir: String) -> IO(Unit):
+def v_req(q: Socket & Result<&1, &1, (U32 & String), Maybe<&1, String>>, +dir: String) -> IO(Unit):
   (s, r) = q
   v_req2(s, r, dir)
 
@@ -140,7 +145,7 @@ def v_conn(r: Result<&1, &1, (U32 & String), Socket>, +dir: String) -> IO(Unit):
     case Fail{e}: IO.pure(Unit, Unit{})
     case Done{s}:
       do IO<Unit>:
-        q : Socket & Result<&1, &1, (U32 & String), String> <- TCP.recv(s, 16384)
+        q : Socket & Result<&1, &1, (U32 & String), Maybe<&1, String>> <- TCP.recv(s, 16384)
         v_req(q, dir)
 
 def v_one(m: Listener & Result<&1, &1, (U32 & String), Socket>, +dir: String) -> IO(Listener):

@@ -87,10 +87,11 @@ All gates must pass on **ONE unified release binary** before declaring BendCAD c
 
 *(Compiler/runtime work lives in `jnadeau207-collab/bend`, tagged immutably as `numeric/<date>`, and pinned via `BEND_PIN` only after full conformance passes.)*
 
-- [ ] **`CP-2.1` Rebase `jnadeau207-collab/bend` Fork onto Latest Upstream `bendlang/bend` Main**
-  - Audit diff between installed `a4d17ace`, fork main `06b38e08`, and upstream `bendlang/bend` HEAD (`7ac3ae51`+).
-  - Cleanly rebase/port `U64` + `F64` additions onto latest upstream `main`, preserving exact bit-equivalence across interpreter, C, and JS lanes (`conformance/receipts/`).
-  - Tag `numeric/<date>`, rebuild `~/.bend/bin/bend`, update `BEND_PIN`, and verify all 23 BendCAD law packages + `precommit.sh`.
+- [x] **`CP-2.1` Rebase `jnadeau207-collab/bend` Fork onto Latest Upstream `bendlang/bend` Main**
+  - Rebased `jnadeau207-collab/bend` onto upstream `bendlang/bend` `main` (`7ac3ae51`, Bend 2.0.40), cleanly porting `U64`, `F64`, `F64.min/max`, C native `U64.show/read`, `FORK.md`, host pool selective wakeup + listed turns + flat drain, and conformance harness (`conformance/receipts/2026-12-05.txt`).
+  - Full `D=20` conformance ($2^{20} \times 22$ groups/lane): **0 mismatches** across `js`, `c`, `cuda` (RTX 4070 SUPER), `cuda-defs` (Metal soft-float path on CUDA), `c-defs`, and `interp`; **0 forbidden `double`/`__int128`/`__umul64hi` lines** on Metal; `gates/repo.ts` 61/61 PASS.
+  - Tagged `numeric/2026-12-05` (`9ccc7745b9f7121eaa3a8b0c2cc01078ab131717`), rebuilt `~/.bend/bin/bend`, updated `BEND_PIN`, updated `src/c06/cli.bend` & `src/c06/vsrv.bend` for Bend 2.0.40 `TCP.send`/`TCP.recv` types and `tools/build/csplit.py` for Bend 2.0.40 `WL_FN FAR` + named `spin_*`/`DFAR` symbols.
+  - Verified `/home/jesse/bc/bendcad-r145` (canonical `/home/jesse/bc/bendcad`, `56M`, SHA-256 `80e5671c1df98a1c2494469465db89a4ed66a4f649881b6433d22fff2991274f`): `precommit.sh` PASS (16/16 IDENTICAL with free Bend 2.0.40 speedups: `g1-bracket-mass` 2.18×, `g3-eval` 1.43×, `g2-asm-solve` 1.36×, `g2-mass-38` 1.34×, `g2-eval` 1.22×; `gearpump eval` 16T `6.63 s -> 5.32 s`, `k4blade tess p3` 16T `4.17 s -> 3.99 s`; 126/126 fuzz `17.7 s`; all 23/23 law packages `ALL PROOFS CHECK` `--check-only` & `--verdict`), live MCP parity PASS (53 tools), `strict_lint` 1397/0 rec, `BN-2..5` PASS.
 
 - [ ] **`CP-2.2` Borrowed / Read-Only Destructuring in `bend2/comp.ts` (Kill 40% RC Overhead)**
   - Add read-only projection / borrowed match compilation in `comp.ts` so destructuring a shared `+` constructor without moving/mutating fields does NOT invoke `span_fade` (atomic `rfc_bump` on every field + `term_drop`).
