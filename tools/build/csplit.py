@@ -14,7 +14,8 @@ def find(mark, start=0):
 
 g0 = find('// Globals')
 t0 = find('// Tables', g0)
-w0 = find('// Work')
+sp0 = find('// Spins', t0)
+w0 = find('// Work', sp0)
 s0 = find('// Segments', w0)
 m0 = find('// Monk', s0)
 
@@ -53,6 +54,8 @@ late.discard('__attribute__')
 lines = unstatic(lines[:s0]) + lines[s0:m0] + unstatic_defs(lines[m0:])
 
 glob_re = re.compile(r'^static ((?!const)[^(=;]*?)(\s*=\s*[^;]*)?;$')
+constv_re = re.compile(r'^CONSTV\s+([A-Za-z_][A-Za-z0-9_*\s]*?)\s+([A-Za-z_][A-Za-z0-9_]*)\[\]\s*=')
+rt_fn_re = re.compile(r'^(FAR|OUTLINE)\s+([^{;]+?)\s*\{$')
 
 
 def globals_as(kind):
@@ -77,61 +80,170 @@ def fix_common(ls):
     return out
 
 
+def tables_rt_as(ls, kind):
+    """Share CONSTV arrays and FAR/OUTLINE runtime helpers (define once in tu0, extern in tu1..)."""
+    out = []
+    i = 0
+    L = len(ls)
+    while i < L:
+        l = ls[i]
+        mc = constv_re.match(l)
+        if mc:
+            if kind == 'def':
+                out.append('__attribute__((visibility("hidden"))) const ' + l[len('CONSTV '):])
+            else:
+                out.append(f'extern const {mc.group(1)} {mc.group(2)}[];')
+            i += 1
+            continue
+        mf = rt_fn_re.match(l)
+        if mf:
+            sig = mf.group(2)
+            if kind == 'def':
+                out.append(f'__attribute__((noinline, visibility("hidden"))) {sig} {{')
+                i += 1
+            else:
+                out.append(f'extern __attribute__((noinline, visibility("hidden"))) {sig};')
+                # Skip function body until matching top-level '}'
+                depth = l.count('{') - l.count('}')
+                i += 1
+                while i < L and depth > 0:
+                    depth += ls[i].count('{') - ls[i].count('}')
+                    i += 1
+            continue
+        out.append(l)
+        i += 1
+    return out
+
+
+# Parse // Spins section: STAT_IMG, forward decls, INLINE spins, and shared DFAR/FAR spins
+sp_pieces = '\n'.join(lines[sp0:w0]).split('\n\n')
+spin_call_re = re.compile(r'\bspin_([A-Za-z0-9_]+)\b')
+spin_def_re = re.compile(r'^(#if !DEVICE\n)?(INLINE|FAR|DFAR)\s+([^\n{]*\bspin_([A-Za-z0-9_]+)\([^{]*)\{', re.S)
+spin_decl_re = re.compile(r'^(FAR|DFAR)\s+(Term\s+spin_([A-Za-z0-9_]+)\([^;]*;)$')
+inl_decl_re = re.compile(r'^INLINE\s+(Term\s+spin_([A-Za-z0-9_]+)\([^;]*;)$')
+
+stat_def_lines = []
+stat_ext_lines = []
+shared_decls = []
+inl_decls = {}
+inl_defs = {}
+inl_deps = {}
+shared_spin_defs = []
+
+for j, p in enumerate(sp_pieces):
+    if p.startswith('// Spins'):
+        continue
+    if p.startswith('CONSTV u64 STAT_IMG[]'):
+        stat_def_lines.append('__attribute__((visibility("hidden"))) const ' + p[len('CONSTV '):])
+        stat_ext_lines.append('extern const u64 STAT_IMG[];')
+        continue
+    md = spin_def_re.match(p)
+    if md:
+        guard, qual, sig, nm = md.group(1) or '', md.group(2), md.group(3), md.group(4)
+        if qual == 'INLINE':
+            inl_defs[nm] = p
+            inl_deps[nm] = set(spin_call_re.findall(p)) - {nm}
+        else:
+            attr = '__attribute__((noinline, visibility("hidden"))) ' if qual == 'FAR' else '__attribute__((visibility("hidden"))) '
+            body_p = guard + attr + p[len(guard) + len(qual) + 1:]
+            shared_spin_defs.append((nm, body_p))
+        continue
+    # Forward declarations block (or mixed lines)
+    ls = p.split('\n')
+    i = 0
+    while i < len(ls):
+        l = ls[i]
+        if l == '#if !DEVICE' and i + 2 < len(ls) and ls[i + 2] == '#endif':
+            inner = ls[i + 1]
+            ms = spin_decl_re.match(inner)
+            mi = inl_decl_re.match(inner)
+            if ms:
+                attr = 'extern __attribute__((noinline, visibility("hidden"))) ' if ms.group(1) == 'FAR' else 'extern __attribute__((visibility("hidden"))) '
+                shared_decls.append('#if !DEVICE\n' + attr + ms.group(2) + '\n#endif')
+            elif mi:
+                inl_decls[mi.group(2)] = '#if !DEVICE\n' + inner + '\n#endif'
+            else:
+                shared_decls.append('\n'.join(ls[i:i + 3]))
+            i += 3
+            continue
+        ms = spin_decl_re.match(l)
+        mi = inl_decl_re.match(l)
+        if ms:
+            attr = 'extern __attribute__((noinline, visibility("hidden"))) ' if ms.group(1) == 'FAR' else 'extern __attribute__((visibility("hidden"))) '
+            shared_decls.append(attr + ms.group(2))
+        elif mi:
+            inl_decls[mi.group(2)] = l
+        elif l.strip():
+            shared_decls.append(l)
+        i += 1
+
+
+def inline_spins_for(text):
+    need = set(spin_call_re.findall(text)) & set(inl_defs.keys())
+    stack = list(need)
+    while stack:
+        x = stack.pop()
+        for d in inl_deps.get(x, ()):
+            if d in inl_defs and d not in need:
+                need.add(d)
+                stack.append(d)
+    ordered = [nm for nm in inl_defs if nm in need]
+    decls = [inl_decls[nm] for nm in ordered if nm in inl_decls]
+    defs = [inl_defs[nm] for nm in ordered]
+    return decls + [''] + defs
+
+
+# Partition WL_CASE segments and DFAR/FAR shared spin defs evenly across n TUs via LPT
 body = '\n'.join(lines[s0:m0])
 pieces = body.split('\n\n')
 seg_ix = [i for i, p in enumerate(pieces)
           if re.match(r'^(#if !DEVICE\n)?  WL_CASE\(FID_', p)
           and 'WL_CASE(FID_ENTER)' not in p and 'WL_CASE(FID_EXIT)' not in p]
-sizes = [pieces[i].count('\n') + 1 for i in seg_ix]
-total = sum(sizes)
-target = total / n
-groups = [[] for _ in range(n)]
-acc, g = 0, 0
-for i, sz in zip(seg_ix, sizes):
-    if acc >= target * (g + 1) and g < n - 1:
-        g += 1
-    groups[g].append(i)
-    acc += sz
-moved = set(i for grp in groups[1:] for i in grp)
+tu_segs = [[] for _ in range(n)]
+tu_spins = [[] for _ in range(n)]
+tu_load = [0] * n
 
-head_def = fix_common(lines[:g0] + globals_as('def') + lines[t0:s0])
-head_ext = fix_common(lines[:g0] + globals_as('ext') + lines[t0:s0])
-head_def = [l.replace('static const WlFn wl_tab[]', 'const WlFn wl_tab[]') for l in head_def]
-head_ext = [('extern const WlFn wl_tab[];' if l.startswith('static const WlFn wl_tab[]') else l) for l in head_ext]
+items = [('seg', i, pieces[i].count('\n') + 1) for i in seg_ix] + \
+        [('spin', j, shared_spin_defs[j][1].count('\n') + 1) for j in range(len(shared_spin_defs))]
+items.sort(key=lambda x: (-x[2], x[0], x[1]))
+for kind, idx, sz in items:
+    g = min(range(n), key=lambda k: (tu_load[k], k))
+    if kind == 'seg':
+        tu_segs[g].append(idx)
+    else:
+        tu_spins[g].append(idx)
+    tu_load[g] += sz
 
-sp0 = find('// Spins')
-sp_pieces = '\n'.join(lines[sp0:w0]).split('\n\n')
-spin_re = re.compile(r'\bspin_([A-Za-z0-9_]+)\b')
-sp_name = {}
-sp_deps = {}
-for j, p in enumerate(sp_pieces):
-    m = re.match(r'^(INLINE|FAR|DFAR)[^\n{]*\bspin_([A-Za-z0-9_]+)\([^{]*\{', p)
-    if m:
-        sp_name[j] = m.group(2)
-        sp_deps[m.group(2)] = set(spin_re.findall(p)) - {m.group(2)}
+for g in range(n):
+    tu_segs[g].sort()
+    tu_spins[g].sort()
 
+moved_segs = set(i for grp in tu_segs[1:] for i in grp)
 
-def spins_for(text):
-    need = set(spin_re.findall(text))
-    stack = list(need)
-    while stack:
-        x = stack.pop()
-        for d in sp_deps.get(x, ()):
-            if d not in need:
-                need.add(d)
-                stack.append(d)
-    return '\n\n'.join(p for j, p in enumerate(sp_pieces) if j not in sp_name or sp_name[j] in need).split('\n')
+pre_def = fix_common(lines[:g0] + globals_as('def') + tables_rt_as(lines[t0:sp0], 'def'))
+pre_ext = fix_common(lines[:g0] + globals_as('ext') + tables_rt_as(lines[t0:sp0], 'ext'))
 
+work_def = [l.replace('static const WlFn wl_tab[]', '__attribute__((visibility("hidden"))) const WlFn wl_tab[]') for l in lines[w0:s0]]
+work_ext = [('extern const WlFn wl_tab[];' if l.startswith('static const WlFn wl_tab[]') else l) for l in lines[w0:s0]]
 
-ext_pre = head_ext[:sp0]
-ext_post = head_ext[w0:]
-
-tu0 = head_def +['\n\n'.join(p for i, p in enumerate(pieces) if i not in moved)] + lines[m0:]
+# Emit tu0.c
+tu0_seg_chunk = '\n\n'.join(p for i, p in enumerate(pieces) if i not in moved_segs)
+tu0_spin_chunk = '\n\n'.join(shared_spin_defs[j][1] for j in tu_spins[0])
+tu0_tail = '\n'.join(lines[m0:])
+tu0_inl = inline_spins_for(tu0_spin_chunk + '\n' + tu0_seg_chunk + '\n' + tu0_tail)
+tu0 = (pre_def + ['// Spins', '// ====='] + stat_def_lines + [''] + shared_decls
+       + [''] + tu0_inl + ['', tu0_spin_chunk, ''] + work_def + [tu0_seg_chunk] + lines[m0:])
 open(f'{outdir}/tu0.c', 'w').write('\n'.join(tu0))
+
+# Emit tu1..tu{n-1}.c
 for k in range(1, n):
-    chunk = '\n\n'.join(pieces[i] for i in groups[k])
-    tail = ['', '#if !DEVICE', chunk, '#endif']
-    open(f'{outdir}/tu{k}.c', 'w').write('\n'.join(ext_pre + spins_for(chunk) + ext_post + tail))
-sz = dict(zip(seg_ix, sizes))
+    seg_chunk = '\n\n'.join(pieces[i] for i in tu_segs[k])
+    spin_chunk = '\n\n'.join(shared_spin_defs[j][1] for j in tu_spins[k])
+    inl = inline_spins_for(spin_chunk + '\n' + seg_chunk)
+    tail = ['', '#if !DEVICE', seg_chunk, '#endif'] if seg_chunk else []
+    tu = (pre_ext + ['// Spins', '// ====='] + stat_ext_lines + [''] + shared_decls
+          + [''] + inl + ['', spin_chunk, ''] + work_ext + tail)
+    open(f'{outdir}/tu{k}.c', 'w').write('\n'.join(tu))
+
 print('late', sorted(late))
-print('segments', len(seg_ix), 'per tu', [sum(sz[i] for i in grp) for grp in groups])
+print('segments', len(seg_ix), 'shared_spins', len(shared_spin_defs), 'inline_spins', len(inl_defs), 'per_tu_lines', tu_load)

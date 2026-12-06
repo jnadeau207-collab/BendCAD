@@ -36,10 +36,13 @@ t2=$(date +%s)
 export LC_ALL=C
 DBG="${DEBUG:+-g}"
 DBG="${DBG:--g0}"
-ls $tmp/tu*.c | sort | xargs -P ${JOBS:-$(nproc)} -I{} $CC -std=c11 -O3 $DBG -ffile-prefix-map=$tmp=. ${XCFLAGS:-} -c {} -o {}.o
+LTO="${LTO--flto=thin}"
+INL="${INL:-}"
+(cd "$tmp" && ls tu*.c | sort | xargs -P ${JOBS:-$(nproc)} -I{} $CC -std=c11 -O3 $DBG $LTO $INL -ffunction-sections -fdata-sections -ffile-prefix-map=$tmp=. ${XCFLAGS:-} -c {} -o {}.o)
 t3=$(date +%s)
-OBJS=$(ls $tmp/tu*.c.o | sort)
-$CC ${LDX:-} -Wl,--build-id=none $OBJS -o $tmp/bendcad -lpthread -lm
+LTO_LD=""
+if [ -n "$LTO" ]; then LTO_LD="$LTO"; fi
+(cd "$tmp" && $CC ${LDX:-} $LTO_LD -Wl,--gc-sections -Wl,--build-id=none $(ls tu*.c.o | sort) -o "$tmp/bendcad" -lpthread -lm)
 if [ -z "${DEBUG:-}" ] && command -v strip >/dev/null 2>&1; then
   strip --strip-debug $tmp/bendcad
 fi

@@ -5486,3 +5486,283 @@ def mesh_of(+b: M.Body, +q: M10.Q) -> Mp:
   mp_fin(faces_tg(Ty.brep_fas(br), ctx_of(br, ss), tb, List.length(&2, V.Point, ps), List.length(&2, V.Point, all), TL{M10.q_chord(q), KS.fcos(M10.q_angle(q)), True{}}),
     all, br, ss)
 
+# --- Native ByteBuf OBJ emitter (100% byte-identical to body_q, zero SCon heap bloat) ---
+
+type TresB is Data:
+  TresB{ t: M10.Tres, bufs: List<&2, ByteBuf> }
+
+def tb_t(+r: TresB) -> M10.Tres:
+  TresB{+t, bufs} = r
+  t
+
+def tb_bufs(+r: TresB) -> List<&2, ByteBuf>:
+  TresB{t, +bufs} = r
+  bufs
+
+def fx_sign_buf(neg: Bool, b: ByteBuf) -> ByteBuf:
+  match neg:
+    case True{}: ByteBuf.push_u8(b, 45)
+    case False{}: b
+
+def fx_small_buf(b: ByteBuf, +x: F64) -> ByteBuf:
+  +n = F64.to_u64(F64.add(F64.mul(F64.abs(x), 1.0e12f64), 0.5f64))
+  +ip = U64.div(n, 1000000000000u64)
+  +fp = U64.mod(n, 1000000000000u64)
+  +b1 = fx_sign_buf(Bool.and(F64.is_lt(x, 0.0f64), Bool.not(U64.is_eq(n, 0u64))), b)
+  ByteBuf.push_u64_pad(ByteBuf.push_u8(ByteBuf.push_u64(b1, ip), 46), fp, 12)
+
+def fx_pick_buf(big: Bool, b: ByteBuf, +x: F64) -> ByteBuf:
+  match big:
+    case True{}: ByteBuf.push_f64(b, x)
+    case False{}: fx_small_buf(b, x)
+
+def fx_buf(b: ByteBuf, +x: F64) -> ByteBuf:
+  fx_pick_buf(Bool.not(F64.is_lt(F64.abs(x), 1.0e6f64)), b, x)
+
+def obj_v_buf(b: ByteBuf, +p: V.Point, +pl: M.Pl) -> ByteBuf:
+  +q = pl_pt(p, pl)
+  +b1 = fx_buf(ByteBuf.push_u8(ByteBuf.push_u8(b, 118), 32), V.pt_x(q))
+  +b2 = fx_buf(ByteBuf.push_u8(b1, 32), V.pt_y(q))
+  ByteBuf.push_u8(fx_buf(ByteBuf.push_u8(b2, 32), V.pt_z(q)), 10)
+
+def obj_vs_buf_go(ps: List<&2, V.Point>, +pl: M.Pl, acc: ByteBuf) -> ByteBuf:
+  match ps:
+    case []: acc
+    case +p <> t: obj_vs_buf_go(t, pl, obj_v_buf(acc, p, pl))
+
+def obj_vs_buf(ps: List<&2, V.Point>, +pl: M.Pl) -> ByteBuf:
+  obj_vs_buf_go(ps, pl, ByteBuf.with_cap(4096))
+
+def tri_buf(b: ByteBuf, +t: Tri) -> ByteBuf:
+  Tri{a, b2, c} = t
+  +b1 = ByteBuf.push_u64(ByteBuf.push_u8(ByteBuf.push_u8(b, 102), 32), U64.add(U64.from_nat(a), 1u64))
+  +b2b = ByteBuf.push_u64(ByteBuf.push_u8(b1, 32), U64.add(U64.from_nat(b2), 1u64))
+  ByteBuf.push_u8(ByteBuf.push_u64(ByteBuf.push_u8(b2b, 32), U64.add(U64.from_nat(c), 1u64)), 10)
+
+def obj_fs_buf_go(ts: List<&2, Tri>, acc: ByteBuf) -> ByteBuf:
+  match ts:
+    case []: acc
+    case +t <> r: obj_fs_buf_go(r, tri_buf(acc, t))
+
+def obj_fs_buf(ts: List<&2, Tri>, acc: ByteBuf) -> ByteBuf:
+  obj_fs_buf_go(ts, acc)
+
+type SB is Data:
+  SB{ v: ByteBuf, f: ByteBuf }
+
+type SBI is Data:
+  SBI{ i: Nat, s: SB }
+
+def ps_hdr_buf(h: Bool, +i: Nat, +k: String, b: ByteBuf) -> ByteBuf:
+  match h:
+    case False{}: b
+    case True{}: ByteBuf.push_u8(ByteBuf.push_str(ByteBuf.push_u8(ByteBuf.push_u64(ByteBuf.push_str(b, "g f"), U64.from_nat(i)), 32), k), 10)
+
+def ps_buf(pl: M.Pl, y: PS) -> SB:
+  PS{+x, +h, +i} = y
+  PW{+ts, +ps, +k, n, ok, es} = x
+  SB{obj_vs_buf(ps, pl), obj_fs_buf(ts, ps_hdr_buf(h, i, k, ByteBuf.with_cap(4096)))}
+
+def ps_buf_i(pl: M.Pl, y: PS) -> SBI:
+  PS{+x, +h, +i} = y
+  SBI{i, ps_buf(pl, PS{x, h, i})}
+
+def sbi_i(+x: SBI) -> Nat:
+  SBI{+i, s} = x
+  i
+
+def sbi_cmp_go(+a: SBI, +b: SBI) -> B.Sgn:
+  B.sgn_pick(Nat.is_lt(sbi_i(a), sbi_i(b)), Nat.is_lt(sbi_i(b), sbi_i(a)))
+
+def sbi_cmp(a: SBI, b: SBI) -> B.Sgn:
+  sbi_cmp_go(a, b)
+
+def sbi_un(xs: List<&2, SBI>) -> List<&2, SB>:
+  match xs:
+    case []: []
+    case +h <> t:
+      SBI{i, +s} = h
+      s <> sbi_un(t)
+
+def so_sbi(s: B.So<&2, SBI>) -> List<&2, SB>:
+  B.So{ok, xs} = s
+  sbi_un(xs)
+
+def sb_vcat(xs: List<&2, SB>, +tail: List<&2, ByteBuf>) -> List<&2, ByteBuf>:
+  match xs:
+    case []: tail
+    case +x <> t:
+      SB{+v, f} = x
+      v <> sb_vcat(t, tail)
+
+def sb_fcat(xs: List<&2, SB>, +tail: List<&2, ByteBuf>) -> List<&2, ByteBuf>:
+  match xs:
+    case []: tail
+    case +x <> t:
+      SB{v, +f} = x
+      f <> sb_fcat(t, tail)
+
+type VPC is Data:
+  VPC{ ch: List<&2, V.Point>, rest: List<&2, V.Point> }
+
+def vpc_ch(+r: VPC) -> List<&2, V.Point>:
+  VPC{ch, rest} = r
+  ch
+
+def vpc_rest(+r: VPC) -> List<&2, V.Point>:
+  VPC{ch, rest} = r
+  rest
+
+def vp_take(n: Nat, xs: List<&2, V.Point>, +acc: List<&2, V.Point>) -> VPC:
+  match n:
+    case 0n: VPC{List.reverse(&2, V.Point, acc), xs}
+    case 1n+m:
+      match xs:
+        case []: VPC{List.reverse(&2, V.Point, acc), []}
+        case +h <> t: vp_take(m, t, h <> acc)
+
+def vp_split_go(fuel: Nat, xs: List<&2, V.Point>, +sz: Nat, +acc: List<&2, List<&2, V.Point>>) -> List<&2, List<&2, V.Point>>:
+  match fuel:
+    case 0n: List.reverse(&2, List<&2, V.Point>, acc)
+    case 1n+m:
+      match xs:
+        case []: List.reverse(&2, List<&2, V.Point>, acc)
+        case +h <> t:
+          +r = vp_take(sz, h <> t, [])
+          vp_split_go(m, vpc_rest(r), sz, vpc_ch(r) <> acc)
+
+def vp_split(+xs: List<&2, V.Point>, +sz: Nat) -> List<&2, List<&2, V.Point>>:
+  vp_split_go(Nat.add(Nat.div(List.length(&2, V.Point, xs), sz), 2n), xs, sz, [])
+
+def obj_vs_ch_f(pl: M.Pl, ps: List<&2, V.Point>) -> ByteBuf:
+  obj_vs_buf_go(ps, pl, ByteBuf.with_cap(65536))
+
+def obj_vs_buf_par(+ps: List<&2, V.Point>, +pl: M.Pl) -> List<&2, ByteBuf>:
+  B.pmap_g(~List<&2, V.Point>, ~M.Pl, ~ByteBuf, ~obj_vs_ch_f, 1, pl, vp_split(ps, 2048n))
+
+def obj_bufs(+all: List<&2, V.Point>, +pl: M.Pl, pws: List<&2, PW>, eb: ByteBuf) -> List<&2, ByteBuf>:
+  +ws = so_psd(B.msort(~PSD, ~psd_cmp, psd_deal(so_ps(B.msort(~PS, ~ps_cmp, hf_xs(hf_go(pws, 0n)))), 0n)))
+  +ss = so_sbi(B.msort(~SBI, ~sbi_cmp, B.pmap_g(~PS, ~M.Pl, ~SBI, ~ps_buf_i, 1, pl, ws)))
+  List.append(&2, ByteBuf, obj_vs_buf_par(all, pl), sb_vcat(ss, sb_fcat(ss, [eb])))
+
+def e_pt_buf(b: ByteBuf, +p: V.Point, +pl: M.Pl) -> ByteBuf:
+  +q = pl_pt(p, pl)
+  +b1 = fx_buf(ByteBuf.push_u8(b, 32), V.pt_x(q))
+  +b2 = fx_buf(ByteBuf.push_u8(b1, 32), V.pt_y(q))
+  fx_buf(ByteBuf.push_u8(b2, 32), V.pt_z(q))
+
+def e_pts_buf(ps: List<&2, V.Point>, +pl: M.Pl, acc: ByteBuf) -> ByteBuf:
+  match ps:
+    case []: acc
+    case +p <> t: e_pts_buf(t, pl, e_pt_buf(acc, p, pl))
+
+def e_kind_buf(k: Ty.EdgeKind, +a: V.Point, +b2: V.Point, +s: List<&2, V.Point>, +pl: M.Pl, acc: ByteBuf) -> ByteBuf:
+  match k:
+    case Ty.EK_degenerate{}: acc
+    case _: ByteBuf.push_u8(e_pt_buf(e_pts_buf(s, pl, e_pt_buf(ByteBuf.push_u8(acc, 101), a, pl)), b2, pl), 10)
+
+def e_line_buf(e: Ty.Edge, +s: List<&2, V.Point>, +vt: B.Tb<&2, V.Point>, +pl: M.Pl, acc: ByteBuf) -> ByteBuf:
+  Ty.Ed{g, v0, v1, k} = e
+  e_kind_buf(k, B.tb_get(V.Point, vt, ux(hv_i(v0))), B.tb_get(V.Point, vt, ux(hv_i(v1))), s, pl, acc)
+
+def obj_es_buf_go(es: List<&2, Ty.Edge>, ss: List<&2, List<&2, V.Point>>, +vt: B.Tb<&2, V.Point>, +pl: M.Pl, acc: ByteBuf) -> ByteBuf:
+  match es:
+    case []: acc
+    case e <> t:
+      match ss:
+        case []: acc
+        case +s <> u: obj_es_buf_go(t, u, vt, pl, e_line_buf(e, s, vt, pl, acc))
+
+def obj_es_buf(es: List<&2, Ty.Edge>, ss: List<&2, List<&2, V.Point>>, +vt: B.Tb<&2, V.Point>, +pl: M.Pl) -> ByteBuf:
+  obj_es_buf_go(es, ss, vt, pl, ByteBuf.with_cap(4096))
+
+def fin_go_buf(ok: Bool, pws: List<&2, PW>, +s: PWS, +r: M10.Tres, +all: List<&2, V.Point>, +pl: M.Pl, eb: ByteBuf) -> TresB:
+  match ok:
+    case True{}: TresB{r, obj_bufs(all, pl, pws, eb)}
+    case False{}:
+      +p2 = pws
+      TresB{pri_out(False{}, pw_cat(p2), pws_ns(s), r), obj_bufs(all, pl, p2, eb)}
+
+def pri_pc_buf(pc: PC, +st: FS, +all: List<&2, V.Point>, +b: M.Body, +est: Nat, +mq: MQ, eb: ByteBuf) -> TresB:
+  PC{+nv, all2, pws, +s, +ok} = pc
+  fin_go_buf(ok, pws, s, M10.Tres{True{}, fs_note(st), [], nv, pws_nt(s), est, F64.max(mq_chord(mq), fs_ch(st)), mq_ang(mq), mq_n(mq)}, all, M.bd_pl(b), eb)
+
+def pri_fin_buf(+fol: FOL, +all: List<&2, V.Point>, +g0: Nat, +b: M.Body, +est: Nat, +mq: MQ, eb: ByteBuf) -> TresB:
+  FOL{xs, +ok0, +st} = fol
+  pri_pc_buf(pc_of(xs, ok0, all, g0), st, all, b, est, mq, eb)
+
+def pri_emit_buf(+b: M.Body, +q: M10.Q, +est: Nat, +ss: List<&2, List<&2, V.Point>>, +x: Ctx) -> TresB:
+  +br = M.bd_brep(b)
+  +ps = all_pts(br, ss)
+  +all = List.append(&2, V.Point, ps, bp_ps_of(Ty.brep_fas(br)))
+  +tb = B.tb_of(V.Point, all, pz())
+  +mq = meas_go(Ty.brep_es(br), ss, vx_pts(Ty.brep_vs(br)))
+  +g0 = List.length(&2, V.Point, all)
+  pri_fin_buf(faces_fo(Ty.brep_fas(br), x, tb, List.length(&2, V.Point, ps), g0, TL{M10.q_chord(q), KS.fcos(M10.q_angle(q)), True{}}), all, g0, b, est, mq,
+    obj_es_buf(Ty.brep_es(br), ss, tb, M.bd_pl(b)))
+
+def pri_go_buf(+ok: Bool, +b: M.Body, +q: M10.Q, +est: Nat, +ss: List<&2, List<&2, V.Point>>, +x: Ctx) -> TresB:
+  match ok:
+    case False{}: TresB{M10.tres_fail_est("tess-budget-exceeded", est), []}
+    case True{}: pri_emit_buf(b, q, est, ss, x)
+
+def pri_q_buf(+b: M.Body, +q: M10.Q) -> TresB:
+  +br = M.bd_brep(b)
+  +ss = smps_b(br, q)
+  +x = ctx_of(br, ss)
+  +est = est_all(Ty.brep_fas(br), x, TL{M10.q_chord(q), KS.fcos(M10.q_angle(q)), True{}})
+  pri_go_buf(M10.budget_ok(est, M10.q_max(q)), b, q, est, ss, x)
+
+type BTP is Data:
+  BTP{ tg: String, ts: List<&2, Tri> }
+
+def btp_pair(bl: List<&2, List<&2, Tri>>, tags: List<&2, String>) -> List<&2, BTP>:
+  match bl:
+    case []: []
+    case x <> t:
+      match tags:
+        case []: BTP{"", x} <> btp_pair(t, [])
+        case g <> u: BTP{g, x} <> btp_pair(t, u)
+
+def btp_fmt_f(u: U32, x: BTP) -> ByteBuf:
+  BTP{+tg, +ts} = x
+  obj_fs_buf(ts, ByteBuf.push_str(ByteBuf.with_cap(32768), tg))
+
+def lt_btps(xs: List<&2, LXT>) -> List<&2, BTP>:
+  match xs:
+    case []: []
+    case x <> t:
+      LXT{+bl, +tg} = x
+      List.append(&2, BTP, btp_pair(bl, tg), lt_btps(t))
+
+def la_obj_buf(a: LA, +pl: M.Pl) -> List<&2, ByteBuf>:
+  LA{b, +ps, ts, +s, np} = a
+  +vbs = obj_vs_buf_par(ps, pl)
+  +fbs = B.pmap_g(~BTP, ~U32, ~ByteBuf, ~btp_fmt_f, 1, 0, lt_btps(List.reverse(&2, LXT, s)))
+  List.append(&2, ByteBuf, vbs, fbs)
+
+def rev_emit2_buf(+a: LA, +b: M.Body, +q: M10.Q, +est: Nat) -> TresB:
+  +mq = rev_mq_go(M.bd_rv(b), q)
+  TresB{M10.Tres{True{}, "", [], List.length(&2, V.Point, la_ps(a)), List.length(&2, Tri, la_ts(a)), est,
+    mq_chord(mq), mq_ang(mq), mq_n(mq)}, la_obj_buf(a, M.bd_pl(b))}
+
+def rev_emit_buf(+b: M.Body, +q: M10.Q, +est: Nat) -> TresB:
+  rev_emit2_buf(lath_go(M.bd_rv(b), LA{0n, [], [], [], 0n}, q), b, q, est)
+
+def rev_go_buf(+ok: Bool, +b: M.Body, +q: M10.Q, +est: Nat) -> TresB:
+  match ok:
+    case False{}: TresB{M10.tres_fail_est("tess-budget-exceeded", est), []}
+    case True{}: rev_emit_buf(b, q, est)
+
+def rev_q_buf(+b: M.Body, +q: M10.Q) -> TresB:
+  +est = rev_est_go(M.bd_rv(b), q)
+  rev_go_buf(M10.budget_ok(est, M10.q_max(q)), b, q, est)
+
+def body_q_buf_go(+norev: Bool, +b: M.Body, +q: M10.Q) -> TresB:
+  match norev:
+    case False{}: rev_q_buf(b, q)
+    case True{}: pri_q_buf(b, q)
+
+def body_q_buf(+b: M.Body, +q: M10.Q) -> TresB:
+  body_q_buf_go(body_norev(b), b, q)
+

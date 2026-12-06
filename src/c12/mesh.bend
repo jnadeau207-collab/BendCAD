@@ -866,3 +866,242 @@ def mo_bmesh_chunks(+vs: List<&2, V.Point>, +ts: List<&2, MO_F>) -> List<&2, Lis
   +vcs = B.pmap_g(~List<&2, V.Point>, ~U32, ~List<&2, U32>, ~mo_bm_v_f, 1, 0, mo_pt_split(vs, 512n))
   +tcs = B.pmap_g(~List<&2, MO_F>, ~U32, ~List<&2, U32>, ~mo_bm_t_f, 1, 0, mo_f_split(ts, 1024n))
   hdr <> List.append(&2, List<&2, U32>, vcs, tcs)
+
+# --- Zero-copy native ByteBuf exporters (100% byte-identical to String/List) ---
+
+def mo_push_f_fin(ok: Bool, b: ByteBuf, +v: F64) -> ByteBuf:
+  match ok:
+    case True{}: ByteBuf.push_f64(b, v)
+    case False{}: ByteBuf.push_str(b, N.f_show(v))
+
+def mo_push_f_go(whole: Bool, b: ByteBuf, +n: U64, +v: F64) -> ByteBuf:
+  match whole:
+    case True{}: ByteBuf.push_u64(b, n)
+    case False{}: mo_push_f_fin(F64.is_eq(v, v), b, v)
+
+def mo_push_f(b: ByteBuf, +v: F64) -> ByteBuf:
+  +n = F64.to_u64(v)
+  mo_push_f_go(U64.is_eq(F64.bits(U64.to_f64(n)), F64.bits(v)), b, n, v)
+
+def mo_f3_buf(b: ByteBuf, +p: V.Point) -> ByteBuf:
+  mo_push_f(ByteBuf.push_u8(mo_push_f(ByteBuf.push_u8(mo_push_f(b, V.pt_x(p)), 32), V.pt_y(p)), 32), V.pt_z(p))
+
+type MO_VPB is Data:
+  MO_VPB{ p: V.Point, b: ByteBuf }
+
+def mo_vpb_p(+v: MO_VPB) -> V.Point:
+  MO_VPB{p, b} = v
+  p
+
+def mo_vpb_b(+v: MO_VPB) -> ByteBuf:
+  MO_VPB{p, b} = v
+  b
+
+def mo_vpb_one(+p: V.Point) -> MO_VPB:
+  MO_VPB{p, mo_f3_buf(ByteBuf.push_str(ByteBuf.with_cap(72), "\n   vertex "), p)}
+
+def mo_vpb_list(ps: List<&2, V.Point>, +acc: List<&2, MO_VPB>) -> List<&2, MO_VPB>:
+  match ps:
+    case []: List.reverse(&2, MO_VPB, acc)
+    case +h <> t: mo_vpb_list(t, mo_vpb_one(h) <> acc)
+
+def mo_vpb_chunk(u: U32, ps: List<&2, V.Point>) -> List<&2, MO_VPB>:
+  mo_vpb_list(ps, [])
+
+def mo_rev_app_vpb(rev: List<&2, MO_VPB>, +tail: List<&2, MO_VPB>) -> List<&2, MO_VPB>:
+  match rev:
+    case []: tail
+    case h <> t: mo_rev_app_vpb(t, h <> tail)
+
+def mo_vpb_cat(cs: List<&2, List<&2, MO_VPB>>, +acc: List<&2, MO_VPB>) -> List<&2, MO_VPB>:
+  match cs:
+    case []: List.reverse(&2, MO_VPB, acc)
+    case c <> t: mo_vpb_cat(t, mo_rev_app_vpb(c, acc))
+
+def mo_vpb_tb(+vs: List<&2, V.Point>) -> B.Tb<&2, MO_VPB>:
+  +pcs = mo_pt_split(vs, 512n)
+  +vps = mo_vpb_cat(B.pmap_g(~List<&2, V.Point>, ~U32, ~List<&2, MO_VPB>, ~mo_vpb_chunk, 1, 0, pcs), [])
+  B.tb_of(MO_VPB, vps, MO_VPB{V.Pt{0.0f64, 0.0f64, 0.0f64}, ByteBuf.push_str(ByteBuf.with_cap(20), "\n   vertex 0 0 0")})
+
+def mo_facet_buf(b: ByteBuf, +va: MO_VPB, +vb: MO_VPB, +vc: MO_VPB) -> ByteBuf:
+  +b1 = mo_f3_buf(ByteBuf.push_str(b, " facet normal "), mo_nr(mo_vpb_p(va), mo_vpb_p(vb), mo_vpb_p(vc)))
+  +b2 = ByteBuf.append(ByteBuf.append(ByteBuf.append(ByteBuf.push_str(b1, "\n  outer loop"), mo_vpb_b(va)), mo_vpb_b(vb)), mo_vpb_b(vc))
+  ByteBuf.push_str(b2, "\n  endloop\n endfacet\n")
+
+def mo_stl_ch_buf_go(ts: List<&2, MO_F>, +tb: B.Tb<&2, MO_VPB>, acc: ByteBuf) -> ByteBuf:
+  match ts:
+    case []: acc
+    case +h <> t:
+      +va = B.tb_get(MO_VPB, tb, mo_ux(mo_f_a(h)))
+      +vb = B.tb_get(MO_VPB, tb, mo_ux(mo_f_b(h)))
+      +vc = B.tb_get(MO_VPB, tb, mo_ux(mo_f_c(h)))
+      mo_stl_ch_buf_go(t, tb, mo_facet_buf(acc, va, vb, vc))
+
+def mo_stl_ch_buf_f(tb: B.Tb<&2, MO_VPB>, ts: List<&2, MO_F>) -> ByteBuf:
+  mo_stl_ch_buf_go(ts, tb, ByteBuf.with_cap(163840))
+
+def mo_stl_fmt_buf_batch(+cs: List<&2, List<&2, MO_F>>, +tb: B.Tb<&2, MO_VPB>) -> List<&2, ByteBuf>:
+  B.pmap_g(~List<&2, MO_F>, ~B.Tb<&2, MO_VPB>, ~ByteBuf, ~mo_stl_ch_buf_f, 1, tb, cs)
+
+type MO_BBC is Data:
+  MO_BBC{ b: ByteBuf, n: U32, crc: U32 }
+
+type MO_BFB is Data:
+  MO_BFB{ ok: Bool, bufs: List<&2, ByteBuf>, nv: Nat, nt: Nat, why: String }
+
+def mo_bfb_ok(+r: MO_BFB) -> Bool:
+  MO_BFB{ok, bufs, nv, nt, why} = r
+  ok
+
+def mo_bfb_bufs(+r: MO_BFB) -> List<&2, ByteBuf>:
+  MO_BFB{ok, bufs, nv, nt, why} = r
+  bufs
+
+def mo_bfb_nv(+r: MO_BFB) -> Nat:
+  MO_BFB{ok, bufs, nv, nt, why} = r
+  nv
+
+def mo_bfb_nt(+r: MO_BFB) -> Nat:
+  MO_BFB{ok, bufs, nv, nt, why} = r
+  nt
+
+def mo_bfb_why(+r: MO_BFB) -> String:
+  MO_BFB{ok, bufs, nv, nt, why} = r
+  why
+
+def mo_bbc_b(+r: MO_BBC) -> ByteBuf:
+  MO_BBC{b, n, crc} = r
+  b
+
+def mo_bbc_n(+r: MO_BBC) -> U32:
+  MO_BBC{b, n, crc} = r
+  n
+
+def mo_bbc_crc(+r: MO_BBC) -> U32:
+  MO_BBC{b, n, crc} = r
+  crc
+
+def mo_bbc_of(+b: ByteBuf) -> MO_BBC:
+  MO_BBC{b, ByteBuf.len(b), ByteBuf.crc32(b)}
+
+def mo_bbc_str(+s: String) -> MO_BBC:
+  mo_bbc_of(ByteBuf.push_str(ByteBuf.empty(), s))
+
+def mo_xml_v_buf(b: ByteBuf, +p: V.Point) -> ByteBuf:
+  +b1 = mo_push_f(ByteBuf.push_str(b, "    <vertex x=\""), V.pt_x(p))
+  +b2 = mo_push_f(ByteBuf.push_str(b1, "\" y=\""), V.pt_y(p))
+  +b3 = mo_push_f(ByteBuf.push_str(b2, "\" z=\""), V.pt_z(p))
+  ByteBuf.push_str(b3, "\" />\n")
+
+def mo_xml_vs_buf(ps: List<&2, V.Point>, acc: ByteBuf) -> ByteBuf:
+  match ps:
+    case []: acc
+    case h <> t: mo_xml_vs_buf(t, mo_xml_v_buf(acc, h))
+
+def mo_xml_vb_buf_f(u: U32, ps: List<&2, V.Point>) -> MO_BBC:
+  mo_bbc_of(mo_xml_vs_buf(ps, ByteBuf.with_cap(40960)))
+
+def mo_xml_t_buf(b: ByteBuf, +f: MO_F) -> ByteBuf:
+  +b1 = ByteBuf.push_u64(ByteBuf.push_str(b, "    <triangle v1=\""), U64.from_nat(mo_f_a(f)))
+  +b2 = ByteBuf.push_u64(ByteBuf.push_str(b1, "\" v2=\""), U64.from_nat(mo_f_b(f)))
+  +b3 = ByteBuf.push_u64(ByteBuf.push_str(b2, "\" v3=\""), U64.from_nat(mo_f_c(f)))
+  ByteBuf.push_str(b3, "\" />\n")
+
+def mo_xml_ts_buf(ts: List<&2, MO_F>, acc: ByteBuf) -> ByteBuf:
+  match ts:
+    case []: acc
+    case h <> t: mo_xml_ts_buf(t, mo_xml_t_buf(acc, h))
+
+def mo_xml_tb_buf_f(u: U32, ts: List<&2, MO_F>) -> MO_BBC:
+  mo_bbc_of(mo_xml_ts_buf(ts, ByteBuf.with_cap(65536)))
+
+def mo_bbcs_crc(bs: List<&2, MO_BBC>, +acc: U32, +m4: List<&2, U32>) -> U32:
+  match bs:
+    case []: acc
+    case +b <> t: mo_bbcs_crc(t, mo_crc_combine(acc, mo_bbc_crc(b), mo_bbc_n(b), m4), m4)
+
+def mo_bbcs_len(bs: List<&2, MO_BBC>, +acc: U32) -> U32:
+  match bs:
+    case []: acc
+    case +b <> t: mo_bbcs_len(t, U32.add(acc, mo_bbc_n(b)))
+
+def mo_bbcs_bs(bs: List<&2, MO_BBC>) -> List<&2, ByteBuf>:
+  match bs:
+    case []: []
+    case b <> t: mo_bbc_b(b) <> mo_bbcs_bs(t)
+
+def mo_lh_buf(+nm: String, +nn: U32, +crc: U32, +sz: U32) -> ByteBuf:
+  +b0 = ByteBuf.push_u32_le(ByteBuf.with_cap(64), 67324752)
+  +b1 = ByteBuf.push_u16_le(ByteBuf.push_u16_le(ByteBuf.push_u16_le(ByteBuf.push_u16_le(ByteBuf.push_u16_le(b0, 20), 0), 0), 0), 33)
+  +b2 = ByteBuf.push_u32_le(ByteBuf.push_u32_le(ByteBuf.push_u32_le(b1, crc), sz), sz)
+  ByteBuf.push_str(ByteBuf.push_u16_le(ByteBuf.push_u16_le(b2, nn), 0), nm)
+
+def mo_ch_buf(+nm: String, +nn: U32, +crc: U32, +sz: U32, +off: U32) -> ByteBuf:
+  +b0 = ByteBuf.push_u32_le(ByteBuf.with_cap(80), 33639248)
+  +b1 = ByteBuf.push_u16_le(ByteBuf.push_u16_le(ByteBuf.push_u16_le(ByteBuf.push_u16_le(ByteBuf.push_u16_le(ByteBuf.push_u16_le(b0, 20), 20), 0), 0), 0), 33)
+  +b2 = ByteBuf.push_u32_le(ByteBuf.push_u32_le(ByteBuf.push_u32_le(b1, crc), sz), sz)
+  +b3 = ByteBuf.push_u16_le(ByteBuf.push_u16_le(ByteBuf.push_u16_le(ByteBuf.push_u16_le(ByteBuf.push_u16_le(b2, nn), 0), 0), 0), 0)
+  ByteBuf.push_str(ByteBuf.push_u32_le(ByteBuf.push_u32_le(b3, 0), off), nm)
+
+def mo_eocd_buf(+cdsz: U32, +cdoff: U32) -> ByteBuf:
+  +b0 = ByteBuf.push_u32_le(ByteBuf.with_cap(24), 101010256)
+  +b1 = ByteBuf.push_u16_le(ByteBuf.push_u16_le(ByteBuf.push_u16_le(ByteBuf.push_u16_le(b0, 0), 0), 3), 3)
+  ByteBuf.push_u16_le(ByteBuf.push_u32_le(ByteBuf.push_u32_le(b1, cdsz), cdoff), 0)
+
+def mo_zip_bufs(+n1: String, +n2: String, +n3: String, +f1: MO_BBC, +f2: MO_BBC, +f3s: List<&2, MO_BBC>) -> List<&2, ByteBuf>:
+  +m4 = mo_gf2_sq(mo_gf2_sq(mo_gf2_odd0()))
+  +f3bs = mo_bbcs_bs(f3s)
+  +f3n = mo_bbcs_len(f3s, 0)
+  +cr1 = mo_bbc_crc(f1)
+  +cr2 = mo_bbc_crc(f2)
+  +cr3 = mo_bbcs_crc(f3s, 0, m4)
+  +nn1 = U32.from_nat(String.length(n1))
+  +nn2 = U32.from_nat(String.length(n2))
+  +nn3 = U32.from_nat(String.length(n3))
+  +h1 = mo_lh_buf(n1, nn1, cr1, mo_bbc_n(f1))
+  +o2 = U32.add(ByteBuf.len(h1), mo_bbc_n(f1))
+  +h2 = mo_lh_buf(n2, nn2, cr2, mo_bbc_n(f2))
+  +o3 = U32.add(o2, U32.add(ByteBuf.len(h2), mo_bbc_n(f2)))
+  +h3 = mo_lh_buf(n3, nn3, cr3, f3n)
+  +cdo = U32.add(o3, U32.add(ByteBuf.len(h3), f3n))
+  +c1 = mo_ch_buf(n1, nn1, cr1, mo_bbc_n(f1), 0)
+  +c2 = mo_ch_buf(n2, nn2, cr2, mo_bbc_n(f2), o2)
+  +c3 = mo_ch_buf(n3, nn3, cr3, f3n, o3)
+  +cdsz = U32.add(U32.add(ByteBuf.len(c1), ByteBuf.len(c2)), ByteBuf.len(c3))
+  h1 <> mo_bbc_b(f1) <> h2 <> mo_bbc_b(f2) <> h3 <> List.append(&2, ByteBuf, f3bs, [c1, c2, c3, mo_eocd_buf(cdsz, cdo)])
+
+def mo_threemf_buf(+vs: List<&2, V.Point>, +ts: List<&2, MO_F>) -> MO_BFB:
+  +vbs = B.pmap_g(~List<&2, V.Point>, ~U32, ~MO_BBC, ~mo_xml_vb_buf_f, 1, 0, mo_pt_split(vs, 512n))
+  +tbs = B.pmap_g(~List<&2, MO_F>, ~U32, ~MO_BBC, ~mo_xml_tb_buf_f, 1, 0, mo_f_split(ts, 1024n))
+  +f3s = {mo_bbc_str(mo_xml_hd()) <> List.append(&2, MO_BBC, vbs, mo_bbc_str(mo_xml_mid()) <> List.append(&2, MO_BBC, tbs, [mo_bbc_str(mo_xml_ft())])) : List<&2, MO_BBC>}
+  MO_BFB{True{}, mo_zip_bufs(mo_nm_ct(), mo_nm_rels(), mo_nm_model(),
+    mo_bbc_str(mo_ct()), mo_bbc_str(mo_rels()), f3s),
+    List.length(&2, V.Point, vs), List.length(&2, MO_F, ts), ""}
+
+def mo_bm_vs_buf(ps: List<&2, V.Point>, acc: ByteBuf) -> ByteBuf:
+  match ps:
+    case []: acc
+    case h <> t:
+      V.Pt{+x, +y, +z} = h
+      mo_bm_vs_buf(t, ByteBuf.push_f64_le(ByteBuf.push_f64_le(ByteBuf.push_f64_le(acc, x), y), z))
+
+def mo_bm_v_buf_f(u: U32, ps: List<&2, V.Point>) -> ByteBuf:
+  mo_bm_vs_buf(ps, ByteBuf.with_cap(12288))
+
+def mo_bm_ts_buf(ts: List<&2, MO_F>, acc: ByteBuf) -> ByteBuf:
+  match ts:
+    case []: acc
+    case h <> t:
+      MO_F{ok, +a, +b, +c} = h
+      mo_bm_ts_buf(t, ByteBuf.push_u32_le(ByteBuf.push_u32_le(ByteBuf.push_u32_le(acc, U32.from_nat(a)), U32.from_nat(b)), U32.from_nat(c)))
+
+def mo_bm_t_buf_f(u: U32, ts: List<&2, MO_F>) -> ByteBuf:
+  mo_bm_ts_buf(ts, ByteBuf.with_cap(12288))
+
+def mo_bmesh_bufs(+vs: List<&2, V.Point>, +ts: List<&2, MO_F>) -> List<&2, ByteBuf>:
+  +nv = List.length(&2, V.Point, vs)
+  +nt = List.length(&2, MO_F, ts)
+  +hdr = ByteBuf.push_u32_le(ByteBuf.push_u32_le(ByteBuf.push_u32_le(ByteBuf.push_str(ByteBuf.with_cap(16), "BMSH"), 1), U32.from_nat(nv)), U32.from_nat(nt))
+  +vcs = B.pmap_g(~List<&2, V.Point>, ~U32, ~ByteBuf, ~mo_bm_v_buf_f, 1, 0, mo_pt_split(vs, 512n))
+  +tcs = B.pmap_g(~List<&2, MO_F>, ~U32, ~ByteBuf, ~mo_bm_t_buf_f, 1, 0, mo_f_split(ts, 1024n))
+  hdr <> List.append(&2, ByteBuf, vcs, tcs)

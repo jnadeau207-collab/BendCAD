@@ -795,6 +795,31 @@ def write_bytes_chunks(path, xs):
     w : File & Result<&1, &1, (U32 & String), Unit> <- File.write_bytes(f, [])
     write_bcs(xs, w)
 
+def write_bufs(xs: List<&2, ByteBuf>, w: File & Result<&1, &1, (U32 & String), Unit>) -> IO(Unit):
+  match xs:
+    case []:
+      (f, r) = w
+      do IO<Unit>:
+        u : Unit <- IO.pass(Unit, r)
+        File.close(f)
+    case x <> t:
+      (f, r) = w
+      do IO<Unit>:
+        u : Unit <- IO.pass(Unit, r)
+        w2 : File & Result<&1, &1, (U32 & String), Unit> <- File.write_buf(f, x)
+        write_bufs(t, w2)
+
+law write_buf_chunks:
+  for path: String
+  for xs: List<&2, ByteBuf>
+  IO(Unit)
+
+def write_buf_chunks(path, xs):
+  do IO<Unit>:
+    f : File <- IO.try(File, File.open(path, "w"))
+    w : File & Result<&1, &1, (U32 & String), Unit> <- File.write_buf(f, ByteBuf.empty())
+    write_bufs(xs, w)
+
 def load(+src: String) -> M.Part:
   S.part_of(S.ps_xs(S.parse(src)))
 
@@ -935,7 +960,7 @@ def tess_bmesh_fin(t: M10.Tres, +m: TS.TPM, +out: String, +q: M10.Q) -> IO(Strin
     " profile " ++ prof_s(M10.q_prof(q)) ++ " format bmesh1 (sampled, not certified)" ++
     Bool.pick(String, String.eq(why, ""), "", " " ++ why)
   do IO<String>:
-    w : Unit <- write_bytes_chunks(out, MO.mo_bmesh_chunks(TS.tp_ps(m), stl_tp_fs(TS.tp_ts(m), [])))
+    w : Unit <- write_buf_chunks(out, MO.mo_bmesh_bufs(TS.tp_ps(m), stl_tp_fs(TS.tp_ts(m), [])))
     IO.pure(String, msg)
 
 def tess_bmesh_go(+ok: Bool, +m: TS.TPM, +out: String, +id: U64, +q: M10.Q) -> IO(String):
@@ -943,12 +968,32 @@ def tess_bmesh_go(+ok: Bool, +m: TS.TPM, +out: String, +id: U64, +q: M10.Q) -> I
     case True{}: tess_bmesh_fin(TS.tp_t(m), m, out, q)
     case False{}: tess_write_go(False{}, TS.tp_t(m), out, id, q)
 
+def tess_write_buf_ok(t: M10.Tres, bufs: List<&2, ByteBuf>, +out: String, +q: M10.Q) -> IO(String):
+  M10.Tres{ok, +why, obj, +nv, +nt, +est, +chord, +ang, +nsamp} = t
+  +msg = "wrote " ++ out ++ " nverts " ++ Nat.show(nv) ++ " ntris " ++ Nat.show(nt) ++
+    " est " ++ Nat.show(est) ++ " chord " ++ S.f_show(chord) ++
+    " ang " ++ S.f_show(ang) ++ " nsamp " ++ Nat.show(nsamp) ++
+    " profile " ++ prof_s(M10.q_prof(q)) ++ " (sampled, not certified)" ++
+    Bool.pick(String, String.eq(why, ""), "", " " ++ why)
+  do IO<String>:
+    w : Unit <- write_buf_chunks(out, bufs)
+    IO.pure(String, msg)
+
+def tess_write_buf_go(+ok: Bool, +t: M10.Tres, bufs: List<&2, ByteBuf>, +out: String, +id: U64, +q: M10.Q) -> IO(String):
+  match ok:
+    case True{}: tess_write_buf_ok(t, bufs, out, q)
+    case False{}: tess_write_go(False{}, t, out, id, q)
+
+def tess_write_buf(r: TS.TresB, +out: String, +id: U64, +q: M10.Q) -> IO(String):
+  TS.TresB{+t, bufs} = r
+  tess_write_buf_go(M10.tres_ok_of(t), t, bufs, out, id, q)
+
 def tess_pick(is_bm: Bool, +b: M.Body, +out: String, +id: U64, +q: M10.Q) -> IO(String):
   match is_bm:
     case True{}:
       +m = TS.body_mesh(b, q)
       tess_bmesh_go(M10.tres_ok_of(TS.tp_t(m)), m, out, id, q)
-    case False{}: tess_write(TS.body_q(b, q), out, id, q)
+    case False{}: tess_write_buf(TS.body_q_buf(b, q), out, id, q)
 
 def tess_out(r: M.NR, +out: String, +id: U64, +q: M10.Q) -> IO(String):
   match r:
@@ -1176,28 +1221,41 @@ def sc_json(+sp: List<&2, String>, +nt: Nat) -> String:
     "],\"rotor\":" ++ sc_num(S.arg_at(sp, 5n)) ++ ",\"explode\":[" ++ sc_num(S.arg_at(sp, 6n)) ++ "," ++ sc_num(S.arg_at(sp, 7n)) ++ "," ++
     sc_num(S.arg_at(sp, 8n)) ++ "],\"tris\":" ++ Nat.show(nt) ++ "}"
 
-def sc_open(show: Bool, +t: M10.Tres, +out: String, +sp: List<&2, String>) -> IO(String):
+def bufs_ne_zz(xs: List<&2, ByteBuf>, zz: Bool) -> Bool:
+  match xs:
+    case []: zz
+    case +h <> t:
+      match zz:
+        case True{}: True{}
+        case False{}: bufs_ne_zz(t, U32.is_gt(ByteBuf.len(h), 0))
+
+def bufs_nonempty(xs: List<&2, ByteBuf>) -> Bool:
+  bufs_ne_zz(xs, False{})
+
+def sc_open_b(show: Bool, +t: M10.Tres, bufs: List<&2, ByteBuf>, +out: String, +sp: List<&2, String>) -> IO(String):
   match show:
     case False{}: IO.pure(String, "!" ++ S.arg_at(sp, 0n) ++ " refused " ++ M10.tres_why(t))
     case True{}:
       do IO<String>:
-        w : Unit <- write_chunks(out, M10.tres_objs(t))
+        w : Unit <- write_buf_chunks(out, bufs)
         IO.pure(String, String.take(sc_json(sp, M10.tres_nt(t)), Nat.sub(String.length(sc_json(sp, M10.tres_nt(t))), 1n)) ++ ",\"open\":true}")
 
-def sc_tw(ok: Bool, +t: M10.Tres, +out: String, +sp: List<&2, String>) -> IO(String):
+def sc_tw_b(ok: Bool, +t: M10.Tres, +bufs: List<&2, ByteBuf>, +out: String, +sp: List<&2, String>) -> IO(String):
   match ok:
-    case False{}: sc_open(Bool.and(String.starts_with(M10.tres_why(t), "tess-mesh-not-closed"), Bool.not(String.eq(M10.tres_obj(t), ""))), t, out, sp)
+    case False{}: sc_open_b(Bool.and(String.starts_with(M10.tres_why(t), "tess-mesh-not-closed"), bufs_nonempty(bufs)), t, bufs, out, sp)
     case True{}:
       do IO<String>:
-        w : Unit <- write_chunks(out, M10.tres_objs(t))
+        w : Unit <- write_buf_chunks(out, bufs)
         IO.pure(String, sc_json(sp, M10.tres_nt(t)))
+
+def sc_one_b(r: TS.TresB, +out: String, +sp: List<&2, String>) -> IO(String):
+  TS.TresB{+t, +bufs} = r
+  sc_tw_b(M10.tres_ok_of(t), t, bufs, out, sp)
 
 def sc_one(r: M.NR, +dir: String, +sp: List<&2, String>, +q: M10.Q) -> IO(String):
   match r:
     case M.NR_err{k, d}: IO.pure(String, "!" ++ S.arg_at(sp, 0n) ++ " node failed" ++ M.nr_why(k, d))
-    case M.NR_ok{+b, fx}:
-      +t = TS.body_q(b, q)
-      sc_tw(M10.tres_ok_of(t), t, dir ++ "/" ++ S.arg_at(sp, 0n) ++ ".obj", sp)
+    case M.NR_ok{+b, fx}: sc_one_b(TS.body_q_buf(b, q), dir ++ "/" ++ S.arg_at(sp, 0n) ++ ".obj", sp)
 
 def sc_bad(+xs: List<&2, String>) -> String:
   match xs:
@@ -1381,17 +1439,17 @@ def stl_end(w):
 ")
     write_go(w2)
 
-def stl_write_ws(xs: List<&2, String>, w: File & Result<&1, &1, (U32 & String), Unit>) -> IO(File & Result<&1, &1, (U32 & String), Unit>):
+def stl_write_bufs(xs: List<&2, ByteBuf>, w: File & Result<&1, &1, (U32 & String), Unit>) -> IO(File & Result<&1, &1, (U32 & String), Unit>):
   match xs:
     case []: IO.pure(File & Result<&1, &1, (U32 & String), Unit>, w)
-    case +x <> t:
+    case x <> t:
       (f, r) = w
       do IO<File & Result<&1, &1, (U32 & String), Unit>>:
         u : Unit <- IO.pass(Unit, r)
-        w2 : File & Result<&1, &1, (U32 & String), Unit> <- File.write(f, x)
-        stl_write_ws(t, w2)
+        w2 : File & Result<&1, &1, (U32 & String), Unit> <- File.write_buf(f, x)
+        stl_write_bufs(t, w2)
 
-def stl_put(n: Nat, ts: List<&2, MO.MO_F>, w: File & Result<&1, &1, (U32 & String), Unit>, +tb: B.Tb<&2, MO.MO_VP>) -> IO(Unit):
+def stl_put(n: Nat, ts: List<&2, MO.MO_F>, w: File & Result<&1, &1, (U32 & String), Unit>, +tb: B.Tb<&2, MO.MO_VPB>) -> IO(Unit):
   match n:
     case 0n: stl_end(w)
     case 1n+m:
@@ -1400,11 +1458,11 @@ def stl_put(n: Nat, ts: List<&2, MO.MO_F>, w: File & Result<&1, &1, (U32 & Strin
         case +h <> +t:
           +bs = MO.mo_stl_batch(h <> t)
           do IO<Unit>:
-            w2 : File & Result<&1, &1, (U32 & String), Unit> <- stl_write_ws(MO.mo_stl_fmt_batch(MO.mo_bs_chunks(bs), tb), w)
+            w2 : File & Result<&1, &1, (U32 & String), Unit> <- stl_write_bufs(MO.mo_stl_fmt_buf_batch(MO.mo_bs_chunks(bs), tb), w)
             stl_put(m, MO.mo_bs_rest(bs), w2, tb)
 
 def stl_file(+path: String, +vs: List<&2, V.Point>, +ts: List<&2, MO.MO_F>) -> IO(Unit):
-  +tb = MO.mo_vp_tb(vs)
+  +tb = MO.mo_vpb_tb(vs)
   do IO<Unit>:
     f : File <- IO.try(File, File.open(path, "w"))
     w : File & Result<&1, &1, (U32 & String), Unit> <- File.write(f, "solid bendcad\n")
@@ -1472,21 +1530,21 @@ def mf3_tres_go(+w: Bool, +t: M10.Tres, +out: String, +id: U64, +q: M10.Q) -> IO
       +r = MO.mo_threemf(M10.tres_obj(t))
       mf3_write_go(MO.mo_b_ok(r), r, out)
 
-def mf3_bc_go(+w: Bool, +r: MO.MO_BC, +out: String) -> IO(String):
+def mf3_bfb_go(+w: Bool, +r: MO.MO_BFB, +out: String) -> IO(String):
   match w:
     case True{}:
       do IO<String>:
-        u : Unit <- write_bytes_chunks(out, MO.mo_bc_chunks(r))
-        IO.pure(String, "wrote " ++ out ++ " nverts " ++ Nat.show(MO.mo_bc_nv(r)) ++ " ntris " ++
-          Nat.show(MO.mo_bc_nt(r)) ++ " (sampled, not certified)")
-    case False{}: IO.pure(String, "refused " ++ MO.mo_bc_why(r) ++ " | 3mf | fix: tessellate the node first (tess)")
+        u : Unit <- write_buf_chunks(out, MO.mo_bfb_bufs(r))
+        IO.pure(String, "wrote " ++ out ++ " nverts " ++ Nat.show(MO.mo_bfb_nv(r)) ++ " ntris " ++
+          Nat.show(MO.mo_bfb_nt(r)) ++ " (sampled, not certified)")
+    case False{}: IO.pure(String, "refused " ++ MO.mo_bfb_why(r) ++ " | 3mf | fix: tessellate the node first (tess)")
 
 def mf3_tp_go(+w: Bool, +m: TS.TPM, +out: String, +id: U64, +q: M10.Q) -> IO(String):
   match w:
     case False{}: mf3_tres_go(False{}, TS.tp_t(m), out, id, q)
     case True{}:
-      +r = MO.mo_threemf_g(TS.tp_ps(m), stl_tp_fs(TS.tp_ts(m), []))
-      mf3_bc_go(MO.mo_bc_ok(r), r, out)
+      +r = MO.mo_threemf_buf(TS.tp_ps(m), stl_tp_fs(TS.tp_ts(m), []))
+      mf3_bfb_go(MO.mo_bfb_ok(r), r, out)
 
 def mf3_out(r: M.NR, +out: String, +id: U64, +q: M10.Q) -> IO(String):
   match r:
