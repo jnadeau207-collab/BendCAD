@@ -24,19 +24,49 @@ def seq_app(~A: Data, ~C: Data, ~B: Data, ~f: C -> A -> B, +c: C, +xs: List<&2, 
       %seq_app(~A, ~C, ~B, ~f, c, t, ys) : {f(c, h) <> List.append(&2, B, P.pmc_seq(~A, ~C, ~B, ~f, c, t), P.pmc_seq(~A, ~C, ~B, ~f, c, ys)) == f(c, h) <> _ : List<&2, B>}
       {==}
 
-def pmc_eq(~A: Data, ~C: Data, ~B: Data, ~f: C -> A -> B, d: Nat, small: Bool, +g: U32, +n: U32, +c: C, +xs: List<&2, A>) -> {P.pmc(~A, ~C, ~B, ~f, d, small, g, n, c, xs) == P.pmc_seq(~A, ~C, ~B, ~f, c, xs) : List<&2, B>}:
+def sp_eq(-A: Data, +xs: List<&2, A>, +k: U32, z: Bool, +acc: List<&2, A>) -> {P.Hv{List.reverse.go(&2, A, acc, P.take_u(A, xs, k, z)), P.drop_u(A, xs, k, z)} == P.sp_go(A, xs, k, z, acc) : P.Hv<&2, A>}:
+  match xs z:
+    case [] True{}:
+      {==}
+    case [] False{}:
+      {==}
+    case h <> t True{}:
+      {==}
+    case +h <> t False{}:
+      sp_eq(A, t, (k - 1 : U32), U32.is_eq(k, 1), h <> acc)
+
+def hv_split(-A: Data, +xs: List<&2, A>, +k: U32) -> {P.Hv{P.take_u(A, xs, k, U32.is_eq(k, 0)), P.drop_u(A, xs, k, U32.is_eq(k, 0))} == P.hv_of(A, False{}, xs, k) : P.Hv<&2, A>}:
+  sp_eq(A, xs, k, U32.is_eq(k, 0), [])
+
+def app_nil(-B: Data, +xs: List<&2, B>) -> {List.append(&2, B, xs, []) == xs : List<&2, B>}:
+  match xs:
+    case []:
+      {==}
+    case h <> t:
+      %app_nil(B, t) : {h <> List.append(&2, B, t, []) == h <> _ : List<&2, B>}
+      {==}
+
+def pmh_eq(~A: Data, ~C: Data, ~B: Data, ~f: C -> A -> B, d: Nat, small: Bool, +g: U32, +n: U32, +c: C, +xs: List<&2, A>, +k: U32) -> {P.pmh(~A, ~C, ~B, ~f, d, small, g, n, c, P.hv_of(A, small, xs, k)) == P.pmc_seq(~A, ~C, ~B, ~f, c, xs) : List<&2, B>}:
   match d:
     case 0n:
-      {==}
+      match small:
+        case True{}:
+          app_nil(B, P.pmc_seq(~A, ~C, ~B, ~f, c, xs))
+        case False{}:
+          %hv_split(A, xs, k) : {P.pmh(~A, ~C, ~B, ~f, 0n, False{}, g, n, c, _) == P.pmc_seq(~A, ~C, ~B, ~f, c, xs) : List<&2, B>}
+          %Laws.split_rejoins(A, xs, k, U32.is_eq(k, 0)) : {P.pmh(~A, ~C, ~B, ~f, 0n, False{}, g, n, c, P.Hv{P.take_u(A, xs, k, U32.is_eq(k, 0)), P.drop_u(A, xs, k, U32.is_eq(k, 0))}) == P.pmc_seq(~A, ~C, ~B, ~f, c, _) : List<&2, B>}
+          %seq_app(~A, ~C, ~B, ~f, c, P.take_u(A, xs, k, U32.is_eq(k, 0)), P.drop_u(A, xs, k, U32.is_eq(k, 0))) : {P.pmh(~A, ~C, ~B, ~f, 0n, False{}, g, n, c, P.Hv{P.take_u(A, xs, k, U32.is_eq(k, 0)), P.drop_u(A, xs, k, U32.is_eq(k, 0))}) == _ : List<&2, B>}
+          {==}
     case 1n+(+e):
       match small:
         case True{}:
           {==}
         case False{}:
-          %Laws.split_rejoins(A, xs, U32.shr(n), U32.is_eq(U32.shr(n), 0)) : {P.pmc(~A, ~C, ~B, ~f, 1n+e, False{}, g, n, c, xs) == P.pmc_seq(~A, ~C, ~B, ~f, c, _) : List<&2, B>}
-          %seq_app(~A, ~C, ~B, ~f, c, P.take_u(A, xs, U32.shr(n), U32.is_eq(U32.shr(n), 0)), P.drop_u(A, xs, U32.shr(n), U32.is_eq(U32.shr(n), 0))) : {P.pmc(~A, ~C, ~B, ~f, 1n+e, False{}, g, n, c, xs) == _ : List<&2, B>}
-          %pmc_eq(~A, ~C, ~B, ~f, e, U32.is_lt(U32.shr(n), g), g, U32.shr(n), c, P.take_u(A, xs, U32.shr(n), U32.is_eq(U32.shr(n), 0))) : {P.pmc(~A, ~C, ~B, ~f, 1n+e, False{}, g, n, c, xs) == List.append(&2, B, _, P.pmc_seq(~A, ~C, ~B, ~f, c, P.drop_u(A, xs, U32.shr(n), U32.is_eq(U32.shr(n), 0)))) : List<&2, B>}
-          %pmc_eq(~A, ~C, ~B, ~f, e, U32.is_lt(U32.sub(n, U32.shr(n)), g), g, U32.sub(n, U32.shr(n)), c, P.drop_u(A, xs, U32.shr(n), U32.is_eq(U32.shr(n), 0))) : {P.pmc(~A, ~C, ~B, ~f, 1n+e, False{}, g, n, c, xs) == List.append(&2, B, P.pmc(~A, ~C, ~B, ~f, e, U32.is_lt(U32.shr(n), g), g, U32.shr(n), c, P.take_u(A, xs, U32.shr(n), U32.is_eq(U32.shr(n), 0))), _) : List<&2, B>}
+          %hv_split(A, xs, k) : {P.pmh(~A, ~C, ~B, ~f, 1n+e, False{}, g, n, c, _) == P.pmc_seq(~A, ~C, ~B, ~f, c, xs) : List<&2, B>}
+          %Laws.split_rejoins(A, xs, k, U32.is_eq(k, 0)) : {P.pmh(~A, ~C, ~B, ~f, 1n+e, False{}, g, n, c, P.Hv{P.take_u(A, xs, k, U32.is_eq(k, 0)), P.drop_u(A, xs, k, U32.is_eq(k, 0))}) == P.pmc_seq(~A, ~C, ~B, ~f, c, _) : List<&2, B>}
+          %seq_app(~A, ~C, ~B, ~f, c, P.take_u(A, xs, k, U32.is_eq(k, 0)), P.drop_u(A, xs, k, U32.is_eq(k, 0))) : {P.pmh(~A, ~C, ~B, ~f, 1n+e, False{}, g, n, c, P.Hv{P.take_u(A, xs, k, U32.is_eq(k, 0)), P.drop_u(A, xs, k, U32.is_eq(k, 0))}) == _ : List<&2, B>}
+          %pmh_eq(~A, ~C, ~B, ~f, e, U32.is_lt(U32.shr(n), g), g, U32.shr(n), c, P.take_u(A, xs, k, U32.is_eq(k, 0)), U32.shr(U32.shr(n))) : {P.pmh(~A, ~C, ~B, ~f, 1n+e, False{}, g, n, c, P.Hv{P.take_u(A, xs, k, U32.is_eq(k, 0)), P.drop_u(A, xs, k, U32.is_eq(k, 0))}) == List.append(&2, B, _, P.pmc_seq(~A, ~C, ~B, ~f, c, P.drop_u(A, xs, k, U32.is_eq(k, 0)))) : List<&2, B>}
+          %pmh_eq(~A, ~C, ~B, ~f, e, U32.is_lt(U32.sub(n, U32.shr(n)), g), g, U32.sub(n, U32.shr(n)), c, P.drop_u(A, xs, k, U32.is_eq(k, 0)), U32.shr(U32.sub(n, U32.shr(n)))) : {P.pmh(~A, ~C, ~B, ~f, 1n+e, False{}, g, n, c, P.Hv{P.take_u(A, xs, k, U32.is_eq(k, 0)), P.drop_u(A, xs, k, U32.is_eq(k, 0))}) == List.append(&2, B, P.pmh(~A, ~C, ~B, ~f, e, U32.is_lt(U32.shr(n), g), g, U32.shr(n), c, P.hv_of(A, U32.is_lt(U32.shr(n), g), P.take_u(A, xs, k, U32.is_eq(k, 0)), U32.shr(U32.shr(n)))), _) : List<&2, B>}
           {==}
 
 def sc_seq(+tp: P.Tb<&2, U32>, ps: List<&2, U32>) -> {P.pmc_seq(~U32, ~P.Tb<&2, U32>, ~U32, ~P.sc_step, tp, ps) == Laws.smap(tp, ps) : List<&2, U32>}:
@@ -49,7 +79,7 @@ def sc_seq(+tp: P.Tb<&2, U32>, ps: List<&2, U32>) -> {P.pmc_seq(~U32, ~P.Tb<&2, 
 
 def Laws.pmap_shortcut_is_map(tp, ps):
   %sc_seq(tp, ps) : {P.pmap(~U32, ~P.Tb<&2, U32>, ~U32, ~P.sc_step, tp, ps) == _ : List<&2, U32>}
-  pmc_eq(~U32, ~P.Tb<&2, U32>, ~U32, ~P.sc_step, 40n, U32.is_lt(P.ulen(U32, ps), 128), 128, P.ulen(U32, ps), tp, ps)
+  pmh_eq(~U32, ~P.Tb<&2, U32>, ~U32, ~P.sc_step, 40n, U32.is_lt(P.ulen(U32, ps), 128), 128, P.ulen(U32, ps), tp, ps, U32.shr(P.ulen(U32, ps)))
 
 def hk_seq(+tp: P.Tb<&2, U32>, es: List<&2, P.Ed>) -> {P.pmc_seq(~P.Ed, ~P.Tb<&2, U32>, ~P.HK, ~P.hk_of, tp, es) == Laws.hmap(tp, es) : List<&2, P.HK>}:
   match es:
@@ -61,7 +91,7 @@ def hk_seq(+tp: P.Tb<&2, U32>, es: List<&2, P.Ed>) -> {P.pmc_seq(~P.Ed, ~P.Tb<&2
 
 def Laws.pmap_hooks_is_map(tp, es):
   %hk_seq(tp, es) : {P.pmap(~P.Ed, ~P.Tb<&2, U32>, ~P.HK, ~P.hk_of, tp, es) == _ : List<&2, P.HK>}
-  pmc_eq(~P.Ed, ~P.Tb<&2, U32>, ~P.HK, ~P.hk_of, 40n, U32.is_lt(P.ulen(P.Ed, es), 128), 128, P.ulen(P.Ed, es), tp, es)
+  pmh_eq(~P.Ed, ~P.Tb<&2, U32>, ~P.HK, ~P.hk_of, 40n, U32.is_lt(P.ulen(P.Ed, es), 128), 128, P.ulen(P.Ed, es), tp, es, U32.shr(P.ulen(P.Ed, es)))
 
 def tr_rw(-A: Data, +t: P.Tr<&2, A>, +n: U32, +i: U32, +x: A, z: Bool) -> {P.tr_go(A, P.tr_set(A, t, n, i, x, z), n, i, z) == x : A}:
   match t z:

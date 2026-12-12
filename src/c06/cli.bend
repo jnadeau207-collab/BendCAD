@@ -809,6 +809,50 @@ def write_bufs(xs: List<&2, ByteBuf>, w: File & Result<&1, &1, (U32 & String), U
         w2 : File & Result<&1, &1, (U32 & String), Unit> <- File.write_buf(f, x)
         write_bufs(t, w2)
 
+type GX is Data:
+  GX{ n: U32, xs: List<&2, ByteBuf> }
+
+type BP is Data:
+  BP{ n: U32, cur: List<&2, ByteBuf>, out: List<&2, GX> }
+
+def bp_cut(full: Bool, +n: U32, +cur: List<&2, ByteBuf>, +out: List<&2, GX>) -> BP:
+  match full:
+    case False{}: BP{n, cur, out}
+    case True{}: BP{0, [], GX{n, List.reverse(&2, ByteBuf, cur)} <> out}
+
+def bp_end(+n: U32, cur: List<&2, ByteBuf>, +out: List<&2, GX>) -> List<&2, GX>:
+  match cur:
+    case []: List.reverse(&2, GX, out)
+    case h <> t: List.reverse(&2, GX, GX{n, List.reverse(&2, ByteBuf, h <> t)} <> out)
+
+def bp_go(xs: List<&2, ByteBuf>, st: BP) -> List<&2, GX>:
+  match xs:
+    case []:
+      BP{+n, cur, +out} = st
+      bp_end(n, cur, out)
+    case +x <> t:
+      BP{+n, +cur, +out} = st
+      +n2 = U32.add(n, ByteBuf.len(x))
+      bp_go(t, bp_cut(U32.is_le(1048576, n2), n2, x <> cur, out))
+
+def gx_cat(c: U32, g: GX) -> ByteBuf:
+  match g:
+    case GX{+n, xs}:
+      match xs:
+        case []: ByteBuf.empty()
+        case x <> t:
+          match t:
+            case []: x
+            case y <> u: TS.bb_cat(x <> (y <> u), ByteBuf.with_cap(n))
+
+def write_bufs_f(xs: List<&2, ByteBuf>, f: File) -> IO(Unit):
+  match xs:
+    case []: File.close(f)
+    case x <> t:
+      do IO<Unit>:
+        w : File & Result<&1, &1, (U32 & String), Unit> <- File.write_buf(f, x)
+        write_bufs(t, w)
+
 law write_buf_chunks:
   for path: String
   for xs: List<&2, ByteBuf>
@@ -817,8 +861,7 @@ law write_buf_chunks:
 def write_buf_chunks(path, xs):
   do IO<Unit>:
     f : File <- IO.try(File, File.open(path, "w"))
-    w : File & Result<&1, &1, (U32 & String), Unit> <- File.write_buf(f, ByteBuf.empty())
-    write_bufs(xs, w)
+    write_bufs_f(B.pmap_g(~GX, ~U32, ~ByteBuf, ~gx_cat, 1, 0, bp_go(xs, BP{0, [], []})), f)
 
 def load(+src: String) -> M.Part:
   S.part_of(S.ps_xs(S.parse(src)))

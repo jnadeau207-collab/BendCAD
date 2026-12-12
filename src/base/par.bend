@@ -25,6 +25,9 @@ type So<a, -A: Kind(a)> is Kind(a):
 type Mg<a, -A: Kind(a)> is Kind(a):
   Mg{ ok: Bool, acc: List<a, A>, xs: List<a, A>, ys: List<a, A> }
 
+type Hv<a, -A: Kind(a)> is Kind(a):
+  Hv{ l: List<a, A>, r: List<a, A> }
+
 type Dm is Data:
   Dm{ d: Nat, k: U32 }
 
@@ -86,6 +89,12 @@ def drop_u(-A: Data, xs: List<&2, A>, +k: U32, z: Bool) -> List<&2, A>:
     case _ True{}: xs
     case Nil{} _: []
     case h <> t False{}: drop_u(A, t, (k - 1 : U32), U32.is_eq(k, 1))
+
+def sp_go(-A: Data, xs: List<&2, A>, +k: U32, z: Bool, acc: List<&2, A>) -> Hv<&2, A>:
+  match xs z:
+    case _ True{}: Hv{List.reverse(&2, A, acc), xs}
+    case Nil{} _: Hv{List.reverse(&2, A, acc), []}
+    case h <> t False{}: sp_go(A, t, (k - 1 : U32), U32.is_eq(k, 1), h <> acc)
 
 def dm_go(fuel: Nat, done: Bool, +n: U32, +k: U32, +d: Nat) -> Dm:
   match fuel:
@@ -197,34 +206,58 @@ def ms_join(~A: Data, ~cmp: A -> A -> Sgn, a: So<&2, A>, b: So<&2, A>, +n: U32) 
   So{ob, xb} = b
   mg_fin(A, mg_go(~A, ~cmp, U32.to_nat(n), Mg{Bool.and(oa, ob), [], xa, xb}))
 
-def ms_seq(~A: Data, ~cmp: A -> A -> Sgn, d: Nat, small: Bool, +n: U32, +xs: List<&2, A>) -> So<&2, A>:
+def hv_of(-A: Data, small: Bool, xs: List<&2, A>, +k: U32) -> Hv<&2, A>:
+  match small:
+    case True{}: Hv{xs, []}
+    case False{}: sp_go(A, xs, k, U32.is_eq(k, 0), [])
+
+def mss(~A: Data, ~cmp: A -> A -> Sgn, d: Nat, small: Bool, +n: U32, p: Hv<&2, A>) -> So<&2, A>:
   match d:
-    case 0n: So{False{}, xs}
+    case 0n:
+      Hv{l, r} = p
+      So{False{}, List.append(&2, A, l, r)}
     case 1n+(+e):
       match small:
-        case True{}: So{True{}, xs}
+        case True{}:
+          Hv{l, r} = p
+          So{True{}, l}
         case False{}:
+          Hv{l, r} = p
           +h = U32.shr(n)
           +m = U32.sub(n, h)
-          a = ms_seq(~A, ~cmp, e, U32.is_lt(h, 2), h, take_u(A, xs, h, U32.is_eq(h, 0)))
-          b = ms_seq(~A, ~cmp, e, U32.is_lt(m, 2), m, drop_u(A, xs, h, U32.is_eq(h, 0)))
+          +sh = U32.is_lt(h, 2)
+          +sm = U32.is_lt(m, 2)
+          a = mss(~A, ~cmp, e, sh, h, hv_of(A, sh, l, U32.shr(h)))
+          b = mss(~A, ~cmp, e, sm, m, hv_of(A, sm, r, U32.shr(m)))
           ms_join(~A, ~cmp, a, b, n)
 
-def ms(~A: Data, ~cmp: A -> A -> Sgn, d: Nat, small: Bool, +n: U32, +xs: List<&2, A>) -> So<&2, A>:
+def ms_seq(~A: Data, ~cmp: A -> A -> Sgn, d: Nat, +small: Bool, +n: U32, +xs: List<&2, A>) -> So<&2, A>:
+  mss(~A, ~cmp, d, small, n, hv_of(A, small, xs, U32.shr(n)))
+
+def msh(~A: Data, ~cmp: A -> A -> Sgn, d: Nat, small: Bool, +n: U32, p: Hv<&2, A>) -> So<&2, A>:
   match d:
-    case 0n: So{False{}, xs}
+    case 0n:
+      Hv{l, r} = p
+      So{False{}, List.append(&2, A, l, r)}
     case 1n+(+e):
       match small:
-        case True{}: ms_seq(~A, ~cmp, 1n+e, U32.is_lt(n, 2), n, xs)
+        case True{}:
+          Hv{l, r} = p
+          +s2 = U32.is_lt(n, 2)
+          mss(~A, ~cmp, 1n+e, s2, n, hv_of(A, s2, l, U32.shr(n)))
         case False{}:
+          Hv{l, r} = p
           +h = U32.shr(n)
           +m = U32.sub(n, h)
-          a b = ms(~A, ~cmp, e, U32.is_lt(h, 256), h, take_u(A, xs, h, U32.is_eq(h, 0))) ms(~A, ~cmp, e, U32.is_lt(m, 256), m, drop_u(A, xs, h, U32.is_eq(h, 0)))
+          +sh = U32.is_lt(h, 256)
+          +sm = U32.is_lt(m, 256)
+          a b = msh(~A, ~cmp, e, sh, h, hv_of(A, sh, l, U32.shr(h))) msh(~A, ~cmp, e, sm, m, hv_of(A, sm, r, U32.shr(m)))
           ms_join(~A, ~cmp, a, b, n)
 
 def msort(~A: Data, ~cmp: A -> A -> Sgn, +xs: List<&2, A>) -> So<&2, A>:
   +n = ulen(A, xs)
-  ms(~A, ~cmp, 40n, U32.is_lt(n, 256), n, xs)
+  +s = U32.is_lt(n, 256)
+  msh(~A, ~cmp, 40n, s, n, hv_of(A, s, xs, U32.shr(n)))
 
 def so_cat(-A: Data, a: So<&2, A>, b: So<&2, A>) -> So<&2, A>:
   So{oa, xa} = a
@@ -236,44 +269,60 @@ def pfm_seq(~A: Data, ~B: Data, ~f: A -> So<&2, B>, xs: List<&2, A>) -> So<&2, B
     case Nil{}: So{True{}, []}
     case h <> t: so_cat(B, f(h), pfm_seq(~A, ~B, ~f, t))
 
-def pfm(~A: Data, ~B: Data, ~f: A -> So<&2, B>, d: Nat, small: Bool, +n: U32,
-    +xs: List<&2, A>) -> So<&2, B>:
+def pfh(~A: Data, ~B: Data, ~f: A -> So<&2, B>, d: Nat, small: Bool, +n: U32,
+    p: Hv<&2, A>) -> So<&2, B>:
   match d:
-    case 0n: pfm_seq(~A, ~B, ~f, xs)
+    case 0n:
+      Hv{l, r} = p
+      so_cat(B, pfm_seq(~A, ~B, ~f, l), pfm_seq(~A, ~B, ~f, r))
     case 1n+(+e):
       match small:
-        case True{}: pfm_seq(~A, ~B, ~f, xs)
+        case True{}:
+          Hv{l, r} = p
+          pfm_seq(~A, ~B, ~f, l)
         case False{}:
+          Hv{l, r} = p
           +h = U32.shr(n)
           +m = U32.sub(n, h)
-          a b = pfm(~A, ~B, ~f, e, U32.is_lt(h, 64), h, take_u(A, xs, h, U32.is_eq(h, 0))) pfm(~A, ~B, ~f, e, U32.is_lt(m, 64), m, drop_u(A, xs, h, U32.is_eq(h, 0)))
+          +sh = U32.is_lt(h, 64)
+          +sm = U32.is_lt(m, 64)
+          a b = pfh(~A, ~B, ~f, e, sh, h, hv_of(A, sh, l, U32.shr(h))) pfh(~A, ~B, ~f, e, sm, m, hv_of(A, sm, r, U32.shr(m)))
           so_cat(B, a, b)
 
 def pflat(~A: Data, ~B: Data, ~f: A -> So<&2, B>, +xs: List<&2, A>) -> So<&2, B>:
   +n = ulen(A, xs)
-  pfm(~A, ~B, ~f, 40n, U32.is_lt(n, 64), n, xs)
+  +s = U32.is_lt(n, 64)
+  pfh(~A, ~B, ~f, 40n, s, n, hv_of(A, s, xs, U32.shr(n)))
 
 def pmc_seq(~A: Data, ~C: Data, ~B: Data, ~f: C -> A -> B, +c: C, xs: List<&2, A>) -> List<&2, B>:
   match xs:
     case Nil{}: []
     case h <> t: f(c, h) <> pmc_seq(~A, ~C, ~B, ~f, c, t)
 
-def pmc(~A: Data, ~C: Data, ~B: Data, ~f: C -> A -> B, d: Nat, small: Bool, +g: U32, +n: U32,
-    +c: C, +xs: List<&2, A>) -> List<&2, B>:
+def pmh(~A: Data, ~C: Data, ~B: Data, ~f: C -> A -> B, d: Nat, small: Bool, +g: U32, +n: U32,
+    +c: C, p: Hv<&2, A>) -> List<&2, B>:
   match d:
-    case 0n: pmc_seq(~A, ~C, ~B, ~f, c, xs)
+    case 0n:
+      Hv{l, r} = p
+      List.append(&2, B, pmc_seq(~A, ~C, ~B, ~f, c, l), pmc_seq(~A, ~C, ~B, ~f, c, r))
     case 1n+(+e):
       match small:
-        case True{}: pmc_seq(~A, ~C, ~B, ~f, c, xs)
+        case True{}:
+          Hv{l, r} = p
+          pmc_seq(~A, ~C, ~B, ~f, c, l)
         case False{}:
+          Hv{l, r} = p
           +h = U32.shr(n)
           +m = U32.sub(n, h)
-          a b = pmc(~A, ~C, ~B, ~f, e, U32.is_lt(h, g), g, h, c, take_u(A, xs, h, U32.is_eq(h, 0))) pmc(~A, ~C, ~B, ~f, e, U32.is_lt(m, g), g, m, c, drop_u(A, xs, h, U32.is_eq(h, 0)))
+          +sh = U32.is_lt(h, g)
+          +sm = U32.is_lt(m, g)
+          a b = pmh(~A, ~C, ~B, ~f, e, sh, g, h, c, hv_of(A, sh, l, U32.shr(h))) pmh(~A, ~C, ~B, ~f, e, sm, g, m, c, hv_of(A, sm, r, U32.shr(m)))
           List.append(&2, B, a, b)
 
 def pmap_g(~A: Data, ~C: Data, ~B: Data, ~f: C -> A -> B, +g: U32, +c: C, +xs: List<&2, A>) -> List<&2, B>:
   +n = ulen(A, xs)
-  pmc(~A, ~C, ~B, ~f, 40n, U32.is_lt(n, g), g, n, c, xs)
+  +s = U32.is_lt(n, g)
+  pmh(~A, ~C, ~B, ~f, 40n, s, g, n, c, hv_of(A, s, xs, U32.shr(n)))
 
 def pmap(~A: Data, ~C: Data, ~B: Data, ~f: C -> A -> B, +c: C, +xs: List<&2, A>) -> List<&2, B>:
   pmap_g(~A, ~C, ~B, ~f, 128, c, xs)
