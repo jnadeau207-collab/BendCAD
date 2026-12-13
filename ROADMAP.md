@@ -156,9 +156,10 @@ All gates must pass on **ONE unified release binary** before declaring BendCAD c
 
 ## Phase 3 — Complete General B-Rep Kernel (`G-KERNEL`)
 
-- [ ] **`CP-3.1` Arbitrary Orthonormal Planar Frames & Explicit Datum Planes**
-  - Lift `dir_ax` axis-alignment restriction in `frame_of` (`src/c06/model.bend:1699`); support explicit `(plane ...)` datum nodes and `sketch`/`pad`/`pocket`/`hole`/`sholes` on any angled or drafted planar face.
-  - **Verify:** E2E + OCCT oracle + Lean frame-orthonormality laws on angled/drafted faces.
+- [x] **`CP-3.1` Arbitrary Orthonormal Planar Frames & Explicit Datum Planes**
+  - Lifted `dir_ax` axis-alignment lock in `frame_of` (`src/c06/model.bend`) to certified arbitrary right-handed orthonormal planar frames (`fr_cert`, `fr_ortho`, `fr_from_on`, `fr_3pt`, `bp_flat_fr`), supporting flat `G.GV_bp` (`planar-patch`) faces from `draft`/`loft`, angled prism walls, and multi-rotated solids; fixed K1 flush-coplanar endpoint handling (`src/k1/px.bend` `near_bad`/`snap_t`) and oblique plane/cylinder/cone SSI tolerances (`src/k1/ss.bend` `pp_line`/`pc_code`/`pc_circle`/`pk_code`/`coax`).
+  - Added explicit `(plane ...)` datum nodes (`O_plane` across all 6 constructors: standard `xy`/`yz`/`xz`/`zx`, point+normal, origin+u+v, `3pt`, `offset`, `angle`, plus `move`/`rotate`, `faces -f`, and solid-only refusals across ops & CLI verbs), `(prism (plane P)|(face ...) ...)` (`O_prism_on`), datum-plane support across `pad`/`pocket`/`holes`/`sholes`/`pattern-holes` + `k2/kstd.bend`, and synced `tools/mcp/language.md`.
+  - **Verified on `/home/jesse/bc/bendcad -> /home/jesse/bc/bendcad-r170` (`39M`, 0 `.debug`, `gpu=1`, SHA-256 `67a9e1cb093c560f6102110e00441d92dfa60a7881ad4a7d24e22eaa91d6e811`):** `tests/c06/cp31_frames_planes.py` **76/76 PASS** (including **16/16 OCCT `build123d` STEP validity & volume parity** with `rel_err` `0.0` to `3.56e-12`), `laws/c06` expanded `6 -> 19` laws (`--check-only` & `--verdict` `ALL PROOFS CHECK`), `tools/precommit.sh` PASS (`16/16 IDENTICAL`, `126/126` fuzz `10.0 s` 0 regressions, `23/23` laws `--check-only` & `--verdict` `ALL PROOFS CHECK`, `ladder.py --check` PASS), `tests/mcp/parity.mjs --live` PASS (45/45 verbs, 53 tools), `strict_lint` `1337 / 0 rec` (CI ratcheted to `--max-total 1337`), 0 comments in `src/`.
 
 - [ ] **`CP-3.2` First-Class Constrained `(sketch ...)` Nodes Wired to `src/c05/solve.bend`**
   - Add `(sketch ...)` operation/node in `.bcd` solved by `src/c05/solve.bend`, emitting DOF counts, `Sv_conflict` certificates, and solving into certified `F.Region` profiles; expose `solve_sketch` CLI/MCP verb for interactive 2D sketching.

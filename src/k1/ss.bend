@@ -120,6 +120,24 @@ def why_kind() -> U64:
 def is_zero_d(+d: V.Dir) -> Bool:
   Bool.and(F64.is_eq(S.dx(d), 0.0f64), Bool.and(F64.is_eq(S.dy(d), 0.0f64), F64.is_eq(S.dz(d), 0.0f64)))
 
+def par_eps() -> F64:
+  9.094947017729282e-13f64
+
+def par_d(+a: V.Dir, +b: V.Dir) -> Bool:
+  F64.is_le(S.dlen(S.cross(a, b)), F64.mul(par_eps(), F64.mul(S.dlen(a), S.dlen(b))))
+
+def par_14(+a: V.Dir, +b: V.Dir) -> Bool:
+  F64.is_le(S.dlen(S.cross(a, b)), F64.mul(1.0e-14f64, F64.mul(S.dlen(a), S.dlen(b))))
+
+def perp_14(+a: V.Dir, +b: V.Dir) -> Bool:
+  F64.is_le(F64.abs(S.dot(a, b)), F64.mul(1.0e-14f64, F64.mul(S.dlen(a), S.dlen(b))))
+
+def pt_mag(+p: V.Point) -> F64:
+  F64.max(F64.abs(S.px(p)), F64.max(F64.abs(S.py(p)), F64.abs(S.pz(p))))
+
+def pp_same(+o1: V.Point, +o2: V.Point, +n1: V.Dir) -> Bool:
+  F64.is_le(F64.abs(S.dot(S.psub(o2, o1), S.dunit(n1))), F64.mul(par_eps(), F64.add(1.0f64, F64.add(pt_mag(o1), pt_mag(o2)))))
+
 def axis_aligned(+d: V.Dir) -> Bool:
   +nz = U64.add(Bool.pick(U64, F64.is_eq(S.dx(d), 0.0f64), 0u64, 1u64),
     U64.add(Bool.pick(U64, F64.is_eq(S.dy(d), 0.0f64), 0u64, 1u64),
@@ -148,7 +166,7 @@ def pp_line(+s1: S.SF, +s2: S.SF) -> IC:
   +o2 = S.sf_o(s2)
   +c1 = S.dot(S.psub(o1, S.pt(0.0f64, 0.0f64, 0.0f64)), n1)
   +c2 = S.dot(S.psub(o2, S.pt(0.0f64, 0.0f64, 0.0f64)), n2)
-  +same = F64.is_eq(S.dot(S.psub(o2, o1), n1), 0.0f64)
+  +same = pp_same(o1, o2, n1)
   +p0 = S.pt(Bool.pick(F64, F64.is_eq(S.dx(d), 0.0f64),
       F64.add(F64.mul(S.dx(n1), c1), F64.mul(S.dx(n2), c2)), 0.0f64),
     Bool.pick(F64, F64.is_eq(S.dy(d), 0.0f64), F64.add(F64.mul(S.dy(n1), c1), F64.mul(S.dy(n2), c2)), 0.0f64),
@@ -160,7 +178,7 @@ def pp_line(+s1: S.SF, +s2: S.SF) -> IC:
   +dd = S.dot(d, d)
   +g = S.padd(S.padd(S.pt(0.0f64, 0.0f64, 0.0f64), F64.div(F64.sub(F64.mul(c1, n22), F64.mul(c2, n12)), dd), n1),
     F64.div(F64.sub(F64.mul(c2, n11), F64.mul(c1, n12)), dd), n2)
-  Bool.pick(IC, is_zero_d(d), Bool.pick(IC, same, IC{ic_coinc(), gnone(), False{}, [], 0u64}, none_ic()),
+  Bool.pick(IC, par_d(n1, n2), Bool.pick(IC, same, IC{ic_coinc(), gnone(), False{}, [], 0u64}, none_ic()),
     IC{ic_line(), G.GV_ln{G.Ln{Bool.pick(V.Point, ok, p0, g), d}}, False{}, [], 0u64})
 
 def ell_pt(+sp: S.SF, +sc: S.SF, +th: F64) -> V.Point:
@@ -197,15 +215,16 @@ def pc_code(+sp: S.SF, +sc: S.SF) -> U64:
   +n = S.sf_a(sp)
   +a = S.sf_a(sc)
   +q = pc_q(sp, sc)
-  Bool.pick(U64, is_zero_d(S.cross(a, n)), 1u64,
-      Bool.pick(U64, F64.is_eq(S.dot(a, n), 0.0f64),
+  Bool.pick(U64, par_14(a, n), 1u64,
+      Bool.pick(U64, perp_14(a, n),
         Bool.pick(U64, F64.is_lt(0.0f64, q), 2u64, Bool.pick(U64, F64.is_eq(q, 0.0f64), 3u64, 4u64)),
         5u64))
 
 def pc_circle(+sp: S.SF, +sc: S.SF) -> IC:
   +o = S.sf_o(sc)
   +a = S.sf_a(sc)
-  +h = S.dot(S.psub(S.sf_o(sp), o), a)
+  +n = S.sf_a(sp)
+  +h = F64.div(S.dot(S.psub(S.sf_o(sp), o), n), S.dot(a, n))
   IC{ic_circle(), G.GV_cc{G.Cc{S.padd(o, h, a), S.sf_e1(sc), S.sf_e2(sc), S.sf_r(sc)}}, True{}, [], 0u64}
 
 def pc_two(+sp: S.SF, +sc: S.SF) -> IC:
@@ -214,7 +233,7 @@ def pc_two(+sp: S.SF, +sc: S.SF) -> IC:
   +o = S.sf_o(sc)
   +delta = pc_delta(sp, sc)
   +s = F64.sqrt(F64.max(pc_q(sp, sc), 0.0f64))
-  +w = S.cross(a, n)
+  +w = S.dunit(S.cross(a, n))
   +l1 = S.padd(S.padd(o, s, w), F64.neg(delta), n)
   +l2 = S.padd(S.padd(o, F64.neg(s), w), F64.neg(delta), n)
   IC{ic_line(), G.GV_ln{G.Ln{l1, a}}, False{}, [l1, l2], 0u64}
@@ -270,7 +289,7 @@ def pk_code(+sp: S.SF, +sk: S.SF) -> U64:
   Bool.pick(U64, F64.is_eq(num, 0.0f64), 3u64,
       Bool.pick(U64, F64.is_le(F64.abs(c), sw), 5u64,
         Bool.pick(U64, F64.is_lt(side, 0.0f64), 4u64,
-          Bool.pick(U64, is_zero_d(S.cross(n, S.sf_a(sk))), 1u64, 2u64))))
+          Bool.pick(U64, par_14(n, S.sf_a(sk)), 1u64, 2u64))))
 
 def pk_disp(+code: U64, +sp: S.SF, +sk: S.SF, +gs: List<&2, G.GVal>) -> IC:
   match code:
@@ -284,7 +303,7 @@ def pk_go(+sp: S.SF, +sk: S.SF, +gs: List<&2, G.GVal>) -> IC:
   pk_disp(pk_code(sp, sk), sp, sk, gs)
 
 def coax(+o1: V.Point, +a1: V.Dir, +o2: V.Point, +a2: V.Dir) -> Bool:
-  Bool.and(is_zero_d(S.cross(a1, a2)), is_zero_d(S.cross(S.psub(o2, o1), a1)))
+  Bool.and(par_14(a1, a2), F64.is_le(S.dlen(S.cross(S.psub(o2, o1), a1)), F64.mul(1.0e-14f64, F64.mul(S.dlen(a1), F64.add(1.0f64, S.dist(o1, o2))))))
 
 def ck_go(+sc: S.SF, +sk: S.SF) -> IC:
   +ok = coax(S.sf_o(sc), S.sf_a(sc), S.sf_o(sk), S.sf_a(sk))

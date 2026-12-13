@@ -302,10 +302,13 @@ def u64_of(+x: Sx) -> U64:
 
 def sel_of(+x: Sx) -> M.Sel:
   +xs = sx_xs(x)
+  +isp = head_is(x, "plane")
   +named = Nat.is_eq(List.length(&2, Sx, xs), 3n)
-  M.Sel{u64_of(sx_nth(xs, 1n)), Bool.pick(Nat, named, 0n, U64.to_nat(u64_of(sx_nth(xs, 2n)))),
-    Bool.pick(U64, String.eq(sx_s(sx_nth(xs, 3n)), "bottom"), 1u64, 0u64),
-    Bool.pick(String, named, sx_s(sx_nth(xs, 2n)), "")}
+  Bool.pick(M.Sel, isp,
+    M.Sel{u64_of(sx_nth(xs, 1n)), 0n, 2u64, ""},
+    M.Sel{u64_of(sx_nth(xs, 1n)), Bool.pick(Nat, named, 0n, U64.to_nat(u64_of(sx_nth(xs, 2n)))),
+      Bool.pick(U64, String.eq(sx_s(sx_nth(xs, 3n)), "bottom"), 1u64, 0u64),
+      Bool.pick(String, named, sx_s(sx_nth(xs, 2n)), "")})
 
 def is_thru(+x: Sx) -> Bool:
   String.eq(sx_s(x), "through")
@@ -1042,8 +1045,126 @@ def holes_op(+xs: List<&2, Sx>, +e1: Sx, +e2: Sx, +e3: Sx, +ns: List<&2, NI>) ->
   Bool.pick(M.Op, hs_plain(es), M.O_holes{u64_of(e1), sel_of(e2), hls_of(es, ns), to_xp(e3, ns), is_thru(e3)},
     M.O_sholes{u64_of(e1), sel_of(e2), hss_of(es, ns), to_xp(e3, ns), is_thru(e3)})
 
+def pl_bad() -> M.Op:
+  M.O_plane{9u64, 0u64, M.Sel{0u64, 0n, 0u64, ""}, 0u64, []}
+
+def pl_std_ax(+s: String) -> U64:
+  Bool.pick(U64, String.eq(s, "xy"), 0u64,
+    Bool.pick(U64, String.eq(s, "yz"), 1u64,
+      Bool.pick(U64, String.eq(s, "xz"), 2u64,
+        Bool.pick(U64, String.eq(s, "zx"), 3u64, 9u64))))
+
+def pl_std_s(+a: U64) -> String:
+  Bool.pick(String, U64.is_eq(a, 0u64), "xy",
+    Bool.pick(String, U64.is_eq(a, 1u64), "yz",
+      Bool.pick(String, U64.is_eq(a, 2u64), "xz",
+        Bool.pick(String, U64.is_eq(a, 3u64), "zx", "?"))))
+
+def pl_ref_nat(ok: Bool, +kind: U64, +id: U64, +ax: U64, +v: X.Xp) -> M.Op:
+  match ok:
+    case True{}: M.O_plane{kind, id, M.Sel{id, 0n, 2u64, ""}, ax, [v]}
+    case False{}: pl_bad()
+
+def pl_ref_pl(isp: Bool, +kind: U64, +a2: Sx, +ax: U64, +v: X.Xp) -> M.Op:
+  match isp:
+    case True{}:
+      +sf = sel_of(a2)
+      M.O_plane{kind, M.sel_nd(sf), sf, ax, [v]}
+    case False{}: pl_ref_nat(nat_ok(a2), kind, u64_of(a2), ax, v)
+
+def pl_ref_fa(isf: Bool, +kind: U64, +a2: Sx, +ax: U64, +v: X.Xp) -> M.Op:
+  match isf:
+    case True{}:
+      +sf = sel_of(a2)
+      M.O_plane{kind, M.sel_nd(sf), sf, ax, [v]}
+    case False{}: pl_ref_pl(head_is(a2, "plane"), kind, a2, ax, v)
+
+def pl_ref_op(+kind: U64, +a2: Sx, +ax: U64, +v: X.Xp) -> M.Op:
+  pl_ref_fa(head_is(a2, "face"), kind, a2, ax, v)
+
+def pl_off5(ok: Bool, +xs: List<&2, Sx>, +ns: List<&2, NI>) -> M.Op:
+  match ok:
+    case True{}: M.O_plane{4u64, u64_of(sx_nth(xs, 2n)), sel_of(sx_nth(xs, 3n)), 0u64, [to_xp(sx_nth(xs, 4n), ns)]}
+    case False{}: pl_bad()
+
+def pl_off5_n(is5: Bool, +xs: List<&2, Sx>, +ns: List<&2, NI>) -> M.Op:
+  match is5:
+    case False{}: pl_bad()
+    case True{}:
+      +a2 = sx_nth(xs, 2n)
+      +a3 = sx_nth(xs, 3n)
+      pl_off5(Bool.and(nat_ok(a2), head_is(a3, "face")), xs, ns)
+
+def pl_off_go(is4: Bool, +n: Nat, +xs: List<&2, Sx>, +ns: List<&2, NI>) -> M.Op:
+  match is4:
+    case True{}: pl_ref_op(4u64, sx_nth(xs, 2n), 0u64, to_xp(sx_nth(xs, 3n), ns))
+    case False{}: pl_off5_n(Nat.is_eq(n, 5n), xs, ns)
+
+def pl_off_op(+n: Nat, +xs: List<&2, Sx>, +ns: List<&2, NI>) -> M.Op:
+  pl_off_go(Nat.is_eq(n, 4n), n, xs, ns)
+
+def pl_ang6(ok: Bool, +xs: List<&2, Sx>, +ns: List<&2, NI>) -> M.Op:
+  match ok:
+    case True{}: M.O_plane{5u64, u64_of(sx_nth(xs, 2n)), sel_of(sx_nth(xs, 3n)), axis_of(sx_s(sx_nth(xs, 4n))), [to_xp(sx_nth(xs, 5n), ns)]}
+    case False{}: pl_bad()
+
+def pl_ang6_n(is6: Bool, +xs: List<&2, Sx>, +ns: List<&2, NI>) -> M.Op:
+  match is6:
+    case False{}: pl_bad()
+    case True{}:
+      +a2 = sx_nth(xs, 2n)
+      +a3 = sx_nth(xs, 3n)
+      pl_ang6(Bool.and(nat_ok(a2), head_is(a3, "face")), xs, ns)
+
+def pl_ang_go(is5: Bool, +n: Nat, +xs: List<&2, Sx>, +ns: List<&2, NI>) -> M.Op:
+  match is5:
+    case True{}: pl_ref_op(5u64, sx_nth(xs, 2n), axis_of(sx_s(sx_nth(xs, 3n))), to_xp(sx_nth(xs, 4n), ns))
+    case False{}: pl_ang6_n(Nat.is_eq(n, 6n), xs, ns)
+
+def pl_ang_op(+n: Nat, +xs: List<&2, Sx>, +ns: List<&2, NI>) -> M.Op:
+  pl_ang_go(Nat.is_eq(n, 5n), n, xs, ns)
+
+def plane_code(+n: Nat, +s1: String, +sa: U64) -> U64:
+  Bool.pick(U64, Bool.and(U64.is_lt(sa, 4u64), Nat.is_eq(n, 2n)), 1u64,
+  Bool.pick(U64, Bool.and(U64.is_lt(sa, 4u64), Nat.is_eq(n, 3n)), 2u64,
+  Bool.pick(U64, Bool.and(String.eq(s1, "3pt"), Nat.is_eq(n, 11n)), 3u64,
+  Bool.pick(U64, String.eq(s1, "offset"), 4u64,
+  Bool.pick(U64, String.eq(s1, "angle"), 5u64,
+  Bool.pick(U64, Nat.is_eq(n, 7n), 6u64,
+  Bool.pick(U64, Nat.is_eq(n, 10n), 7u64, 0u64)))))))
+
+def plane_op_go(c: U64, +n: Nat, +sa: U64, +xs: List<&2, Sx>, +ns: List<&2, NI>) -> M.Op:
+  match c:
+    case 1u64: M.O_plane{0u64, 0u64, M.Sel{0u64, 0n, 0u64, ""}, sa, [X.X_k{0.0f64}]}
+    case 2u64: M.O_plane{0u64, 0u64, M.Sel{0u64, 0n, 0u64, ""}, sa, [to_xp(sx_nth(xs, 2n), ns)]}
+    case 3u64: M.O_plane{3u64, 0u64, M.Sel{0u64, 0n, 0u64, ""}, 0u64, sk_nums(sx_drop(xs, 2n), ns)}
+    case 4u64: pl_off_op(n, xs, ns)
+    case 5u64: pl_ang_op(n, xs, ns)
+    case 6u64: M.O_plane{1u64, 0u64, M.Sel{0u64, 0n, 0u64, ""}, 0u64, sk_nums(sx_drop(xs, 1n), ns)}
+    case 7u64: M.O_plane{2u64, 0u64, M.Sel{0u64, 0n, 0u64, ""}, 0u64, sk_nums(sx_drop(xs, 1n), ns)}
+    case _: pl_bad()
+
+def plane_op(+xs: List<&2, Sx>, +ns: List<&2, NI>) -> M.Op:
+  +n = List.length(&2, Sx, xs)
+  +s1 = sx_s(sx_nth(xs, 1n))
+  +sa = pl_std_ax(s1)
+  plane_op_go(plane_code(n, s1, sa), n, sa, xs, ns)
+
+def prism_op_go(on: Bool, +xs: List<&2, Sx>, +e1: Sx, +e2: Sx, +ns: List<&2, NI>) -> M.Op:
+  match on:
+    case True{}: M.O_prism_on{sel_of(e1), rgs_of(sx_drop(xs, 4n), ns), to_xp(e2, ns), to_xp(sx_nth(xs, 3n), ns)}
+    case False{}: M.O_prism{rgs_of(sx_drop(xs, 3n), ns), to_xp(e1, ns), to_xp(e2, ns)}
+
+def prism_op_f(isp: Bool, +xs: List<&2, Sx>, +e1: Sx, +e2: Sx, +ns: List<&2, NI>) -> M.Op:
+  match isp:
+    case True{}: prism_op_go(True{}, xs, e1, e2, ns)
+    case False{}: prism_op_go(head_is(e1, "face"), xs, e1, e2, ns)
+
+def prism_op(+xs: List<&2, Sx>, +e1: Sx, +e2: Sx, +ns: List<&2, NI>) -> M.Op:
+  prism_op_f(head_is(e1, "plane"), xs, e1, e2, ns)
+
 def op_of_core(+h: String, +xs: List<&2, Sx>, +e1: Sx, +e2: Sx, +e3: Sx, +ns: List<&2, NI>) -> M.Op:
-  Bool.pick(M.Op, String.eq(h, "prism"), M.O_prism{rgs_of(sx_drop(xs, 3n), ns), to_xp(e1, ns), to_xp(e2, ns)},
+  Bool.pick(M.Op, String.eq(h, "prism"), prism_op(xs, e1, e2, ns),
   Bool.pick(M.Op, String.eq(h, "box"), M.O_box{to_xp(e1, ns), to_xp(e2, ns), to_xp(e3, ns)},
   Bool.pick(M.Op, String.eq(h, "cylinder"), M.O_cyl{to_xp(e1, ns), to_xp(e2, ns)},
   Bool.pick(M.Op, String.eq(h, "pad"), M.O_pad{u64_of(e1), sel_of(e2), rgs_of(sx_drop(xs, 4n), ns), to_xp(e3, ns)},
@@ -1079,16 +1200,29 @@ def op_of_feat(+h: String, +xs: List<&2, Sx>, +ns: List<&2, NI>) -> M.Op:
   Bool.pick(M.Op, String.eq(h, "pattern"), pat_op(xs, ns),
   Bool.pick(M.Op, String.eq(h, "pattern-holes"), ph_op(xs, ns), M.O_unk{h}))))))))))
 
+def op_of_cat(+h: String) -> U64:
+  Bool.pick(U64, op_is_sheet(h), 1u64,
+    Bool.pick(U64, op_is_surf(h), 2u64,
+      Bool.pick(U64, op_is_blade(h), 3u64,
+        Bool.pick(U64, op_is_feat(h), 4u64,
+          Bool.pick(U64, String.eq(h, "plane"), 5u64, 0u64)))))
+
+def op_of_go(c: U64, +h: String, +xs: List<&2, Sx>, +e1: Sx, +e2: Sx, +e3: Sx, +ns: List<&2, NI>) -> M.Op:
+  match c:
+    case 1u64: op_of_sheet(h, xs, ns)
+    case 2u64: op_of_surf(h, xs, ns)
+    case 3u64: op_of_blade(h, xs, ns)
+    case 4u64: op_of_feat(h, xs, ns)
+    case 5u64: plane_op(xs, ns)
+    case _: op_of_core(h, xs, e1, e2, e3, ns)
+
 def op_of(+x: Sx, +ns: List<&2, NI>) -> M.Op:
   +xs = sx_xs(x)
   +h = sx_s(sx_nth(xs, 0n))
   +e1 = sx_nth(xs, 1n)
   +e2 = sx_nth(xs, 2n)
   +e3 = sx_nth(xs, 3n)
-  Bool.pick(M.Op, op_is_sheet(h), op_of_sheet(h, xs, ns),
-    Bool.pick(M.Op, op_is_surf(h), op_of_surf(h, xs, ns),
-      Bool.pick(M.Op, op_is_blade(h), op_of_blade(h, xs, ns),
-      Bool.pick(M.Op, op_is_feat(h), op_of_feat(h, xs, ns), op_of_core(h, xs, e1, e2, e3, ns)))))
+  op_of_go(op_of_cat(h), h, xs, e1, e2, e3, ns)
 
 def cnt_of(+x: Sx) -> M.Cnt:
   Bool.pick(M.Cnt, String.eq(sx_s(x), "any"), M.C_any{}, M.C_eq{U64.to_nat(u64_of(x))})
@@ -1172,9 +1306,11 @@ def hss_sx(hs: List<&2, M.Hs>, +ns: List<&2, NI>) -> List<&2, Sx>:
 
 def sel_sx(s: M.Sel) -> Sx:
   M.Sel{+nd, +k, +side, +nm} = s
-  Bool.pick(Sx, String.is_empty(nm),
-    ls([at("face"), at(U64.show(nd)), at(Nat.show(k)), at(Bool.pick(String, U64.is_eq(side, 1u64), "bottom", "top"))]),
-    ls([at("face"), at(U64.show(nd)), at(nm)]))
+  Bool.pick(Sx, U64.is_eq(side, 2u64),
+    ls([at("plane"), at(U64.show(nd))]),
+    Bool.pick(Sx, String.is_empty(nm),
+      ls([at("face"), at(U64.show(nd)), at(Nat.show(k)), at(Bool.pick(String, U64.is_eq(side, 1u64), "bottom", "top"))]),
+      ls([at("face"), at(U64.show(nd)), at(nm)])))
 
 def amt_sx(+thru: Bool, x: X.Xp, +ns: List<&2, NI>) -> Sx:
   Bool.pick(Sx, thru, at("through"), xp_sx(x, ns))
@@ -1205,9 +1341,31 @@ def us_sx(xs: List<&2, U64>) -> List<&2, Sx>:
     case []: []
     case +h <> t: at(U64.show(h)) <> us_sx(t)
 
+def plane_sx_off(isp: Bool, +base: U64, +f: M.Sel, +d: Sx) -> Sx:
+  match isp:
+    case True{}: ls([at("plane"), at("offset"), at(U64.show(base)), d])
+    case False{}: ls([at("plane"), at("offset"), at(U64.show(base)), sel_sx(f), d])
+
+def plane_sx_ang(isp: Bool, +base: U64, +f: M.Sel, +ax: U64, +deg: Sx) -> Sx:
+  match isp:
+    case True{}: ls([at("plane"), at("angle"), at(U64.show(base)), at(axis_s(ax)), deg])
+    case False{}: ls([at("plane"), at("angle"), at(U64.show(base)), sel_sx(f), at(axis_s(ax)), deg])
+
+def plane_sx(kind: U64, +base: U64, +f: M.Sel, +ax: U64, +xs: List<&2, X.Xp>, +ns: List<&2, NI>) -> Sx:
+  match kind:
+    case 0u64: ls([at("plane"), at(pl_std_s(ax)), xp_sx(xp_nth(xs, 0n), ns)])
+    case 1u64: ls(at("plane") <> sk_xs_sx(xs, ns))
+    case 2u64: ls(at("plane") <> sk_xs_sx(xs, ns))
+    case 3u64: ls(at("plane") <> at("3pt") <> sk_xs_sx(xs, ns))
+    case 4u64: plane_sx_off(M.sel_is_plane(f), base, f, xp_sx(xp_nth(xs, 0n), ns))
+    case 5u64: plane_sx_ang(M.sel_is_plane(f), base, f, ax, xp_sx(xp_nth(xs, 0n), ns))
+    case _: ls([at("plane")])
+
 def op_sx(o: M.Op, +ns: List<&2, NI>) -> Sx:
   match o:
     case M.O_prism{rs, z0, z1}: ls(at("prism") <> xp_sx(z0, ns) <> xp_sx(z1, ns) <> rgs_sx(rs, ns))
+    case M.O_prism_on{f, rs, z0, z1}: ls(at("prism") <> sel_sx(f) <> xp_sx(z0, ns) <> xp_sx(z1, ns) <> rgs_sx(rs, ns))
+    case M.O_plane{kind, base, f, ax, xs}: plane_sx(kind, base, f, ax, xs, ns)
     case M.O_box{x, y, z}: ls([at("box"), xp_sx(x, ns), xp_sx(y, ns), xp_sx(z, ns)])
     case M.O_cyl{r, h}: ls([at("cylinder"), xp_sx(r, ns), xp_sx(h, ns)])
     case M.O_pad{base, f, rs, h}: ls(at("pad") <> at(U64.show(base)) <> sel_sx(f) <> xp_sx(h, ns) <> rgs_sx(rs, ns))

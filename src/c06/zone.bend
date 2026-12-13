@@ -166,6 +166,8 @@ def z_go(n: Nat, mo: Maybe<&2, M.Op>, +ns: List<&2, M.Node>, +z: ZE) -> ZR:
             case M.O_screw{std, sz, l, thr}: Z_err{"topology-not-certified-over-zone"}
             case M.O_bearing{g, part}: Z_err{"topology-not-certified-over-zone"}
             case M.O_gear{gm, gz, gb, gds, gbo}: Z_err{"topology-not-certified-over-zone"}
+            case M.O_plane{pk, pb, pf, pax, pxs}: Z_err{"datum-plane-has-no-volume"}
+            case M.O_prism_on{pf, prs, pz0, pz1}: Z_err{"topology-not-certified-over-zone"}
             case _: Z_err{"profile-node"}
 
 def z_bool_go(n: Nat, mo: Maybe<&2, M.Op>, +ns: List<&2, M.Node>) -> Bool:
@@ -208,6 +210,8 @@ def z_bool_go(n: Nat, mo: Maybe<&2, M.Op>, +ns: List<&2, M.Node>) -> Bool:
             case M.O_thicken_open{base, t}: False{}
             case M.O_naca4{m, p, t, c, n}: False{}
             case M.O_blade{secs, z, tw, tp}: False{}
+            case M.O_plane{pk, pb, pf, pax, pxs}: False{}
+            case M.O_prism_on{pf, prs, pz0, pz1}: False{}
             case _: False{}
 
 def z_bool(+p: M.Part, +id: U64) -> Bool:

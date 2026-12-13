@@ -76,20 +76,32 @@ def coax(+d: V.Dir, +o: V.Point, +a: Ax) -> Bool:
 def hs0() -> M.Hs:
   M.Hs{0u64, "", "", X.X_k{0.0f64}, X.X_k{0.0f64}, X.X_k{0.0f64}}
 
-def ent_ax(+bb: M.Body, +f: M.Sel, +base: U64, +x: F64, +y: F64) -> Ax:
+def ent_ax_pl(+pb: M.Body, +x: F64, +y: F64) -> Ax:
+  +pl = M.bd_pl(pb)
+  Ax{M.pl_pt(V.Pt{x, y, 0.0f64}, pl), M.pl_dir(V.Dr{0.0f64, 0.0f64, 1.0f64}, pl)}
+
+def ent_ax_fa(+bb: M.Body, +f: M.Sel, +base: U64, +x: F64, +y: F64) -> Ax:
   +nm = M.sel_name(bb, f, base)
   +fr = M.frame_of(M.fa_nth(Ty.brep_fas(M.bd_brep(bb)), M.name_idx(M.bd_fns(bb), nm, 0n)))
   +q = M.hs_loc_of(String.is_empty(M.sel_nm(f)), fr, x, y)
   +pl = M.bd_pl(bb)
   Ax{M.pl_pt(M.fr_o(M.fr_at(fr, V.v2_x(q), V.v2_y(q))), pl), M.pl_dir(M.fr_n(fr), pl)}
 
-def ents_hs(hs: List<&2, M.Hs>, +nd: U64, +i: Nat, +bb: M.Body, +f: M.Sel, +base: U64, +e: X.Env, +acc: List<&2, Ent>) -> List<&2, Ent>:
+def ent_ax_go(isp: Bool, +bb: M.Body, +pb: M.Body, +f: M.Sel, +base: U64, +x: F64, +y: F64) -> Ax:
+  match isp:
+    case True{}: ent_ax_pl(pb, x, y)
+    case False{}: ent_ax_fa(bb, f, base, x, y)
+
+def ent_ax(+bb: M.Body, +pb: M.Body, +f: M.Sel, +base: U64, +x: F64, +y: F64) -> Ax:
+  ent_ax_go(M.sel_is_plane(f), bb, pb, f, base, x, y)
+
+def ents_hs(hs: List<&2, M.Hs>, +nd: U64, +i: Nat, +bb: M.Body, +pb: M.Body, +f: M.Sel, +base: U64, +e: X.Env, +acc: List<&2, Ent>) -> List<&2, Ent>:
   match hs:
     case []: acc
     case +h <> +t:
       M.Hs{+k, sz, cls, +x, +y, r} = h
-      +rest = ents_hs(t, nd, Nat.add(i, 1n), bb, f, base, e, acc)
-      Bool.pick(List<&2, Ent>, U64.is_eq(k, 0u64), rest, Ent{nd, i, k, h, ent_ax(bb, f, base, X.xp_ev(x, e), X.xp_ev(y, e)), M.hs_bore(h, e), "", []} <> rest)
+      +rest = ents_hs(t, nd, Nat.add(i, 1n), bb, pb, f, base, e, acc)
+      Bool.pick(List<&2, Ent>, U64.is_eq(k, 0u64), rest, Ent{nd, i, k, h, ent_ax(bb, pb, f, base, X.xp_ev(x, e), X.xp_ev(y, e)), M.hs_bore(h, e), "", []} <> rest)
 
 def cyl_at(+bb: M.Body, +f: M.Sel) -> M.Cyf:
   M.cyf_of(M.fa_nth(Ty.brep_fas(M.bd_brep(bb)), M.name_idx(M.bd_fns(bb), M.sel_nm(f), 0n)))
@@ -161,7 +173,7 @@ def bbody(+cs: List<&2, M.CE>, +base: U64) -> M.Body:
 
 def step(o: M.Op, +n: U64, +cs: List<&2, M.CE>, +e: X.Env, +acc: List<&2, Ent>) -> St:
   match o:
-    case M.O_sholes{+base, +f, +hs, d, thru}: St{True{}, base, ents_hs(hs, n, 0n, bbody(cs, base), f, base, e, acc)}
+    case M.O_sholes{+base, +f, +hs, d, thru}: St{True{}, base, ents_hs(hs, n, 0n, bbody(cs, base), bbody(cs, M.sel_nd(f)), f, base, e, acc)}
     case M.O_groove{+base, +f, +std, +z}: St{True{}, base, ent_gv(bbody(cs, base), f, std, X.xp_ev(z, e), n) <> acc}
     case M.O_keyway{+base, +f, +side, +l, +z, +thru}:
       St{True{}, base, ent_kw(bbody(cs, base), f, side, X.xp_ev(l, e), X.xp_ev(z, e), thru, n) <> acc}

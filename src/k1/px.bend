@@ -431,13 +431,25 @@ def flush_of(atend: Bool, +b: FB.KB, +g: G.GVal, +p: V.Point) -> Bool:
 def at_v(+p: V.Point, +q: V.Point) -> Bool:
   F64.is_le(S.dist(p, q), F64.mul(1.0e-9f64, F64.add(1.0f64, S.dlen(S.psub(q, S.pt(0.0f64, 0.0f64, 0.0f64))))))
 
+def snap_on(on: Bool, +gs: G.GVal, +b: FB.KB, +v: V.Point) -> Bool:
+  match on:
+    case True{}: True{}
+    case False{}: flush_of(True{}, b, gs, v)
+
+def snap_end(near: Bool, +gs: G.GVal, +b: FB.KB, +v: V.Point) -> Bool:
+  match near:
+    case False{}: False{}
+    case True{}: snap_on(GO.q_on_s(gs, v), gs, b, v)
+
 def snap_t(+t0: F64, +lo: F64, +hi: F64, +ob: FB.KB, +fo: Nat, +b: FB.KB, +e: Nat) -> F64:
   +ed = FB.edge_at(b, e)
   +gs = FB.face_surf(ob, fo)
   +eps = F64.mul(1.0e-9f64, F64.sub(hi, lo))
   +p = EF.ev(EF.ek_curve(Ty.ed_kind(ed)), t0)
-  +nlo = Bool.and(Bool.or(F64.is_le(F64.abs(F64.sub(t0, lo)), eps), at_v(p, FB.vpt(b, Ty.ed_v0(ed)))), GO.q_on_r(gs, FB.vpt(b, Ty.ed_v0(ed))))
-  +nhi = Bool.and(Bool.or(F64.is_le(F64.abs(F64.sub(t0, hi)), eps), at_v(p, FB.vpt(b, Ty.ed_v1(ed)))), GO.q_on_r(gs, FB.vpt(b, Ty.ed_v1(ed))))
+  +v0 = FB.vpt(b, Ty.ed_v0(ed))
+  +v1 = FB.vpt(b, Ty.ed_v1(ed))
+  +nlo = snap_end(Bool.or(F64.is_le(F64.abs(F64.sub(t0, lo)), eps), at_v(p, v0)), gs, b, v0)
+  +nhi = snap_end(Bool.or(F64.is_le(F64.abs(F64.sub(t0, hi)), eps), at_v(p, v1)), gs, b, v1)
   Bool.pick(F64, nlo, lo, Bool.pick(F64, nhi, hi, t0))
 
 def eh_keep(hs: List<&2, EF.EH>, +side: U64, +e: Nat, +fo: Nat, +ob: FB.KB, +b: FB.KB, +lo: F64, +hi: F64,
@@ -561,10 +573,20 @@ def near_at_vertex(+k: Ty.EdgeKind, +nt: F64, +ob: FB.KB) -> Bool:
   +r = F64.add(F64.mul(2.0f64, S.dist(q, EF.ev(c, F64.add(nt, step)))), ve_tol(q))
   Bool.or(v_near(Ty.brep_vs(FB.kb_br(ob)), False{}, k, q, r), Bool.or(end_on(q, EF.ev(c, EF.ek_lo(k)), r, ob), end_on(q, EF.ev(c, EF.ek_hi(k)), r, ob)))
 
-def near_bad(near: Bool, +k: Ty.EdgeKind, +nt: F64, +ob: FB.KB) -> Bool:
+def near_flush(atend: Bool, +b: FB.KB, +ob: FB.KB, +fo: Nat, +q: V.Point) -> Bool:
+  match atend:
+    case False{}: False{}
+    case True{}: flush_of(True{}, b, FB.face_surf(ob, fo), q)
+
+def near_nf(fl: Bool, +k: Ty.EdgeKind, +nt: F64, +ob: FB.KB) -> Bool:
+  match fl:
+    case True{}: False{}
+    case False{}: Bool.not(near_at_vertex(k, nt, ob))
+
+def near_bad(near: Bool, +k: Ty.EdgeKind, +nt: F64, +b: FB.KB, +ob: FB.KB, +fo: Nat) -> Bool:
   match near:
     case False{}: False{}
-    case True{}: Bool.not(near_at_vertex(k, nt, ob))
+    case True{}: near_nf(near_flush(Bool.or(F64.is_eq(nt, EF.ek_lo(k)), F64.is_eq(nt, EF.ek_hi(k))), b, ob, fo, EF.ev(EF.ek_curve(k), nt)), k, nt, ob)
 
 def near_on(near: Bool, +ob: FB.KB, +fo: Nat, +q: V.Point) -> Bool:
   match near:
@@ -722,7 +744,7 @@ def ej_hits(+inp: Bool, +r: EF.EHS, +side: U64, +e: Nat, +b: FB.KB, +ob: FB.KB, 
       +k = Ty.ed_kind(FB.edge_at(b, e))
       +st2 = eh_keep(EF.ehs_hs(r), side, e, fo, ob, b, EF.ek_lo(k), EF.ek_hi(k), st)
       +near = near_on(EF.ehs_near(r), ob, fo, EF.ev(EF.ek_curve(k), EF.ehs_nt(r)))
-      Bool.pick(HS, near_bad(near, k, EF.ehs_nt(r), ob), HS{hs_hs(st2), hs_g(st2), False{}, why_near()}, st2)
+      Bool.pick(HS, near_bad(near, k, EF.ehs_nt(r), b, ob, fo), HS{hs_hs(st2), hs_g(st2), False{}, why_near()}, st2)
 
 def ej_fold(js: List<&2, EJ>, +side: U64, +b: FB.KB, +ob: FB.KB, +st: HS) -> HS:
   match js:

@@ -64,9 +64,10 @@ def z_fix(+w: String) -> String:
     Bool.pick(String, String.eq(w, "feature-meets-zoned-geometry"), "a hole or keyway reaches profile segments that move over the zone (a zoned diameter or length and the steps beside it); keep each cut's radial band and axial span clear of them, or zone a different dimension",
     Bool.pick(String, String.eq(w, "feature-moves-over-zone"), "a hole or keyway takes its position, size or depth from a zoned parameter; give the feature fixed values and zone the profile it is cut into",
     Bool.pick(String, String.eq(w, "groove-not-certified-over-zone"), "a groove certifies when it is notched straight into a revolve: keep it strictly inside its face or exactly at a fixed end of it over the whole zone, with the face diameter inside one groove-table row",
+    Bool.pick(String, String.eq(w, "datum-plane-has-no-volume"), "run zone on a solid node instead of a datum plane",
     Bool.pick(String, String.eq(w, "node-failed-at-nominal"), "fix the node at its nominal parameters first (eval)",
     Bool.pick(String, String.eq(w, "dimension-not-certified-positive-over-zone"), "narrow the zones so every dimension stays positive (torus: R > r)",
-      Bool.pick(String, String.eq(w, "zone-not-ordered"), "give every parameter lo <= nom <= hi", "name an existing node")))))))
+      Bool.pick(String, String.eq(w, "zone-not-ordered"), "give every parameter lo <= nom <= hi", "name an existing node"))))))))
 
 def z_fix_on(+w: String, +bo: Bool) -> String:
   match bo:
@@ -104,7 +105,7 @@ def hx_why(r: M.NR) -> Bool:
   match r:
     case M.NR_err{k, d}:
       M.Dg{w, l, +y, f} = d
-      String.starts_with(y, "modelled-thread-not-supported")
+      Bool.or(String.starts_with(y, "modelled-thread-not-supported"), String.starts_with(y, "datum-plane-not-a-solid"))
     case M.NR_ok{b, fx}: False{}
 
 def q_say_go(hx: Bool, +r: M.NR, +s: String) -> String:
@@ -470,12 +471,20 @@ def dels_v(ds: List<&2, BO.Del>) -> String:
     case []: ""
     case d <> t: delv_s(d) ++ dels_v(t)
 
+def plane_face_s(+b: M.Body, +frames: Bool) -> String:
+  "datum plane loops=0" ++ Bool.pick(String, frames, " frame " ++ String.drop(M.xb_pr(M.bd_xb(b)), 12n), "") ++ "\n"
+
+def node_faces_ok(ispl: Bool, +b: M.Body, +verbose: Bool, +frames: Bool) -> String:
+  match ispl:
+    case True{}: plane_face_s(b, frames)
+    case False{}:
+      +s = faces_s(M.bd_fns(b), Ty.brep_fas(M.bd_brep(b)), M.bd_pl(b), frames)
+      Bool.pick(String, verbose, s ++ dels_v(M.xb_dl(M.bd_xb(b))), s)
+
 def node_faces_vf(r: M.NR, +verbose: Bool, +frames: Bool) -> String:
   match r:
     case M.NR_err{k, d}: "node failed" ++ M.nr_why(k, d) ++ "\n"
-    case M.NR_ok{+b, fx}:
-      +s = faces_s(M.bd_fns(b), Ty.brep_fas(M.bd_brep(b)), M.bd_pl(b), frames)
-      Bool.pick(String, verbose, s ++ dels_v(M.xb_dl(M.bd_xb(b))), s)
+    case M.NR_ok{+b, fx}: node_faces_ok(M.bd_is_plane(b), b, verbose, frames)
 
 def node_faces_v(r: M.NR, +verbose: Bool) -> String:
   node_faces_vf(r, verbose, False{})
@@ -486,8 +495,11 @@ def node_faces(r: M.NR) -> String:
 def node_raw(cs: List<&2, M.CE>, +id: U64) -> M.NR:
   M.ce_r(M.ce_find(cs, id))
 
+def node_solid(cs: List<&2, M.CE>, +w: String, +id: U64) -> M.NR:
+  M.pl_nr(node_raw(cs, id), w, id)
+
 def node_res(cs: List<&2, M.CE>, +id: U64) -> M.NR:
-  M.hx_nr(node_raw(cs, id), "query", id)
+  M.hx_nr(node_solid(cs, "query", id), "query", id)
 
 def mom_or(+op: Bool, +b: M.Body) -> String:
   match op:
@@ -511,7 +523,7 @@ def mat_r(r: M.NR, +m: Maybe<&2, M.Grade>) -> String:
 
 def threads_out(+p: M.Part, +n: U64, +old: List<&2, M.CE>) -> String:
   M.Pt{+ps, +ns, +ms, +ts} = p
-  +r = node_raw(M.ev_for(p, [n], old), n)
+  +r = node_solid(M.ev_for(p, [n], old), "threads", n)
   Bool.pick(String, M.nr_ok(r), "threads node " ++ U64.show(n) ++ "
 " ++ KT.ths_of_node(ts, n, M.nr_body(r)) ++ KSD.taps_s(p, n, old), "error: node failed; nothing listed" ++ M.nr_err_why(r))
 
@@ -548,11 +560,11 @@ def thr_wall(hx: Bool, +r: M.NR, +p: M.Part, +id: U64, +old: List<&2, M.CE>) -> 
     case True{}: wall_x(M.part_isx(p, id), p, id, old)
 
 def chk_q(+p: M.Part, +id: U64, +old: List<&2, M.CE>) -> String:
-  +r = node_raw(M.ev_for(p, [id], old), id)
+  +r = node_solid(M.ev_for(p, [id], old), "check", id)
   thr_chk(nr_hx(r), r, p, id, old)
 
 def wall_q(+p: M.Part, +id: U64, +old: List<&2, M.CE>) -> String:
-  +r = node_raw(M.ev_for(p, [id], old), id)
+  +r = node_solid(M.ev_for(p, [id], old), "wall", id)
   thr_wall(nr_hx(r), r, p, id, old)
 
 def mass_out(+p: M.Part, +n: U64, +arg: String, +old: List<&2, M.CE>) -> String:
@@ -1447,7 +1459,7 @@ def step_k(k2: Bool, +r: M.NR, +p: M.Part, +n: U64, +out: String) -> IO(String):
     case False{}: step_out(r, out)
 
 def step_pick(+p: M.Part, +n: U64, +out: String, +old: List<&2, M.CE>) -> IO(String):
-  +r = node_raw(M.ev_for(p, [n], old), n)
+  +r = node_solid(M.ev_for(p, [n], old), "step", n)
   step_k(has_k2(p, n), r, p, n, out)
 
 def arc_write_go(+w: Bool, +e: BL.ES, +out: String) -> IO(String):
@@ -1943,7 +1955,7 @@ def run_go(code: U64, +cmd: String, +path: String, +rest: List<&2, String>, +p: 
     case 4u64: IO.pure(String, nr_s(node_raw(M.ev_for(p, [S.u64_of(S.Sx_a{S.arg_at(rest, 0n)})], old), S.u64_of(S.Sx_a{S.arg_at(rest, 0n)}))))
     case 5u64: IO.pure(String, sens(p, S.arg_at(rest, 0n), S.u64_of(S.Sx_a{S.arg_at(rest, 1n)})))
     case 6u64: apply_parsed(edits_parse(rest), path, p)
-    case 7u64: tess_args(node_raw(M.ev_for(p, [S.u64_of(S.Sx_a{S.arg_at(rest, 0n)})], old), S.u64_of(S.Sx_a{S.arg_at(rest, 0n)})), S.arg_at(rest, 1n),
+    case 7u64: tess_args(node_solid(M.ev_for(p, [S.u64_of(S.Sx_a{S.arg_at(rest, 0n)})], old), "tess", S.u64_of(S.Sx_a{S.arg_at(rest, 0n)})), S.arg_at(rest, 1n),
       S.u64_of(S.Sx_a{S.arg_at(rest, 0n)}), S.arg_at(rest, 2n), S.arg_at(rest, 3n), S.arg_at(rest, 4n), S.arg_at(rest, 5n), S.arg_at(rest, 6n))
     case 8u64: IO.pure(String, zone_line(p, S.u64_of(S.Sx_a{S.arg_at(rest, 0n)})))
     case 9u64: IO.pure(String, qv_classify_s(node_res(M.ev_for(p, [S.u64_of(S.Sx_a{S.arg_at(rest, 0n)})], old), S.u64_of(S.Sx_a{S.arg_at(rest, 0n)})), f_arg(rest, 1n), f_arg(rest, 2n), f_arg(rest, 3n)))
@@ -1958,9 +1970,9 @@ def run_go(code: U64, +cmd: String, +path: String, +rest: List<&2, String>, +p: 
     case 18u64: step_pick(p, S.u64_of(S.Sx_a{S.arg_at(rest, 0n)}), S.arg_at(rest, 1n), old)
     case 19u64: arc_out(node_res(M.ev_for(p, [S.u64_of(S.Sx_a{S.arg_at(rest, 0n)})], old), S.u64_of(S.Sx_a{S.arg_at(rest, 0n)})), S.arg_at(rest, 1n),
       S.arg_at(rest, 2n))
-    case 20u64: stl_args(node_raw(M.ev_for(p, [S.u64_of(S.Sx_a{S.arg_at(rest, 0n)})], old), S.u64_of(S.Sx_a{S.arg_at(rest, 0n)})), S.arg_at(rest, 1n),
+    case 20u64: stl_args(node_solid(M.ev_for(p, [S.u64_of(S.Sx_a{S.arg_at(rest, 0n)})], old), "stl", S.u64_of(S.Sx_a{S.arg_at(rest, 0n)})), S.arg_at(rest, 1n),
       S.u64_of(S.Sx_a{S.arg_at(rest, 0n)}), S.arg_at(rest, 2n), S.arg_at(rest, 3n), S.arg_at(rest, 4n), S.arg_at(rest, 5n), S.arg_at(rest, 6n))
-    case 21u64: mf3_args(node_raw(M.ev_for(p, [S.u64_of(S.Sx_a{S.arg_at(rest, 0n)})], old), S.u64_of(S.Sx_a{S.arg_at(rest, 0n)})), S.arg_at(rest, 1n),
+    case 21u64: mf3_args(node_solid(M.ev_for(p, [S.u64_of(S.Sx_a{S.arg_at(rest, 0n)})], old), "3mf", S.u64_of(S.Sx_a{S.arg_at(rest, 0n)})), S.arg_at(rest, 1n),
       S.u64_of(S.Sx_a{S.arg_at(rest, 0n)}), S.arg_at(rest, 2n), S.arg_at(rest, 3n), S.arg_at(rest, 4n), S.arg_at(rest, 5n), S.arg_at(rest, 6n))
     case 22u64: asm_io(String.eq(S.arg_at(rest, 0n), "step"), p, rest, old)
     case 23u64: pmi_run(p, rest)
@@ -1983,8 +1995,8 @@ def run_go(code: U64, +cmd: String, +path: String, +rest: List<&2, String>, +p: 
     case 41u64: IO.pure(String, fan_go(p, rest, old))
     case 42u64: IO.pure(String, seal_cmd(p, rest, old))
     case 43u64: IO.pure(String, flange_cmd(p, rest, old))
-    case 37u64: draw_out(node_raw(M.ev_for(p, [S.u64_of(S.Sx_a{S.arg_at(rest, 0n)})], old), S.u64_of(S.Sx_a{S.arg_at(rest, 0n)})), S.arg_at(rest, 1n), S.u64_of(S.Sx_a{S.arg_at(rest, 0n)}))
-    case 38u64: IO.pure(String, make_out(node_raw(M.ev_for(p, [S.u64_of(S.Sx_a{S.arg_at(rest, 0n)})], old), S.u64_of(S.Sx_a{S.arg_at(rest, 0n)})), S.arg_at(rest, 1n), S.u64_of(S.Sx_a{S.arg_at(rest, 0n)})))
+    case 37u64: draw_out(node_solid(M.ev_for(p, [S.u64_of(S.Sx_a{S.arg_at(rest, 0n)})], old), "drawing", S.u64_of(S.Sx_a{S.arg_at(rest, 0n)})), S.arg_at(rest, 1n), S.u64_of(S.Sx_a{S.arg_at(rest, 0n)}))
+    case 38u64: IO.pure(String, make_out(node_solid(M.ev_for(p, [S.u64_of(S.Sx_a{S.arg_at(rest, 0n)})], old), "make", S.u64_of(S.Sx_a{S.arg_at(rest, 0n)})), S.arg_at(rest, 1n), S.u64_of(S.Sx_a{S.arg_at(rest, 0n)})))
     case _: IO.pure(String, "error unknown command " ++ cmd ++ " | use new, show, eval, apply, measure, faces, sens, tess, zone, classify, check, dist, extrema, mass, section, interf, clearance, wall, step, archive, stl, 3mf, asm, pmi, flat, surf, blade, diag, threads, balance, rotor, modes, forced, load, spin, machine, batch, scene, std, drawing, make, fasten, iface, fan, seal, flange")
 
 def run_cancel_go(is_diag: Bool, +cmd: String, +path: String) -> IO(String):

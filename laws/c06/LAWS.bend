@@ -1,5 +1,8 @@
 import Base
 import ../../src/c00/types.bend as T
+import ../../src/c01/types.bend as V
+import ../../src/c03/types.bend as G
+import ../../src/c04/types.bend as Ty
 import ../../src/c06/xp.bend as X
 import ../../src/c06/model.bend as M
 
@@ -12,6 +15,37 @@ def nr_failed(r: M.NR) -> Bool:
   match r:
     case M.NR_ok{b, fx}: False{}
     case M.NR_err{kind, d}: True{}
+
+def imp_b(a: Bool, b: Bool) -> Bool:
+  match a:
+    case False{}: True{}
+    case True{}: b
+
+type Curved is Data:
+  Cv_cy{ w: G.Cyl }
+  Cv_co{ w: G.Cone }
+  Cv_sp{ w: G.Sphere }
+  Cv_to{ w: G.Torus }
+  Cv_hx{ w: G.Helicoid }
+
+def curved_gv(c: Curved) -> G.GVal:
+  match c:
+    case Cv_cy{w}: G.GV_cy{w}
+    case Cv_co{w}: G.GV_co{w}
+    case Cv_sp{w}: G.GV_sp{w}
+    case Cv_to{w}: G.GV_to{w}
+    case Cv_hx{w}: G.GV_hx{w}
+
+type BoolOp is Data:
+  BO_u{ a: U64, b: U64 }
+  BO_d{ a: U64, b: U64 }
+  BO_i{ a: U64, b: U64 }
+
+def bool_op_m(x: BoolOp) -> M.Op:
+  match x:
+    case BO_u{a, b}: M.O_union{a, b}
+    case BO_d{a, b}: M.O_difference{a, b}
+    case BO_i{a, b}: M.O_intersection{a, b}
 
 law eval_one_entry_per_node:
   for +ns: List<&2, M.Node>
@@ -66,3 +100,101 @@ law cache_hit_reuses_entry:
   for nd: U64
   for ns: List<&2, M.Node>
   {M.hit_go(True{}, old, o, hasb, b, b2, e, it, nd, ns) == M.ce_r(old) : M.NR}
+
+law fr_gate_implies_cert:
+  for cert: Bool
+  for extra: Bool
+  for +o: V.Point
+  for +u: V.Dir
+  for +w: V.Dir
+  for +n: V.Dir
+  {imp_b(M.fr_ok(M.fr_gate(cert, extra, o, u, w, n)), Bool.and(cert, extra)) == True{} : Bool}
+
+law fr_gate_preserves_frame:
+  for +o: V.Point
+  for +u: V.Dir
+  for +w: V.Dir
+  for +n: V.Dir
+  {M.fr_gate(True{}, True{}, o, u, w, n) == M.FR{True{}, o, u, w, n} : M.FR}
+
+law fr_gate_uncertified_refused:
+  for extra: Bool
+  for +o: V.Point
+  for +u: V.Dir
+  for +w: V.Dir
+  for +n: V.Dir
+  {M.fr_ok(M.fr_gate(False{}, extra, o, u, w, n)) == False{} : Bool}
+
+law fr_check_false_refused:
+  for +o: V.Point
+  for +u: V.Dir
+  for +w: V.Dir
+  for +n: V.Dir
+  {M.fr_ok(M.fr_check_go(False{}, o, u, w, n)) == False{} : Bool}
+
+law fr_nonplanar_refused:
+  for g: U64
+  for c: Curved
+  for ls: List<&2, Ty.HLoop>
+  for same: Bool
+  for slv: F64
+  for sla: F64
+  {M.fr_ok(M.frame_of(Ty.Fa{g, curved_gv(c), ls, same, slv, sla})) == False{} : Bool}
+
+law fa_planar_nonplanar_refused:
+  for g: U64
+  for c: Curved
+  for ls: List<&2, Ty.HLoop>
+  for same: Bool
+  for slv: F64
+  for sla: F64
+  {M.fa_planar(Ty.Fa{g, curved_gv(c), ls, same, slv, sla}) == False{} : Bool}
+
+law fa_planar_plane_true:
+  for g: U64
+  for w: G.Plane3
+  for ls: List<&2, Ty.HLoop>
+  for same: Bool
+  for slv: F64
+  for sla: F64
+  {M.fa_planar(Ty.Fa{g, G.GV_pl{w}, ls, same, slv, sla}) == True{} : Bool}
+
+law fr_std_invalid_axis_refused:
+  for +d: F64
+  {M.fr_ok(M.fr_std(9u64, d)) == False{} : Bool}
+
+law datum_plane_is_plane:
+  for +p: M.Pl
+  {M.bd_is_plane(M.plane_body(p)) == True{} : Bool}
+
+law datum_plane_zero_material:
+  for kind: U64
+  for base: U64
+  for f: M.Sel
+  for ax: U64
+  for xs: List<&2, X.Xp>
+  for hasb: Bool
+  for b: M.Body
+  for r: M.Body
+  {M.fx_of(M.O_plane{kind, base, f, ax, xs}, hasb, b, r) == M.Fx{M.M_same{}, 0n, 0n, 0n, 0n} : M.Fx}
+
+law datum_plane_refused_as_solid:
+  for +p: M.Pl
+  for +fx: M.Fx
+  for +w: String
+  for +id: U64
+  {nr_failed(M.pl_nr(M.NR_ok{M.plane_body(p), fx}, w, id)) == True{} : Bool}
+
+law datum_plane_refused_in_bools:
+  for x: BoolOp
+  {Bool.and(M.op_is_bool(bool_op_m(x)), Bool.not(M.op_takes_plane(bool_op_m(x)))) == True{} : Bool}
+
+law pl_guard_rejects_plane:
+  for hx: Bool
+  for o: M.Op
+  for b: M.Body
+  for b2: M.Body
+  for e: X.Env
+  for nd: U64
+  for ns: List<&2, M.Node>
+  {nr_failed(M.pl_guard(True{}, hx, o, b, b2, e, nd, ns)) == True{} : Bool}

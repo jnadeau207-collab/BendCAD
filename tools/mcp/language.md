@@ -40,11 +40,34 @@ parameter names (`W`), and `(+ a b)`, `(- a b)`, `(- a)`, `(* a b)`, `(/ a b)`.
 - `(box X Y Z)` — the block [0,X] x [0,Y] x [0,Z].
 - `(cylinder R H)` — radius R about the z axis, z in [0,H].
 - `(prism Z0 Z1 REGION ...)` — extrude regions between heights Z0 < Z1.
+- `(prism (plane P) Z0 Z1 REGION ...)` / `(prism (face NODE NAME) Z0 Z1 REGION ...)`
+  — extrude regions in the frame of datum plane P or any planar face (including
+  angled, drafted or rotated planar faces).
+- `(plane xy|yz|xz|zx [D])` — datum plane along a world plane (`xy`: n=+z,
+  o=(0,0,D); `yz`: n=+x, o=(D,0,0); `xz`: n=-y, o=(0,-D,0); `zx`: n=+y,
+  o=(0,D,0); default D = 0). Intent is `(intent same 0 0 0 0)`.
+- `(plane OX OY OZ NX NY NZ)` — datum plane through (OX,OY,OZ) with normal
+  (NX,NY,NZ) (normalized to a certified right-handed orthonormal frame).
+- `(plane OX OY OZ UX UY UZ VX VY VZ)` — datum plane through (OX,OY,OZ) with
+  local x along U and local y in the half-plane of V (n = unit(U x V)).
+- `(plane 3pt AX AY AZ BX BY BZ CX CY CZ)` — datum plane through three
+  non-collinear points (origin A, local x along B-A, n along (B-A)x(C-A)).
+- `(plane offset BASE DIST)` / `(plane offset BASE (face BASE NAME) DIST)` —
+  datum plane offset by DIST along the normal of datum plane BASE or planar
+  face NAME.
+- `(plane angle BASE AXIS DEG)` / `(plane angle BASE (face BASE NAME) AXIS DEG)`
+  — datum plane rotated by DEG degrees about its local `x`, `y` or `z` axis
+  through its origin. Datum planes also accept `(move ...)` and `(rotate ...)`,
+  inspect via `faces NODE -f`, and are refused by solid-only ops/verbs
+  (`datum-plane-not-a-solid`, `datum-plane-has-no-volume`).
 - `(pad BASE FACE H REGION ...)` — add material: each region is extruded by H
-  outward from a top face (+z) or bottom face (-z).
+  outward from a face or datum plane `(plane P)`.
 - `(pocket BASE FACE D REGION ...)` / `(pocket BASE FACE through REGION ...)`
-  — remove material to depth D (flat floor) or through the body.
-- `(holes BASE FACE D (hole X Y R) ...)` / `(holes BASE FACE through ...)`.
+  — remove material to depth D (flat floor) or through the body from a face or
+  datum plane `(plane P)`.
+- `(holes BASE FACE D (hole X Y R) ...)` / `(holes BASE FACE through ...)` —
+  plain or standard holes (`clearance`, `counterbore`, `countersink`, `tapped`,
+  `dbore`, `insert`) from any planar face or datum plane `(plane P)`.
 - `(rotate BASE AXIS DEG)` — rotate the placed solid about the world `x`, `y`
   or `z` axis through the origin by DEG degrees (counter-clockwise looking
   down the axis; |DEG| <= 1000000). Rotations and moves compose in order.
@@ -215,20 +238,26 @@ both operand world boxes. Deleted lineage (`faces N -v`) lists consumed
 input faces with reasons (`classified-away`, ...).
 
 `FACE` is `(face NODE CELL top)` or `(face NODE CELL bottom)` for the top or
-bottom face of a cell of an extruded body, or `(face NODE NAME)` for any
-planar face by its name in `faces NODE`. A node's cells are numbered from 0
+bottom face of a cell of an extruded body, `(face NODE NAME)` for any planar
+face (including angled prism walls, rotated planar faces, and certified-flat
+`planar-patch` faces from `draft`/`loft`) by its name in `faces NODE`, or
+`(plane P)` for a datum plane node P (in `pad`, `pocket`, `holes`,
+`pattern-holes`, and `prism`). A node's cells are numbered from 0
 in the order its loops appear (each region's outer loop, then its holes; for
 pads, pockets and holes, the footprint loops in order). `box` and `cylinder`
 make cell 0. On a cell face, features act along the body's z axis; on a named
-face they act along that face's outward normal, with the region given in the
-frame printed by `faces NODE -f` (origin `o`, x, y = n x x, outward normal
-`n`). Features apply to boolean results and to footprints that enclose or
-cross earlier features. A hole must lie inside its face
-(`curves-cross-or-touch` otherwise). `(chamfer BASE (face N NAME) (circle X
-Y R) C)` chamfers the circular hole or boss edge of radius R in that face at
-45 degrees by C; `(fillet BASE (face N NAME) (circle X Y R) RHO)` rounds
-the same edge with radius RHO (0 < RHO < R); `(chamfer BASE (edge N NAME1
-NAME2) C)` chamfers the convex straight edge between two named planar faces.
+face or datum plane they act along that frame's outward normal, with the region
+given in the right-handed orthonormal frame printed by `faces NODE -f` (origin
+`o`, x, y = n x x, normal `n`). On a datum plane, `through` cuts extend across
+the full span of the base solid on both sides of the plane. Features apply to
+boolean results and to footprints that enclose or cross earlier features. A hole
+must lie inside its face (`curves-cross-or-touch` otherwise). `(chamfer BASE
+(face N NAME) (circle X Y R) C)` chamfers the circular hole or boss edge of
+radius R in that face at 45 degrees by C; `(fillet BASE (face N NAME) (circle X
+Y R) RHO)` rounds the same edge with radius RHO (0 < RHO < R); `(chamfer BASE
+(edge N NAME1 NAME2) C)` chamfers the convex straight edge between two
+orthogonal named planar faces (refuses non-90-degree edges with
+`edge-not-orthogonal`).
 Tangent contact along a curve (a ball on a shaft of the same radius, a
 fillet meeting its face) certifies; contact at isolated points refuses as
 `non-manifold-result`.
