@@ -1,0 +1,459 @@
+{
+  "gate": "G-PERF",
+  "checkpoint": "CP-2.7",
+  "date": "2026-12-12",
+  "host": "WSL2 Linux (AMD Ryzen 7 7800X3D 8C/16T AVX-512, NVIDIA RTX 4070 SUPER 12GB GDDR6X)",
+  "binary": {
+    "path": "/home/jesse/bc/bendcad-r169",
+    "symlink": "/home/jesse/bc/bendcad",
+    "sha256": "a32316b30607b62899ab95c378101ac6746f944a6f9a9dd203ac3cfb2d048964",
+    "size_mb": 37.79,
+    "gpu_cubin_mb": 1.85,
+    "bend_pin": "jnadeau207-collab/bend@2b33eee2bb27b84ed76b1397d7d6478b71bd0b61",
+    "debug_sections": 0,
+    "windows_exe_mb": 42.56,
+    "windows_exe_sha256": "49601b7afe26cda98f77c2f5b07d3830a882ca8b7f3ea454501b213bd435f71a"
+  },
+  "results": {
+    "g1_bracket_eval": {
+      "1T_ms": {
+        "median": 11.87,
+        "min": 11.11,
+        "all": [
+          11.87,
+          11.89,
+          12.11,
+          12.14,
+          11.66,
+          11.11,
+          11.91,
+          11.47,
+          11.61
+        ]
+      },
+      "16T_ms": {
+        "median": 11.56,
+        "min": 11.08,
+        "all": [
+          11.08,
+          11.49,
+          11.58,
+          12.05,
+          11.56,
+          11.24,
+          12.12,
+          11.64,
+          11.43
+        ]
+      },
+      "pass_16t_le_1t": true
+    },
+    "warm_serve_edit": {
+      "design": "tests/speed/gearpump.bcd",
+      "cold_eval_ms": 1287.82,
+      "warm_eval_ms": 5.88,
+      "edits_20_p50_ms": 14.32,
+      "edits_20_p95_ms": 19.3,
+      "edits_20_max_ms": 19.42,
+      "all_ms": [
+        18.63,
+        17.13,
+        19.3,
+        18.35,
+        19.42,
+        13.1,
+        14.46,
+        13.36,
+        14.16,
+        14.63,
+        16.58,
+        13.38,
+        13.21,
+        15.31,
+        14.19,
+        13.79,
+        14.35,
+        14.28,
+        14.15,
+        14.29
+      ],
+      "budget_p95_ms": 1000.0,
+      "pass": true
+    },
+    "preset0_display_tess": {
+      "g1_bracket_n4": {
+        "cold_bmesh_ms": 24.6,
+        "cold_obj_ms": 24.4,
+        "warm_bmesh_ms": 10.2,
+        "warm_obj_ms": 10.5,
+        "bmesh_kb": 12.6,
+        "info": "wrote /tmp/gperf_2026_12_12/g1_bracket_n4_p0.bmesh nverts 264 ntris 544 est 844 chord 0.3855314219175933 ang 0.3926990816987242 nsamp 272 pr"
+      },
+      "k4blade_n6": {
+        "cold_bmesh_ms": 747.8,
+        "cold_obj_ms": 745.5,
+        "warm_bmesh_ms": 23.8,
+        "warm_obj_ms": 22.8,
+        "bmesh_kb": 163.1,
+        "info": "wrote /tmp/gperf_2026_12_12/k4blade_n6_p0.bmesh nverts 6112 ntris 1690 est 13988 chord 0.3372265404850736 ang 0 nsamp 896 profile display fo"
+      },
+      "stator3_n9103": {
+        "cold_bmesh_ms": 1570.8,
+        "cold_obj_ms": 1569.2,
+        "warm_bmesh_ms": 48.5,
+        "warm_obj_ms": 50.9,
+        "bmesh_kb": 315.9,
+        "info": "wrote /tmp/gperf_2026_12_12/stator3_n9103_p0.bmesh nverts 9165 ntris 8622 est 14480 chord 1.8836930698798562 ang 0.3926990816987242 nsamp 10"
+      },
+      "gearpump_n52": {
+        "cold_bmesh_ms": 283.5,
+        "cold_obj_ms": 272.8,
+        "warm_bmesh_ms": 14.3,
+        "warm_obj_ms": 13.7,
+        "bmesh_kb": 25.5,
+        "info": "wrote /tmp/gperf_2026_12_12/gearpump_n52_p0.bmesh nverts 544 ntris 1084 est 2124 chord 0.11565942657560911 ang 0.3926990816987242 nsamp 784 "
+      },
+      "gearbox_n1118": {
+        "cold_bmesh_ms": 62.9,
+        "cold_obj_ms": 62.4,
+        "warm_bmesh_ms": 6.9,
+        "warm_obj_ms": 6.5,
+        "bmesh_kb": 3.0,
+        "info": "wrote /tmp/gperf_2026_12_12/gearbox_n1118_p0.bmesh nverts 64 ntris 124 est 200 chord 0.17348913986291187 ang 0.3926990816987242 nsamp 64 pro"
+      }
+    },
+    "b8_oring_p3": {
+      "stl": {
+        "t16_s": 0.87,
+        "rss_mb": 431.2,
+        "size_mb": 418.7,
+        "t1_s": 2.07,
+        "scaling_16t": 2.38
+      },
+      "3mf": {
+        "t16_s": 0.491,
+        "rss_mb": 567.2,
+        "size_mb": 128.6,
+        "testzip": null
+      },
+      "bmesh": {
+        "t16_s": 0.278,
+        "rss_mb": 340.2,
+        "size_mb": 32.6
+      }
+    },
+    "scene_25_parts": {
+      "design": "tests/speed/gearpump.bcd",
+      "nodes": [
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53
+      ],
+      "parts_exported": 25,
+      "total_obj_kb": 8412.5,
+      "manifest": true,
+      "t16_s": 1.313,
+      "rss_mb": 216.0,
+      "budget_s": 30.0,
+      "pass": true
+    },
+    "scaling_1t_vs_16t": {
+      "g1_bracket_mass4": {
+        "t1_s": 1.707,
+        "t16_s": 0.215,
+        "scaling": 7.95
+      },
+      "gearpump_eval": {
+        "t1_s": 4.43,
+        "t16_s": 1.327,
+        "scaling": 3.34
+      },
+      "k4blade_tess_p3": {
+        "t1_s": 2.709,
+        "t16_s": 0.829,
+        "scaling": 3.27,
+        "gpu_on_s": 1.734,
+        "gpu_stats": "bend-gpu: passes=1 fb_kernels=0 h2d=44.97MB d2h=44.43MB"
+      },
+      "stator3_tess_p3": {
+        "t1_s": 4.952,
+        "t16_s": 1.576,
+        "scaling": 3.14
+      },
+      "warm_tess_1t_vs_16t": {
+        "k4blade_tess_p3": {
+          "t1_ms": 777.5,
+          "t16_ms": 97.8,
+          "t16_min_ms": 96.6,
+          "scaling": 7.95,
+          "scaling_min": 8.05
+        },
+        "stator3_tess_p3": {
+          "t1_ms": 490.9,
+          "t16_ms": 63.9,
+          "t16_min_ms": 63.9,
+          "scaling": 7.68,
+          "scaling_min": 7.68
+        },
+        "impeller_tess_p3": {
+          "t1_ms": 8271.7,
+          "t16_ms": 1031.3,
+          "t16_min_ms": 991.7,
+          "scaling": 8.02,
+          "scaling_min": 8.34
+        }
+      }
+    },
+    "fem_solvers": {
+      "cant_h4_27k_dof": {
+        "t1_cpu_s": 2.392,
+        "t16_cpu_s": 1.429,
+        "cpu_scaling": 1.67,
+        "t_auto_s": 1.409,
+        "auto_gpu_stats": "bend-gpu: passes=0 fb_kernels=0 h2d=0.00MB d2h=0.00MB",
+        "t_gpu_on_s": 1.504,
+        "gpu_on_stats": "bend-gpu: passes=0 fb_kernels=26628 h2d=34.39MB d2h=0.42MB",
+        "rss_mb": 412.8
+      },
+      "cant_h2_183k_dof": {
+        "t1_cpu_s": 28.481,
+        "t16_cpu_s": 11.658,
+        "cpu_scaling": 2.44,
+        "t_auto_s": 6.905,
+        "auto_gpu_stats": "bend-gpu: passes=0 fb_kernels=50010 h2d=240.65MB d2h=2.56MB",
+        "t_gpu_on_s": 8.205,
+        "gpu_on_stats": "bend-gpu: passes=0 fb_kernels=50010 h2d=240.65MB d2h=2.56MB",
+        "rss_mb": 2467.1
+      }
+    },
+    "g6_humphrey_p3": {
+      "impeller_n19_p3": {
+        "t1_s": 39.714,
+        "t16_s": 8.93,
+        "scaling_16t": 4.45,
+        "rss_mb": 1087.2,
+        "size_mb": 49.7,
+        "info": "wrote /tmp/gperf_2026_12_12/g6_19.obj nverts 539690 ntris 1003564 est 1229148 chord 0.001249553089513993 ang 0.009977171034395469 nsamp 28498 profile manuf"
+      },
+      "turbine_n27_p3": {
+        "runs_3_s": [
+          35.34,
+          35.64,
+          35.989
+        ],
+        "median_s": 35.64,
+        "min_s": 35.34,
+        "rss_mb": 3565.0,
+        "size_mb": 208.0,
+        "budget_s": 60.0,
+        "pass": true,
+        "info": "wrote /tmp/gperf_2026_12_12/g6_27.obj nverts 2151499 ntris 4176800 est 5921230 chord 0.0013870271289368465 ang 0.00997331001139617 nsamp 63046 profile manu"
+      }
+    },
+    "cpu_profiling": {
+      "gearpump_eval": {
+        "rc_pct": 17.1,
+        "sched_pct": 2.3,
+        "alloc_pct": 0.0,
+        "rc_plus_sched_pct": 19.4,
+        "top": [
+          {
+            "pct": 17.1,
+            "sym": "iv_comb_pt"
+          },
+          {
+            "pct": 14.7,
+            "sym": "term_drop"
+          },
+          {
+            "pct": 6.1,
+            "sym": "spin____k1_sf_fatan2"
+          },
+          {
+            "pct": 5.3,
+            "sym": "[libc.so.6] syscall"
+          },
+          {
+            "pct": 2.6,
+            "sym": "spin____k1_fb_samp_go"
+          },
+          {
+            "pct": 2.4,
+            "sym": "span_fade"
+          },
+          {
+            "pct": 2.3,
+            "sym": "ws_steal_any"
+          },
+          {
+            "pct": 2.1,
+            "sym": "list_append_k"
+          }
+        ]
+      },
+      "k4blade_tess_p3": {
+        "rc_pct": 14.2,
+        "sched_pct": 0.0,
+        "alloc_pct": 0.0,
+        "rc_plus_sched_pct": 14.2,
+        "top": [
+          {
+            "pct": 12.7,
+            "sym": "term_drop"
+          },
+          {
+            "pct": 9.3,
+            "sym": "spin____k1_sf_rows_of"
+          },
+          {
+            "pct": 8.6,
+            "sym": "spin____k1_sf_bp_step"
+          },
+          {
+            "pct": 7.8,
+            "sym": "iv_comb_pt"
+          },
+          {
+            "pct": 6.0,
+            "sym": "spin____k1_sf_seed_row"
+          },
+          {
+            "pct": 5.6,
+            "sym": "spin____k1_sf_bp_sum"
+          },
+          {
+            "pct": 4.5,
+            "sym": "spin____k1_sf_bp_uv"
+          },
+          {
+            "pct": 3.7,
+            "sym": "spin____base_ex_grow_go"
+          }
+        ]
+      },
+      "g6_impeller_p3": {
+        "rc_pct": 13.6,
+        "sched_pct": 0.0,
+        "alloc_pct": 0.0,
+        "rc_plus_sched_pct": 13.6,
+        "top": [
+          {
+            "pct": 12.3,
+            "sym": "term_drop"
+          },
+          {
+            "pct": 7.4,
+            "sym": "spin____k1_sf_bp_step"
+          },
+          {
+            "pct": 5.9,
+            "sym": "spin____k1_sf_seed_row"
+          },
+          {
+            "pct": 5.8,
+            "sym": "spin____k1_sf_rows_of"
+          },
+          {
+            "pct": 5.8,
+            "sym": "iv_comb_pt"
+          },
+          {
+            "pct": 4.1,
+            "sym": "spin____base_ex_grow_go"
+          },
+          {
+            "pct": 4.1,
+            "sym": "spin____k1_sf_bp_sum"
+          },
+          {
+            "pct": 2.7,
+            "sym": "spin____k1_sf_bp_uv"
+          }
+        ]
+      },
+      "fem_cant_h2": {
+        "rc_pct": 10.6,
+        "sched_pct": 0.0,
+        "alloc_pct": 0.0,
+        "rc_plus_sched_pct": 10.6,
+        "top": [
+          {
+            "pct": 39.3,
+            "sym": "fb_bsr3_slice"
+          },
+          {
+            "pct": 8.7,
+            "sym": "[libc.so.6] syscall"
+          },
+          {
+            "pct": 7.8,
+            "sym": "term_drop"
+          },
+          {
+            "pct": 6.2,
+            "sym": "spin____base_par_mss_76"
+          },
+          {
+            "pct": 5.7,
+            "sym": "WL_FID____k3_fem_rb_solve"
+          },
+          {
+            "pct": 3.3,
+            "sym": "fb_par_worker"
+          },
+          {
+            "pct": 2.7,
+            "sym": "fb_dot"
+          },
+          {
+            "pct": 2.4,
+            "sym": "spin____base_par_mg_step_31"
+          }
+        ]
+      }
+    },
+    "strict_lint": {
+      "summary": "1344 strict combinators with a looping arm, 0 of them recursing",
+      "recursive": 0,
+      "total": 1344
+    },
+    "bn6_gpu_refusal": {
+      "rc": 1,
+      "message": "bend: cuInit failed: CUDA_ERROR_NO_DEVICE",
+      "pass": true
+    }
+  },
+  "verification": {
+    "precommit_sh": "PASS (16/16 identity IDENTICAL vs r166; 126/126 fuzz 10.1s 0 regressions; 23/23 laws --check-only & --verdict ALL PROOFS CHECK; ladder.py --check PASS)",
+    "c12_e2e": "17/17 passed",
+    "c12_neg": "24/24 passed",
+    "k3_e2e": "40/40 passed",
+    "mcp_parity_live": "PASS (45/45 CLI verbs, 53 tools)",
+    "strict_lint": "1344 total / 0 recursive",
+    "bn2_to_5": "PASS",
+    "bn6_gpu_refusal": "PASS (rc=1 CUDA_ERROR_NO_DEVICE)",
+    "tess_byte_identity_vs_r166": "k4blade_p3 and stator3_p3 100% byte-identical"
+  }
+}

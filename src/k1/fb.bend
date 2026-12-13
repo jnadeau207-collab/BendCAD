@@ -54,30 +54,39 @@ def kb_pl(+k: KB) -> B.Tb<&2, List<&2, List<&2, V.Vec2>>>:
   pl
 
 def kb_v(+k: KB, +i: Nat) -> Ty.Vertex:
-  +x = kb_x(k)
-  Bool.pick(Ty.Vertex, Nat.is_lt(i, Ty.ix_nv(x)), B.tb_get(Ty.Vertex, Ty.ix_tv(x), U32.from_nat(i)), L.nth_v([], 0n))
+  KB{b, +x, ef, box, pl, np} = k
+  Ty.Ix{+tv, +nv, te, ne, tc, nc, tl, nl, tf, nf, ts, ns, to, no} = x
+  Bool.pick(Ty.Vertex, Nat.is_lt(i, nv), B.tb_get(Ty.Vertex, tv, U32.from_nat(i)), L.nth_v([], 0n))
 
 def kb_e(+k: KB, +i: Nat) -> Ty.Edge:
-  +x = kb_x(k)
-  Bool.pick(Ty.Edge, Nat.is_lt(i, Ty.ix_ne(x)), B.tb_get(Ty.Edge, Ty.ix_te(x), U32.from_nat(i)), L.nth_e([], 0n))
+  KB{b, +x, ef, box, pl, np} = k
+  Ty.Ix{tv, nv, +te, +ne, tc, nc, tl, nl, tf, nf, ts, ns, to, no} = x
+  Bool.pick(Ty.Edge, Nat.is_lt(i, ne), B.tb_get(Ty.Edge, te, U32.from_nat(i)), L.nth_e([], 0n))
 
 def kb_c(+k: KB, +i: Nat) -> Ty.Coedge:
-  +x = kb_x(k)
-  Bool.pick(Ty.Coedge, Nat.is_lt(i, Ty.ix_nc(x)), B.tb_get(Ty.Coedge, Ty.ix_tc(x), U32.from_nat(i)), L.nth_c([], 0n))
+  KB{b, +x, ef, box, pl, np} = k
+  Ty.Ix{tv, nv, te, ne, +tc, +nc, tl, nl, tf, nf, ts, ns, to, no} = x
+  Bool.pick(Ty.Coedge, Nat.is_lt(i, nc), B.tb_get(Ty.Coedge, tc, U32.from_nat(i)), L.nth_c([], 0n))
 
 def kb_l(+k: KB, +i: Nat) -> Ty.Loop:
-  +x = kb_x(k)
-  Bool.pick(Ty.Loop, Nat.is_lt(i, Ty.ix_nl(x)), B.tb_get(Ty.Loop, Ty.ix_tl(x), U32.from_nat(i)), L.nth_l([], 0n))
+  KB{b, +x, ef, box, pl, np} = k
+  Ty.Ix{tv, nv, te, ne, tc, nc, +tl, +nl, tf, nf, ts, ns, to, no} = x
+  Bool.pick(Ty.Loop, Nat.is_lt(i, nl), B.tb_get(Ty.Loop, tl, U32.from_nat(i)), L.nth_l([], 0n))
 
 def kb_f(+k: KB, +i: Nat) -> Ty.Face:
-  +x = kb_x(k)
-  Bool.pick(Ty.Face, Nat.is_lt(i, Ty.ix_nf(x)), B.tb_get(Ty.Face, Ty.ix_tf(x), U32.from_nat(i)), L.nth_f([], 0n))
+  KB{b, +x, ef, box, pl, np} = k
+  Ty.Ix{tv, nv, te, ne, tc, nc, tl, nl, +tf, +nf, ts, ns, to, no} = x
+  Bool.pick(Ty.Face, Nat.is_lt(i, nf), B.tb_get(Ty.Face, tf, U32.from_nat(i)), L.nth_f([], 0n))
 
 def kb_nv(+k: KB) -> Nat:
-  Ty.ix_nv(kb_x(k))
+  KB{b, +x, ef, box, pl, np} = k
+  Ty.Ix{tv, +nv, te, ne, tc, nc, tl, nl, tf, nf, ts, ns, to, no} = x
+  nv
 
 def kb_nf(+k: KB) -> Nat:
-  Ty.ix_nf(kb_x(k))
+  KB{b, +x, ef, box, pl, np} = k
+  Ty.Ix{tv, nv, te, ne, tc, nc, tl, nl, tf, +nf, ts, ns, to, no} = x
+  nf
 
 def kb_ne(+k: KB) -> Nat:
   Ty.ix_ne(kb_x(k))

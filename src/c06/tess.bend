@@ -4672,10 +4672,14 @@ def hk_of(+w: G.Helicoid, +rs: List<&2, List<&2, TP>>) -> Hk:
   +zr = zr_rs(rs, w, V.V2{f_inf(), F64.neg(f_inf())})
   Hk{w, V.v2_x(zr), V.v2_y(zr)}
 
+def ctx_lp_at(+x: Ctx, +i: Nat) -> Ty.Loop:
+  Ctx{vt, et, ct, +lt, sb, smp} = x
+  B.tb_get(Ty.Loop, lt, ux(i))
+
 def hx_tg(+w: G.Helicoid, +ls: List<&2, Ty.HLoop>, +x: Ctx, +same: Bool, +base: Nat, +tol: TL) -> TGO:
   +rs = rings(ls, x)
   +k = hk_of(w, rs)
-  hx_sd(sd_go(Ty.lp_ces(B.tb_get(Ty.Loop, ctx_lps(x), ux(hl_i(hl_hd(ls))))), x, k, Sd{[], [], [], [], True{}}),
+  hx_sd(sd_go(Ty.lp_ces(ctx_lp_at(x, hl_i(hl_hd(ls)))), x, k, Sd{[], [], [], [], True{}}),
     Nat.is_eq(List.length(&2, Ty.HLoop, ls), 1n), k, rs, same, base, tol)
 
 def gen_sf(s: G.GVal, +ls: List<&2, Ty.HLoop>, +x: Ctx, +same: Bool, +base: Nat, +tol: TL) -> TGO:
@@ -4746,7 +4750,7 @@ def est_hx(s: G.GVal, +ls: List<&2, Ty.HLoop>, +x: Ctx, +tol: TL) -> Nat:
     case G.GV_hx{+w}:
       +rs = rings(ls, x)
       +k = hk_of(w, rs)
-      +n = sd_n0(sd_go(Ty.lp_ces(B.tb_get(Ty.Loop, ctx_lps(x), ux(hl_i(hl_hd(ls))))), x, k, Sd{[], [], [], [], True{}}))
+      +n = sd_n0(sd_go(Ty.lp_ces(ctx_lp_at(x, hl_i(hl_hd(ls)))), x, k, Sd{[], [], [], [], True{}}))
       Nat.add(Nat.mul(Nat.mul(2n, m_of(k, tol)), k_of(k, tol, n)), Nat.mul(2n, rings_n(rs)))
     case _: 0n
 

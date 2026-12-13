@@ -2053,68 +2053,79 @@ def ix_no(x: Ix) -> Nat:
   Ix{tv, nv, te, ne, tc, nc, tl, nl, tf, nf, ts, ns, to, no} = x
   no
 
-def ix_vx_go(inr: Bool, +x: Ix, +idx: Nat, +gen: U64) -> TRes:
+def ix_vx_go(inr: Bool, +tv: B.Tb<&2, Vertex>, +idx: Nat, +gen: U64) -> TRes:
   match inr:
-    case True{}: vx_resolve_go(tok_vx(B.tb_get(Vertex, ix_tv(x), U32.from_nat(idx))), gen)
+    case True{}: vx_resolve_go(tok_vx(B.tb_get(Vertex, tv, U32.from_nat(idx))), gen)
     case False{}: terr(T.F_invalid{})
 
 def ix_vx(+x: Ix, h: HVertex) -> TRes:
+  Ix{+tv, +nv, te, ne, tc, nc, tl, nl, tf, nf, ts, ns, to, no} = x
   HV{+idx, gen} = h
-  ix_vx_go(Nat.is_lt(idx, ix_nv(x)), x, idx, gen)
+  ix_vx_go(Nat.is_lt(idx, nv), tv, idx, gen)
 
-def ix_ed_go(inr: Bool, +x: Ix, +idx: Nat, +gen: U64) -> TRes:
+def ix_ed_go(inr: Bool, +te: B.Tb<&2, Edge>, +idx: Nat, +gen: U64) -> TRes:
   match inr:
-    case True{}: ed_resolve_go(tok_ed(B.tb_get(Edge, ix_te(x), U32.from_nat(idx))), gen)
+    case True{}: ed_resolve_go(tok_ed(B.tb_get(Edge, te, U32.from_nat(idx))), gen)
     case False{}: terr(T.F_invalid{})
 
 def ix_ed(+x: Ix, h: HEdge) -> TRes:
+  Ix{tv, nv, +te, +ne, tc, nc, tl, nl, tf, nf, ts, ns, to, no} = x
   HE{+idx, gen} = h
-  ix_ed_go(Nat.is_lt(idx, ix_ne(x)), x, idx, gen)
+  ix_ed_go(Nat.is_lt(idx, ne), te, idx, gen)
 
-def ix_ce_go(inr: Bool, +x: Ix, +idx: Nat, +gen: U64) -> TRes:
+def ix_ce_go(inr: Bool, +tc: B.Tb<&2, Coedge>, +idx: Nat, +gen: U64) -> TRes:
   match inr:
-    case True{}: ce_resolve_go(tok_ce(B.tb_get(Coedge, ix_tc(x), U32.from_nat(idx))), gen)
+    case True{}: ce_resolve_go(tok_ce(B.tb_get(Coedge, tc, U32.from_nat(idx))), gen)
     case False{}: terr(T.F_invalid{})
 
 def ix_ce(+x: Ix, h: HCoedge) -> TRes:
+  Ix{tv, nv, te, ne, +tc, +nc, tl, nl, tf, nf, ts, ns, to, no} = x
   HC{+idx, gen} = h
-  ix_ce_go(Nat.is_lt(idx, ix_nc(x)), x, idx, gen)
+  ix_ce_go(Nat.is_lt(idx, nc), tc, idx, gen)
 
-def ix_lp_go(inr: Bool, +x: Ix, +idx: Nat, +gen: U64) -> TRes:
+def ix_lp_go(inr: Bool, +tl: B.Tb<&2, Loop>, +idx: Nat, +gen: U64) -> TRes:
   match inr:
-    case True{}: lp_resolve_go(tok_lp(B.tb_get(Loop, ix_tl(x), U32.from_nat(idx))), gen)
+    case True{}: lp_resolve_go(tok_lp(B.tb_get(Loop, tl, U32.from_nat(idx))), gen)
     case False{}: terr(T.F_invalid{})
 
 def ix_lp(+x: Ix, h: HLoop) -> TRes:
+  Ix{tv, nv, te, ne, tc, nc, +tl, +nl, tf, nf, ts, ns, to, no} = x
   HL{+idx, gen} = h
-  ix_lp_go(Nat.is_lt(idx, ix_nl(x)), x, idx, gen)
+  ix_lp_go(Nat.is_lt(idx, nl), tl, idx, gen)
 
-def ix_fa_go(inr: Bool, +x: Ix, +idx: Nat, +gen: U64) -> TRes:
+def ix_fa_go(inr: Bool, +tf: B.Tb<&2, Face>, +idx: Nat, +gen: U64) -> TRes:
   match inr:
-    case True{}: fa_resolve_go(tok_fa(B.tb_get(Face, ix_tf(x), U32.from_nat(idx))), gen)
+    case True{}: fa_resolve_go(tok_fa(B.tb_get(Face, tf, U32.from_nat(idx))), gen)
     case False{}: terr(T.F_invalid{})
 
 def ix_fa(+x: Ix, h: HFace) -> TRes:
+  Ix{tv, nv, te, ne, tc, nc, tl, nl, +tf, +nf, ts, ns, to, no} = x
   HF{+idx, gen} = h
-  ix_fa_go(Nat.is_lt(idx, ix_nf(x)), x, idx, gen)
+  ix_fa_go(Nat.is_lt(idx, nf), tf, idx, gen)
 
-def ix_sh_go(inr: Bool, +x: Ix, +idx: Nat, +gen: U64) -> TRes:
+def ix_sh_go(inr: Bool, +ts: B.Tb<&2, Shell>, +idx: Nat, +gen: U64) -> TRes:
   match inr:
-    case True{}: sh_resolve_go(tok_sh(B.tb_get(Shell, ix_ts(x), U32.from_nat(idx))), gen)
+    case True{}: sh_resolve_go(tok_sh(B.tb_get(Shell, ts, U32.from_nat(idx))), gen)
     case False{}: terr(T.F_invalid{})
 
 def ix_sh(+x: Ix, h: HShell) -> TRes:
+  Ix{tv, nv, te, ne, tc, nc, tl, nl, tf, nf, +ts, +ns, to, no} = x
   HS{+idx, gen} = h
-  ix_sh_go(Nat.is_lt(idx, ix_ns(x)), x, idx, gen)
+  ix_sh_go(Nat.is_lt(idx, ns), ts, idx, gen)
 
-def ix_so_go(inr: Bool, +x: Ix, +idx: Nat, +gen: U64) -> TRes:
+def ix_so_go(inr: Bool, +to: B.Tb<&2, Solid>, +idx: Nat, +gen: U64) -> TRes:
   match inr:
-    case True{}: so_resolve_go(tok_so(B.tb_get(Solid, ix_to(x), U32.from_nat(idx))), gen)
+    case True{}: so_resolve_go(tok_so(B.tb_get(Solid, to, U32.from_nat(idx))), gen)
     case False{}: terr(T.F_invalid{})
 
 def ix_so(+x: Ix, h: HSolid) -> TRes:
+  Ix{tv, nv, te, ne, tc, nc, tl, nl, tf, nf, ts, ns, +to, +no} = x
   HSo{+idx, gen} = h
-  ix_so_go(Nat.is_lt(idx, ix_no(x)), x, idx, gen)
+  ix_so_go(Nat.is_lt(idx, no), to, idx, gen)
+
+def ix_fa_raw(+x: Ix, +idx: Nat) -> Face:
+  Ix{tv, nv, te, ne, tc, nc, tl, nl, +tf, nf, ts, ns, to, no} = x
+  B.tb_get(Face, tf, U32.from_nat(idx))
 
 def lps_maxlen(xs: List<&2, Loop>, +m: Nat) -> Nat:
   match xs:

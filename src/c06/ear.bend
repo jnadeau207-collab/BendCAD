@@ -75,10 +75,12 @@ def pg_main(p: Pg) -> B.Tb<&2, Bool>:
   main
 
 def pt(+p: Pg, +i: Nat) -> QP:
-  B.tb_get(QP, pg_pts(p), u(i))
+  Pg{+pts, nx, pv, dup, main} = p
+  B.tb_get(QP, pts, u(i))
 
 def nxt(+p: Pg, +i: Nat) -> Nat:
-  B.tb_get(Nat, pg_nx(p), u(i))
+  Pg{pts, +nx, pv, dup, main} = p
+  B.tb_get(Nat, nx, u(i))
 
 def cix(+v: F64, +v0: F64, +cs: F64, +n: Nat) -> Nat:
   +f = F64.min(F64.max(F64.div(F64.sub(v, v0), cs), 0.0f64), U64.to_f64(U64.from_nat(Nat.sub(n, 1n))))
@@ -900,9 +902,10 @@ def cands(js: List<&2, Nat>, +p: Pg, +m: QP) -> List<&2, DC>:
   match js:
     case []: []
     case +j <> t:
-      +ok = Bool.and(B.tb_get(Bool, pg_main(p), u(j)), Bool.not(B.tb_get(Bool, pg_dup(p), u(j))))
+      Pg{+pts, nx, pv, +dup, +main} = p
+      +ok = Bool.and(B.tb_get(Bool, main, u(j)), Bool.not(B.tb_get(Bool, dup, u(j))))
       +rest = cands(t, p, m)
-      Bool.pick(List<&2, DC>, ok, DC{d2(pt(p, j), m), j} <> rest, rest)
+      Bool.pick(List<&2, DC>, ok, DC{d2(B.tb_get(QP, pts, u(j)), m), j} <> rest, rest)
 
 def dc_i(c: DC) -> Nat:
   DC{d, i} = c

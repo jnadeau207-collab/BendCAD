@@ -1648,7 +1648,7 @@ def zpool_add(over: Bool, +fd: Fd, +x: Ty.Ix, +zb: List<&2, I.I>, +fk: B.Tr<&2, 
   match over:
     case False{}: acc
     case True{}:
-      +fa = B.tb_get(Ty.Face, Ty.ix_tf(x), U32.from_nat(fd_fi(fd)))
+      +fa = Ty.ix_fa_raw(x, fd_fi(fd))
       zpool_put(kin(fkey(fa, x), fk), fa, fd, x, zb, acc)
 
 def zpool_bx_over(ok: Bool, +bx: List<&2, I.I>, +zb: List<&2, I.I>) -> Bool:
@@ -1687,7 +1687,7 @@ def ztag_ok(ok: Bool, +fd: Fd, +bx: List<&2, I.I>, +xc: Ty.Ix, +zb: List<&2, I.I
   match ok:
     case False{}: 0u64
     case True{}:
-      +zk = zkey(B.tb_get(Ty.Face, Ty.ix_tf(xc), U32.from_nat(fd_fi(fd))), xc, zb)
+      +zk = zkey(Ty.ix_fa_raw(xc, fd_fi(fd)), xc, zb)
       U64.or(Bool.pick(U64, zmatch(zk, bx, za), 1u64, 0u64), Bool.pick(U64, zmatch(zk, bx, zb_tr), 2u64, 0u64))
 
 def ztag_one(unch: Bool, +t0: U64, +fd: Fd, +xc: Ty.Ix, +zb: List<&2, I.I>, +za: B.Tr<&2, KF>, +zb_tr: B.Tr<&2, KF>) -> U64:

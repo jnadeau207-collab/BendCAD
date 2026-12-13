@@ -1318,29 +1318,60 @@ def sd2(b: M.Im, +c: List<&2, I.I>) -> I.I:
     case M.M_sp{+o, +r}: I.isq(I.isub(I.isqrt(X.vdot(X.vsub(c, o), X.vsub(c, o))), r))
     case M.M_no{}: I.I{0.0f64, F64.div(1.0f64, 0.0f64)}
 
+def pt_k(+p: V.Point, k: Nat) -> F64:
+  match k:
+    case 0n: V.pt_x(p)
+    case 1n+j:
+      match j:
+        case 0n: V.pt_y(p)
+        case _: V.pt_z(p)
+
 def pmin(ps: List<&2, V.Point>, +k: Nat, +acc: F64) -> F64:
   match ps:
     case []: acc
-    case +p <> t: pmin(t, k, F64.min(acc, X.fn_([V.pt_x(p), V.pt_y(p), V.pt_z(p)], k)))
+    case +p <> t: pmin(t, k, F64.min(acc, pt_k(p, k)))
 
 def pmax(ps: List<&2, V.Point>, +k: Nat, +acc: F64) -> F64:
   match ps:
     case []: acc
-    case +p <> t: pmax(t, k, F64.max(acc, X.fn_([V.pt_x(p), V.pt_y(p), V.pt_z(p)], k)))
+    case +p <> t: pmax(t, k, F64.max(acc, pt_k(p, k)))
 
-def bx_k(+ps: List<&2, V.Point>, +k: Nat) -> I.I:
-  +lo = pmin(ps, k, F64.div(1.0f64, 0.0f64))
-  +hi = pmax(ps, k, F64.neg(F64.div(1.0f64, 0.0f64)))
+def bx_i(+lo: F64, +hi: F64) -> I.I:
   +e = F64.mul(1.0e-12f64, F64.add(1.0f64, F64.max(F64.abs(lo), F64.abs(hi))))
   I.I{F64.sub(lo, e), F64.add(hi, e)}
 
+def bx_k(+ps: List<&2, V.Point>, +k: Nat) -> I.I:
+  bx_i(pmin(ps, k, F64.div(1.0f64, 0.0f64)), pmax(ps, k, F64.neg(F64.div(1.0f64, 0.0f64))))
+
+def mn4(+a: F64, +b: F64, +c: F64, +d: F64) -> F64:
+  F64.min(F64.min(F64.min(a, b), c), d)
+
+def mx4(+a: F64, +b: F64, +c: F64, +d: F64) -> F64:
+  F64.max(F64.max(F64.max(a, b), c), d)
+
 def bp_box(+p: G.BezP) -> List<&2, I.I>:
-  +ps = SC.pts16(p)
-  [bx_k(ps, 0n), bx_k(ps, 1n), bx_k(ps, 2n)]
+  G.Bp{+p00, +p01, +p02, +p03, +p10, +p11, +p12, +p13, +p20, +p21, +p22, +p23, +p30, +p31, +p32, +p33} = p
+  +x0 = mn4(mn4(V.pt_x(p00), V.pt_x(p01), V.pt_x(p02), V.pt_x(p03)), mn4(V.pt_x(p10), V.pt_x(p11), V.pt_x(p12), V.pt_x(p13)), mn4(V.pt_x(p20), V.pt_x(p21), V.pt_x(p22), V.pt_x(p23)), mn4(V.pt_x(p30), V.pt_x(p31), V.pt_x(p32), V.pt_x(p33)))
+  +x1 = mx4(mx4(V.pt_x(p00), V.pt_x(p01), V.pt_x(p02), V.pt_x(p03)), mx4(V.pt_x(p10), V.pt_x(p11), V.pt_x(p12), V.pt_x(p13)), mx4(V.pt_x(p20), V.pt_x(p21), V.pt_x(p22), V.pt_x(p23)), mx4(V.pt_x(p30), V.pt_x(p31), V.pt_x(p32), V.pt_x(p33)))
+  +y0 = mn4(mn4(V.pt_y(p00), V.pt_y(p01), V.pt_y(p02), V.pt_y(p03)), mn4(V.pt_y(p10), V.pt_y(p11), V.pt_y(p12), V.pt_y(p13)), mn4(V.pt_y(p20), V.pt_y(p21), V.pt_y(p22), V.pt_y(p23)), mn4(V.pt_y(p30), V.pt_y(p31), V.pt_y(p32), V.pt_y(p33)))
+  +y1 = mx4(mx4(V.pt_y(p00), V.pt_y(p01), V.pt_y(p02), V.pt_y(p03)), mx4(V.pt_y(p10), V.pt_y(p11), V.pt_y(p12), V.pt_y(p13)), mx4(V.pt_y(p20), V.pt_y(p21), V.pt_y(p22), V.pt_y(p23)), mx4(V.pt_y(p30), V.pt_y(p31), V.pt_y(p32), V.pt_y(p33)))
+  +z0 = mn4(mn4(V.pt_z(p00), V.pt_z(p01), V.pt_z(p02), V.pt_z(p03)), mn4(V.pt_z(p10), V.pt_z(p11), V.pt_z(p12), V.pt_z(p13)), mn4(V.pt_z(p20), V.pt_z(p21), V.pt_z(p22), V.pt_z(p23)), mn4(V.pt_z(p30), V.pt_z(p31), V.pt_z(p32), V.pt_z(p33)))
+  +z1 = mx4(mx4(V.pt_z(p00), V.pt_z(p01), V.pt_z(p02), V.pt_z(p03)), mx4(V.pt_z(p10), V.pt_z(p11), V.pt_z(p12), V.pt_z(p13)), mx4(V.pt_z(p20), V.pt_z(p21), V.pt_z(p22), V.pt_z(p23)), mx4(V.pt_z(p30), V.pt_z(p31), V.pt_z(p32), V.pt_z(p33)))
+  [bx_i(x0, x1), bx_i(y0, y1), bx_i(z0, z1)]
+
+def bp_clear_sd(disj: Bool, +im: M.Im, +b: List<&2, I.I>, +t2: F64) -> Bool:
+  match disj:
+    case True{}: True{}
+    case False{}: F64.is_lt(t2, I.i_lo(sd2(im, b)))
 
 def bp_clear(+p: G.BezP, +im: M.Im, +bx: List<&2, I.I>, +t2: F64) -> Bool:
   +b = bp_box(p)
-  Bool.or(X.vdisj(b, bx), F64.is_lt(t2, I.i_lo(sd2(im, b))))
+  bp_clear_sd(X.vdisj(b, bx), im, b, t2)
+
+def bp_far_nx(clr: Bool, +p: G.BezP, t: List<&2, G.BezP>) -> List<&2, G.BezP>:
+  match clr:
+    case True{}: t
+    case False{}: List.append(&2, G.BezP, SC.quads(p), t)
 
 def bp_far_go(n: Nat, +ps: List<&2, G.BezP>, +im: M.Im, +bx: List<&2, I.I>, +t2: F64) -> Bool:
   match n:
@@ -1348,8 +1379,8 @@ def bp_far_go(n: Nat, +ps: List<&2, G.BezP>, +im: M.Im, +bx: List<&2, I.I>, +t2:
     case 1n+(+m):
       match ps:
         case []: True{}
-        case +p <> +t:
-          bp_far_go(m, Bool.pick(List<&2, G.BezP>, bp_clear(p, im, bx, t2), t, List.append(&2, G.BezP, SC.quads(p), t)), im, bx, t2)
+        case +p <> t:
+          bp_far_go(m, bp_far_nx(bp_clear(p, im, bx, t2), p, t), im, bx, t2)
 
 def e_far_bp(g: G.GVal, +bx: List<&2, I.I>, +t2: F64) -> Bool:
   match g:
@@ -1374,24 +1405,38 @@ def cp_bw(xs: List<&2, I.I>) -> F64:
     case []: 0.0f64
     case +x <> t: F64.add(F64.sub(I.i_hi(x), I.i_lo(x)), cp_bw(t))
 
+def cpf_kids(cut: Bool, +lo: F64, +hi: F64, +p: G.BezP, t: List<&2, CP>) -> List<&2, CP>:
+  match cut:
+    case True{}:
+      +mid = F64.mul(0.5f64, F64.add(lo, hi))
+      CP{lo, mid, p} <> (CP{mid, hi, p} <> t)
+    case False{}: List.append(&2, CP, cp_l(SC.quads(p), lo, hi), t)
+
+def cpf_nx(ok: Bool, +bc: List<&2, I.I>, +bp: List<&2, I.I>, +lo: F64, +hi: F64, +p: G.BezP, t: List<&2, CP>) -> List<&2, CP>:
+  match ok:
+    case True{}: t
+    case False{}: cpf_kids(F64.is_le(cp_bw(bp), cp_bw(bc)), lo, hi, p, t)
+
 def cpf_go(n: Nat, +c: R.Cv, +qs: List<&2, CP>, +tol: F64) -> Bool:
   match n:
     case 0n: False{}
     case 1n+(+m):
       match qs:
         case []: True{}
-        case +q <> +t:
+        case +q <> t:
           CP{+lo, +hi, +p} = q
           +bc = R.cv_box(c, I.I{lo, hi})
           +bp = wid(bp_box(p), tol)
-          +cut = F64.is_le(cp_bw(bp), cp_bw(bc))
-          +mid = F64.mul(0.5f64, F64.add(lo, hi))
-          +kids = Bool.pick(List<&2, CP>, cut, [CP{lo, mid, p}, CP{mid, hi, p}], cp_l(SC.quads(p), lo, hi))
-          cpf_go(m, c, Bool.pick(List<&2, CP>, Bool.and(X.vfin(bc), X.vdisj(bc, bp)), t, List.append(&2, CP, kids, t)), tol)
+          cpf_go(m, c, cpf_nx(Bool.and(X.vfin(bc), X.vdisj(bc, bp)), bc, bp, lo, hi, p, t), tol)
+
+def e_cp_go(ok: Bool, +e: Eg, +w: G.BezP, +t2: F64) -> Bool:
+  match ok:
+    case False{}: False{}
+    case True{}: cpf_go(3000n, eg_cv(e), [CP{0.0f64, 1.0f64, w}], F64.sqrt(t2))
 
 def e_cp(g: G.GVal, +e: Eg, +t2: F64) -> Bool:
   match g:
-    case G.GV_bp{+w}: Bool.and(U64.is_eq(eg_uu(e), 0u64), cpf_go(3000n, eg_cv(e), [CP{0.0f64, 1.0f64, w}], F64.sqrt(t2)))
+    case G.GV_bp{+w}: e_cp_go(U64.is_eq(eg_uu(e), 0u64), e, w, t2)
     case _: False{}
 
 def e_far3(done: Bool, +e: Eg, +fd: SO.Fd, +t2: F64) -> Bool:
@@ -2105,19 +2150,27 @@ def bq_l(qs: List<&2, G.BezP>, +o: G.BezP, +left: Bool) -> List<&2, BQ>:
     case []: []
     case +q <> t: Bool.pick(BQ, left, BQ{q, o}, BQ{o, q}) <> bq_l(t, o, left)
 
+def bq_kids(la: Bool, +a: G.BezP, +b: G.BezP, t: List<&2, BQ>) -> List<&2, BQ>:
+  match la:
+    case True{}: List.append(&2, BQ, bq_l(SC.quads(a), b, True{}), t)
+    case False{}: List.append(&2, BQ, bq_l(SC.quads(b), a, False{}), t)
+
+def bq_nx(disj: Bool, +ba: List<&2, I.I>, +bb: List<&2, I.I>, +a: G.BezP, +b: G.BezP, t: List<&2, BQ>) -> List<&2, BQ>:
+  match disj:
+    case True{}: t
+    case False{}: bq_kids(F64.is_le(bw(bb), bw(ba)), a, b, t)
+
 def bq_go(n: Nat, +qs: List<&2, BQ>, +tol: F64) -> Bool:
   match n:
     case 0n: False{}
     case 1n+(+m):
       match qs:
         case []: True{}
-        case +q <> +t:
+        case +q <> t:
           BQ{+a, +b} = q
           +ba = bp_box(a)
           +bb = wid(bp_box(b), tol)
-          +la = F64.is_le(bw(bb), bw(ba))
-          +kids = Bool.pick(List<&2, BQ>, la, bq_l(SC.quads(a), b, True{}), bq_l(SC.quads(b), a, False{}))
-          bq_go(m, Bool.pick(List<&2, BQ>, X.vdisj(ba, bb), t, List.append(&2, BQ, kids, t)), tol)
+          bq_go(m, bq_nx(X.vdisj(ba, bb), ba, bb, a, b, t), tol)
 
 def bq_g2(+w: G.BezP, g: G.GVal, +t2: F64) -> Bool:
   match g:
@@ -2144,9 +2197,19 @@ def im_far1(done: Bool, +fa: SO.Fd, +fb: SO.Fd, +t2: F64) -> Bool:
     case True{}: True{}
     case False{}: im_far2(bp_far(SO.fd_g(fa), fb, t2), fa, fb, t2)
 
+def im_far0(done: Bool, +fa: SO.Fd, +fb: SO.Fd, +m: List<&2, I.I>, +t2: F64) -> Bool:
+  match done:
+    case True{}: True{}
+    case False{}: im_far1(coax_far(fa, fb, m, t2), fa, fb, t2)
+
+def im_far_b(done: Bool, +fa: SO.Fd, +fb: SO.Fd, +m: List<&2, I.I>, +t2: F64) -> Bool:
+  match done:
+    case True{}: True{}
+    case False{}: im_far0(F64.is_lt(t2, I.i_lo(sd2(SO.fd_im(fb), m))), fa, fb, m, t2)
+
 def im_far(+fa: SO.Fd, +fb: SO.Fd, +m: List<&2, I.I>, +tol: F64) -> Bool:
   +t2 = F64.mul(tol, tol)
-  im_far1(Bool.or(Bool.or(F64.is_lt(t2, I.i_lo(sd2(SO.fd_im(fa), m))), F64.is_lt(t2, I.i_lo(sd2(SO.fd_im(fb), m)))), coax_far(fa, fb, m, t2)), fa, fb, t2)
+  im_far_b(F64.is_lt(t2, I.i_lo(sd2(SO.fd_im(fa), m))), fa, fb, m, t2)
 
 def sep_im(done: Bool, +fa: SO.Fd, +fb: SO.Fd, +tol: F64) -> Bool:
   match done:

@@ -2418,7 +2418,7 @@ def lk_fa(ma: Maybe<&2, Nat>, +fk: SO.KA, +tb: B.Tr<&2, SO.KF>, +fr: B.Tb<&2, SO
 
 def lk_one(+c: LC, +i: Nat) -> LK:
   LC{+fr, +fa, +na, +ka, +fb, +nb, +kb, +nd, +xc, +ta, +tb} = c
-  +fk = SO.fkey(B.tb_get(Ty.Face, Ty.ix_tf(xc), U32.from_nat(i)), xc)
+  +fk = SO.fkey(Ty.ix_fa_raw(xc, i), xc)
   lk_fa(SO.kfind_fi(fk, ta), fk, tb, fr, fa, na, ka, fb, nb, kb, nd, i)
 
 def lk_job(c: LC, i: Nat) -> LK:

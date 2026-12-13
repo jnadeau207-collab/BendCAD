@@ -101,22 +101,29 @@ def pts16(+p: G.BezP) -> List<&2, V.Point>:
   G.Bp{+p00, +p01, +p02, +p03, +p10, +p11, +p12, +p13, +p20, +p21, +p22, +p23, +p30, +p31, +p32, +p33} = p
   [p00, p01, p02, p03, p10, p11, p12, p13, p20, p21, p22, p23, p30, p31, p32, p33]
 
+def dp_o(+d: V.Dir, +q: V.Point) -> F64:
+  F64.add(F64.mul(KS.dx(d), F64.sub(V.pt_x(q), 0.0f64)), F64.add(F64.mul(KS.dy(d), F64.sub(V.pt_y(q), 0.0f64)), F64.mul(KS.dz(d), F64.sub(V.pt_z(q), 0.0f64))))
+
 def dmax(ps: List<&2, V.Point>, +d: V.Dir, +m: F64) -> F64:
   match ps:
     case []: m
-    case +q <> t: dmax(t, d, F64.max(m, KS.dot(d, KS.psub(q, V.Pt{0.0f64, 0.0f64, 0.0f64}))))
+    case +q <> t: dmax(t, d, F64.max(m, dp_o(d, q)))
 
 def dmin(ps: List<&2, V.Point>, +d: V.Dir, +m: F64) -> F64:
   match ps:
     case []: m
-    case +q <> t: dmin(t, d, F64.min(m, KS.dot(d, KS.psub(q, V.Pt{0.0f64, 0.0f64, 0.0f64}))))
+    case +q <> t: dmin(t, d, F64.min(m, dp_o(d, q)))
 
 def inf() -> F64:
   F64.div(1.0f64, 0.0f64)
 
+def sep_d2(ok: Bool, +a: List<&2, V.Point>, +b: List<&2, V.Point>, +d: V.Dir, +tol: F64) -> Bool:
+  match ok:
+    case True{}: True{}
+    case False{}: F64.is_lt(F64.add(dmax(b, d, F64.neg(inf())), tol), dmin(a, d, inf()))
+
 def sep_d(+a: List<&2, V.Point>, +b: List<&2, V.Point>, +d: V.Dir, +tol: F64) -> Bool:
-  Bool.or(F64.is_lt(F64.add(dmax(a, d, F64.neg(inf())), tol), dmin(b, d, inf())),
-    F64.is_lt(F64.add(dmax(b, d, F64.neg(inf())), tol), dmin(a, d, inf())))
+  sep_d2(F64.is_lt(F64.add(dmax(a, d, F64.neg(inf())), tol), dmin(b, d, inf())), a, b, d, tol)
 
 def cen(ps: List<&2, V.Point>, +acc: V.Dir, +n: F64) -> V.Point:
   match ps:
@@ -127,15 +134,49 @@ def perp(+d: V.Dir, +n: V.Dir) -> V.Dir:
   +q = KS.dadd(d, F64.neg(KS.dot(d, n)), n)
   Bool.pick(V.Dir, F64.is_lt(1.0e-9f64, KS.dlen(q)), KS.dunit(q), d)
 
+def sep_pp7(ok: Bool, +pa: List<&2, V.Point>, +pb: List<&2, V.Point>, +tol: F64) -> Bool:
+  match ok:
+    case True{}: True{}
+    case False{}: sep_d(pa, pb, V.Dr{0.0f64, 0.0f64, 1.0f64}, tol)
+
+def sep_pp6(ok: Bool, +pa: List<&2, V.Point>, +pb: List<&2, V.Point>, +tol: F64) -> Bool:
+  match ok:
+    case True{}: True{}
+    case False{}: sep_pp7(sep_d(pa, pb, V.Dr{0.0f64, 1.0f64, 0.0f64}, tol), pa, pb, tol)
+
+def sep_pp5(ok: Bool, +pa: List<&2, V.Point>, +pb: List<&2, V.Point>, +tol: F64) -> Bool:
+  match ok:
+    case True{}: True{}
+    case False{}: sep_pp6(sep_d(pa, pb, V.Dr{1.0f64, 0.0f64, 0.0f64}, tol), pa, pb, tol)
+
+def sep_pp4(ok: Bool, +pa: List<&2, V.Point>, +pb: List<&2, V.Point>, +nb: V.Dir, +tol: F64) -> Bool:
+  match ok:
+    case True{}: True{}
+    case False{}: sep_pp5(sep_d(pa, pb, nb, tol), pa, pb, tol)
+
+def sep_pp3(ok: Bool, +pa: List<&2, V.Point>, +pb: List<&2, V.Point>, +na: V.Dir, +nb: V.Dir, +tol: F64) -> Bool:
+  match ok:
+    case True{}: True{}
+    case False{}: sep_pp4(sep_d(pa, pb, na, tol), pa, pb, nb, tol)
+
+def sep_pp2(ok: Bool, +pa: List<&2, V.Point>, +pb: List<&2, V.Point>, +dc: V.Dir, +na: V.Dir, +nb: V.Dir, +tol: F64) -> Bool:
+  match ok:
+    case True{}: True{}
+    case False{}: sep_pp3(sep_d(pa, pb, perp(dc, nb), tol), pa, pb, na, nb, tol)
+
+def sep_pp1(ok: Bool, +a: G.BezP, +b: G.BezP, +pa: List<&2, V.Point>, +pb: List<&2, V.Point>, +dc: V.Dir, +tol: F64) -> Bool:
+  match ok:
+    case True{}: True{}
+    case False{}:
+      +na = ctr_n(a)
+      +nb = ctr_n(b)
+      sep_pp2(sep_d(pa, pb, perp(dc, na), tol), pa, pb, dc, na, nb, tol)
+
 def sep_pp(+a: G.BezP, +b: G.BezP, +tol: F64) -> Bool:
   +pa = pts16(a)
   +pb = pts16(b)
   +dc = KS.dunit(KS.psub(cen(pa, V.Dr{0.0f64, 0.0f64, 0.0f64}, 0.0f64), cen(pb, V.Dr{0.0f64, 0.0f64, 0.0f64}, 0.0f64)))
-  +na = ctr_n(a)
-  +nb = ctr_n(b)
-  Bool.or(Bool.or(Bool.or(sep_d(pa, pb, dc, tol), sep_d(pa, pb, perp(dc, na), tol)), Bool.or(sep_d(pa, pb, perp(dc, nb), tol), sep_d(pa, pb, na, tol))),
-    Bool.or(Bool.or(sep_d(pa, pb, nb, tol), sep_d(pa, pb, V.Dr{1.0f64, 0.0f64, 0.0f64}, tol)),
-      Bool.or(sep_d(pa, pb, V.Dr{0.0f64, 1.0f64, 0.0f64}, tol), sep_d(pa, pb, V.Dr{0.0f64, 0.0f64, 1.0f64}, tol))))
+  sep_pp1(sep_d(pa, pb, dc, tol), a, b, pa, pb, dc, tol)
 
 def mid(+a: V.Point, +b: V.Point) -> V.Point:
   KS.padd(a, 0.5f64, KS.psub(b, a))
@@ -176,11 +217,17 @@ def rows4(+r0: G.Bez3, +r1: G.Bez3, +r2: G.Bez3, +r3: G.Bez3) -> G.BezP:
   G.Bp{bz0(r0), bz1(r0), bz2(r0), bz3(r0), bz0(r1), bz1(r1), bz2(r1), bz3(r1),
     bz0(r2), bz1(r2), bz2(r2), bz3(r2), bz0(r3), bz1(r3), bz2(r3), bz3(r3)}
 
+def split_u_go(left: Bool, +p: G.BezP) -> G.BezP:
+  match left:
+    case True{}:
+      G.Bp{+p00, +p01, +p02, +p03, +p10, +p11, +p12, +p13, +p20, +p21, +p22, +p23, +p30, +p31, +p32, +p33} = p
+      rows4(half_l(p00, p01, p02, p03), half_l(p10, p11, p12, p13), half_l(p20, p21, p22, p23), half_l(p30, p31, p32, p33))
+    case False{}:
+      G.Bp{+p00, +p01, +p02, +p03, +p10, +p11, +p12, +p13, +p20, +p21, +p22, +p23, +p30, +p31, +p32, +p33} = p
+      rows4(half_r(p00, p01, p02, p03), half_r(p10, p11, p12, p13), half_r(p20, p21, p22, p23), half_r(p30, p31, p32, p33))
+
 def split_u(+p: G.BezP, +left: Bool) -> G.BezP:
-  G.Bp{+p00, +p01, +p02, +p03, +p10, +p11, +p12, +p13, +p20, +p21, +p22, +p23, +p30, +p31, +p32, +p33} = p
-  Bool.pick(G.BezP, left,
-    rows4(half_l(p00, p01, p02, p03), half_l(p10, p11, p12, p13), half_l(p20, p21, p22, p23), half_l(p30, p31, p32, p33)),
-    rows4(half_r(p00, p01, p02, p03), half_r(p10, p11, p12, p13), half_r(p20, p21, p22, p23), half_r(p30, p31, p32, p33)))
+  split_u_go(left, p)
 
 def tr(+p: G.BezP) -> G.BezP:
   G.Bp{+p00, +p01, +p02, +p03, +p10, +p11, +p12, +p13, +p20, +p21, +p22, +p23, +p30, +p31, +p32, +p33} = p
@@ -194,9 +241,15 @@ def vlen(+p: G.BezP) -> F64:
   G.Bp{+p00, p01, p02, +p03, p10, p11, p12, p13, p20, p21, p22, p23, +p30, p31, p32, +p33} = p
   F64.add(KS.dist(p00, p30), KS.dist(p03, p33))
 
+def halves_go(by_u: Bool, +p: G.BezP) -> List<&2, G.BezP>:
+  match by_u:
+    case True{}: [split_u(p, True{}), split_u(p, False{})]
+    case False{}:
+      +tp = tr(p)
+      [tr(split_u(tp, True{})), tr(split_u(tp, False{}))]
+
 def halves(+p: G.BezP) -> List<&2, G.BezP>:
-  Bool.pick(List<&2, G.BezP>, F64.is_le(vlen(p), ulen(p)), [split_u(p, True{}), split_u(p, False{})],
-    [tr(split_u(tr(p), True{})), tr(split_u(tr(p), False{}))])
+  halves_go(F64.is_le(vlen(p), ulen(p)), p)
 
 def quads(+p: G.BezP) -> List<&2, G.BezP>:
   +l = split_u(p, True{})
@@ -213,34 +266,34 @@ def pq_cross(xs: List<&2, G.BezP>, +ys: List<&2, G.BezP>, +d: Nat, +acc: List<&2
     case []: acc
     case +x <> t: pq_cross(t, ys, d, pq_row(ys, x, d, acc))
 
-def wl_step(+q: Pq, +tol: F64, +rest: List<&2, Pq>) -> List<&2, Pq>:
-  Pq{+a, +b, +d} = q
-  Bool.pick(List<&2, Pq>, sep_pp(a, b, tol), rest, pq_cross(halves(a), halves(b), Nat.sub(d, 1n), rest))
+type WS is Data:
+  WS{ ok: Bool, ws: List<&2, Pq> }
 
-def wl_bad(+q: Pq, +tol: F64) -> Bool:
-  Pq{+a, +b, +d} = q
-  Bool.and(Nat.is_eq(d, 0n), Bool.not(sep_pp(a, b, tol)))
+def wl_step(sep: Bool, d: Nat, +a: G.BezP, +b: G.BezP, t: List<&2, Pq>) -> WS:
+  match sep:
+    case True{}: WS{True{}, t}
+    case False{}:
+      match d:
+        case 0n: WS{False{}, []}
+        case 1n+d1: WS{True{}, pq_cross(halves(a), halves(b), d1, t)}
 
-def wl_go(bad: Bool, +q: Pq, +tol: F64, +t: List<&2, Pq>) -> List<&2, Pq>:
-  match bad:
-    case True{}: []
-    case False{}: wl_step(q, tol, t)
-
-def sep_wl_zz(n: Nat, zz: Bool, +ws: List<&2, Pq>, +tol: F64) -> Bool:
+def sep_wl_s(n: Nat, st: WS, +tol: F64) -> Bool:
   match n:
     case 0n: False{}
     case 1n+(+m):
-      match zz:
-        case False{}: False{}
-        case True{}:
-          match ws:
-            case []: True{}
-            case +q <> t:
-              +bad = wl_bad(q, tol)
-              sep_wl_zz(m, Bool.not(bad), wl_go(bad, q, tol, t), tol)
+      match st:
+        case WS{ok, ws}:
+          match ok:
+            case False{}: False{}
+            case True{}:
+              match ws:
+                case []: True{}
+                case +q <> t:
+                  Pq{+a, +b, +d} = q
+                  sep_wl_s(m, wl_step(sep_pp(a, b, tol), d, a, b, t), tol)
 
 def sep_wl(n: Nat, +ws: List<&2, Pq>, +tol: F64) -> Bool:
-  sep_wl_zz(n, True{}, ws, tol)
+  sep_wl_s(n, WS{True{}, ws}, tol)
 
 def sep_rec(+a: G.BezP, +b: G.BezP, +depth: Nat, +tol: F64) -> Bool:
   sep_wl(4000n, [Pq{a, b, depth}], tol)
@@ -282,34 +335,31 @@ def cone_kids(xs: List<&2, G.BezP>, +d: Nat, +acc: List<&2, Pq>) -> List<&2, Pq>
     case []: acc
     case +x <> t: cone_kids(t, d, Pq{x, x, d} <> acc)
 
-def cone_good(+q: Pq, +ax: V.Dir) -> Bool:
-  Pq{+a, b, +d} = q
-  Bool.or(cone1(a, ax), Nat.is_lt(0n, d))
+def cone_step(ok: Bool, d: Nat, +a: G.BezP, t: List<&2, Pq>) -> WS:
+  match ok:
+    case True{}: WS{True{}, t}
+    case False{}:
+      match d:
+        case 0n: WS{False{}, []}
+        case 1n+d1: WS{True{}, cone_kids(quads(a), d1, t)}
 
-def cone_next(+q: Pq, +ax: V.Dir, +t: List<&2, Pq>) -> List<&2, Pq>:
-  Pq{+a, b, +d} = q
-  Bool.pick(List<&2, Pq>, cone1(a, ax), t, cone_kids(quads(a), Nat.sub(d, 1n), t))
-
-def cone_go(good: Bool, +q: Pq, +ax: V.Dir, +t: List<&2, Pq>) -> List<&2, Pq>:
-  match good:
-    case False{}: []
-    case True{}: cone_next(q, ax, t)
-
-def cone_wl_zz(n: Nat, zz: Bool, +ws: List<&2, Pq>, +ax: V.Dir) -> Bool:
+def cone_wl_s(n: Nat, st: WS, +ax: V.Dir) -> Bool:
   match n:
     case 0n: False{}
     case 1n+(+m):
-      match zz:
-        case False{}: False{}
-        case True{}:
-          match ws:
-            case []: True{}
-            case +q <> t:
-              +g = cone_good(q, ax)
-              cone_wl_zz(m, g, cone_go(g, q, ax, t), ax)
+      match st:
+        case WS{ok, ws}:
+          match ok:
+            case False{}: False{}
+            case True{}:
+              match ws:
+                case []: True{}
+                case +q <> t:
+                  Pq{+a, b, +d} = q
+                  cone_wl_s(m, cone_step(cone1(a, ax), d, a, t), ax)
 
 def cone_wl(n: Nat, +ws: List<&2, Pq>, +ax: V.Dir) -> Bool:
-  cone_wl_zz(n, True{}, ws, ax)
+  cone_wl_s(n, WS{True{}, ws}, ax)
 
 def cone_ok(+p: G.BezP, +ax: V.Dir) -> Bool:
   cone_wl(400n, [Pq{p, p, 3n}], ax)

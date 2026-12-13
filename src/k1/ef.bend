@@ -764,27 +764,40 @@ def w0() -> G.BezP:
   +z = S.pt(0.0f64, 0.0f64, 0.0f64)
   G.Bp{z, z, z, z, z, z, z, z, z, z, z, z, z, z, z, z}
 
+def cs_far_kids(cut_c: Bool, +a: F64, +b: F64, +p: G.BezP, t: List<&2, CQ>) -> List<&2, CQ>:
+  match cut_c:
+    case True{}:
+      +mid = F64.mul(0.5f64, F64.add(a, b))
+      CQ{a, mid, [p]} <> (CQ{mid, b, [p]} <> t)
+    case False{}: List.append(&2, CQ, cq_quads(a, b, SC.quads(p)), t)
+
+def cs_far_nx(dis: Bool, +cb: B6, +pb: B6, +a: F64, +b: F64, +p: G.BezP, t: List<&2, CQ>) -> List<&2, CQ>:
+  match dis:
+    case True{}: t
+    case False{}: cs_far_kids(F64.is_le(b6_diag(pb), b6_diag(cb)), a, b, p, t)
+
 def cs_far_go(n: Nat, +k: U64, +c: G.GVal, +qs: List<&2, CQ>) -> Bool:
   match n:
     case 0n: False{}
     case 1n+(+m):
       match qs:
         case []: True{}
-        case +q <> +t:
+        case +q <> t:
           +a = cq_a(q)
           +b = cq_b(q)
           +p = bp0(cq_ps(q), w0())
           +cb = cbox(k, c, a, b)
           +pb = b6_of(SC.pts16(p), 0.0f64)
-          +dis = b6_dis(cb, pb)
-          +cut_c = F64.is_le(b6_diag(pb), b6_diag(cb))
-          +mid = F64.mul(0.5f64, F64.add(a, b))
-          +kids = Bool.pick(List<&2, CQ>, cut_c, [CQ{a, mid, [p]}, CQ{mid, b, [p]}], cq_quads(a, b, SC.quads(p)))
-          cs_far_go(m, k, c, Bool.pick(List<&2, CQ>, dis, t, List.append(&2, CQ, kids, t)))
+          cs_far_go(m, k, c, cs_far_nx(b6_dis(cb, pb), cb, pb, a, b, p, t))
+
+def cs_far_k(ok: Bool, +k: U64, +c: G.GVal, +lo: F64, +hi: F64, +w: G.BezP) -> Bool:
+  match ok:
+    case False{}: False{}
+    case True{}: cs_far_go(1500n, k, c, [CQ{lo, hi, [w]}])
 
 def cs_far(+c: G.GVal, +lo: F64, +hi: F64, +w: G.BezP) -> Bool:
   +k = cv_kind(c)
-  Bool.and(Bool.not(U64.is_eq(k, 0u64)), cs_far_go(1500n, k, c, [CQ{lo, hi, [w]}]))
+  cs_far_k(Bool.not(U64.is_eq(k, 0u64)), k, c, lo, hi, w)
 
 def pp_l(qs: List<&2, G.BezP>, +o: G.BezP, +left: Bool) -> List<&2, PP>:
   match qs:
