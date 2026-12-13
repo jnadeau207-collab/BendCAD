@@ -43,6 +43,53 @@ parameter names (`W`), and `(+ a b)`, `(- a b)`, `(- a)`, `(* a b)`, `(/ a b)`.
 - `(prism (plane P) Z0 Z1 REGION ...)` / `(prism (face NODE NAME) Z0 Z1 REGION ...)`
   — extrude regions in the frame of datum plane P or any planar face (including
   angled, drafted or rotated planar faces).
+- `(prism (sketch S) Z0 Z1)` — extrude the solved, profile-certified regions of
+  sketch node `S` in `S`'s 3D host frame between local heights `Z0 < Z1`.
+- `(sketch [(plane P) | (face NODE NAME)] CLAUSE ...)` — first-class 2D
+  constrained sketch solved by the Levenberg–Marquardt geometric constraint
+  solver (`src/c05/solve.bend`) with exact analytical Jacobians, QR-pivoted
+  DOF and redundancy analysis, and certified conflict identification. Defaults
+  to the world XY plane when no host plane/face is given. Intent is
+  `(intent same 0 0 0 0)`. Clauses:
+  - `(pt NAME X Y [fixed])` — 2D point with initial guess `(X, Y)` (expressions
+    allowed); optional `fixed` locks both coordinates.
+  - `(var NAME V [fixed])` — scalar variable (e.g. circle/arc radius) with
+    initial guess `V`; optional `fixed` locks it.
+  - Constraints (1-indexed IDs in declaration order for redundancy/conflict
+    reporting):
+    - `(coincident P Q)` — `P = Q`
+    - `(horizontal A B)` / `(horiz A B)` — `A.y = B.y`
+    - `(vertical A B)` / `(vert A B)` — `A.x = B.x`
+    - `(dist P Q D)` / `(distance P Q D)` — `|P - Q| = D` (`D > 0`)
+    - `(hdist P Q D)` — `Q.x - P.x = D`
+    - `(vdist P Q D)` — `Q.y - P.y = D`
+    - `(radius R V)` / `(fix-var R V)` — scalar variable `R = V`
+    - `(angle A B C D DEG)` — signed angle from `AB` to `CD` equals `DEG` deg
+    - `(parallel A B C D)` / `(par A B C D)` — `AB || CD`
+    - `(perp A B C D)` / `(perpendicular A B C D)` — `AB ⟂ CD`
+    - `(tangent A B O R)` — line `AB` tangent to circle `(O, R)`
+    - `(tangent-cc O1 R1 O2 R2)` — circles `(O1, R1)` and `(O2, R2)` externally tangent
+    - `(on-circle P O R)` — `|P - O| = R`
+    - `(fix P X Y)`, `(fix-x P V)`, `(fix-y P V)` — pin point coordinates
+    - `(on-line P A B)` — point `P` collinear with `A, B`
+    - `(midpoint M A B)` — `M = (A + B) / 2`
+    - `(equal A B C D)` — `|AB| = |CD|`
+    - `(same R1 R2)` — scalar variable equality `R1 = R2`
+    - `(symmetric P Q A B)` / `(sym P Q A B)` — `P` and `Q` mirrored across line `AB`
+  - `(fully-constrained)` — optional gate refusing if solved `dof > 0`
+    (`sketch-underconstrained`).
+  - Profile loops referencing sketch point/variable names (each certified by
+    `prof_check` after solving):
+    - `(region OUTER HOLE ...)`
+    - `(path START SEG ...)` — top-level shorthand for a single-loop region,
+      where `SEG` is `(line TO)` or `(arc CENTER R TO [ccw|cw])` (`R` is a
+      sketch `(var ...)` name or a numeric/parameter expression).
+    - `(circle CENTER R)` — top-level shorthand for a circular region.
+  - Sketches also accept `(move ...)` and `(rotate ...)`, inspect via
+    `faces NODE [-f]` and `solve_sketch`, and refuse over-constrained
+    conflicts (`sketch-constraints-conflict: certified ids=[...]`) or solid-only
+    ops/verbs (`sketch-not-a-solid`, `sketch-has-no-volume`, `not-a-sketch`,
+    `sketch-has-no-profile`).
 - `(plane xy|yz|xz|zx [D])` — datum plane along a world plane (`xy`: n=+z,
   o=(0,0,D); `yz`: n=+x, o=(D,0,0); `xz`: n=-y, o=(0,-D,0); `zx`: n=+y,
   o=(0,D,0); default D = 0). Intent is `(intent same 0 0 0 0)`.
@@ -60,11 +107,13 @@ parameter names (`W`), and `(+ a b)`, `(- a b)`, `(- a)`, `(* a b)`, `(/ a b)`.
   through its origin. Datum planes also accept `(move ...)` and `(rotate ...)`,
   inspect via `faces NODE -f`, and are refused by solid-only ops/verbs
   (`datum-plane-not-a-solid`, `datum-plane-has-no-volume`).
-- `(pad BASE FACE H REGION ...)` — add material: each region is extruded by H
-  outward from a face or datum plane `(plane P)`.
-- `(pocket BASE FACE D REGION ...)` / `(pocket BASE FACE through REGION ...)`
-  — remove material to depth D (flat floor) or through the body from a face or
-  datum plane `(plane P)`.
+- `(pad BASE FACE H REGION ...)` / `(pad BASE (sketch S) H)` — add material:
+  each region (or solved sketch `S` in its host frame) is extruded by `H`
+  outward from a face, datum plane `(plane P)`, or sketch `(sketch S)`.
+- `(pocket BASE FACE D REGION ...)` / `(pocket BASE FACE through REGION ...)` /
+  `(pocket BASE (sketch S) D|through)` — remove material to depth `D` (flat
+  floor) or through the body from a face, datum plane `(plane P)`, or sketch
+  `(sketch S)`.
 - `(holes BASE FACE D (hole X Y R) ...)` / `(holes BASE FACE through ...)` —
   plain or standard holes (`clearance`, `counterbore`, `countersink`, `tapped`,
   `dbore`, `insert`) from any planar face or datum plane `(plane P)`.
@@ -74,7 +123,8 @@ parameter names (`W`), and `(+ a b)`, `(- a b)`, `(- a)`, `(* a b)`, `(/ a b)`.
   Volume and area are unchanged; the bounding box is a certified enclosure
   (exact to rounding for boxes, cylinders, spheres and tori; arcs inside
   profiles are enclosed by their full circles).
-- `(revolve REGION ...)` — a full turn about the z axis. Profile x is the
+- `(revolve REGION ...)` / `(revolve (sketch S))` — a full turn about the z axis
+  (or the sketch's local y axis in `S`'s 3D frame). Profile x is the
   radius and profile y is the height (z). The profile must lie in x >= 0; it
   may run along the axis (x = 0) but not cross it, a hole may not touch it,
   and the profile may not meet the axis at a single point between two

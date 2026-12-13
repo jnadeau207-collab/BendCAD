@@ -8,6 +8,7 @@ import ./iv.bend as I
 import ./xp.bend as X
 import ./build.bend as BD
 import ./model.bend as M
+import ./sketch.bend as SK2
 import ./sx.bend as S
 import ../c16/sheet.bend as SH
 import ../c16/gsheet.bend as GSH
@@ -65,9 +66,10 @@ def z_fix(+w: String) -> String:
     Bool.pick(String, String.eq(w, "feature-moves-over-zone"), "a hole or keyway takes its position, size or depth from a zoned parameter; give the feature fixed values and zone the profile it is cut into",
     Bool.pick(String, String.eq(w, "groove-not-certified-over-zone"), "a groove certifies when it is notched straight into a revolve: keep it strictly inside its face or exactly at a fixed end of it over the whole zone, with the face diameter inside one groove-table row",
     Bool.pick(String, String.eq(w, "datum-plane-has-no-volume"), "run zone on a solid node instead of a datum plane",
+    Bool.pick(String, String.eq(w, "sketch-has-no-volume"), "run zone on a solid node instead of a sketch",
     Bool.pick(String, String.eq(w, "node-failed-at-nominal"), "fix the node at its nominal parameters first (eval)",
     Bool.pick(String, String.eq(w, "dimension-not-certified-positive-over-zone"), "narrow the zones so every dimension stays positive (torus: R > r)",
-      Bool.pick(String, String.eq(w, "zone-not-ordered"), "give every parameter lo <= nom <= hi", "name an existing node"))))))))
+      Bool.pick(String, String.eq(w, "zone-not-ordered"), "give every parameter lo <= nom <= hi", "name an existing node")))))))))
 
 def z_fix_on(+w: String, +bo: Bool) -> String:
   match bo:
@@ -474,12 +476,20 @@ def dels_v(ds: List<&2, BO.Del>) -> String:
 def plane_face_s(+b: M.Body, +frames: Bool) -> String:
   "datum plane loops=0" ++ Bool.pick(String, frames, " frame " ++ String.drop(M.xb_pr(M.bd_xb(b)), 12n), "") ++ "\n"
 
-def node_faces_ok(ispl: Bool, +b: M.Body, +verbose: Bool, +frames: Bool) -> String:
-  match ispl:
-    case True{}: plane_face_s(b, frames)
+def sketch_face_s(+b: M.Body, +frames: Bool) -> String:
+  M.xb_pr(M.bd_xb(b)) ++ Bool.pick(String, frames, " frame " ++ String.drop(M.pl_proof(M.bd_pl(b)), 12n), "") ++ "\n"
+
+def node_faces_sk(issk: Bool, +b: M.Body, +verbose: Bool, +frames: Bool) -> String:
+  match issk:
+    case True{}: sketch_face_s(b, frames)
     case False{}:
       +s = faces_s(M.bd_fns(b), Ty.brep_fas(M.bd_brep(b)), M.bd_pl(b), frames)
       Bool.pick(String, verbose, s ++ dels_v(M.xb_dl(M.bd_xb(b))), s)
+
+def node_faces_ok(ispl: Bool, +b: M.Body, +verbose: Bool, +frames: Bool) -> String:
+  match ispl:
+    case True{}: plane_face_s(b, frames)
+    case False{}: node_faces_sk(M.bd_is_sketch(b), b, verbose, frames)
 
 def node_faces_vf(r: M.NR, +verbose: Bool, +frames: Bool) -> String:
   match r:
@@ -921,7 +931,7 @@ def cmd_code(+c: String) -> U64:
   Bool.pick(U64, String.eq(c, "surf"), 25u64,
   Bool.pick(U64, String.eq(c, "blade"), 26u64, Bool.pick(U64, String.eq(c, "diag"), 27u64,
   Bool.pick(U64, String.eq(c, "threads"), 28u64, Bool.pick(U64, String.eq(c, "balance"), 29u64, Bool.pick(U64, String.eq(c, "rotor"), 30u64,
-  Bool.pick(U64, String.eq(c, "modes"), 31u64, Bool.pick(U64, String.eq(c, "spin"), 32u64, Bool.pick(U64, String.eq(c, "machine"), 33u64, Bool.pick(U64, String.eq(c, "batch"), 34u64, Bool.pick(U64, String.eq(c, "scene"), 35u64, Bool.pick(U64, String.eq(c, "std"), 36u64, Bool.pick(U64, String.eq(c, "drawing"), 37u64, Bool.pick(U64, String.eq(c, "make"), 38u64, Bool.pick(U64, String.eq(c, "fasten"), 39u64, Bool.pick(U64, String.eq(c, "iface"), 40u64, Bool.pick(U64, String.eq(c, "fan"), 41u64, Bool.pick(U64, String.eq(c, "seal"), 42u64, Bool.pick(U64, String.eq(c, "flange"), 43u64, Bool.pick(U64, String.eq(c, "forced"), 44u64, Bool.pick(U64, String.eq(c, "load"), 45u64, 0u64)))))))))))))))))))))))))))))))))))))))))))))
+  Bool.pick(U64, String.eq(c, "modes"), 31u64, Bool.pick(U64, String.eq(c, "spin"), 32u64, Bool.pick(U64, String.eq(c, "machine"), 33u64, Bool.pick(U64, String.eq(c, "batch"), 34u64, Bool.pick(U64, String.eq(c, "scene"), 35u64, Bool.pick(U64, String.eq(c, "std"), 36u64, Bool.pick(U64, String.eq(c, "drawing"), 37u64, Bool.pick(U64, String.eq(c, "make"), 38u64, Bool.pick(U64, String.eq(c, "fasten"), 39u64, Bool.pick(U64, String.eq(c, "iface"), 40u64, Bool.pick(U64, String.eq(c, "fan"), 41u64, Bool.pick(U64, String.eq(c, "seal"), 42u64, Bool.pick(U64, String.eq(c, "flange"), 43u64, Bool.pick(U64, String.eq(c, "forced"), 44u64, Bool.pick(U64, String.eq(c, "load"), 45u64, Bool.pick(U64, String.eq(c, "solve_sketch"), 46u64, 0u64))))))))))))))))))))))))))))))))))))))))))))))
 
 def apply_parsed(r: S.PS, +path: String, +p: M.Part) -> IO(String):
   S.PS{+ok, +xs} = r
@@ -1762,10 +1772,55 @@ def geo_mf3_of(+file: String, +out: String, +a2: String, +a3: String, +a4: Strin
     o : String <- mf3_args(imp_arc(data), out, 0u64, a2, a3, a4, a5, a6)
     IO.print(o)
 
+def sk_join_tail(t: List<&2, String>) -> String:
+  match t:
+    case []: ""
+    case h <> u: " " ++ h ++ sk_join_tail(u)
+
+def sk_join(xs: List<&2, String>) -> String:
+  match xs:
+    case []: ""
+    case h <> t: h ++ sk_join_tail(t)
+
+def solve_sk_ps_one(ok: Bool, +xs: List<&2, S.Sx>, +ns: List<&2, S.NI>, +e: X.Env) -> String:
+  match ok:
+    case False{}: "error invalid-input | solve_sketch | why: sketch is not one complete balanced s-expression | fix: pass a valid (sketch ...) s-expression"
+    case True{}: SK2.sk_report(S.sk_of_sx(S.sx_nth(xs, 0n), ns), e)
+
+def solve_sk_ps(r: S.PS, +ns: List<&2, S.NI>, +e: X.Env) -> String:
+  S.PS{+ok, +xs} = r
+  solve_sk_ps_one(Bool.and(ok, Nat.is_eq(List.length(&2, S.Sx, xs), 1n)), xs, ns, e)
+
+def solve_sk_inline(+src: String, +ns: List<&2, S.NI>, +e: X.Env) -> String:
+  solve_sk_ps(S.parse(src), ns, e)
+
+def solve_sk_op(o: M.Op, +id: U64, +e: X.Env) -> String:
+  match o:
+    case M.O_sketch{hh, host, sk}: SK2.sk_report(sk, e)
+    case _: "error invalid-input | solve_sketch | why: not-a-sketch: node " ++ U64.show(id) ++ " is not a sketch | fix: pass a sketch node ID or an inline (sketch ...) s-expression"
+
+def solve_sk_id(m: Maybe<&2, U64>, one: Bool, +rest: List<&2, String>, +ps: List<&2, M.Param>, +ns: List<&2, M.Node>, +e: X.Env) -> String:
+  match m:
+    case Some{+id}:
+      match one:
+        case True{}: solve_sk_op(M.nd_op(ns, id), id, e)
+        case False{}: solve_sk_inline(sk_join(rest), S.nis_of(ps), e)
+    case None{}: solve_sk_inline(sk_join(rest), S.nis_of(ps), e)
+
+def solve_sk_go(emp: Bool, +rest: List<&2, String>, +p: M.Part) -> String:
+  match emp:
+    case True{}: "error invalid-input | solve_sketch | why: missing-argument | fix: pass a sketch node ID or an inline (sketch ...) s-expression"
+    case False{}:
+      M.Pt{+ps, +ns, ms, ts} = p
+      solve_sk_id(U64.read(S.arg_at(rest, 0n)), Nat.is_eq(List.length(&2, String, rest), 1n), rest, ps, ns, X.env_of(M.pvs_of(ps)))
+
+def solve_sk_out(+p: M.Part, +rest: List<&2, String>) -> String:
+  solve_sk_go(String.is_empty(S.arg_at(rest, 0n)), rest, p)
+
 def geo12(+c: String) -> U64:
   Bool.pick(U64, String.eq(c, "step_import"), 1u64, Bool.pick(U64, String.eq(c, "reopen"), 2u64,
     Bool.pick(U64, String.eq(c, "step_of"), 3u64, Bool.pick(U64, String.eq(c, "stl_of"), 4u64,
-      Bool.pick(U64, String.eq(c, "3mf_of"), 5u64, 0u64)))))
+      Bool.pick(U64, String.eq(c, "3mf_of"), 5u64, Bool.pick(U64, String.eq(c, "solve_sketch"), 6u64, 0u64))))))
 
 def geo_go(code: U64, +args: List<&2, String>) -> IO(Unit):
   match code:
@@ -1776,6 +1831,7 @@ def geo_go(code: U64, +args: List<&2, String>) -> IO(Unit):
       S.arg_at(args, 7n), S.arg_at(args, 8n), S.arg_at(args, 9n))
     case 5u64: geo_mf3_of(S.arg_at(args, 3n), S.arg_at(args, 4n), S.arg_at(args, 5n), S.arg_at(args, 6n),
       S.arg_at(args, 7n), S.arg_at(args, 8n), S.arg_at(args, 9n))
+    case 6u64: IO.print(solve_sk_inline(sk_join(arg_drop(args, 3n)), [], X.env_of([])))
     case _: IO.print(GQ.geom(arg_drop(args, 2n)))
 
 def pmi_fr(+fr: PM.FR, +out: String) -> IO(String):
@@ -1986,6 +2042,7 @@ def run_go(code: U64, +cmd: String, +path: String, +rest: List<&2, String>, +p: 
     case 31u64: IO.pure(String, modes_out(p, rest, old, "modes"))
     case 44u64: IO.pure(String, modes_out(p, rest, old, "forced"))
     case 45u64: IO.pure(String, load_out(p, rest, old))
+    case 46u64: IO.pure(String, solve_sk_out(p, rest))
     case 32u64: IO.pure(String, spin_out(p, rest, old))
     case 33u64: IO.pure(String, mach_out(p, rest, old))
     case 35u64: scene_io(p, rest, old)
@@ -1997,7 +2054,7 @@ def run_go(code: U64, +cmd: String, +path: String, +rest: List<&2, String>, +p: 
     case 43u64: IO.pure(String, flange_cmd(p, rest, old))
     case 37u64: draw_out(node_solid(M.ev_for(p, [S.u64_of(S.Sx_a{S.arg_at(rest, 0n)})], old), "drawing", S.u64_of(S.Sx_a{S.arg_at(rest, 0n)})), S.arg_at(rest, 1n), S.u64_of(S.Sx_a{S.arg_at(rest, 0n)}))
     case 38u64: IO.pure(String, make_out(node_solid(M.ev_for(p, [S.u64_of(S.Sx_a{S.arg_at(rest, 0n)})], old), "make", S.u64_of(S.Sx_a{S.arg_at(rest, 0n)})), S.arg_at(rest, 1n), S.u64_of(S.Sx_a{S.arg_at(rest, 0n)})))
-    case _: IO.pure(String, "error unknown command " ++ cmd ++ " | use new, show, eval, apply, measure, faces, sens, tess, zone, classify, check, dist, extrema, mass, section, interf, clearance, wall, step, archive, stl, 3mf, asm, pmi, flat, surf, blade, diag, threads, balance, rotor, modes, forced, load, spin, machine, batch, scene, std, drawing, make, fasten, iface, fan, seal, flange")
+    case _: IO.pure(String, "error unknown command " ++ cmd ++ " | use new, show, eval, apply, measure, faces, sens, tess, zone, classify, check, dist, extrema, mass, section, interf, clearance, wall, step, archive, stl, 3mf, asm, pmi, flat, surf, blade, diag, threads, balance, rotor, modes, forced, load, solve_sketch, spin, machine, batch, scene, std, drawing, make, fasten, iface, fan, seal, flange")
 
 def run_cancel_go(is_diag: Bool, +cmd: String, +path: String) -> IO(String):
   match is_diag:

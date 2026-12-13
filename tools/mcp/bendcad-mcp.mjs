@@ -381,6 +381,17 @@ const tools = [
     inputSchema: { type: 'object', properties: { design, node, dn: { type: 'number', description: 'Nominal diameter DN (10..1000)' } },
       required: ['design', 'node', 'dn'] },
     run: a => call([a.design, 'flange', String(a.node), String(a.dn)]) },
+  { name: 'solve_sketch', description: 'Solve a constrained 2D (sketch ...) node in a design file or an inline (sketch ...) s-expression (evaluated with the design\'s parameters when design is supplied, or standalone via geom solve_sketch). Returns DOF count, redundant constraint IDs, certified conflict IDs on over-constrained sketches, and solved point/variable coordinates without modifying the .bcd file.',
+    inputSchema: { type: 'object', properties: {
+        design: { type: 'string', description: 'Optional design file path inside WSL (required when solving by node id or referencing design parameters)' },
+        node: { type: 'integer', description: 'Sketch node id in design' },
+        sketch: { type: 'string', description: 'Inline (sketch ...) s-expression' } } },
+    run: a => {
+      if (a.design && a.sketch) return call([String(a.design), 'solve_sketch', String(a.sketch)]);
+      if (a.design && a.node !== undefined) return call([String(a.design), 'solve_sketch', String(a.node)]);
+      if (a.sketch) return call(['geom', 'solve_sketch', String(a.sketch)]);
+      return { ok: false, text: 'error invalid-input | solve_sketch | why: missing-argument | fix: pass { design, node }, { design, sketch }, or { sketch }', diags: [] };
+    } },
 ];
 
 function send(msg) { process.stdout.write(JSON.stringify(msg) + '\n'); }

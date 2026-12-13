@@ -25,6 +25,8 @@ type Cn is Data:
   K_hdist{ id: U64, p: Pt, q: Pt, d: F64 }
   K_vdist{ id: U64, p: Pt, q: Pt, d: F64 }
   K_same{ id: U64, i: Nat, j: Nat }
+  K_sym{ id: U64, p: Pt, q: Pt, a: Pt, b: Pt }
+  K_fix_pt{ id: U64, p: Pt, x: F64, y: F64 }
 
 type Gv is Data:
   Gv{ i: Nat, v: F64 }
@@ -186,6 +188,44 @@ def rows_eq(+id: U64, +a: Pt, +b: Pt, +c: Pt, +d: Pt, +ps: P.Tb<&2, F64>) -> Lis
 def row_off(+id: U64, +i: Nat, +j: Nat, +d: F64, +ps: P.Tb<&2, F64>) -> List<&2, Rw>:
   [Rw{id, False{}, ((fat(ps, j) - fat(ps, i) : F64) - d : F64), [Gv{j, 1.0f64}, Gv{i, m1()}]}]
 
+def rows_fix_pt(+id: U64, +p: Pt, +x: F64, +y: F64, +ps: P.Tb<&2, F64>) -> List<&2, Rw>:
+  [Rw{id, False{}, (px(ps, p) - x : F64), [Gv{pxi(p), 1.0f64}]},
+   Rw{id, False{}, (py(ps, p) - y : F64), [Gv{pyi(p), 1.0f64}]}]
+
+def row_sym1(+id: U64, +p: Pt, +q: Pt, +a: Pt, +b: Pt, +ux: F64, +uy: F64, +n: F64, +n2: F64, +ps: P.Tb<&2, F64>) -> Rw:
+  +dx = (px(ps, q) - px(ps, p) : F64)
+  +dy = (py(ps, q) - py(ps, p) : F64)
+  +r = (F64.fma(dx, ux, (dy * uy : F64)) / n : F64)
+  +qx = (ux / n : F64)
+  +qy = (uy / n : F64)
+  +gux = ((dx / n : F64) - ((r * ux : F64) / n2 : F64) : F64)
+  +guy = ((dy / n : F64) - ((r * uy : F64) / n2 : F64) : F64)
+  Rw{id, False{}, r,
+    [Gv{pxi(q), qx}, Gv{pxi(p), F64.neg(qx)}, Gv{pyi(q), qy}, Gv{pyi(p), F64.neg(qy)},
+     Gv{pxi(b), gux}, Gv{pxi(a), F64.neg(gux)}, Gv{pyi(b), guy}, Gv{pyi(a), F64.neg(guy)}]}
+
+def row_sym2(+id: U64, +p: Pt, +q: Pt, +a: Pt, +b: Pt, +ux: F64, +uy: F64, +n: F64, +n2: F64, +ps: P.Tb<&2, F64>) -> Rw:
+  +wx = (F64.mul(0.5f64, (px(ps, p) + px(ps, q) : F64)) - px(ps, a) : F64)
+  +wy = (F64.mul(0.5f64, (py(ps, p) + py(ps, q) : F64)) - py(ps, a) : F64)
+  +r = (F64.fma(ux, wy, F64.neg((uy * wx : F64))) / n : F64)
+  +unx = (ux / n : F64)
+  +uny = (uy / n : F64)
+  +gpx = F64.neg((0.5f64 * uny : F64))
+  +gpy = (0.5f64 * unx : F64)
+  +gux = ((wy / n : F64) - ((r * ux : F64) / n2 : F64) : F64)
+  +guy = ((F64.neg(wx) / n : F64) - ((r * uy : F64) / n2 : F64) : F64)
+  Rw{id, False{}, r,
+    [Gv{pxi(p), gpx}, Gv{pxi(q), gpx}, Gv{pyi(p), gpy}, Gv{pyi(q), gpy},
+     Gv{pxi(b), gux}, Gv{pyi(b), guy},
+     Gv{pxi(a), (uny - gux : F64)}, Gv{pyi(a), F64.neg((guy + unx : F64))}]}
+
+def rows_sym(+id: U64, +p: Pt, +q: Pt, +a: Pt, +b: Pt, +ps: P.Tb<&2, F64>) -> List<&2, Rw>:
+  +ux = (px(ps, b) - px(ps, a) : F64)
+  +uy = (py(ps, b) - py(ps, a) : F64)
+  +n2 = F64.fma(ux, ux, (uy * uy : F64))
+  +n = F64.sqrt(n2)
+  [row_sym1(id, p, q, a, b, ux, uy, n, n2, ps), row_sym2(id, p, q, a, b, ux, uy, n, n2, ps)]
+
 def rows_tcc(+id: U64, +o1: Pt, +r1: Nat, +o2: Pt, +r2: Nat,
     +ps: P.Tb<&2, F64>, +ps0: P.Tb<&2, F64>) -> List<&2, Rw>:
   +a = fat(ps0, r1)
@@ -219,6 +259,8 @@ def rows_of(c: Cn, +ps: P.Tb<&2, F64>, +ps0: P.Tb<&2, F64>) -> List<&2, Rw>:
     case K_hdist{id, p, q, d}: row_off(id, pxi(p), pxi(q), d, ps)
     case K_vdist{id, p, q, d}: row_off(id, pyi(p), pyi(q), d, ps)
     case K_same{id, +i, +j}: row_off(id, i, j, 0.0f64, ps)
+    case K_sym{id, p, q, a, b}: rows_sym(id, p, q, a, b, ps)
+    case K_fix_pt{id, p, x, y}: rows_fix_pt(id, p, x, y, ps)
 
 def all_rows(cs: List<&2, Cn>, +ps: P.Tb<&2, F64>, +ps0: P.Tb<&2, F64>) -> List<&2, Rw>:
   match cs:
@@ -748,6 +790,7 @@ def lin_cn(c: Cn) -> Bool:
     case K_hdist{id, p, q, d}: True{}
     case K_vdist{id, p, q, d}: True{}
     case K_same{id, i, j}: True{}
+    case K_fix_pt{id, p, x, y}: True{}
     case _: False{}
 
 def all_lin_zz(cs: List<&2, Cn>, zz: Bool) -> Bool:
@@ -785,6 +828,8 @@ def cn_refs(c: Cn) -> List<&2, Nat>:
     case K_hdist{id, p, q, d}: pt_refs(p, pt_refs(q, []))
     case K_vdist{id, p, q, d}: pt_refs(p, pt_refs(q, []))
     case K_same{id, i, j}: [i, j]
+    case K_sym{id, p, q, a, b}: pt_refs(p, pt_refs(q, pt_refs(a, pt_refs(b, []))))
+    case K_fix_pt{id, p, x, y}: pt_refs(p, [])
 
 def cn_id(c: Cn) -> U64:
   match c:
@@ -806,6 +851,8 @@ def cn_id(c: Cn) -> U64:
     case K_hdist{id, p, q, d}: id
     case K_vdist{id, p, q, d}: id
     case K_same{id, i, j}: id
+    case K_sym{id, p, q, a, b}: id
+    case K_fix_pt{id, p, x, y}: id
 
 type PK is Data:
   PK{ lo: Nat, hi: Nat, k: Nat, d: F64, id: U64 }
@@ -1031,6 +1078,7 @@ def cn_geo(c: Cn, +ps: P.Tb<&2, F64>, +tl: F64) -> Bool:
     case K_on_line{id, p, a, b}: seg_long(ps, a, b, tl)
     case K_midpoint{id, m, a, b}: seg_long(ps, a, b, tl)
     case K_equal{id, a, b, c, d}: Bool.and(seg_long(ps, a, b, tl), seg_long(ps, c, d, tl))
+    case K_sym{id, p, q, a, b}: seg_long(ps, a, b, tl)
     case _: True{}
 
 def geo_ok_zz(cs: List<&2, Cn>, zz: Bool, +ps: P.Tb<&2, F64>, +tl: F64) -> Bool:
@@ -1094,6 +1142,8 @@ def cn_ok(c: Cn, +np: Nat) -> Bool:
     case K_hdist{id, p, q, d}: Bool.and(two_ok(p, q, np), fin(d))
     case K_vdist{id, p, q, d}: Bool.and(two_ok(p, q, np), fin(d))
     case K_same{id, +i, +j}: Bool.and(Bool.not(Nat.is_eq(i, j)), Bool.and(Nat.is_lt(i, np), Nat.is_lt(j, np)))
+    case K_sym{id, p, q, a, b}: Bool.and(two_ok(a, b, np), two_ok(p, q, np))
+    case K_fix_pt{id, p, x, y}: Bool.and(pt_ok(p, np), Bool.and(fin(x), fin(y)))
 
 def mk_cx(cs: List<&2, Cn>, ps0: P.Tb<&2, F64>, ft: P.Tb<&2, Bool>, np: Nat, nf: Nat,
     tl: F64, ta: F64, lmin: F64, lmax: F64, od: Od) -> Cx:
@@ -1187,6 +1237,8 @@ def cn_map(+m: P.Tb<&2, U32>, c: Cn) -> Cn:
     case K_hdist{id, p, q, d}: K_hdist{id, lpt(m, p), lpt(m, q), d}
     case K_vdist{id, p, q, d}: K_vdist{id, lpt(m, p), lpt(m, q), d}
     case K_same{id, i, j}: K_same{id, lx(m, i), lx(m, j)}
+    case K_sym{id, p, q, a, b}: K_sym{id, lpt(m, p), lpt(m, q), lpt(m, a), lpt(m, b)}
+    case K_fix_pt{id, p, x, y}: K_fix_pt{id, lpt(m, p), x, y}
 
 def cns_map(+m: P.Tb<&2, U32>, cs: List<&2, Cn>) -> List<&2, Cn>:
   match cs:
@@ -1646,6 +1698,7 @@ def cn_decomp(c: Cn) -> Bool:
     case K_hdist{id, p, q, d}: True{}
     case K_vdist{id, p, q, d}: True{}
     case K_same{id, i, j}: True{}
+    case K_fix_pt{id, p, x, y}: True{}
     case _: False{}
 
 def all_decomp_zz(cs: List<&2, Cn>, zz: Bool) -> Bool:

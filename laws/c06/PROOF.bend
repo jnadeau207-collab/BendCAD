@@ -4,6 +4,8 @@ import ../../src/c01/types.bend as V
 import ../../src/c03/types.bend as G
 import ../../src/c04/types.bend as Ty
 import ../../src/c06/xp.bend as X
+import ../../src/c06/prof.bend as F
+import ../../src/c06/sketch.bend as SK2
 import ../../src/c06/model.bend as M
 import ./LAWS.bend as Laws
 
@@ -91,5 +93,44 @@ def Laws.datum_plane_refused_in_bools(x):
     case Laws.BO_d{a, b}: {==}
     case Laws.BO_i{a, b}: {==}
 
-def Laws.pl_guard_rejects_plane(hx, o, b, b2, e, nd, ns):
+def Laws.pl_guard_rejects_plane(issk, hx, o, b, b2, e, nd, ns):
+  {==}
+
+def Laws.sk_guard_rejects_sketch(hx, o, b, b2, e, nd, ns):
+  {==}
+
+def Laws.sketch_gate_underconstrained_refused(m, r):
+  {==}
+
+def Laws.sketch_gate_zero_dof_preserves(r):
+  {==}
+
+def Laws.sketch_gate_disabled_preserves(dof, r):
+  {==}
+
+def Laws.sketch_conflict_never_ok(ids, cert):
+  {==}
+
+def Laws.sketch_conflict_fails_node(ids, cert, pl, nd):
+  {==}
+
+def Laws.sketch_body_is_sketch(pl, dof, red, rgs):
+  {==}
+
+def Laws.sketch_zero_material(hh, host, sk, hasb, b, r):
+  {==}
+
+def Laws.sketch_refused_as_solid(pl, dof, red, rgs, fx, w, id):
+  {==}
+
+def Laws.sketch_refused_in_bools(x):
+  match x:
+    case Laws.BO_u{a, b}: {==}
+    case Laws.BO_d{a, b}: {==}
+    case Laws.BO_i{a, b}: {==}
+
+def Laws.prism_sk_empty_refused(pl, sk, z0, z1, e, nd):
+  {==}
+
+def Laws.rev_sk_empty_refused(pl, sk, e, nd):
   {==}

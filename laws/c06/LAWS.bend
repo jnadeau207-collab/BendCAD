@@ -4,6 +4,8 @@ import ../../src/c01/types.bend as V
 import ../../src/c03/types.bend as G
 import ../../src/c04/types.bend as Ty
 import ../../src/c06/xp.bend as X
+import ../../src/c06/prof.bend as F
+import ../../src/c06/sketch.bend as SK2
 import ../../src/c06/model.bend as M
 
 def ce_ids(cs: List<&2, M.CE>) -> List<&2, U64>:
@@ -190,6 +192,7 @@ law datum_plane_refused_in_bools:
   {Bool.and(M.op_is_bool(bool_op_m(x)), Bool.not(M.op_takes_plane(bool_op_m(x)))) == True{} : Bool}
 
 law pl_guard_rejects_plane:
+  for issk: Bool
   for hx: Bool
   for o: M.Op
   for b: M.Body
@@ -197,4 +200,86 @@ law pl_guard_rejects_plane:
   for e: X.Env
   for nd: U64
   for ns: List<&2, M.Node>
-  {nr_failed(M.pl_guard(True{}, hx, o, b, b2, e, nd, ns)) == True{} : Bool}
+  {nr_failed(M.pl_guard(True{}, issk, hx, o, b, b2, e, nd, ns)) == True{} : Bool}
+
+law sk_guard_rejects_sketch:
+  for hx: Bool
+  for o: M.Op
+  for b: M.Body
+  for b2: M.Body
+  for e: X.Env
+  for nd: U64
+  for ns: List<&2, M.Node>
+  {nr_failed(M.sk_guard(True{}, hx, o, b, b2, e, nd, ns)) == True{} : Bool}
+
+law sketch_gate_underconstrained_refused:
+  for m: Nat
+  for r: SK2.SkRes
+  {SK2.sk_res_ok(SK2.sk_gate(True{}, 1n+m, r)) == False{} : Bool}
+
+law sketch_gate_zero_dof_preserves:
+  for +r: SK2.SkRes
+  {SK2.sk_gate(True{}, 0n, r) == r : SK2.SkRes}
+
+law sketch_gate_disabled_preserves:
+  for dof: Nat
+  for +r: SK2.SkRes
+  {SK2.sk_gate(False{}, dof, r) == r : SK2.SkRes}
+
+law sketch_conflict_never_ok:
+  for ids: List<&2, U64>
+  for cert: Bool
+  {SK2.sk_res_ok(SK2.SK_conflict{ids, cert}) == False{} : Bool}
+
+law sketch_conflict_fails_node:
+  for ids: List<&2, U64>
+  for cert: Bool
+  for pl: M.Pl
+  for nd: U64
+  {nr_failed(M.op_sketch_res(SK2.SK_conflict{ids, cert}, pl, nd)) == True{} : Bool}
+
+law sketch_body_is_sketch:
+  for +pl: M.Pl
+  for +dof: Nat
+  for +red: List<&2, U64>
+  for +rgs: List<&2, F.Region>
+  {M.bd_is_sketch(M.sketch_body(pl, dof, red, rgs)) == True{} : Bool}
+
+law sketch_zero_material:
+  for hh: Bool
+  for host: M.Sel
+  for sk: SK2.Sk
+  for hasb: Bool
+  for b: M.Body
+  for r: M.Body
+  {M.fx_of(M.O_sketch{hh, host, sk}, hasb, b, r) == M.Fx{M.M_same{}, 0n, 0n, 0n, 0n} : M.Fx}
+
+law sketch_refused_as_solid:
+  for +pl: M.Pl
+  for +dof: Nat
+  for +red: List<&2, U64>
+  for +rgs: List<&2, F.Region>
+  for +fx: M.Fx
+  for +w: String
+  for +id: U64
+  {nr_failed(M.pl_nr(M.NR_ok{M.sketch_body(pl, dof, red, rgs), fx}, w, id)) == True{} : Bool}
+
+law sketch_refused_in_bools:
+  for x: BoolOp
+  {Bool.and(M.op_is_bool(bool_op_m(x)), Bool.not(M.op_takes_sketch(bool_op_m(x)))) == True{} : Bool}
+
+law prism_sk_empty_refused:
+  for pl: M.Pl
+  for sk: U64
+  for z0: X.Xp
+  for z1: X.Xp
+  for e: X.Env
+  for nd: U64
+  {nr_failed(M.op_prism_sk_rgs(True{}, [], pl, sk, z0, z1, e, nd)) == True{} : Bool}
+
+law rev_sk_empty_refused:
+  for pl: M.Pl
+  for sk: U64
+  for e: X.Env
+  for nd: U64
+  {nr_failed(M.op_rev_sk_rgs(True{}, [], pl, sk, e, nd)) == True{} : Bool}

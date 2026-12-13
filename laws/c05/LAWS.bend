@@ -215,3 +215,30 @@ law steps_keep_radii_positive:
   for ho: List<&2, F64>
   for +ps: List<&2, F64>
   {S.rq_ok(S.rows_at(S.Cx{cs, ps0, ft, np, nf, tl, ta, lo, hi, od, ho}, ps)) == Bool.and(S.rad_ok(cs, S.ptb(ps)), S.rows_ok(S.all_rows(cs, S.ptb(ps), ps0))) : Bool}
+
+law and_false_r:
+  for x: Bool
+  {Bool.and(x, False{}) == False{} : Bool}
+
+law sym_self_axis_invalid:
+  for id: U64
+  for +p: S.Pt
+  for +q: S.Pt
+  for +a: S.Pt
+  for +np: Nat
+  {S.cn_ok(S.K_sym{id, p, q, a, a}, np) == False{} : Bool}
+
+law sym_self_points_invalid:
+  for id: U64
+  for +p: S.Pt
+  for +a: S.Pt
+  for +b: S.Pt
+  for +np: Nat
+  {S.cn_ok(S.K_sym{id, p, p, a, b}, np) == False{} : Bool}
+
+law fix_pt_is_linear:
+  for id: U64
+  for p: S.Pt
+  for x: F64
+  for y: F64
+  {S.lin_cn(S.K_fix_pt{id, p, x, y}) == True{} : Bool}

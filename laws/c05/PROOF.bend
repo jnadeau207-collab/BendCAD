@@ -164,3 +164,21 @@ def Laws.geometry_veto(cx, ps, ds, x):
 
 def Laws.steps_keep_radii_positive(cs, ps0, ft, np, nf, tl, ta, lo, hi, od, ho, ps):
   {==}
+
+def Laws.and_false_r(x):
+  match x:
+    case True{}: {==}
+    case False{}: {==}
+
+def Laws.sym_self_axis_invalid(id, p, q, a, np):
+  %Laws.pt_eq_refl(a) : {Bool.and(Bool.and(Bool.not(_), Bool.and(S.pt_ok(a, np), S.pt_ok(a, np))),
+    S.two_ok(p, q, np)) == False{} : Bool}
+  {==}
+
+def Laws.sym_self_points_invalid(id, p, a, b, np):
+  %Laws.pt_eq_refl(p) : {Bool.and(S.two_ok(a, b, np),
+    Bool.and(Bool.not(_), Bool.and(S.pt_ok(p, np), S.pt_ok(p, np)))) == False{} : Bool}
+  Laws.and_false_r(S.two_ok(a, b, np))
+
+def Laws.fix_pt_is_linear(id, p, x, y):
+  {==}

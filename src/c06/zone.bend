@@ -168,6 +168,9 @@ def z_go(n: Nat, mo: Maybe<&2, M.Op>, +ns: List<&2, M.Node>, +z: ZE) -> ZR:
             case M.O_gear{gm, gz, gb, gds, gbo}: Z_err{"topology-not-certified-over-zone"}
             case M.O_plane{pk, pb, pf, pax, pxs}: Z_err{"datum-plane-has-no-volume"}
             case M.O_prism_on{pf, prs, pz0, pz1}: Z_err{"topology-not-certified-over-zone"}
+            case M.O_sketch{shh, shost, ssk}: Z_err{"sketch-has-no-volume"}
+            case M.O_prism_sk{ssk, sz0, sz1}: Z_err{"topology-not-certified-over-zone"}
+            case M.O_rev_sk{ssk}: Z_err{"topology-not-certified-over-zone"}
             case _: Z_err{"profile-node"}
 
 def z_bool_go(n: Nat, mo: Maybe<&2, M.Op>, +ns: List<&2, M.Node>) -> Bool:
@@ -212,6 +215,9 @@ def z_bool_go(n: Nat, mo: Maybe<&2, M.Op>, +ns: List<&2, M.Node>) -> Bool:
             case M.O_blade{secs, z, tw, tp}: False{}
             case M.O_plane{pk, pb, pf, pax, pxs}: False{}
             case M.O_prism_on{pf, prs, pz0, pz1}: False{}
+            case M.O_sketch{shh, shost, ssk}: False{}
+            case M.O_prism_sk{ssk, sz0, sz1}: False{}
+            case M.O_rev_sk{ssk}: False{}
             case _: False{}
 
 def z_bool(+p: M.Part, +id: U64) -> Bool:
