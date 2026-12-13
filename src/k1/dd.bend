@@ -225,7 +225,20 @@ def ref_s(t: List<&2, G.GVal>, +g1: G.GVal, +p: V.Point) -> V.Point:
     case []: p
     case +g2 <> r: ref_t(r, g1, g2, p)
 
-def refine(gs: List<&2, G.GVal>, +p: V.Point) -> V.Point:
+def an_keep(ok: Bool, +h: G.GVal, +rest: List<&2, G.GVal>) -> List<&2, G.GVal>:
+  match ok:
+    case True{}: h <> rest
+    case False{}: rest
+
+def an_only(gs: List<&2, G.GVal>) -> List<&2, G.GVal>:
+  match gs:
+    case []: []
+    case +h <> t: an_keep(an(h), h, an_only(t))
+
+def refine_an(gs: List<&2, G.GVal>, +p: V.Point) -> V.Point:
   match gs:
     case []: p
     case +g1 <> t: ref_s(t, g1, p)
+
+def refine(gs: List<&2, G.GVal>, +p: V.Point) -> V.Point:
+  refine_an(an_only(gs), p)

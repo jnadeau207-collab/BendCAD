@@ -1058,6 +1058,11 @@ def cc1(xs: List<&2, G.Circle3>) -> G.Circle3:
     case []: G.Cc{S.pt(0.0f64, 0.0f64, 0.0f64), S.dr(1.0f64, 0.0f64, 0.0f64), S.dr(0.0f64, 1.0f64, 0.0f64), 1.0f64}
     case +h <> +t: h
 
+def arc_q(last: Bool, +pb: V.Point, +g: GV, +vq: Nat) -> V.Point:
+  match last:
+    case True{}: pb
+    case False{}: gv_pt(g, vq)
+
 def arc_go(n: Nat, +ccl: List<&2, G.Circle3>, +gs: List<&2, G.GVal>, +pa: V.Point, +va: Nat, +phia: F64,
     +step: F64, +k: F64, +pb: V.Point, +vb: Nat, +g: GV, +segs: List<&2, SEG>,
     +pts: List<&2, V.Point>, +ok: Bool) -> CR:
@@ -1067,14 +1072,16 @@ def arc_go(n: Nat, +ccl: List<&2, G.Circle3>, +gs: List<&2, G.GVal>, +pa: V.Poin
       +phi = F64.add(phia, F64.mul(k, step))
       +last = Nat.is_eq(m, 0n)
       +ct = EF.cert_gs(gs, circ_at(cc1(ccl), phi))
-      +q = Bool.pick(V.Point, last, pb, EF.ct_p(ct))
-      +r = gv_add(g, q)
+      +q0 = Bool.pick(V.Point, last, pb, EF.ct_p(ct))
+      +r = gv_add(g, q0)
       +vq = Bool.pick(Nat, last, vb, vi_i(r))
+      +g2 = Bool.pick(GV, last, g, vi_g(r))
+      +q = arc_q(last, pb, g2, vq)
       +prevphi = F64.add(phia, F64.mul(F64.sub(k, 1.0f64), step))
       +prevp = L.last_p(List.reverse(&2, V.Point, pts), pa)
       +prevv = Bool.pick(Nat, Nat.is_eq(List.length(&2, SEG, segs), 0n), va, seg_vb(L_last_seg(segs)))
       arc_go(m, ccl, gs, pa, va, phia, step, F64.add(k, 1.0f64), pb, vb,
-        Bool.pick(GV, last, g, vi_g(r)),
+        g2,
         SEG{prevv, vq, rq_arc(cc1(ccl), prevp, q, prevphi, phi)} <> segs, q <> pts,
         Bool.and(ok, Bool.or(last, EF.ct_ok(ct))))
 
@@ -1091,8 +1098,10 @@ def arc_chain(+ccl: List<&2, G.Circle3>, +gs: List<&2, G.GVal>, +a: BP, +phib: F
     +fa: Nat, +fb: Nat) -> CR:
   +span = F64.sub(phib, bp_s(a))
   +n = arc_n(span)
-  +r = arc_go(n, ccl, gs, bp_p(a), bp_v(a), bp_s(a), F64.div(span, L.f64_of(n)), 1.0f64,
-    bp_p(b), bp_v(b), g, [], [bp_p(a)], True{})
+  +pa = gv_pt(g, bp_v(a))
+  +pb = gv_pt(g, bp_v(b))
+  +r = arc_go(n, ccl, gs, pa, bp_v(a), bp_s(a), F64.div(span, L.f64_of(n)), 1.0f64,
+    pb, bp_v(b), g, [], [pa], True{})
   +c0 = L_ch0(cr_chs(r))
   CR{[CH{fa, fb, ch_segs(c0), ch_pts(c0), False{}, 0.0f64}], cr_g(r), cr_ok(r), Bool.pick(U64, cr_ok(r), 0u64, why_hcert())}
 
@@ -1230,7 +1239,7 @@ def brk_at(xs: List<&2, PP>, +i: Nat) -> Bool:
         case 0n: pp_brk(h)
         case 1n+j: brk_at(t, j)
 
-def ins_brk_c(hs: List<&2, HX>, +closed: Bool, +xs: List<&2, PP>) -> List<&2, PP>:
+def ins_brk_c(hs: List<&2, HX>, +closed: Bool, +g: GV, +xs: List<&2, PP>) -> List<&2, PP>:
   match hs:
     case []: xs
     case +h <> +t:
@@ -1242,12 +1251,12 @@ def ins_brk_c(hs: List<&2, HX>, +closed: Bool, +xs: List<&2, PP>) -> List<&2, PP
       +np = near_pt(xs, hx_p(h), 0n, 0n, F64.div(1.0f64, 0.0f64))
       +on = F64.is_le(nb2_d(sd), F64.add(F64.mul(0.25f64, sl), 1.0e-9f64))
       +same = Bool.or(F64.is_lt(nb2_d(np), 1.0e-9f64), Bool.and(F64.is_lt(nb2_d(np), F64.mul(0.05f64, sl)), Bool.not(brk_at(xs, nb2_i(np)))))
-      +bp = {PP{hx_p(h), hx_v(h), True{}} : PP}
-      ins_brk_c(t, closed, Bool.pick(List<&2, PP>, same, set_at(xs, nb2_i(np), bp),
+      +bp = {PP{gv_pt(g, hx_v(h)), hx_v(h), True{}} : PP}
+      ins_brk_c(t, closed, g, Bool.pick(List<&2, PP>, same, set_at(xs, nb2_i(np), bp),
         Bool.pick(List<&2, PP>, on, ins_at(xs, i, bp), xs)))
 
-def ins_brk(hs: List<&2, HX>, +xs: List<&2, PP>) -> List<&2, PP>:
-  ins_brk_c(hs, True{}, xs)
+def ins_brk(hs: List<&2, HX>, +g: GV, +xs: List<&2, PP>) -> List<&2, PP>:
+  ins_brk_c(hs, True{}, g, xs)
 
 def pv_xs(+r: PV) -> List<&2, PP>:
   PV{xs, g} = r
@@ -1457,7 +1466,7 @@ def do_poly_c(cl: Bool, +xs: List<&2, PP>, +ba: FB.KB, +fa: Nat, +bb: FB.KB, +fb
 
 def do_poly(+c: SS.IC, +hs: List<&2, HX>, +ba: FB.KB, +fa: Nat, +bb: FB.KB, +fb: Nat, +r: CR) -> CR:
   +pv = reg_pts(SS.ic_pts(c), cr_g(r), [])
-  +xs = ins_brk_c(hs, SS.ic_closed(c), pv_xs(pv))
+  +xs = ins_brk_c(hs, SS.ic_closed(c), pv_g(pv), pv_xs(pv))
   do_poly_c(SS.ic_closed(c), xs, ba, fa, bb, fb, r, pv_g(pv))
 
 def do_ic(+k: U64, +c: SS.IC, +hs: List<&2, HX>, +g1: G.GVal, +g2: G.GVal, +ba: FB.KB, +fa: Nat,
@@ -1899,10 +1908,26 @@ def segs_same(xs: List<&2, SEG>, ys: List<&2, SEG>, ok: Bool) -> Bool:
     case _ Nil{} True{}: False{}
     case +x <> +xt +y <> +yt True{}: segs_same(xt, yt, Bool.and(Nat.is_eq(seg_va(x), seg_va(y)), Nat.is_eq(seg_vb(x), seg_vb(y))))
 
+def segs_same_rev(xs: List<&2, SEG>, ys: List<&2, SEG>, ok: Bool) -> Bool:
+  match xs ys ok:
+    case _ _ False{}: False{}
+    case Nil{} Nil{} True{}: True{}
+    case Nil{} _ True{}: False{}
+    case _ Nil{} True{}: False{}
+    case +x <> +xt +y <> +yt True{}: segs_same_rev(xt, yt, Bool.and(Nat.is_eq(seg_va(x), seg_vb(y)), Nat.is_eq(seg_vb(x), seg_va(y))))
+
+def ch_same_rev(same: Bool, +sa: List<&2, SEG>, +sb: List<&2, SEG>) -> Bool:
+  match same:
+    case True{}: True{}
+    case False{}: segs_same_rev(sa, List.reverse(&2, SEG, sb), True{})
+
 def ch_same_k(c: Bool, +a: CH, +b: CH) -> Bool:
   match c:
     case False{}: False{}
-    case True{}: segs_same(ch_segs(a), ch_segs(b), True{})
+    case True{}:
+      +sa = ch_segs(a)
+      +sb = ch_segs(b)
+      ch_same_rev(segs_same(sa, sb, True{}), sa, sb)
 
 def ch_same(+a: CH, +b: CH) -> Bool:
   ch_same_k(Bool.and(Nat.is_eq(ch_fa(a), ch_fa(b)), Nat.is_eq(ch_fb(a), ch_fb(b))), a, b)

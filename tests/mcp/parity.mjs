@@ -15,7 +15,7 @@ const cliSrc = readFileSync(join(root, 'src', 'c06', 'cli.bend'), 'utf8');
 const cmdMatch = cliSrc.match(/def cmd_code\([\s\S]*?\n\ndef /);
 assert.ok(cmdMatch, 'failed to locate cmd_code in src/c06/cli.bend');
 const cliVerbs = [...cmdMatch[0].matchAll(/String\.eq\(c,\s*"([^"]+)"\)/g)].map(m => m[1]);
-assert.ok(cliVerbs.length >= 46, `expected >=46 CLI verbs, found ${cliVerbs.length}`);
+assert.ok(cliVerbs.length >= 47, `expected >=47 CLI verbs, found ${cliVerbs.length}`);
 
 const mcpSrc = readFileSync(join(root, 'tools', 'mcp', 'bendcad-mcp.mjs'), 'utf8');
 const missing = cliVerbs.filter(v => !new RegExp(`['"\`]${v.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}['"\`]`).test(mcpSrc));
@@ -76,7 +76,7 @@ try {
 
   const list = await rpc('tools/list');
   const names = new Set(list.result.tools.map(t => t.name));
-  for (const req of ['std', 'make', 'drawing', 'scene', 'batch', 'iface', 'fan', 'seal', 'flange', 'assembly', 'solve_sketch']) {
+  for (const req of ['std', 'make', 'drawing', 'scene', 'batch', 'iface', 'fan', 'seal', 'flange', 'assembly', 'solve_sketch', 'edges']) {
     assert.ok(names.has(req), `tool ${req} missing from tools/list`);
   }
   console.log(`MCP tools/list PASS: ${names.size} tools registered`);
@@ -182,7 +182,13 @@ try {
   assert.equal(res.isError, false, res.text);
   assert.match(res.text, /sketch status=conflict certified=true ids=\[1\]/, res.text);
 
-  console.log('LIVE MCP E2E PARITY PASS: all 10 new tools + asm swing verified end-to-end');
+  // 12. edges (durable edge identities on node 1)
+  res = await callTool('edges', { design: designPath, node: 1 });
+  assert.equal(res.isError, false, res.text);
+  assert.match(res.text, /\(edge 1 n1\.c0\./, res.text);
+  assert.match(res.text, /convex deg=90/, res.text);
+
+  console.log('LIVE MCP E2E PARITY PASS: all 12 new tools + asm swing verified end-to-end');
 } finally {
   child.stdin.end();
   child.kill();

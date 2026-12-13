@@ -528,10 +528,53 @@ def lch_go(ok: Bool, +xs: List<&2, Sx>, +ns: List<&2, NI>) -> M.Op:
 def ch_op(+xs: List<&2, Sx>, +ns: List<&2, NI>) -> M.Op:
   lch_go(Bool.and(Nat.is_eq(List.length(&2, Sx, xs), 4n), head_is(sx_nth(xs, 2n), "edge")), xs, ns)
 
+def fnm_face3(ok: Bool, +ys: List<&2, Sx>) -> String:
+  match ok:
+    case True{}: sx_s(sx_nth(ys, 2n))
+    case False{}: ""
+
+def fnm_of(x: Sx) -> String:
+  match x:
+    case Sx_a{s}: s
+    case Sx_l{+ys}:
+      +hd = head_is(Sx_l{ys}, "face")
+      +ln3 = Nat.is_eq(List.length(&2, Sx, ys), 3n)
+      fnm_face3(Bool.and(hd, ln3), ys)
+
+def fnms_of(xs: List<&2, Sx>) -> List<&2, String>:
+  match xs:
+    case []: []
+    case +h <> t: fnm_of(h) <> fnms_of(t)
+
+def fnms_ok_zz(xs: List<&2, String>, zz: Bool) -> Bool:
+  match xs:
+    case []: zz
+    case +s <> t:
+      match zz:
+        case False{}: False{}
+        case True{}: fnms_ok_zz(t, Bool.not(String.is_empty(s)))
+
+def dr_f_ok(ok: Bool, +xs: List<&2, Sx>, +fs: List<&2, String>, +ns: List<&2, NI>) -> M.Op:
+  match ok:
+    case True{}: M.O_draft_f{u64_of(sx_nth(xs, 1n)), sel_of(sx_nth(xs, 2n)), to_xp(sx_nth(xs, 3n), ns), fs}
+    case False{}: M.O_unk{"draft"}
+
+def dr_f(ge5: Bool, +xs: List<&2, Sx>, +ns: List<&2, NI>) -> M.Op:
+  match ge5:
+    case False{}: M.O_unk{"draft"}
+    case True{}:
+      +r = sx_nth(xs, 2n)
+      +h1 = head_is(r, "face")
+      +h2 = head_is(r, "plane")
+      +okb = nat_ok(sx_nth(xs, 1n))
+      +fs = fnms_of(sx_drop(xs, 4n))
+      +okf = fnms_ok_zz(fs, True{})
+      dr_f_ok(Bool.and(okb, Bool.and(Bool.or(h1, h2), okf)), xs, fs, ns)
+
 def dr_go(ok: Bool, +xs: List<&2, Sx>, +ns: List<&2, NI>) -> M.Op:
   match ok:
     case True{}: M.O_draft{u64_of(sx_nth(xs, 1n)), to_xp(sx_nth(xs, 2n), ns)}
-    case False{}: M.O_unk{"draft"}
+    case False{}: dr_f(Nat.is_le(5n, List.length(&2, Sx, xs)), xs, ns)
 
 def dr_op(+xs: List<&2, Sx>, +ns: List<&2, NI>) -> M.Op:
   dr_go(len3(xs), xs, ns)
@@ -557,15 +600,32 @@ def sh3(ok: Bool, +xs: List<&2, Sx>, +ns: List<&2, NI>) -> M.Op:
     case True{}: M.O_shell{u64_of(sx_nth(xs, 1n)), to_xp(sx_nth(xs, 2n), ns), False{}}
     case False{}: M.O_unk{"shell"}
 
+def shf_ok(ok: Bool, +xs: List<&2, Sx>, +fs: List<&2, String>, +ns: List<&2, NI>) -> M.Op:
+  match ok:
+    case True{}: M.O_shell_f{u64_of(sx_nth(xs, 1n)), to_xp(sx_nth(xs, 2n), ns), fs}
+    case False{}: M.O_unk{"shell"}
+
+def shf_go(ge4: Bool, +xs: List<&2, Sx>, +ns: List<&2, NI>) -> M.Op:
+  match ge4:
+    case False{}: M.O_unk{"shell"}
+    case True{}:
+      +okb = nat_ok(sx_nth(xs, 1n))
+      +fs = fnms_of(sx_drop(xs, 3n))
+      +okf = fnms_ok_zz(fs, True{})
+      shf_ok(Bool.and(okb, okf), xs, fs, ns)
+
 def sh4b(ok: Bool, +xs: List<&2, Sx>, +ns: List<&2, NI>) -> M.Op:
   match ok:
     case True{}: M.O_shell{u64_of(sx_nth(xs, 1n)), to_xp(sx_nth(xs, 2n), ns), True{}}
-    case False{}: M.O_unk{"shell"}
+    case False{}: shf_go(True{}, xs, ns)
 
 def sh4(a4: Bool, +xs: List<&2, Sx>, +ns: List<&2, NI>) -> M.Op:
   match a4:
-    case False{}: M.O_unk{"shell"}
-    case True{}: sh4b(Bool.and(nat_ok(sx_nth(xs, 1n)), String.eq(sx_s(sx_nth(xs, 3n)), "open")), xs, ns)
+    case False{}: shf_go(Nat.is_le(4n, List.length(&2, Sx, xs)), xs, ns)
+    case True{}:
+      +okb = nat_ok(sx_nth(xs, 1n))
+      +isop = String.eq(sx_s(sx_nth(xs, 3n)), "open")
+      sh4b(Bool.and(okb, isop), xs, ns)
 
 def sh_len(a3: Bool, +a4: Bool, +xs: List<&2, Sx>, +ns: List<&2, NI>) -> M.Op:
   match a3:
@@ -573,44 +633,84 @@ def sh_len(a3: Bool, +a4: Bool, +xs: List<&2, Sx>, +ns: List<&2, NI>) -> M.Op:
     case False{}: sh4(a4, xs, ns)
 
 def sh_op(+xs: List<&2, Sx>, +ns: List<&2, NI>) -> M.Op:
-  sh_len(Nat.is_eq(List.length(&2, Sx, xs), 3n), Nat.is_eq(List.length(&2, Sx, xs), 4n), xs, ns)
+  +n = List.length(&2, Sx, xs)
+  sh_len(Nat.is_eq(n, 3n), Nat.is_eq(n, 4n), xs, ns)
 
 def fil_edge_ok(+x: Sx) -> Bool:
   +ys = sx_xs(x)
-  Bool.and(head_is(x, "edge"), Bool.and(Nat.is_eq(List.length(&2, Sx, ys), 2n), nat_ok(sx_nth(ys, 1n))))
+  +h = head_is(x, "edge")
+  +l2 = Nat.is_eq(List.length(&2, Sx, ys), 2n)
+  +n1 = nat_ok(sx_nth(ys, 1n))
+  Bool.and(h, Bool.and(l2, n1))
+
+def fil_ledge_ok(+x: Sx) -> Bool:
+  +ys = sx_xs(x)
+  +h = head_is(x, "edge")
+  +l4 = Nat.is_eq(List.length(&2, Sx, ys), 4n)
+  +n1 = nat_ok(sx_nth(ys, 1n))
+  Bool.and(h, Bool.and(l4, n1))
+
+def lfil_of(+xs: List<&2, Sx>, +r1: X.Xp, +ns: List<&2, NI>) -> M.Op:
+  +es = sx_xs(sx_nth(xs, 2n))
+  M.O_lfillet{u64_of(sx_nth(xs, 1n)), u64_of(sx_nth(es, 1n)), sx_s(sx_nth(es, 2n)), sx_s(sx_nth(es, 3n)), to_xp(sx_nth(xs, 3n), ns), r1}
 
 def fil3(ok: Bool, +xs: List<&2, Sx>, +ns: List<&2, NI>) -> M.Op:
   match ok:
     case True{}: M.O_fillet{u64_of(sx_nth(xs, 1n)), to_xp(sx_nth(xs, 2n), ns)}
     case False{}: M.O_unk{"fillet"}
 
+def fil4b(ok: Bool, +xs: List<&2, Sx>, +ns: List<&2, NI>) -> M.Op:
+  match ok:
+    case True{}: lfil_of(xs, to_xp(sx_nth(xs, 3n), ns), ns)
+    case False{}: M.O_unk{"fillet"}
+
+def fil4(a4: Bool, +xs: List<&2, Sx>, +ns: List<&2, NI>) -> M.Op:
+  match a4:
+    case False{}: M.O_unk{"fillet"}
+    case True{}:
+      +okb = nat_ok(sx_nth(xs, 1n))
+      +oke = fil_ledge_ok(sx_nth(xs, 2n))
+      fil4b(Bool.and(okb, oke), xs, ns)
+
 def fil5c(ok: Bool, +xs: List<&2, Sx>, +ns: List<&2, NI>) -> M.Op:
   match ok:
     case True{}: M.O_fillet_e{u64_of(sx_nth(xs, 1n)), u64_of(sx_nth(sx_xs(sx_nth(xs, 2n)), 1n)), to_xp(sx_nth(xs, 3n), ns), to_xp(sx_nth(xs, 4n), ns)}
     case False{}: M.O_unk{"fillet"}
 
+def fil5l(ok: Bool, +xs: List<&2, Sx>, +ns: List<&2, NI>) -> M.Op:
+  match ok:
+    case True{}: lfil_of(xs, to_xp(sx_nth(xs, 4n), ns), ns)
+    case False{}: M.O_unk{"fillet"}
+
 def fil5b(ok: Bool, +xs: List<&2, Sx>, +ns: List<&2, NI>) -> M.Op:
   match ok:
-    case False{}: M.O_unk{"fillet"}
     case True{}: fil5c(nat_ok(sx_nth(xs, 1n)), xs, ns)
+    case False{}:
+      +okb = nat_ok(sx_nth(xs, 1n))
+      +oke = fil_ledge_ok(sx_nth(xs, 2n))
+      fil5l(Bool.and(okb, oke), xs, ns)
 
 def fil5f(fc: Bool, +xs: List<&2, Sx>, +ns: List<&2, NI>) -> M.Op:
   match fc:
     case True{}: ech_of(xs, ns, True{})
     case False{}: fil5b(fil_edge_ok(sx_nth(xs, 2n)), xs, ns)
 
-def fil5(a5: Bool, +xs: List<&2, Sx>, +ns: List<&2, NI>) -> M.Op:
+def fil5(a5: Bool, +a4: Bool, +xs: List<&2, Sx>, +ns: List<&2, NI>) -> M.Op:
   match a5:
-    case False{}: M.O_unk{"fillet"}
-    case True{}: fil5f(Bool.and(head_is(sx_nth(xs, 2n), "face"), head_is(sx_nth(xs, 3n), "circle")), xs, ns)
+    case False{}: fil4(a4, xs, ns)
+    case True{}:
+      +hf = head_is(sx_nth(xs, 2n), "face")
+      +hc = head_is(sx_nth(xs, 3n), "circle")
+      fil5f(Bool.and(hf, hc), xs, ns)
 
-def fil_len(a3: Bool, +a5: Bool, +xs: List<&2, Sx>, +ns: List<&2, NI>) -> M.Op:
+def fil_len(a3: Bool, +a4: Bool, +a5: Bool, +xs: List<&2, Sx>, +ns: List<&2, NI>) -> M.Op:
   match a3:
     case True{}: fil3(nat_ok(sx_nth(xs, 1n)), xs, ns)
-    case False{}: fil5(a5, xs, ns)
+    case False{}: fil5(a5, a4, xs, ns)
 
 def fil_op(+xs: List<&2, Sx>, +ns: List<&2, NI>) -> M.Op:
-  fil_len(Nat.is_eq(List.length(&2, Sx, xs), 3n), Nat.is_eq(List.length(&2, Sx, xs), 5n), xs, ns)
+  +n = List.length(&2, Sx, xs)
+  fil_len(Nat.is_eq(n, 3n), Nat.is_eq(n, 4n), Nat.is_eq(n, 5n), xs, ns)
 
 def lin_ok(+ys: List<&2, Sx>) -> Bool:
   Bool.and(Nat.is_eq(List.length(&2, Sx, ys), 7n), Bool.and(nat_ok(sx_nth(ys, 1n)), Bool.and(nat_ok(sx_nth(ys, 3n)), nat_ok(sx_nth(ys, 5n)))))
@@ -1764,6 +1864,11 @@ def sketch_sx(hh: Bool, +host: M.Sel, +sk: SK2.Sk, +ns: List<&2, NI>) -> Sx:
   +fc = Bool.pick(List<&2, Sx>, full, [ls([at("fully-constrained")])], [])
   ls(at("sketch") <> sx_cat(hd, sx_cat(sk_pts_sx(pts, ns), sx_cat(sk_vars_sx(vars, ns), sx_cat(sk_cns_sx(cns, ns), sx_cat(fc, sk_rgs_sx(rgs, ns)))))))
 
+def face_sxs(+base: U64, fs: List<&2, String>) -> List<&2, Sx>:
+  match fs:
+    case []: []
+    case +s <> t: ls([at("face"), at(U64.show(base)), at(s)]) <> face_sxs(base, t)
+
 def op_sx(o: M.Op, +ns: List<&2, NI>) -> Sx:
   match o:
     case M.O_prism{rs, z0, z1}: ls(at("prism") <> xp_sx(z0, ns) <> xp_sx(z1, ns) <> rgs_sx(rs, ns))
@@ -1812,9 +1917,13 @@ def op_sx(o: M.Op, +ns: List<&2, NI>) -> Sx:
     case M.O_fillet{base, r}: ls([at("fillet"), at(U64.show(base)), xp_sx(r, ns)])
     case M.O_fillet_e{base, n, r0, r1}:
       ls([at("fillet"), at(U64.show(base)), ls([at("edge"), at(U64.show(n))]), xp_sx(r0, ns), xp_sx(r1, ns)])
+    case M.O_lfillet{base, nd, n1, n2, r0, r1}:
+      ls([at("fillet"), at(U64.show(base)), ls([at("edge"), at(U64.show(nd)), at(n1), at(n2)]), xp_sx(r0, ns), xp_sx(r1, ns)])
     case M.O_draft{base, inset}: ls([at("draft"), at(U64.show(base)), xp_sx(inset, ns)])
+    case M.O_draft_f{+base, ref, deg, fs}: ls(at("draft") <> at(U64.show(base)) <> sel_sx(ref) <> xp_sx(deg, ns) <> face_sxs(base, fs))
     case M.O_offset{base, d}: ls([at("offset"), at(U64.show(base)), xp_sx(d, ns)])
     case M.O_shell{base, t, open}: ls(at("shell") <> at(U64.show(base)) <> xp_sx(t, ns) <> open_xs(open))
+    case M.O_shell_f{+base, t, fs}: ls(at("shell") <> at(U64.show(base)) <> xp_sx(t, ns) <> face_sxs(base, fs))
     case M.O_thicken{base, t}: ls([at("thicken"), at(U64.show(base)), xp_sx(t, ns)])
     case M.O_pat_lin{base, nx, dx, ny, dy, nz, dz}:
       ls([at("pattern"), at(U64.show(base)), ls([at("linear"), at(U64.show(nx)), xp_sx(dx, ns), at(U64.show(ny)), xp_sx(dy, ns), at(U64.show(nz)), xp_sx(dz, ns)])])

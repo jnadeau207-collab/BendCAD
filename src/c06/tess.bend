@@ -15,7 +15,9 @@ import ./model.bend as M
 import ../c10/mesh.bend as M10
 import ../k1/sf.bend as KS
 import ./iv.bend as IV
+import ./build.bend as BD
 import ../c09/hx.bend as HX
+import ../c09/edge.bend as ED
 
 
 
@@ -6098,22 +6100,28 @@ def e_pts(ps: List<&2, V.Point>, +pl: M.Pl, +rest: String) -> String:
     case []: rest
     case +p <> t: e_pt(p, pl) ++ e_pts(t, pl, rest)
 
-def e_kind(k: Ty.EdgeKind, +a: V.Point, +b: V.Point, +s: List<&2, V.Point>, +pl: M.Pl, +rest: String) -> String:
+def e_kind(k: Ty.EdgeKind, +ei: Nat, +adj: B.Tb<&2, ED.EF2>, +ftb: B.Tb<&2, String>, +nf: Nat,
+    +a: V.Point, +b: V.Point, +s: List<&2, V.Point>, +pl: M.Pl, +rest: String) -> String:
   match k:
     case Ty.EK_degenerate{}: rest
-    case _: "e" ++ e_pt(a, pl) ++ e_pts(s, pl, e_pt(b, pl) ++ "\n" ++ rest)
+    case _: ED.edge_group_str(ei, adj, ftb, nf) ++ "e" ++ e_pt(a, pl) ++ e_pts(s, pl, e_pt(b, pl) ++ "\n" ++ rest)
 
-def e_line(e: Ty.Edge, +s: List<&2, V.Point>, +vt: B.Tb<&2, V.Point>, +pl: M.Pl, +rest: String) -> String:
+def e_line(e: Ty.Edge, +ei: Nat, +adj: B.Tb<&2, ED.EF2>, +ftb: B.Tb<&2, String>, +nf: Nat,
+    +s: List<&2, V.Point>, +vt: B.Tb<&2, V.Point>, +pl: M.Pl, +rest: String) -> String:
   Ty.Ed{g, v0, v1, k} = e
-  e_kind(k, B.tb_get(V.Point, vt, ux(hv_i(v0))), B.tb_get(V.Point, vt, ux(hv_i(v1))), s, pl, rest)
+  e_kind(k, ei, adj, ftb, nf, B.tb_get(V.Point, vt, ux(hv_i(v0))), B.tb_get(V.Point, vt, ux(hv_i(v1))), s, pl, rest)
 
-def obj_es(es: List<&2, Ty.Edge>, ss: List<&2, List<&2, V.Point>>, +vt: B.Tb<&2, V.Point>, +pl: M.Pl) -> String:
+def obj_es_go(es: List<&2, Ty.Edge>, ss: List<&2, List<&2, V.Point>>, +ei: Nat, +adj: B.Tb<&2, ED.EF2>, +ftb: B.Tb<&2, String>, +nf: Nat,
+    +vt: B.Tb<&2, V.Point>, +pl: M.Pl) -> String:
   match es:
     case []: ""
     case e <> t:
       match ss:
         case []: ""
-        case +s <> u: e_line(e, s, vt, pl, obj_es(t, u, vt, pl))
+        case +s <> u: e_line(e, ei, adj, ftb, nf, s, vt, pl, obj_es_go(t, u, Nat.add(ei, 1n), adj, ftb, nf, vt, pl))
+
+def obj_es(+br: Ty.Brep, +fns: List<&2, BD.Fn>, ss: List<&2, List<&2, V.Point>>, +vt: B.Tb<&2, V.Point>, +pl: M.Pl) -> String:
+  obj_es_go(Ty.brep_es(br), ss, 0n, ED.adj_of(br), ED.fns_tb_of(fns), List.length(&2, BD.Fn, fns), vt, pl)
 
 def pri_emit(+b: M.Body, +q: M10.Q, +est: Nat, +ss: List<&2, List<&2, V.Point>>, +x: Ctx, +eg: List<&2, EG>) -> M10.Tres:
   +br = M.bd_brep(b)
@@ -6123,7 +6131,7 @@ def pri_emit(+b: M.Body, +q: M10.Q, +est: Nat, +ss: List<&2, List<&2, V.Point>>,
   +mq = meas_go(Ty.brep_es(br), ss, vx_pts(Ty.brep_vs(br)))
   +g0 = List.length(&2, V.Point, all)
   pri_fin(faces_fo(Ty.brep_fas(br), eg, x, tb, List.length(&2, V.Point, ps), g0, TL{M10.q_chord(q), KS.fcos(M10.q_angle(q)), True{}}), all, g0, b, est, mq,
-    obj_es(Ty.brep_es(br), ss, tb, M.bd_pl(b)))
+    obj_es(br, M.bd_fns(b), ss, tb, M.bd_pl(b)))
 
 def pri_go(+ok: Bool, +b: M.Body, +q: M10.Q, +est: Nat, +ss: List<&2, List<&2, V.Point>>, +x: Ctx) -> M10.Tres:
   match ok:
@@ -6657,25 +6665,28 @@ def e_pts_buf(ps: List<&2, V.Point>, +pl: M.Pl, acc: ByteBuf) -> ByteBuf:
     case []: acc
     case +p <> t: e_pts_buf(t, pl, e_pt_buf(acc, p, pl))
 
-def e_kind_buf(k: Ty.EdgeKind, +a: V.Point, +b2: V.Point, +s: List<&2, V.Point>, +pl: M.Pl, acc: ByteBuf) -> ByteBuf:
+def e_kind_buf(k: Ty.EdgeKind, +ei: Nat, +adj: B.Tb<&2, ED.EF2>, +ftb: B.Tb<&2, String>, +nf: Nat,
+    +a: V.Point, +b2: V.Point, +s: List<&2, V.Point>, +pl: M.Pl, acc: ByteBuf) -> ByteBuf:
   match k:
     case Ty.EK_degenerate{}: acc
-    case _: ByteBuf.push_u8(e_pt_buf(e_pts_buf(s, pl, e_pt_buf(ByteBuf.push_u8(acc, 101), a, pl)), b2, pl), 10)
+    case _: ByteBuf.push_u8(e_pt_buf(e_pts_buf(s, pl, e_pt_buf(ByteBuf.push_u8(ED.edge_group_buf(acc, ei, adj, ftb, nf), 101), a, pl)), b2, pl), 10)
 
-def e_line_buf(e: Ty.Edge, +s: List<&2, V.Point>, +vt: B.Tb<&2, V.Point>, +pl: M.Pl, acc: ByteBuf) -> ByteBuf:
+def e_line_buf(e: Ty.Edge, +ei: Nat, +adj: B.Tb<&2, ED.EF2>, +ftb: B.Tb<&2, String>, +nf: Nat,
+    +s: List<&2, V.Point>, +vt: B.Tb<&2, V.Point>, +pl: M.Pl, acc: ByteBuf) -> ByteBuf:
   Ty.Ed{g, v0, v1, k} = e
-  e_kind_buf(k, B.tb_get(V.Point, vt, ux(hv_i(v0))), B.tb_get(V.Point, vt, ux(hv_i(v1))), s, pl, acc)
+  e_kind_buf(k, ei, adj, ftb, nf, B.tb_get(V.Point, vt, ux(hv_i(v0))), B.tb_get(V.Point, vt, ux(hv_i(v1))), s, pl, acc)
 
-def obj_es_buf_go(es: List<&2, Ty.Edge>, ss: List<&2, List<&2, V.Point>>, +vt: B.Tb<&2, V.Point>, +pl: M.Pl, acc: ByteBuf) -> ByteBuf:
+def obj_es_buf_go(es: List<&2, Ty.Edge>, ss: List<&2, List<&2, V.Point>>, +ei: Nat, +adj: B.Tb<&2, ED.EF2>, +ftb: B.Tb<&2, String>, +nf: Nat,
+    +vt: B.Tb<&2, V.Point>, +pl: M.Pl, acc: ByteBuf) -> ByteBuf:
   match es:
     case []: acc
     case e <> t:
       match ss:
         case []: acc
-        case +s <> u: obj_es_buf_go(t, u, vt, pl, e_line_buf(e, s, vt, pl, acc))
+        case +s <> u: obj_es_buf_go(t, u, Nat.add(ei, 1n), adj, ftb, nf, vt, pl, e_line_buf(e, ei, adj, ftb, nf, s, vt, pl, acc))
 
-def obj_es_buf(es: List<&2, Ty.Edge>, ss: List<&2, List<&2, V.Point>>, +vt: B.Tb<&2, V.Point>, +pl: M.Pl) -> ByteBuf:
-  obj_es_buf_go(es, ss, vt, pl, ByteBuf.with_cap(4096))
+def obj_es_buf(+br: Ty.Brep, +fns: List<&2, BD.Fn>, ss: List<&2, List<&2, V.Point>>, +vt: B.Tb<&2, V.Point>, +pl: M.Pl) -> ByteBuf:
+  obj_es_buf_go(Ty.brep_es(br), ss, 0n, ED.adj_of(br), ED.fns_tb_of(fns), List.length(&2, BD.Fn, fns), vt, pl, ByteBuf.with_cap(4096))
 
 def pw_z(c: U32, x: PW) -> Nat:
   0n
@@ -6691,8 +6702,8 @@ def fin_go_buf(ok: Bool, pws: List<&2, PW>, +s: PWS, +r: M10.Tres, bs: List<&2, 
 type EVB is Data:
   EVB{ eb: ByteBuf, vb: List<&2, ByteBuf> }
 
-def evb_go(es: List<&2, Ty.Edge>, ss: List<&2, List<&2, V.Point>>, +vt: B.Tb<&2, V.Point>, +pl: M.Pl, +all: List<&2, V.Point>) -> EVB:
-  eb vb = obj_es_buf(es, ss, vt, pl) obj_vs_buf_par(all, pl)
+def evb_go(+br: Ty.Brep, +fns: List<&2, BD.Fn>, ss: List<&2, List<&2, V.Point>>, +vt: B.Tb<&2, V.Point>, +pl: M.Pl, +all: List<&2, V.Point>) -> EVB:
+  eb vb = obj_es_buf(br, fns, ss, vt, pl) obj_vs_buf_par(all, pl)
   EVB{eb, vb}
 
 def pc_ok(+ok0: Bool, +s: PWS) -> Bool:
@@ -6751,7 +6762,7 @@ def pri_emit_buf(+b: M.Body, +q: M10.Q, +est: Nat, +ss: List<&2, List<&2, V.Poin
   +tb = tb0
   +mq = mq0
   +g0 = List.length(&2, V.Point, all)
-  fo evb = faces_sp(Ty.brep_fas(br), eg, x, tb, List.length(&2, V.Point, ps), g0, TL{M10.q_chord(q), KS.fcos(M10.q_angle(q)), True{}}, all) evb_go(Ty.brep_es(br), ss, tb, M.bd_pl(b), all)
+  fo evb = faces_sp(Ty.brep_fas(br), eg, x, tb, List.length(&2, V.Point, ps), g0, TL{M10.q_chord(q), KS.fcos(M10.q_angle(q)), True{}}, all) evb_go(br, M.bd_fns(b), ss, tb, M.bd_pl(b), all)
   spj_fin(fo, x, b, est, mq, evb)
 
 def pri_go_buf(+ok: Bool, +b: M.Body, +q: M10.Q, +est: Nat, +ss: List<&2, List<&2, V.Point>>, +x: Ctx, +eg: List<&2, EG>) -> TresB:

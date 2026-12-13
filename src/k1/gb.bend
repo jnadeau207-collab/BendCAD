@@ -442,8 +442,9 @@ def face_pcs(+b: FB.KB, +fi: Nat, +sd: U64, +vmap: List<&2, Nat>, +hs: List<&2, 
   +s = FB.face_sf(b, fi)
   +bp = loops_pcs(FB.face_ce(b, fi), b, s, sd, vmap, hs, gv)
   +bp2 = Bool.pick(List<&2, W.PC>, FB.face_same(b, fi), bp, rev_all(bp))
-  +pp = pcs_dedup(partner_pcs(CO.partner_of(cps, sd, fi), sd, s, b, fi, ob, vmo, hs, gv))
-  List.append(&2, W.PC, bp2, List.append(&2, W.PC, chain_pcs(chs, sd, fi, s, 0n), pp))
+  +cp = chain_pcs(chs, sd, fi, s, 0n)
+  +pp = partner_pcs(CO.partner_of(cps, sd, fi), sd, s, b, fi, ob, vmo, hs, gv)
+  List.append(&2, W.PC, bp2, pcs_dedup(List.append(&2, W.PC, cp, pp)))
 
 def fr_rgs(+r: FR) -> List<&2, W.RG>:
   FR{rgs, pcs, keep, ok, why} = r

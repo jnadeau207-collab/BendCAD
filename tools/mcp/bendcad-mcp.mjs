@@ -392,6 +392,9 @@ const tools = [
       if (a.sketch) return call(['geom', 'solve_sketch', String(a.sketch)]);
       return { ok: false, text: 'error invalid-input | solve_sketch | why: missing-argument | fix: pass { design, node }, { design, sketch }, or { sketch }', diags: [] };
     } },
+  { name: 'edges', description: 'List durable edge identities of a solid node: one line per non-degenerate B-rep edge with index e<N>, canonical (edge NODE FACE_A FACE_B) selector, curve kind (line, circle, bez3, rquad), length, sense (convex, concave, seam, open, smooth), dihedral angle in degrees for linear edges, and world-space endpoints p0, p1.',
+    inputSchema: { type: 'object', properties: { design, node }, required: ['design', 'node'] },
+    run: a => call([a.design, 'edges', String(a.node)]) },
 ];
 
 function send(msg) { process.stdout.write(JSON.stringify(msg) + '\n'); }

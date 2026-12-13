@@ -215,9 +215,11 @@ def pc_code(+sp: S.SF, +sc: S.SF) -> U64:
   +n = S.sf_a(sp)
   +a = S.sf_a(sc)
   +q = pc_q(sp, sc)
+  +r = S.sf_r(sc)
+  +tq = F64.mul(1.0e-12f64, F64.mul(r, r))
   Bool.pick(U64, par_14(a, n), 1u64,
       Bool.pick(U64, perp_14(a, n),
-        Bool.pick(U64, F64.is_lt(0.0f64, q), 2u64, Bool.pick(U64, F64.is_eq(q, 0.0f64), 3u64, 4u64)),
+        Bool.pick(U64, F64.is_le(F64.abs(q), tq), 3u64, Bool.pick(U64, F64.is_lt(0.0f64, q), 2u64, 4u64)),
         5u64))
 
 def pc_circle(+sp: S.SF, +sc: S.SF) -> IC:
@@ -718,9 +720,10 @@ def tp_perp(+st: S.SF, +h: F64) -> ICS:
   +bigr = S.sf_r(st)
   +r = S.sf_r2(st)
   +q = F64.mul(F64.add(r, h), F64.sub(r, h))
+  +tq = F64.mul(1.0e-12f64, F64.mul(r, r))
   +w = F64.sqrt(F64.max(0.0f64, q))
-  Bool.pick(ICS, F64.is_lt(q, 0.0f64), ICS{[], 0u64},
-    Bool.pick(ICS, F64.is_eq(q, 0.0f64), ics_of([tc(o, a, h, bigr)]),
+  Bool.pick(ICS, F64.is_le(F64.abs(q), tq), ics_of([tc(o, a, h, bigr)]),
+    Bool.pick(ICS, F64.is_lt(q, 0.0f64), ICS{[], 0u64},
       ics_of([tc(o, a, h, F64.add(bigr, w)), tc(o, a, h, F64.sub(bigr, w))])))
 
 def tp_axial(+sp: S.SF, +st: S.SF) -> ICS:
@@ -1078,6 +1081,9 @@ def tcy_sep(+sc: S.SF, +st: S.SF, +gs: List<&2, G.GVal>, +bx: BX) -> ICS:
   +hole = Bool.and(par, F64.is_lt(F64.add(F64.add(F64.add(d, r), rc), sep_tol(bigr)), bigr))
   Bool.pick(ICS, Bool.or(out, hole), ICS{[], 0u64}, fr_tor(sc, st, gs, bx))
 
+def tcy_c(+sc: S.SF, +c: V.Point, +rc: F64) -> IC:
+  IC{ic_circle(), G.GV_cc{G.Cc{c, S.sf_e1(sc), S.sf_e2(sc), rc}}, True{}, [], 0u64}
+
 def tcy_go(+sc: S.SF, +st: S.SF, +gs: List<&2, G.GVal>, +bx: BX) -> ICS:
   +ok = coax(S.sf_o(sc), S.sf_a(sc), S.sf_o(st), S.sf_a(st))
   +o = S.sf_o(st)
@@ -1085,21 +1091,109 @@ def tcy_go(+sc: S.SF, +st: S.SF, +gs: List<&2, G.GVal>, +bx: BX) -> ICS:
   +dr = F64.sub(S.sf_r(sc), S.sf_r(st))
   +r = S.sf_r2(st)
   +q = F64.mul(F64.add(r, dr), F64.sub(r, dr))
+  +tq = F64.mul(1.0e-12f64, F64.mul(r, r))
   +w = F64.sqrt(F64.max(0.0f64, q))
   +rc = S.sf_r(sc)
   Bool.pick(ICS, Bool.not(ok), tcy_sep(sc, st, gs, bx),
-    Bool.pick(ICS, F64.is_lt(q, 0.0f64), ICS{[], 0u64},
-      Bool.pick(ICS, F64.is_eq(q, 0.0f64), ics_of([tc(o, a, 0.0f64, rc)]),
-        ics_of([tc(o, a, w, rc), tc(o, a, F64.neg(w), rc)]))))
+    Bool.pick(ICS, F64.is_le(F64.abs(q), tq), ics_of([tcy_c(sc, o, rc)]),
+      Bool.pick(ICS, F64.is_lt(q, 0.0f64), ICS{[], 0u64},
+        ics_of([tcy_c(sc, S.padd(o, w, a), rc), tcy_c(sc, S.padd(o, F64.neg(w), a), rc)]))))
 
 def ks_sel(+sk: S.SF, +ss: S.SF, +gs: List<&2, G.GVal>) -> ICS:
   Bool.pick(ICS, is_zero_d(S.cross(S.psub(S.sf_o(ss), S.sf_o(sk)), S.sf_a(sk))), ks_go(sk, ss), cc_skew_go(False{}, sk, ss, gs))
+
+type BpTan is Data:
+  BpTan_none{}
+  BpTan_empty{}
+  BpTan_line{ p0: V.Point, p3: V.Point }
+
+def bp_d(+p: V.Point, +o: V.Point, +n: V.Dir) -> F64:
+  S.dot(S.psub(p, o), n)
+
+def bp_on4(+a: V.Point, +b: V.Point, +c: V.Point, +d: V.Point, +o: V.Point, +n: V.Dir, +tol: F64) -> Bool:
+  Bool.and(F64.is_le(F64.abs(bp_d(a, o, n)), tol),
+    Bool.and(F64.is_le(F64.abs(bp_d(b, o, n)), tol),
+      Bool.and(F64.is_le(F64.abs(bp_d(c, o, n)), tol), F64.is_le(F64.abs(bp_d(d, o, n)), tol))))
+
+def bp_ge4(+a: V.Point, +b: V.Point, +c: V.Point, +d: V.Point, +o: V.Point, +n: V.Dir, +lim: F64) -> Bool:
+  Bool.and(F64.is_le(lim, bp_d(a, o, n)),
+    Bool.and(F64.is_le(lim, bp_d(b, o, n)),
+      Bool.and(F64.is_le(lim, bp_d(c, o, n)), F64.is_le(lim, bp_d(d, o, n)))))
+
+def bp_le4(+a: V.Point, +b: V.Point, +c: V.Point, +d: V.Point, +o: V.Point, +n: V.Dir, +lim: F64) -> Bool:
+  Bool.and(F64.is_le(bp_d(a, o, n), lim),
+    Bool.and(F64.is_le(bp_d(b, o, n), lim),
+      Bool.and(F64.is_le(bp_d(c, o, n), lim), F64.is_le(bp_d(d, o, n), lim))))
+
+def bp_gt4(+a: V.Point, +b: V.Point, +c: V.Point, +d: V.Point, +o: V.Point, +n: V.Dir, +lim: F64) -> Bool:
+  Bool.and(F64.is_lt(lim, bp_d(a, o, n)),
+    Bool.and(F64.is_lt(lim, bp_d(b, o, n)),
+      Bool.and(F64.is_lt(lim, bp_d(c, o, n)), F64.is_lt(lim, bp_d(d, o, n)))))
+
+def bp_lt4(+a: V.Point, +b: V.Point, +c: V.Point, +d: V.Point, +o: V.Point, +n: V.Dir, +lim: F64) -> Bool:
+  Bool.and(F64.is_lt(bp_d(a, o, n), lim),
+    Bool.and(F64.is_lt(bp_d(b, o, n), lim),
+      Bool.and(F64.is_lt(bp_d(c, o, n), lim), F64.is_lt(bp_d(d, o, n), lim))))
+
+def bp_lin4(+a: V.Point, +b: V.Point, +c: V.Point, +d: V.Point, +tol: F64) -> Bool:
+  +v = S.psub(d, a)
+  +vl = S.dlen(v)
+  +t = F64.mul(tol, vl)
+  Bool.and(F64.is_lt(tol, vl),
+    Bool.and(F64.is_le(S.dlen(S.cross(S.psub(b, a), v)), t),
+      F64.is_le(S.dlen(S.cross(S.psub(c, a), v)), t)))
+
+def bp_side_tan(+b0: V.Point, +b1: V.Point, +b2: V.Point, +b3: V.Point,
+    +a0: V.Point, +a1: V.Point, +a2: V.Point, +a3: V.Point,
+    +c0: V.Point, +c1: V.Point, +c2: V.Point, +c3: V.Point,
+    +d0: V.Point, +d1: V.Point, +d2: V.Point, +d3: V.Point,
+    +o: V.Point, +n: V.Dir, +tol: F64) -> BpTan:
+  +on = bp_on4(b0, b1, b2, b3, o, n, tol)
+  +nt = F64.neg(tol)
+  +pos = Bool.and(bp_ge4(a0, a1, a2, a3, o, n, nt), Bool.and(bp_gt4(c0, c1, c2, c3, o, n, tol), bp_gt4(d0, d1, d2, d3, o, n, tol)))
+  +neg = Bool.and(bp_le4(a0, a1, a2, a3, o, n, tol), Bool.and(bp_lt4(c0, c1, c2, c3, o, n, nt), bp_lt4(d0, d1, d2, d3, o, n, nt)))
+  +hit = Bool.and(on, Bool.or(pos, neg))
+  Bool.pick(BpTan, hit,
+    Bool.pick(BpTan, bp_lin4(b0, b1, b2, b3, tol), BpTan_line{b0, b3}, BpTan_empty{}),
+    BpTan_none{})
+
+def bp_tan_or(a: BpTan, +b: BpTan) -> BpTan:
+  match a:
+    case BpTan_none{}: b
+    case BpTan_empty{}: BpTan_empty{}
+    case BpTan_line{p0, p3}: BpTan_line{p0, p3}
+
+def bp_pl_tan(+w: G.BezP, +o: V.Point, +n: V.Dir) -> BpTan:
+  G.Bp{+p00, +p01, +p02, +p03, +p10, +p11, +p12, +p13, +p20, +p21, +p22, +p23, +p30, +p31, +p32, +p33} = w
+  +tol = F64.mul(1.0e-9f64, F64.add(1.0f64, BI.bp_span(w)))
+  +tu0 = bp_side_tan(p00, p10, p20, p30, p01, p11, p21, p31, p02, p12, p22, p32, p03, p13, p23, p33, o, n, tol)
+  +tu1 = bp_side_tan(p03, p13, p23, p33, p02, p12, p22, p32, p01, p11, p21, p31, p00, p10, p20, p30, o, n, tol)
+  +tv0 = bp_side_tan(p00, p01, p02, p03, p10, p11, p12, p13, p20, p21, p22, p23, p30, p31, p32, p33, o, n, tol)
+  +tv1 = bp_side_tan(p30, p31, p32, p33, p20, p21, p22, p23, p10, p11, p12, p13, p00, p01, p02, p03, o, n, tol)
+  bp_tan_or(tu0, bp_tan_or(tu1, bp_tan_or(tv0, tv1)))
+
+def bp_tan_ln(+p0: V.Point, +p3: V.Point) -> ICS:
+  ics_of([IC{ic_line(), G.GV_ln{G.Ln{p0, S.dunit(S.psub(p3, p0))}}, False{}, [], 0u64}])
+
+def fr_ssi_tan(r: BpTan, +sb: S.SF, +so: S.SF, +s1: S.SF, +s2: S.SF, +gs: List<&2, G.GVal>, +bx: BX) -> ICS:
+  match r:
+    case BpTan_line{p0, p3}: bp_tan_ln(p0, p3)
+    case BpTan_empty{}: ICS{[], 0u64}
+    case BpTan_none{}: fr_all(fr_seeds(sb, so, PD{0.0f64, 1.0f64, 0.0f64, 1.0f64}), FP{sb, s1, s2, fr_h(s1, s2), gs, bx, PD{0.0f64, 1.0f64, 0.0f64, 1.0f64}, bx_all()}, FS{ICS{[], 0u64}, []})
+
+def fr_ssi_pl(ispl: Bool, +sb: S.SF, +so: S.SF, +s1: S.SF, +s2: S.SF, +gs: List<&2, G.GVal>, +bx: BX) -> ICS:
+  match ispl:
+    case False{}: fr_all(fr_seeds(sb, so, PD{0.0f64, 1.0f64, 0.0f64, 1.0f64}), FP{sb, s1, s2, fr_h(s1, s2), gs, bx, PD{0.0f64, 1.0f64, 0.0f64, 1.0f64}, bx_all()}, FS{ICS{[], 0u64}, []})
+    case True{}:
+      match sb:
+        case S.SF_bp{gw}: fr_ssi_tan(bp_pl_tan(S.gbp(gw), S.sf_o(so), S.dunit(S.sf_a(so))), sb, so, s1, s2, gs, bx)
+        case _: fr_all(fr_seeds(sb, so, PD{0.0f64, 1.0f64, 0.0f64, 1.0f64}), FP{sb, s1, s2, fr_h(s1, s2), gs, bx, PD{0.0f64, 1.0f64, 0.0f64, 1.0f64}, bx_all()}, FS{ICS{[], 0u64}, []})
 
 def fr_ssi(+s1: S.SF, +s2: S.SF, +gs: List<&2, G.GVal>, +bx: BX) -> ICS:
   +b1 = S.is_bp(s1)
   +sb = Bool.pick(S.SF, b1, s1, s2)
   +so = Bool.pick(S.SF, b1, s2, s1)
-  fr_all(fr_seeds(sb, so, PD{0.0f64, 1.0f64, 0.0f64, 1.0f64}), FP{sb, s1, s2, fr_h(s1, s2), gs, bx, PD{0.0f64, 1.0f64, 0.0f64, 1.0f64}, bx_all()}, FS{ICS{[], 0u64}, []})
+  fr_ssi_pl(U64.is_eq(S.sf_kind(so), S.k_plane()), sb, so, s1, s2, gs, bx)
 
 def mp_of(+s: S.SF, +o: V.Point, +a: V.Dir) -> List<&2, MP>:
   +hc = S.dot(S.psub(S.sf_o(s), o), a)

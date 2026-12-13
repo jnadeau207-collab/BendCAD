@@ -283,3 +283,48 @@ law rev_sk_empty_refused:
   for e: X.Env
   for nd: U64
   {nr_failed(M.op_rev_sk_rgs(True{}, [], pl, sk, e, nd)) == True{} : Bool}
+
+law lfillet_has_base:
+  for base: U64
+  for nd: U64
+  for n1: String
+  for n2: String
+  for r0: X.Xp
+  for r1: X.Xp
+  {M.op_has_base(M.O_lfillet{base, nd, n1, n2, r0, r1}) == True{} : Bool}
+
+law lfillet_base:
+  for +base: U64
+  for nd: U64
+  for n1: String
+  for n2: String
+  for r0: X.Xp
+  for r1: X.Xp
+  {M.op_base(M.O_lfillet{base, nd, n1, n2, r0, r1}) == base : U64}
+
+law draft_f_plane_b2:
+  for base: U64
+  for pnd: U64
+  for deg: X.Xp
+  for fs: List<&2, String>
+  {M.op_has_b2(M.O_draft_f{base, M.Sel{pnd, 0n, 2u64, ""}, deg, fs}) == True{} : Bool}
+
+law draft_f_face_no_b2:
+  for base: U64
+  for fnd: U64
+  for fnm: String
+  for deg: X.Xp
+  for fs: List<&2, String>
+  {M.op_has_b2(M.O_draft_f{base, M.Sel{fnd, 0n, 0u64, fnm}, deg, fs}) == False{} : Bool}
+
+law shell_f_has_base:
+  for base: U64
+  for t: X.Xp
+  for fs: List<&2, String>
+  {M.op_has_base(M.O_shell_f{base, t, fs}) == True{} : Bool}
+
+law shell_f_base:
+  for +base: U64
+  for t: X.Xp
+  for fs: List<&2, String>
+  {M.op_base(M.O_shell_f{base, t, fs}) == base : U64}

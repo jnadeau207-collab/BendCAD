@@ -187,10 +187,13 @@ def test_angled_prism_features():
         record(f'{tag}.check', chk.strip().startswith('ok'), detail=chk)
         check_step_parity('angled_prism.bcd', nd, vol(out, nd), tag)
 
-    # Refusal: lchamf on non-90deg edge (sloped wall meeting y=0 wall at 53.13 deg)
+    # CP-3.3: lchamf on non-90deg edge (sloped wall meeting y=0 wall at 53.13 deg) now succeeds
     wall0 = [nm for nm, fr in frs.items() if 'n' in fr and abs(fr['n'][1] + 1.0) < 1e-9][0]
-    bad_lch, _ = cli('angled_prism.bcd', 'apply', f'(node 9 (chamfer 1 (edge 1 {wf} {wall0}) 1) (intent remove any any 1 0))')
-    record('angled_prism.lchamf_non90_refused', 'edge-not-orthogonal' in bad_lch and 'rejected' in bad_lch, detail=bad_lch)
+    obl_lch, _ = cli('angled_prism.bcd', 'apply', f'(node 9 (chamfer 1 (edge 1 {wf} {wall0}) 1) (intent remove any any 1 0))')
+    record('angled_prism.lchamf_oblique', 'committed' in obl_lch and vol(obl_lch, 9) is not None and vol(obl_lch, 9)[1] < 12000.0, vol=vol(obl_lch, 9), detail=obl_lch)
+    chk9, _ = cli('angled_prism.bcd', 'check', '9')
+    record('angled_lchamf_oblique.check', chk9.strip().startswith('ok'), detail=chk9)
+    check_step_parity('angled_prism.bcd', 9, vol(obl_lch, 9), 'angled_lchamf_oblique')
 
 
 def test_drafted_bp_faces():

@@ -9,6 +9,7 @@ import ./xp.bend as X
 import ./build.bend as BD
 import ./model.bend as M
 import ./sketch.bend as SK2
+import ../c09/edge.bend as ED
 import ./sx.bend as S
 import ../c16/sheet.bend as SH
 import ../c16/gsheet.bend as GSH
@@ -931,7 +932,7 @@ def cmd_code(+c: String) -> U64:
   Bool.pick(U64, String.eq(c, "surf"), 25u64,
   Bool.pick(U64, String.eq(c, "blade"), 26u64, Bool.pick(U64, String.eq(c, "diag"), 27u64,
   Bool.pick(U64, String.eq(c, "threads"), 28u64, Bool.pick(U64, String.eq(c, "balance"), 29u64, Bool.pick(U64, String.eq(c, "rotor"), 30u64,
-  Bool.pick(U64, String.eq(c, "modes"), 31u64, Bool.pick(U64, String.eq(c, "spin"), 32u64, Bool.pick(U64, String.eq(c, "machine"), 33u64, Bool.pick(U64, String.eq(c, "batch"), 34u64, Bool.pick(U64, String.eq(c, "scene"), 35u64, Bool.pick(U64, String.eq(c, "std"), 36u64, Bool.pick(U64, String.eq(c, "drawing"), 37u64, Bool.pick(U64, String.eq(c, "make"), 38u64, Bool.pick(U64, String.eq(c, "fasten"), 39u64, Bool.pick(U64, String.eq(c, "iface"), 40u64, Bool.pick(U64, String.eq(c, "fan"), 41u64, Bool.pick(U64, String.eq(c, "seal"), 42u64, Bool.pick(U64, String.eq(c, "flange"), 43u64, Bool.pick(U64, String.eq(c, "forced"), 44u64, Bool.pick(U64, String.eq(c, "load"), 45u64, Bool.pick(U64, String.eq(c, "solve_sketch"), 46u64, 0u64))))))))))))))))))))))))))))))))))))))))))))))
+  Bool.pick(U64, String.eq(c, "modes"), 31u64, Bool.pick(U64, String.eq(c, "spin"), 32u64, Bool.pick(U64, String.eq(c, "machine"), 33u64, Bool.pick(U64, String.eq(c, "batch"), 34u64, Bool.pick(U64, String.eq(c, "scene"), 35u64, Bool.pick(U64, String.eq(c, "std"), 36u64, Bool.pick(U64, String.eq(c, "drawing"), 37u64, Bool.pick(U64, String.eq(c, "make"), 38u64, Bool.pick(U64, String.eq(c, "fasten"), 39u64, Bool.pick(U64, String.eq(c, "iface"), 40u64, Bool.pick(U64, String.eq(c, "fan"), 41u64, Bool.pick(U64, String.eq(c, "seal"), 42u64, Bool.pick(U64, String.eq(c, "flange"), 43u64, Bool.pick(U64, String.eq(c, "forced"), 44u64, Bool.pick(U64, String.eq(c, "load"), 45u64, Bool.pick(U64, String.eq(c, "solve_sketch"), 46u64, Bool.pick(U64, String.eq(c, "edges"), 47u64, 0u64)))))))))))))))))))))))))))))))))))))))))))))))
 
 def apply_parsed(r: S.PS, +path: String, +p: M.Part) -> IO(String):
   S.PS{+ok, +xs} = r
@@ -1817,6 +1818,18 @@ def solve_sk_go(emp: Bool, +rest: List<&2, String>, +p: M.Part) -> String:
 def solve_sk_out(+p: M.Part, +rest: List<&2, String>) -> String:
   solve_sk_go(String.is_empty(S.arg_at(rest, 0n)), rest, p)
 
+def edges_nr(r: M.NR, +id: U64) -> String:
+  match r:
+    case M.NR_err{k, d}:
+      M.Dg{w, l, y, f} = d
+      E.line(k, w, l, y, f)
+    case M.NR_ok{+b, fx}:
+      +pl = M.bd_pl(b)
+      ED.edges_report(M.bd_brep(b), M.bd_fns(b), M.pl_m(pl), M.pl_tx(pl), M.pl_ty(pl), M.pl_tz(pl), id)
+
+def edges_out(+p: M.Part, +id: U64, +old: List<&2, M.CE>) -> String:
+  edges_nr(node_solid(M.ev_for(p, [id], old), "edges", id), id)
+
 def geo12(+c: String) -> U64:
   Bool.pick(U64, String.eq(c, "step_import"), 1u64, Bool.pick(U64, String.eq(c, "reopen"), 2u64,
     Bool.pick(U64, String.eq(c, "step_of"), 3u64, Bool.pick(U64, String.eq(c, "stl_of"), 4u64,
@@ -2043,6 +2056,7 @@ def run_go(code: U64, +cmd: String, +path: String, +rest: List<&2, String>, +p: 
     case 44u64: IO.pure(String, modes_out(p, rest, old, "forced"))
     case 45u64: IO.pure(String, load_out(p, rest, old))
     case 46u64: IO.pure(String, solve_sk_out(p, rest))
+    case 47u64: IO.pure(String, edges_out(p, S.u64_of(S.Sx_a{S.arg_at(rest, 0n)}), old))
     case 32u64: IO.pure(String, spin_out(p, rest, old))
     case 33u64: IO.pure(String, mach_out(p, rest, old))
     case 35u64: scene_io(p, rest, old)
@@ -2054,7 +2068,7 @@ def run_go(code: U64, +cmd: String, +path: String, +rest: List<&2, String>, +p: 
     case 43u64: IO.pure(String, flange_cmd(p, rest, old))
     case 37u64: draw_out(node_solid(M.ev_for(p, [S.u64_of(S.Sx_a{S.arg_at(rest, 0n)})], old), "drawing", S.u64_of(S.Sx_a{S.arg_at(rest, 0n)})), S.arg_at(rest, 1n), S.u64_of(S.Sx_a{S.arg_at(rest, 0n)}))
     case 38u64: IO.pure(String, make_out(node_solid(M.ev_for(p, [S.u64_of(S.Sx_a{S.arg_at(rest, 0n)})], old), "make", S.u64_of(S.Sx_a{S.arg_at(rest, 0n)})), S.arg_at(rest, 1n), S.u64_of(S.Sx_a{S.arg_at(rest, 0n)})))
-    case _: IO.pure(String, "error unknown command " ++ cmd ++ " | use new, show, eval, apply, measure, faces, sens, tess, zone, classify, check, dist, extrema, mass, section, interf, clearance, wall, step, archive, stl, 3mf, asm, pmi, flat, surf, blade, diag, threads, balance, rotor, modes, forced, load, solve_sketch, spin, machine, batch, scene, std, drawing, make, fasten, iface, fan, seal, flange")
+    case _: IO.pure(String, "error unknown command " ++ cmd ++ " | use new, show, eval, apply, measure, faces, edges, sens, tess, zone, classify, check, dist, extrema, mass, section, interf, clearance, wall, step, archive, stl, 3mf, asm, pmi, flat, surf, blade, diag, threads, balance, rotor, modes, forced, load, solve_sketch, spin, machine, batch, scene, std, drawing, make, fasten, iface, fan, seal, flange")
 
 def run_cancel_go(is_diag: Bool, +cmd: String, +path: String) -> IO(String):
   match is_diag:
@@ -2213,6 +2227,7 @@ def verb_ids(code: U64, +rest: List<&2, String>) -> List<&2, U64>:
     case 41u64: [S.u64_of(S.Sx_a{S.arg_at(rest, 0n)})]
     case 42u64: [S.u64_of(S.Sx_a{S.arg_at(rest, 0n)}), S.u64_of(S.Sx_a{S.arg_at(rest, 1n)})]
     case 43u64: [S.u64_of(S.Sx_a{S.arg_at(rest, 0n)})]
+    case 47u64: [S.u64_of(S.Sx_a{S.arg_at(rest, 0n)})]
     case 44u64: [S.u64_of(S.Sx_a{S.arg_at(rest, 0n)})]
     case 45u64: [S.u64_of(S.Sx_a{S.arg_at(rest, 0n)})]
     case _: []

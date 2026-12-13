@@ -12,7 +12,7 @@ function parse(txt) {
     else if (txt.charCodeAt(i) === 102 && txt.charCodeAt(i + 1) === 32) nf++;
     i = e + 1;
   }
-  const v = new Float64Array(nv * 3), f = new Uint32Array(nf * 3), tf = new Int32Array(nf).fill(-1), kinds = [], lines = [];
+  const v = new Float64Array(nv * 3), f = new Uint32Array(nf * 3), tf = new Int32Array(nf).fill(-1), kinds = [], lines = [], edges = [];
   let iv = 0, iff = 0, cur = -1, gtag = 'f';
   for (let i = 0; i < txt.length;) {
     const j = txt.indexOf('\n', i);
@@ -22,11 +22,15 @@ function parse(txt) {
       if (c0 === 118) { const a = txt.slice(i + 2, e).trim().split(/\s+/); v[iv++] = +a[0] + 0; v[iv++] = +a[1] + 0; v[iv++] = +a[2] + 0; }
       else if (c0 === 101) lines.push(Float64Array.from(txt.slice(i + 2, e).trim().split(/\s+/), x => +x + 0));
       else if (c0 === 102) { const a = txt.slice(i + 2, e).trim().split(/\s+/); tf[iff / 3] = cur; for (let k = 0; k < 3; k++) f[iff++] = parseInt(a[k], 10) - 1; }
-      else if (c0 === 103) { const a = txt.slice(i + 2, e).trim().split(/\s+/); gtag = a[0][0]; cur = parseInt(a[0].slice(1), 10); kinds[cur] = a[1] || 'other'; }
+      else if (c0 === 103) {
+        const a = txt.slice(i + 2, e).trim().split(/\s+/);
+        if (a[0] && a[0][0] === 'e') edges.push({ id: parseInt(a[0].slice(1), 10), faceA: a[1] || '?', faceB: a[2] || '?', lineIdx: lines.length });
+        else { gtag = a[0][0]; cur = parseInt(a[0].slice(1), 10); kinds[cur] = a[1] || 'other'; }
+      }
     }
     i = e + 1;
   }
-  return { v, f, tf, kinds, gtag, lines };
+  return { v, f, tf, kinds, gtag, lines, edges };
 }
 
 function weld(v) {

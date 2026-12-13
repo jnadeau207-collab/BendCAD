@@ -1,7 +1,9 @@
 import Base
+import ../../src/c01/types.bend as V
 import ../../src/c04/types.bend as Ty
 import ../../src/c06/build.bend as BD
 import ../../src/c09/feat.bend as F9
+import ../../src/c09/edge.bend as ED
 
 def e_at(es: List<&2, Ty.Edge>, +i: Nat) -> Ty.Edge:
   match es:
@@ -99,3 +101,52 @@ law frustum_closed_solid:
 law fillet_closed_solid:
   for +fm: F9.FM
   {closed_solid(F9.fil_vs(24n, 0n, fm), F9.fil_es(48n, 0n, fm), F9.fil_fs(26n, 0n, fm)) == True{} : Bool}
+
+law var_fillet10_closed_solid:
+  for +p0: V.Point
+  for +p1: V.Point
+  for +p2: V.Point
+  for +p3: V.Point
+  for +p4: V.Point
+  for +p5: V.Point
+  for +p6: V.Point
+  for +p7: V.Point
+  for +p8: V.Point
+  for +p9: V.Point
+  for +c0b: V.Point
+  for +c0a: V.Point
+  for +c1b: V.Point
+  for +c1a: V.Point
+  for +nd: U64
+  {closed_solid(
+    ED.mk_vs10(p0, p1, p2, p3, p4, p5, p6, p7, p8, p9),
+    ED.mk_es15(p0, p1, p2, p3, p4, p5, p6, p7, p8, p9, c0b, c0a, c1b, c1a),
+    ED.mk_fs7(p0, p1, p2, p3, p4, p5, p6, p7, p8, p9, c0b, c0a, c1b, c1a, nd)) == True{} : Bool}
+
+law var_fillet8_closed_solid:
+  for +v0: V.Point
+  for +v1: V.Point
+  for +v2: V.Point
+  for +v3: V.Point
+  for +v4: V.Point
+  for +v5: V.Point
+  for +v6: V.Point
+  for +v7: V.Point
+  for +ca0: V.Point
+  for +cb0: V.Point
+  for +ca1: V.Point
+  for +cb1: V.Point
+  for +nd: U64
+  {closed_solid(
+    ED.mk_vs8(v0, v1, v2, v3, v4, v5, v6, v7),
+    ED.mk_es12(v0, v1, v2, v3, v4, v5, v6, v7, ca0, cb0, ca1, cb1),
+    ED.mk_fs6(v0, v1, v2, v3, v4, v5, v6, v7, ca0, cb0, ca1, cb1, nd)) == True{} : Bool}
+
+law ef2_add_counts:
+  for +f0: Nat
+  for +f1: Nat
+  {ED.ef2_add(ED.ef2_add(ED.EF2{0n, 0n, 0n}, f0), f1) == ED.EF2{2n, f0, f1} : ED.EF2}
+
+law einfo_err_code:
+  for +c: U64
+  {ED.ei_code(ED.einfo_err(c)) == c : U64}

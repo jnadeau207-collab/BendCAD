@@ -834,9 +834,208 @@ def gg_far(+g1: G.GVal, +g2: G.GVal) -> Bool:
     case G.GV_bp{w}: gb_far(w, g2)
     case _: False{}
 
+type BpHit is Data:
+  BpHit_none{}
+  BpHit_done{ hs: List<&2, EH> }
+
+def bpe_d(+p: V.Point, +o: V.Point, +n: V.Dir) -> F64:
+  S.dot(S.psub(p, o), n)
+
+def bpe_on4(+a: V.Point, +b: V.Point, +c: V.Point, +d: V.Point, +o: V.Point, +n: V.Dir, +tol: F64) -> Bool:
+  Bool.and(F64.is_le(F64.abs(bpe_d(a, o, n)), tol),
+    Bool.and(F64.is_le(F64.abs(bpe_d(b, o, n)), tol),
+      Bool.and(F64.is_le(F64.abs(bpe_d(c, o, n)), tol), F64.is_le(F64.abs(bpe_d(d, o, n)), tol))))
+
+def bpe_ge4(+a: V.Point, +b: V.Point, +c: V.Point, +d: V.Point, +o: V.Point, +n: V.Dir, +lim: F64) -> Bool:
+  Bool.and(F64.is_le(lim, bpe_d(a, o, n)),
+    Bool.and(F64.is_le(lim, bpe_d(b, o, n)),
+      Bool.and(F64.is_le(lim, bpe_d(c, o, n)), F64.is_le(lim, bpe_d(d, o, n)))))
+
+def bpe_le4(+a: V.Point, +b: V.Point, +c: V.Point, +d: V.Point, +o: V.Point, +n: V.Dir, +lim: F64) -> Bool:
+  Bool.and(F64.is_le(bpe_d(a, o, n), lim),
+    Bool.and(F64.is_le(bpe_d(b, o, n), lim),
+      Bool.and(F64.is_le(bpe_d(c, o, n), lim), F64.is_le(bpe_d(d, o, n), lim))))
+
+def bpe_gt4(+a: V.Point, +b: V.Point, +c: V.Point, +d: V.Point, +o: V.Point, +n: V.Dir, +lim: F64) -> Bool:
+  Bool.and(F64.is_lt(lim, bpe_d(a, o, n)),
+    Bool.and(F64.is_lt(lim, bpe_d(b, o, n)),
+      Bool.and(F64.is_lt(lim, bpe_d(c, o, n)), F64.is_lt(lim, bpe_d(d, o, n)))))
+
+def bpe_lt4(+a: V.Point, +b: V.Point, +c: V.Point, +d: V.Point, +o: V.Point, +n: V.Dir, +lim: F64) -> Bool:
+  Bool.and(F64.is_lt(bpe_d(a, o, n), lim),
+    Bool.and(F64.is_lt(bpe_d(b, o, n), lim),
+      Bool.and(F64.is_lt(bpe_d(c, o, n), lim), F64.is_lt(bpe_d(d, o, n), lim))))
+
+def bpe_lin4(+a: V.Point, +b: V.Point, +c: V.Point, +d: V.Point, +tol: F64) -> Bool:
+  +v = S.psub(d, a)
+  +vl = S.dlen(v)
+  +t = F64.mul(tol, vl)
+  Bool.and(F64.is_lt(tol, vl),
+    Bool.and(F64.is_le(S.dlen(S.cross(S.psub(b, a), v)), t),
+      F64.is_le(S.dlen(S.cross(S.psub(c, a), v)), t)))
+
+def bpe_side_ok(+b0: V.Point, +b1: V.Point, +b2: V.Point, +b3: V.Point,
+    +a0: V.Point, +a1: V.Point, +a2: V.Point, +a3: V.Point,
+    +c0: V.Point, +c1: V.Point, +c2: V.Point, +c3: V.Point,
+    +d0: V.Point, +d1: V.Point, +d2: V.Point, +d3: V.Point,
+    +o: V.Point, +n: V.Dir, +tol: F64, +tfar: F64) -> Bool:
+  +on = bpe_on4(b0, b1, b2, b3, o, n, tol)
+  +nt = F64.neg(tol)
+  +nf = F64.neg(tfar)
+  +pos = Bool.and(bpe_ge4(a0, a1, a2, a3, o, n, nt), Bool.and(bpe_gt4(c0, c1, c2, c3, o, n, tfar), bpe_gt4(d0, d1, d2, d3, o, n, tfar)))
+  +neg = Bool.and(bpe_le4(a0, a1, a2, a3, o, n, tol), Bool.and(bpe_lt4(c0, c1, c2, c3, o, n, nf), bpe_lt4(d0, d1, d2, d3, o, n, nf)))
+  Bool.and(on, Bool.or(pos, neg))
+
+def bpe_bz_inv(n: Nat, +a: F64, +b: F64, +u1: F64, +u2: F64, +u: F64) -> F64:
+  match n:
+    case 0n: F64.mul(0.5f64, F64.add(a, b))
+    case 1n+m:
+      +mid = F64.mul(0.5f64, F64.add(a, b))
+      +s = F64.sub(1.0f64, mid)
+      +um = F64.add(F64.add(F64.mul(3.0f64, F64.mul(F64.mul(s, s), F64.mul(mid, u1))),
+        F64.mul(3.0f64, F64.mul(s, F64.mul(F64.mul(mid, mid), u2)))), F64.mul(mid, F64.mul(mid, mid)))
+      +lt = F64.is_lt(um, u)
+      bpe_bz_inv(m, Bool.pick(F64, lt, mid, a), Bool.pick(F64, lt, b, mid), u1, u2, u)
+
+def bpe_map_t(isbz: Bool, +u1: F64, +u2: F64, +t: F64) -> F64:
+  match isbz:
+    case False{}: t
+    case True{}:
+      +uc = F64.max(0.0f64, F64.min(1.0f64, t))
+      bpe_bz_inv(55n, 0.0f64, 1.0f64, u1, u2, uc)
+
+def bpe_cert_hit(in_rng: Bool, +c: G.GVal, +gs: List<&2, G.GVal>, +tm: F64, +lo: F64, +hi: F64) -> BpHit:
+  match in_rng:
+    case False{}: BpHit_done{[]}
+    case True{}:
+      +tc = F64.max(lo, F64.min(hi, tm))
+      +ct = cert_t(c, gs, tc, lo, hi)
+      BpHit_done{[EH{ct_t(ct), ct_p(ct), ct_ok(ct)}]}
+
+def bpe_cross_side(ok: Bool, +lp: V.Point, +ld: V.Dir, +isbz: Bool, +u1: F64, +u2: F64, +b0: V.Point, +e: V.Dir, +n: V.Dir, +crl: F64,
+    +c: G.GVal, +gs: List<&2, G.GVal>, +lo: F64, +hi: F64) -> BpHit:
+  match ok:
+    case False{}: BpHit_none{}
+    case True{}:
+      +dp = S.psub(b0, lp)
+      +t = F64.div(S.dot(S.cross(dp, e), n), crl)
+      +s = F64.div(S.dot(S.cross(dp, ld), n), crl)
+      +tm = bpe_map_t(isbz, u1, u2, t)
+      +et = F64.max(1.0e-7f64, F64.mul(1.0e-7f64, F64.sub(hi, lo)))
+      +sok = Bool.and(F64.is_le(F64.neg(1.0e-7f64), s), F64.is_le(s, F64.add(1.0f64, 1.0e-7f64)))
+      +uok = Bool.or(Bool.not(isbz), Bool.and(F64.is_le(F64.neg(1.0e-7f64), t), F64.is_le(t, F64.add(1.0f64, 1.0e-7f64))))
+      +tok = Bool.and(F64.is_le(F64.sub(lo, et), tm), F64.is_le(tm, F64.add(hi, et)))
+      bpe_cert_hit(Bool.and(sok, Bool.and(uok, tok)), c, gs, tm, lo, hi)
+
+def bpe_par_side(sep: Bool, +lp: V.Point, +ld: V.Dir, +ldl: F64,
+    +b0: V.Point, +b1: V.Point, +b2: V.Point, +b3: V.Point,
+    +a0: V.Point, +a1: V.Point, +a2: V.Point, +a3: V.Point,
+    +c0: V.Point, +c1: V.Point, +c2: V.Point, +c3: V.Point,
+    +d0: V.Point, +d1: V.Point, +d2: V.Point, +d3: V.Point,
+    +crp: V.Dir, +crpl: F64, +tol: F64, +tfar: F64) -> BpHit:
+  match sep:
+    case False{}: BpHit_none{}
+    case True{}:
+      +n = S.dscale(F64.div(1.0f64, crpl), crp)
+      +inpl = F64.is_le(F64.abs(S.dot(ld, n)), F64.mul(1.0e-12f64, ldl))
+      +ok = Bool.and(inpl, bpe_side_ok(b0, b1, b2, b3, a0, a1, a2, a3, c0, c1, c2, c3, d0, d1, d2, d3, b0, n, tol, tfar))
+      Bool.pick(BpHit, ok, BpHit_done{[]}, BpHit_none{})
+
+def bpe_try_nonpar(nonpar: Bool, +lp: V.Point, +ld: V.Dir, +ldl: F64, +isbz: Bool, +u1: F64, +u2: F64, +e: V.Dir, +el: F64, +cr: V.Dir, +crl: F64,
+    +b0: V.Point, +b1: V.Point, +b2: V.Point, +b3: V.Point,
+    +a0: V.Point, +a1: V.Point, +a2: V.Point, +a3: V.Point,
+    +c0: V.Point, +c1: V.Point, +c2: V.Point, +c3: V.Point,
+    +d0: V.Point, +d1: V.Point, +d2: V.Point, +d3: V.Point,
+    +c: G.GVal, +gs: List<&2, G.GVal>, +lo: F64, +hi: F64, +tol: F64, +tfar: F64) -> BpHit:
+  match nonpar:
+    case True{}:
+      +n = S.dscale(F64.div(1.0f64, crl), cr)
+      +onl = F64.is_le(F64.abs(bpe_d(lp, b0, n)), tol)
+      +ok = Bool.and(onl, bpe_side_ok(b0, b1, b2, b3, a0, a1, a2, a3, c0, c1, c2, c3, d0, d1, d2, d3, b0, n, tol, tfar))
+      bpe_cross_side(ok, lp, ld, isbz, u1, u2, b0, e, n, crl, c, gs, lo, hi)
+    case False{}:
+      +crp = S.cross(S.psub(lp, b0), e)
+      +crpl = S.dlen(crp)
+      bpe_par_side(F64.is_lt(F64.mul(tol, el), crpl), lp, ld, ldl, b0, b1, b2, b3, a0, a1, a2, a3, c0, c1, c2, c3, d0, d1, d2, d3, crp, crpl, tol, tfar)
+
+def bpe_try_side(lin: Bool, +lp: V.Point, +ld: V.Dir, +ldl: F64, +isbz: Bool, +u1: F64, +u2: F64,
+    +b0: V.Point, +b1: V.Point, +b2: V.Point, +b3: V.Point,
+    +a0: V.Point, +a1: V.Point, +a2: V.Point, +a3: V.Point,
+    +c0: V.Point, +c1: V.Point, +c2: V.Point, +c3: V.Point,
+    +d0: V.Point, +d1: V.Point, +d2: V.Point, +d3: V.Point,
+    +c: G.GVal, +gs: List<&2, G.GVal>, +lo: F64, +hi: F64, +tol: F64, +tfar: F64) -> BpHit:
+  match lin:
+    case False{}: BpHit_none{}
+    case True{}:
+      +e = S.psub(b3, b0)
+      +el = S.dlen(e)
+      +cr = S.cross(ld, e)
+      +crl = S.dlen(cr)
+      bpe_try_nonpar(F64.is_lt(F64.mul(1.0e-12f64, F64.mul(ldl, el)), crl), lp, ld, ldl, isbz, u1, u2, e, el, cr, crl, b0, b1, b2, b3, a0, a1, a2, a3, c0, c1, c2, c3, d0, d1, d2, d3, c, gs, lo, hi, tol, tfar)
+
+def bpe_side(+lp: V.Point, +ld: V.Dir, +ldl: F64, +isbz: Bool, +u1: F64, +u2: F64,
+    +b0: V.Point, +b1: V.Point, +b2: V.Point, +b3: V.Point,
+    +a0: V.Point, +a1: V.Point, +a2: V.Point, +a3: V.Point,
+    +c0: V.Point, +c1: V.Point, +c2: V.Point, +c3: V.Point,
+    +d0: V.Point, +d1: V.Point, +d2: V.Point, +d3: V.Point,
+    +c: G.GVal, +gs: List<&2, G.GVal>, +lo: F64, +hi: F64, +tol: F64, +tfar: F64) -> BpHit:
+  bpe_try_side(Bool.and(F64.is_lt(1.0e-12f64, ldl), bpe_lin4(b0, b1, b2, b3, tol)), lp, ld, ldl, isbz, u1, u2, b0, b1, b2, b3, a0, a1, a2, a3, c0, c1, c2, c3, d0, d1, d2, d3, c, gs, lo, hi, tol, tfar)
+
+def bpe_or(a: BpHit, +lp: V.Point, +ld: V.Dir, +ldl: F64, +isbz: Bool, +u1: F64, +u2: F64,
+    +b0: V.Point, +b1: V.Point, +b2: V.Point, +b3: V.Point,
+    +a0: V.Point, +a1: V.Point, +a2: V.Point, +a3: V.Point,
+    +c0: V.Point, +c1: V.Point, +c2: V.Point, +c3: V.Point,
+    +d0: V.Point, +d1: V.Point, +d2: V.Point, +d3: V.Point,
+    +c: G.GVal, +gs: List<&2, G.GVal>, +lo: F64, +hi: F64, +tol: F64, +tfar: F64) -> BpHit:
+  match a:
+    case BpHit_done{hs}: BpHit_done{hs}
+    case BpHit_none{}: bpe_side(lp, ld, ldl, isbz, u1, u2, b0, b1, b2, b3, a0, a1, a2, a3, c0, c1, c2, c3, d0, d1, d2, d3, c, gs, lo, hi, tol, tfar)
+
+def bp_ln_bnd_w(+w: G.BezP, +lp: V.Point, +ld: V.Dir, +ldl: F64, +isbz: Bool, +u1: F64, +u2: F64, +c: G.GVal, +gs: List<&2, G.GVal>, +lo: F64, +hi: F64) -> BpHit:
+  G.Bp{+p00, +p01, +p02, +p03, +p10, +p11, +p12, +p13, +p20, +p21, +p22, +p23, +p30, +p31, +p32, +p33} = w
+  +sc = F64.add(1.0f64, BI.bp_span(w))
+  +tol = F64.mul(1.0e-9f64, sc)
+  +tfar = F64.mul(1.0e-6f64, sc)
+  +r0 = bpe_side(lp, ld, ldl, isbz, u1, u2, p00, p10, p20, p30, p01, p11, p21, p31, p02, p12, p22, p32, p03, p13, p23, p33, c, gs, lo, hi, tol, tfar)
+  +r1 = bpe_or(r0, lp, ld, ldl, isbz, u1, u2, p03, p13, p23, p33, p02, p12, p22, p32, p01, p11, p21, p31, p00, p10, p20, p30, c, gs, lo, hi, tol, tfar)
+  +r2 = bpe_or(r1, lp, ld, ldl, isbz, u1, u2, p00, p01, p02, p03, p10, p11, p12, p13, p20, p21, p22, p23, p30, p31, p32, p33, c, gs, lo, hi, tol, tfar)
+  bpe_or(r2, lp, ld, ldl, isbz, u1, u2, p30, p31, p32, p33, p20, p21, p22, p23, p10, p11, p12, p13, p00, p01, p02, p03, c, gs, lo, hi, tol, tfar)
+
+def bp_bz_bnd_go(ok: Bool, +w: G.BezP, +p0: V.Point, +ld: V.Dir, +ldl: F64, +u1: F64, +u2: F64, +c: G.GVal, +gs: List<&2, G.GVal>, +lo: F64, +hi: F64) -> BpHit:
+  match ok:
+    case False{}: BpHit_none{}
+    case True{}: bp_ln_bnd_w(w, p0, ld, ldl, True{}, u1, u2, c, gs, lo, hi)
+
+def bp_bz_bnd(+w: G.BezP, +bz: G.Bez3, +c: G.GVal, +gs: List<&2, G.GVal>, +lo: F64, +hi: F64) -> BpHit:
+  G.Bz{+p0, +p1, +p2, +p3} = bz
+  +ld = S.psub(p3, p0)
+  +l2 = S.dot(ld, ld)
+  +ldl = S.dlen(ld)
+  +d1 = S.psub(p1, p0)
+  +d2 = S.psub(p2, p0)
+  +u1 = F64.div(S.dot(d1, ld), l2)
+  +u2 = F64.div(S.dot(d2, ld), l2)
+  +lim = F64.mul(1.0e-11f64, l2)
+  +col = Bool.and(F64.is_le(S.dlen(S.cross(d1, ld)), lim), F64.is_le(S.dlen(S.cross(d2, ld)), lim))
+  +mon = Bool.and(F64.is_le(0.0f64, u1), Bool.and(F64.is_le(u1, u2), F64.is_le(u2, 1.0f64)))
+  bp_bz_bnd_go(Bool.and(F64.is_lt(1.0e-12f64, ldl), Bool.and(col, mon)), w, p0, ld, ldl, u1, u2, c, gs, lo, hi)
+
+def bp_ln_bnd(+w: G.BezP, +c: G.GVal, +gs: List<&2, G.GVal>, +lo: F64, +hi: F64) -> BpHit:
+  match c:
+    case G.GV_ln{ln}:
+      G.Ln{+lp, +ld} = ln
+      bp_ln_bnd_w(w, lp, ld, S.dlen(ld), False{}, 0.0f64, 1.0f64, c, gs, lo, hi)
+    case G.GV_bz{bz}: bp_bz_bnd(w, bz, c, gs, lo, hi)
+    case _: BpHit_none{}
+
+def bp_hits_sel(r: BpHit, +w: G.BezP, +c: G.GVal, +gs: List<&2, G.GVal>, +lo: F64, +hi: F64) -> EHS:
+  match r:
+    case BpHit_done{hs}: EHS{hs, False{}, lo}
+    case BpHit_none{}: EHS{eh_sort(yh_go(Y.inter_cs_w(c, G.Dom{lo, hi}, G.GV_bp{w}, 40n), c, gs, lo, hi)), False{}, lo}
+
 def bp_hits_go(isc: Bool, +w: G.BezP, +c: G.GVal, +gs: List<&2, G.GVal>, +lo: F64, +hi: F64) -> EHS:
   match isc:
-    case True{}: EHS{eh_sort(yh_go(Y.inter_cs_w(c, G.Dom{lo, hi}, G.GV_bp{w}, 40n), c, gs, lo, hi)), False{}, lo}
+    case True{}: bp_hits_sel(bp_ln_bnd(w, c, gs, lo, hi), w, c, gs, lo, hi)
     case False{}: EHS{[], False{}, lo}
 
 def bp_hits(+isc: Bool, +w: G.BezP, +c: G.GVal, +gs: List<&2, G.GVal>, +lo: F64, +hi: F64) -> EHS:

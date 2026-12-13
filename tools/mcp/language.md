@@ -189,35 +189,64 @@ expressions. A combination that is not in this list is `unknown-op` or
 - `(loft Z REGION_BOT REGION_TOP)` — bottom at z = 0, top at z = Z.
   Optional `(twist K)` rotates the top loop by K segments. Optional
   `(continuity g0)` or `(continuity g1)`.
-- `(chamfer BASE D)` — equal setback on the four vertical edges of a box,
-  or both rims of a cylinder. BASE is that box or cylinder node.
-- `(fillet BASE R)` — rolling-ball radius on all 12 box edges, or both
-  rims of a cylinder.
-- `(fillet BASE (edge N) R0 R1)` — one vertical box edge, N = 0, 1, 2 or 3.
-  Equal radii are a quarter-cylinder. Unequal radii refuse as
-  `fillet-cone-not-certified`: no certified cone exists through the
-  blend's exact tangent points.
-- `(draft BASE INSET)` — box only. The top rectangle is inset by INSET on
-  every side (a negative inset grows the top). The slope is
-  `atan(INSET / Z)` and is not an exact bit, so the op stores the setback.
+- `(chamfer BASE D)` — equal setback on the four vertical edges of a box
+  (including moved/rotated boxes), both rims of a cylinder, or all convex
+  edges of an arbitrary B-rep solid.
+- `(chamfer BASE (edge ND FACE1 FACE2) C)` — chamfer one durable edge named
+  by its two adjacent faces (as emitted by the `edges` verb) on any solid:
+  works for convex straight edges at any dihedral angle `0 < theta < 180` deg
+  and convex circular edges (outer rims and hole mouths).
+- `(fillet BASE R)` — rolling-ball radius on all 12 box edges (including
+  moved/rotated boxes), both rims of a cylinder, or all convex edges of an
+  arbitrary B-rep solid.
+- `(fillet BASE (edge N) R0 R1)` — one vertical box edge, N = 0, 1, 2 or 3
+  (including moved/rotated boxes). Equal radii build an exact quarter-cylinder;
+  unequal radii (`R0 != R1`) build a certified ruled cubic-Bezier G1 variable-
+  radius blend (`GV_bp` / `GV_bz`) with divergence-theorem volume.
+- `(fillet BASE (edge ND FACE1 FACE2) R)` / `(fillet BASE (edge ND FACE1 FACE2) R0 R1)`
+  — fillet one durable edge named by its two adjacent faces (`edges` verb) on
+  any solid (including post-boolean solids): supports convex and concave
+  straight edges at arbitrary dihedral angles (constant or variable radius
+  `R0 != R1`), and convex or concave circular edges (rims, hole mouths, boss
+  bases, blind-hole floors).
+- `(draft BASE INSET)` — box (including moved/rotated), cylinder (exact cone
+  frustum), or any single-loop polygonal prism (including `prism (plane ...)`
+  and `prism (sketch ...)`). The top loop is inset by INSET on every side.
+- `(draft BASE REF DEG (face ND FACE1) ...)` — multi-face planar draft on any
+  solid: tilts each listed planar face inward by `DEG` degrees (`0 < DEG < 89`)
+  pivoting about its intersection with neutral reference `REF` (`(plane P)` or
+  `(face ND REF_NAME)`).
 - `(offset BASE D)` — sharp normal offset, not a rolling-ball. Box becomes
   `[−D, X+D] × [−D, Y+D] × [−D, Z+D]`. Cylinder radius becomes `R+D` and
   the height grows by D at each end. Edges stay sharp.
-- `(shell BASE T)` — closed wall: the outer solid minus a strictly interior
-  solid, one cavity. `(shell BASE T open)` on a box is a blind pocket of
-  depth `Z−T`, still a manifold solid.
+- `(shell BASE T)` / `(shell BASE T open)` / `(shell BASE T (face ND F1) ...)`
+  — hollow a solid to wall thickness `T`. Closed `(shell BASE T)` leaves an
+  internal cavity; `open` removes the top face; explicit `(face ND F1) ...`
+  removes any subset of faces (e.g. open cups, pipes/tubes with both ends
+  open, shelled non-convex L-brackets/prisms, and 3D half-space shelling of
+  convex drafted/chamfered planar B-reps).
 - `(thicken BASE T)` — outward layer. For T > 0 on a box or cylinder the
   solid equals `(offset BASE T)`. Thicken does not take a negative
   distance. Offset and thicken are sharp normal offsets, not rolling-ball.
 - `(pattern BASE (linear NX DX NY DY NZ DZ))` — NX, NY, NZ copies translated
   by multiples of (DX, DY, DZ). Copies must be strictly box-disjoint.
   `1×1×1` carries the base (`pattern-identity`).
-- `(pattern BASE (circular N R))` — N = 4 only. Copies at `(R,0,0)`,
-  `(0,R,0)`, `(−R,0,0)`, `(0,−R,0)`. The untranslated base is not extra.
+- `(pattern BASE (circular N R))` — arbitrary `N >= 1` copies shifted by
+  `(R, 0, 0)` (when `R > 0`) and rotated about the world Z axis by
+  `360*k/N` degrees (`R = 0` rotates off-axis solids such as impeller blades
+  about Z; `R = 0` on solids containing the Z axis refuses with
+  `pattern-copies-overlap`).
 - `(pattern-holes BASE FACE (linear NX NY DX DY X0 Y0) (hole R) DEPTH)` and
-  `(pattern-holes BASE FACE (circular N RAD CX CY) (hole R) DEPTH)` — the
-  existing holes evaluator. DEPTH is a length or `through`. Circular N is 4.
-  FACE is `(face NODE CELL top)` or `(face NODE CELL bottom)`.
+  `(pattern-holes BASE FACE (circular N RAD CX CY) (hole R) DEPTH)` — arbitrary
+  `N >= 1` circular or rectangular hole arrays on any planar face or datum
+  plane `(plane P)`. DEPTH is a length or `through`.
+
+Querying durable edges:
+- `edges NODE`: lists every non-degenerate B-rep edge of a solid node as
+  `e<I> (edge NODE FACE_A FACE_B) <kind> len=<L> <sense> [deg=<D>] p0=(...) p1=(...)`
+  where `(FACE_A, FACE_B)` is lexicographically ordered and matches the
+  `g e<I> FACE_A FACE_B` edge groups emitted by `tess`. Refuses on datum planes
+  and sketches (`datum-plane-not-a-solid`, `sketch-not-a-solid`).
 
 `zone` on every feature above answers `topology-not-certified-over-zone`.
 

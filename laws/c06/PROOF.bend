@@ -134,3 +134,21 @@ def Laws.prism_sk_empty_refused(pl, sk, z0, z1, e, nd):
 
 def Laws.rev_sk_empty_refused(pl, sk, e, nd):
   {==}
+
+def Laws.lfillet_has_base(base, nd, n1, n2, r0, r1):
+  {==}
+
+def Laws.lfillet_base(base, nd, n1, n2, r0, r1):
+  {==}
+
+def Laws.draft_f_plane_b2(base, pnd, deg, fs):
+  {==}
+
+def Laws.draft_f_face_no_b2(base, fnd, fnm, deg, fs):
+  {==}
+
+def Laws.shell_f_has_base(base, t, fs):
+  {==}
+
+def Laws.shell_f_base(base, t, fs):
+  {==}
