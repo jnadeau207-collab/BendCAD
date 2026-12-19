@@ -1,7 +1,7 @@
 {
  "item": "S1",
  "limit_s": 20,
- "claim": "(screw ISO4762 SIZE L) builds a hexagon socket head cap screw as a part from its cited record: head at dk max and k max, hexagon socket s x t, shank threaded to the head with the modelled ISO 68-1 thread at a 6g crest diameter; threads, std, check, tess and step certify it; an unknown standard or size, a length past the thread length b (a plain shank and thread runout are not modelled) and a nonpositive length are refused with the admissible choices",
+ "claim": "(screw ISO4762 SIZE L) builds a hexagon socket head cap screw as a part from its cited record: head at dk max and k max, hexagon socket s x t, fully threaded shank when L <= b or plain nominal shank [b, L] plus modelled ISO 68-1 6g thread [0, b] when L > b; threads, std, check, tess and step certify it; an unknown standard or size or nonpositive length is refused with the admissible choices",
  "steps": [
   {"args": ["apply", "(node 1 (screw ISO4762 M4 L) (intent create any 0 1 0))"], "must": ["^committed"]},
   {"args": ["faces", "1", "-f"], "must": ["n1\\.c1\\.wall\\.0\\.0 cylinder .*diameter=\\[7\\.22, 7\\.22\\]", "helicoid", "n1\\.c2\\.wall\\.\\d\\.0 plane"]},
@@ -20,8 +20,11 @@
   {"args": ["std", "1"], "must": ["^std screw 1 ISO 4762 M4x12 .*thread-length=12 .*status=pass"]},
   {"args": ["apply", "(node 2 (screw ISO4762 M7 16) (intent create any 0 1 0))"], "must": ["std-size-unknown: M7", "fix: .*M3 M4 M5", "^rejected"], "stop_on_fail": false},
   {"args": ["apply", "(node 2 (screw ISO4017 M4 16) (intent create any 0 1 0))"], "must": ["screw-standard-unknown: ISO4017", "ISO4762", "^rejected"], "stop_on_fail": false},
-  {"args": ["apply", "(node 2 (screw ISO4762 M4 30) (intent create any 0 1 0))"], "must": ["screw-partial-thread-not-modelled", "b = 20", "^rejected"], "stop_on_fail": false},
-  {"args": ["apply", "(node 2 (screw ISO4762 M4 0) (intent create any 0 1 0))"], "must": ["screw-length-not-positive", "^rejected"], "stop_on_fail": false},
-  {"args": ["show"], "must": ["^\\(node 1 \\(screw ISO4762 M4 L\\)"], "must_not": ["node 2"]}
+  {"args": ["apply", "(node 2 (screw ISO4762 M4 30) (intent create any 0 1 0))"], "must": ["^committed", "node 2: ok material=create faces_created=17"], "stop_on_fail": false},
+  {"args": ["std", "2"], "must": ["^std screw 2 ISO 4762 M4x30 .*thread-length=20 b=20 .*status=pass", "^std node 2: 2 features, 2 pass, 0 fail"]},
+  {"args": ["threads", "2"], "must": ["M4x0\\.7 6g .*modelled .*status=certified"]},
+  {"args": ["check", "2"], "must": ["^ok:"]},
+  {"args": ["apply", "(node 5 (screw ISO4762 M4 0) (intent create any 0 1 0))"], "must": ["screw-length-not-positive", "^rejected"], "stop_on_fail": false},
+  {"args": ["show"], "must": ["^\\(node 1 \\(screw ISO4762 M4 L\\)", "^\\(node 2 \\(screw ISO4762 M4 30\\)"], "must_not": ["node 5"]}
  ]
 }

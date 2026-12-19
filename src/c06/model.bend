@@ -159,8 +159,136 @@ type Grade is Data:
 type Thr is Data:
   Th{ node: U64, name: String, face: String, desig: String, cls: String, z0: F64, z1: F64 }
 
+type PartRef is Data:
+  PR{ name: String, node: U64 }
+
+type AsmDef is Data:
+  AD{ name: String, body: String }
+
 type Part is Data:
-  Pt{ ps: List<&2, Param>, ns: List<&2, Node>, ms: List<&2, Grade>, ts: List<&2, Thr> }
+  Pt{ ps: List<&2, Param>, ns: List<&2, Node>, ms: List<&2, Grade>, ts: List<&2, Thr>, pts: List<&2, PartRef>, asms: List<&2, AsmDef> }
+
+def pr_name(+r: PartRef) -> String:
+  PR{+n, id} = r
+  n
+
+def pr_node(+r: PartRef) -> U64:
+  PR{n, +id} = r
+  id
+
+def ad_name(+a: AsmDef) -> String:
+  AD{+n, b} = a
+  n
+
+def ad_body(+a: AsmDef) -> String:
+  AD{n, +b} = a
+  b
+
+def pt_ps(+p: Part) -> List<&2, Param>:
+  Pt{+ps, ns, ms, ts, pts, asms} = p
+  ps
+
+def pt_ns(+p: Part) -> List<&2, Node>:
+  Pt{ps, +ns, ms, ts, pts, asms} = p
+  ns
+
+def pt_ms(+p: Part) -> List<&2, Grade>:
+  Pt{ps, ns, +ms, ts, pts, asms} = p
+  ms
+
+def pt_ts(+p: Part) -> List<&2, Thr>:
+  Pt{ps, ns, ms, +ts, pts, asms} = p
+  ts
+
+def pt_pts(+p: Part) -> List<&2, PartRef>:
+  Pt{ps, ns, ms, ts, +pts, asms} = p
+  pts
+
+def pt_asms(+p: Part) -> List<&2, AsmDef>:
+  Pt{ps, ns, ms, ts, pts, +asms} = p
+  asms
+
+def pr_find_zz(xs: List<&2, PartRef>, done: Bool, +acc: Maybe<&2, U64>, +nm: String) -> Maybe<&2, U64>:
+  match xs:
+    case []: acc
+    case +h <> +t:
+      match done:
+        case True{}: acc
+        case False{}:
+          +hit = String.eq(pr_name(h), nm)
+          pr_find_zz(t, hit, Bool.pick(Maybe<&2, U64>, hit, Some{pr_node(h)}, acc), nm)
+
+def pr_find(xs: List<&2, PartRef>, +nm: String) -> Maybe<&2, U64>:
+  pr_find_zz(xs, False{}, None{}, nm)
+
+def pr_set_hit(hit: Bool, +pre: List<&2, PartRef>, +r: PartRef, +t: List<&2, PartRef>) -> List<&2, PartRef>:
+  match hit:
+    case True{}: List.append(&2, PartRef, List.reverse(&2, PartRef, pre), r <> t)
+    case False{}: []
+
+def pr_set_zz(xs: List<&2, PartRef>, done: Bool, +res: List<&2, PartRef>, +pre: List<&2, PartRef>, +r: PartRef) -> List<&2, PartRef>:
+  match xs:
+    case []:
+      match done:
+        case True{}: res
+        case False{}: List.reverse(&2, PartRef, r <> pre)
+    case +h <> +t:
+      match done:
+        case True{}: res
+        case False{}:
+          +hit = String.eq(pr_name(h), pr_name(r))
+          pr_set_zz(t, hit, pr_set_hit(hit, pre, r, t), h <> pre, r)
+
+def pr_set(xs: List<&2, PartRef>, +r: PartRef) -> List<&2, PartRef>:
+  pr_set_zz(xs, False{}, [], [], r)
+
+def pr_del(xs: List<&2, PartRef>, +nm: String) -> List<&2, PartRef>:
+  match xs:
+    case []: []
+    case +h <> +t:
+      +rest = pr_del(t, nm)
+      Bool.pick(List<&2, PartRef>, String.eq(pr_name(h), nm), rest, h <> rest)
+
+def ad_find_zz(xs: List<&2, AsmDef>, done: Bool, +acc: Maybe<&2, String>, +nm: String) -> Maybe<&2, String>:
+  match xs:
+    case []: acc
+    case +h <> +t:
+      match done:
+        case True{}: acc
+        case False{}:
+          +hit = String.eq(ad_name(h), nm)
+          ad_find_zz(t, hit, Bool.pick(Maybe<&2, String>, hit, Some{ad_body(h)}, acc), nm)
+
+def ad_find(xs: List<&2, AsmDef>, +nm: String) -> Maybe<&2, String>:
+  ad_find_zz(xs, False{}, None{}, nm)
+
+def ad_set_hit(hit: Bool, +pre: List<&2, AsmDef>, +a: AsmDef, +t: List<&2, AsmDef>) -> List<&2, AsmDef>:
+  match hit:
+    case True{}: List.append(&2, AsmDef, List.reverse(&2, AsmDef, pre), a <> t)
+    case False{}: []
+
+def ad_set_zz(xs: List<&2, AsmDef>, done: Bool, +res: List<&2, AsmDef>, +pre: List<&2, AsmDef>, +a: AsmDef) -> List<&2, AsmDef>:
+  match xs:
+    case []:
+      match done:
+        case True{}: res
+        case False{}: List.reverse(&2, AsmDef, a <> pre)
+    case +h <> +t:
+      match done:
+        case True{}: res
+        case False{}:
+          +hit = String.eq(ad_name(h), ad_name(a))
+          ad_set_zz(t, hit, ad_set_hit(hit, pre, a, t), h <> pre, a)
+
+def ad_set(xs: List<&2, AsmDef>, +a: AsmDef) -> List<&2, AsmDef>:
+  ad_set_zz(xs, False{}, [], [], a)
+
+def ad_del(xs: List<&2, AsmDef>, +nm: String) -> List<&2, AsmDef>:
+  match xs:
+    case []: []
+    case +h <> +t:
+      +rest = ad_del(t, nm)
+      Bool.pick(List<&2, AsmDef>, String.eq(ad_name(h), nm), rest, h <> rest)
 
 type Pl is Data:
   Pl{ m: V.Mat3, tx: F64, ty: F64, tz: F64, mi: List<&2, I.I>, ti: List<&2, I.I> }
@@ -3506,7 +3634,7 @@ def one_cell_poly_go(cs: List<&2, BD.Cl>) -> OnePoly:
     case []: OnePoly{False{}, ED.Poly2{False{}, [], []}, 0.0f64, 0.0f64}
 
 def one_cell_poly(+b: Body) -> OnePoly:
-  one_cell_poly_go(bd_cells(b))
+  Bool.pick(OnePoly, xb_bo(bd_xb(b)), OnePoly{False{}, ED.Poly2{False{}, [], []}, 0.0f64, 0.0f64}, one_cell_poly_go(bd_cells(b)))
 
 def ch_fold(eps: List<&2, ED.EP>, +r: NR, +d: F64, +e: X.Env, +nd: U64) -> NR:
   match eps:
@@ -5446,8 +5574,8 @@ def thr_ms(+m: Ms, +g: Tv, +br: Ty.Brep) -> Ms:
   Ms{I.isub(vol, dv), I.iadd(area, da), x0, x1, y0, y1, z0, z1, nth_n(c, 0n), nth_n(c, 1n), nth_n(c, 2n), nth_n(c, 5n), genus_of(br), lin}
 
 def xb_thr(+x: Xb, +m: Ms) -> Xb:
-  Xb{mx, +nc, +bo, +pr, +dl, fk, sk} = x
-  Xb{[m], nc, bo, pr, dl, [], []}
+  Xb{mx, +nc, bo, +pr, +dl, fk, sk} = x
+  Xb{[m], nc, True{}, pr, dl, [], []}
 
 def bd_unpl(+b: Body) -> Body:
   Bd{+cells, +brep, +fns, pl, +rv, +xb} = b
@@ -5455,7 +5583,7 @@ def bd_unpl(+b: Body) -> Body:
 
 def thr_body(+bi: Body, +bt: BD.Bt, +g: Tv) -> Body:
   BD.Bt{+br, +fns} = bt
-  Bd{bd_cells(bi), br, fns, bd_pl(bi), bd_rv(bi), xb_thr(bd_xb(bi), thr_ms(body_ms(bd_unpl(bi)), g, br))}
+  Bd{bd_cells(bi), br, fns, bd_pl(bi), [], xb_thr(bd_xb(bi), thr_ms(body_ms(bd_unpl(bi)), g, br))}
 
 def fn_at(xs: List<&2, BD.Fn>, +i: Nat) -> BD.Fn:
   match xs:
@@ -6424,8 +6552,45 @@ def xt_pre(c: U64, +b: Body, +f: Sel, +sz: String, +cls: String, +nd: U64, +base
     case 1u64: bad("xthread", "node " ++ U64.show(nd), "std-size-unknown: " ++ sz, "sizes with records: " ++ SD.sizes())
     case _: bad("xthread", "node " ++ U64.show(nd), "std-class-unknown: " ++ cls, "use an external class: 4h, 6h, 6g, 6f or 6e")
 
+def xt_root_fb(r: NR, +b: Body) -> NR:
+  match r:
+    case NR_ok{nb, fx}: NR_ok{nb, fx}
+    case NR_err{fk, dg}: NR_ok{b, Fx{M_same{}, 0n, 0n, 0n, 0n}}
+
+def xt_root_sub(rt: NR, +b: Body, +fr: FR, +nd: U64) -> NR:
+  match rt:
+    case NR_err{fk, dg}: NR_ok{b, Fx{M_same{}, 0n, 0n, 0n, 0n}}
+    case NR_ok{+tb, fx}:
+      +tbf = {Bd{bd_cells(tb), bd_brep(tb), bd_fns(tb), pl_frame(bd_pl(b), fr), bd_rv(tb), bd_xb(tb)} : Body}
+      xt_root_fb(bool_nr(B8.run(B8.tag_diff(), bool_in(b), bool_in(tbf), nd, nd, nd, False{}), b, tbf), b)
+
+def xt_root_bf(ok: Bool, +b: Body, +o: V.Point, +u: V.Dir, +a: V.Dir, +l: F64, +rr: F64, +rc: F64, +nd: U64) -> NR:
+  match ok:
+    case False{}: NR_ok{b, Fx{M_same{}, 0n, 0n, 0n, 0n}}
+    case True{}:
+      +rg = {F.Rg{F.L_circ{xk(0.0f64), xk(0.0f64), xk(F64.add(rc, 0.05f64))}, [F.L_circ{xk(0.0f64), xk(0.0f64), xk(rr)}]} : F.Region}
+      xt_root_sub(op_prism([rg], xk(0.0f64), xk(l), X.env_of([]), nd), b, FR{True{}, o, u, dcross(a, u), a}, nd)
+
+def xt_root_x(x: Bf, +b: Body, +rr: F64, +rc: F64, +nd: U64) -> NR:
+  Bf{+ok, xfi, ea, eb, va, vb, +xo, +xu, +xa, +xl, ca, cb} = x
+  xt_root_bf(Bool.and(ok, Bool.and(F64.is_lt(0.0f64, rr), F64.is_lt(rr, rc))), b, xo, xu, xa, xl, rr, rc, nd)
+
+def xt_root(+b: Body, +fi: Nat, +sz: String, +nd: U64) -> NR:
+  +br = bd_brep(b)
+  +rc = cy_rad(Ty.fa_surf(fa_nth(Ty.brep_fas(br), fi)))
+  +a = SD.fa(sz)
+  +big = F64.mul(0.5f64, SD.fv(a, 0n))
+  +p = SD.fv(a, 1n)
+  +rr = F64.sub(big, F64.mul(0.5f64, F64.mul(1.0825317547305483f64, p)))
+  xt_root_x(bf_at(fi, br, rc), b, rr, rc, nd)
+
+def xt_root_or(isr: Bool, +b: Body, +f: Sel, +sz: String, +cls: String, +nd: U64, +base: U64) -> NR:
+  match isr:
+    case True{}: xt_root(b, name_idx(bd_fns(b), sel_name(b, f, base), 0n), sz, nd)
+    case False{}: xt_pre(Bool.pick(U64, Bool.not(SD.fa_ok(sz)), 1u64, Bool.pick(U64, Bool.not(xt_cls_ok(cls)), 2u64, 0u64)), b, f, sz, cls, nd, base)
+
 def op_xthread(+b: Body, +f: Sel, +sz: String, +cls: String, +nd: U64, +base: U64) -> NR:
-  xt_pre(Bool.pick(U64, Bool.not(SD.fa_ok(sz)), 1u64, Bool.pick(U64, Bool.not(xt_cls_ok(cls)), 2u64, 0u64)), b, f, sz, cls, nd, base)
+  xt_root_or(String.eq(cls, "__root__"), b, f, sz, cls, nd, base)
 
 def sc_es(+p: F64) -> F64:
   F64.div(F64.add(15.0f64, F64.mul(11.0f64, p)), 1000.0f64)
@@ -6477,10 +6642,23 @@ def hex_rg(+s: F64) -> F.Region:
   F.Rg{F.L_path{xk(r), xk(0.0f64), [F.S_line{xk(h), xk(y)}, F.S_line{xk(F64.neg(h)), xk(y)}, F.S_line{xk(F64.neg(r)), xk(0.0f64)},
     F.S_line{xk(F64.neg(h)), xk(F64.neg(y))}, F.S_line{xk(h), xk(F64.neg(y))}]}, []}
 
-def sc_body(+sz: String, +l: F64, +e: X.Env, +nd: U64) -> NR:
+def sc_shank(partial: Bool, +d: F64, +rc: F64, +b: F64, +l: F64, +e: X.Env, +nd: U64) -> NR:
+  match partial:
+    case False{}: op_prism([circ_rg(xk(rc))], xk(0.0f64), xk(l), e, nd)
+    case True{}:
+      sc_bool(op_prism([circ_rg(xk(rc))], xk(0.0f64), xk(b), e, nd),
+        nr_kk(op_prism([circ_rg(xk(F64.mul(0.5f64, d)))], xk(b), xk(l), e, nd), 3n), B8.tag_union(), nd)
+
+def sc_body(+root: Bool, +sz: String, +l: F64, +e: X.Env, +nd: U64) -> NR:
   +a = SD.fa(sz)
+  +d = SD.fv(a, 0n)
+  +p = SD.fv(a, 1n)
+  +b = SD.fv(a, 16n)
   +hk = F64.add(l, SD.fv(a, 7n))
-  sc_bool(sc_bool(op_prism([circ_rg(xk(sc_rc(SD.fv(a, 0n), SD.fv(a, 1n))))], xk(0.0f64), xk(l), e, nd),
+  +rr = F64.sub(F64.mul(0.5f64, d), F64.mul(0.5f64, F64.mul(1.0825317547305483f64, p)))
+  +r0 = Bool.pick(F64, root, rr, sc_rc(d, p))
+  +sh = sc_shank(F64.is_lt(F64.add(b, 1.0e-9f64), l), d, r0, b, l, e, nd)
+  sc_bool(sc_bool(sh,
       nr_kk(op_prism([circ_rg(xk(F64.mul(0.5f64, SD.fv(a, 6n))))], xk(l), xk(hk), e, nd), 1n), B8.tag_union(), nd),
     nr_kk(op_prism([hex_rg(SD.fv(a, 14n))], xk(F64.sub(hk, SD.fv(a, 15n))), xk(F64.add(hk, 1.0f64)), e, nd), 2n), B8.tag_diff(), nd)
 
@@ -6489,23 +6667,21 @@ def sc_thr(r: NR, +sz: String, +nd: U64) -> NR:
     case NR_ok{+b, fx}: xt_go(b, name_idx(bd_fns(b), "n" ++ U64.show(nd) ++ ".c0.wall.0.0", 0n), sz, nd)
     case NR_err{+fk, +d}: NR_err{fk, d}
 
-def sc_go(thr: Bool, +sz: String, +l: F64, +e: X.Env, +nd: U64) -> NR:
+def sc_go(thr: Bool, +root: Bool, +sz: String, +l: F64, +e: X.Env, +nd: U64) -> NR:
   match thr:
-    case True{}: sc_thr(sc_body(sz, l, e, nd), sz, nd)
-    case False{}: sc_body(sz, l, e, nd)
+    case True{}: sc_thr(sc_body(False{}, sz, l, e, nd), sz, nd)
+    case False{}: sc_body(root, sz, l, e, nd)
 
 def sc_code(+std: String, +sz: String, +l: F64) -> U64:
-  Bool.pick(U64, Bool.not(String.eq(std, "ISO4762")), 1u64, Bool.pick(U64, Bool.not(SD.fa_ok(sz)), 2u64,
-    Bool.pick(U64, Bool.not(F64.is_lt(0.0f64, l)), 3u64, Bool.pick(U64, F64.is_lt(F64.add(SD.fv(SD.fa(sz), 16n), 1.0e-9f64), l), 4u64, 0u64))))
+  Bool.pick(U64, Bool.not(Bool.or(String.eq(std, "ISO4762"), String.eq(std, "__root__"))), 1u64, Bool.pick(U64, Bool.not(SD.fa_ok(sz)), 2u64,
+    Bool.pick(U64, Bool.not(F64.is_lt(0.0f64, l)), 3u64, 0u64)))
 
 def sc_pre(c: U64, +std: String, +sz: String, +l: F64, +thr: Bool, +e: X.Env, +nd: U64) -> NR:
   match c:
-    case 0u64: sc_go(thr, sz, l, e, nd)
+    case 0u64: sc_go(thr, String.eq(std, "__root__"), sz, l, e, nd)
     case 1u64: bad("screw", "node " ++ U64.show(nd), "screw-standard-unknown: " ++ std, "held: ISO4762 (hexagon socket head cap screw)")
     case 2u64: bad("screw", "node " ++ U64.show(nd), "std-size-unknown: " ++ sz, "sizes with records: " ++ SD.sizes())
-    case 3u64: bad("screw", "node " ++ U64.show(nd), "screw-length-not-positive: L=" ++ NU.f_show(l), "give a length above 0")
-    case _: bad("screw", "node " ++ U64.show(nd), "screw-partial-thread-not-modelled: ISO 4762 " ++ sz ++ " screws longer than b = " ++ NU.f_show(SD.fv(SD.fa(sz), 16n)) ++
-      " have a plain shank and a thread runout, which the kernel does not model yet", "use a length up to b = " ++ NU.f_show(SD.fv(SD.fa(sz), 16n)) ++ " (threaded to the head)")
+    case _: bad("screw", "node " ++ U64.show(nd), "screw-length-not-positive: L=" ++ NU.f_show(l), "give a length above 0")
 
 def op_screw(+std: String, +sz: String, +l: X.Xp, +thr: Bool, +e: X.Env, +nd: U64) -> NR:
   sc_pre(sc_code(std, sz, X.xp_ev(l, e)), std, sz, X.xp_ev(l, e), thr, e, nd)
@@ -7289,58 +7465,6 @@ def hx_hand(+u: V.Dir, +v: V.Dir, +a: V.Dir, +c: F64, +pl: Pl) -> String:
 def hx_deg(+dr: F64, +dz: F64) -> F64:
   r6m(F64.div(F64.mul(KSF.fatan2(F64.abs(dz), F64.abs(dr)), 180.0f64), 3.141592653589793f64))
 
-def hx_nr(r: NR, +w: String, +id: U64) -> NR:
-  match r:
-    case NR_err{k, d}: NR_err{k, d}
-    case NR_ok{+b, +fx}:
-      Bool.pick(NR, has_hx(b),
-        bad(w, "node " ++ U64.show(id), "modelled-thread-not-supported: " ++ w ++ " does not take modelled thread (helicoid) faces yet",
-          "run it on the part before the modelled thread, or keep the thread semantic (tapped without modelled)"),
-        NR_ok{b, fx})
-
-def ce_hxb_r(r: NR) -> Bool:
-  match r:
-    case NR_ok{b, fx}: has_hx(b)
-    case NR_err{k, d}: False{}
-
-def ce_hxb(+c: CE) -> Bool:
-  CE{id, key, +r} = c
-  ce_hxb_r(r)
-
-def ces_hxw_zz(cs: List<&2, CE>, zz: Bool) -> Bool:
-  match cs:
-    case []: zz
-    case +c <> t:
-      match zz:
-        case True{}: True{}
-        case False{}: ces_hxw_zz(t, ce_hxb(c))
-
-def ces_hxw(cs: List<&2, CE>) -> Bool:
-  ces_hxw_zz(cs, False{})
-
-def hx_asm_s() -> String:
-  "error invalid-input | asm | why: modelled-thread-not-supported: an instance has modelled thread (helicoid) faces, which assemblies do not take yet | fix: place the part before its modelled thread, or keep the thread semantic (tapped without modelled)"
-
-def op_mod(o: Op) -> Bool:
-  match o:
-    case O_sholes{base, f, +hs, d, thru}: hs_mods(hs)
-    case _: False{}
-
-def nds_mod_zz(ns: List<&2, Node>, zz: Bool) -> Bool:
-  match ns:
-    case []: zz
-    case Nd{id, +o, it} <> t:
-      match zz:
-        case True{}: True{}
-        case False{}: nds_mod_zz(t, op_mod(o))
-
-def nds_mod(ns: List<&2, Node>) -> Bool:
-  nds_mod_zz(ns, False{})
-
-def part_mod(+p: Part) -> Bool:
-  Pt{ps, +ns, ms, ts} = p
-  nds_mod(ns)
-
 def hs_sem1(+h: Hs, +root: Bool) -> Hs:
   Hs{+k, +sz, +cls, +x, +y, +r} = h
   Bool.pick(Hs, U64.is_eq(k, 5u64), Bool.pick(Hs, root, Hs{0u64, "", "", x, y, xk(F64.mul(0.5f64, SD.fv(SD.fa(sz), 0n)))}, Hs{4u64, sz, cls, x, y, r}), Hs{k, sz, cls, x, y, r})
@@ -7353,8 +7477,10 @@ def hs_semk(hs: List<&2, Hs>, +root: Bool) -> List<&2, Hs>:
 def op_semk(o: Op, +root: Bool) -> Op:
   match o:
     case O_sholes{+base, +f, +hs, +d, +thru}: O_sholes{base, f, hs_semk(hs, root), d, thru}
-    case O_xthread{+base, f, sz, cls}: O_move{base, xk(0.0f64), xk(0.0f64), xk(0.0f64), 0u64}
-    case O_screw{std, sz, l, thr}: O_screw{std, sz, l, False{}}
+    case O_xthread{+base, +f, +sz, +cls}:
+      Bool.pick(Op, root, O_xthread{base, f, sz, "__root__"}, O_move{base, xk(0.0f64), xk(0.0f64), xk(0.0f64), 0u64})
+    case O_screw{std, +sz, +l, +thr}:
+      Bool.pick(Op, Bool.and(root, thr), O_screw{"__root__", sz, l, False{}}, O_screw{std, sz, l, False{}})
     case _: o
 
 def nds_semk(ns: List<&2, Node>, +root: Bool) -> List<&2, Node>:
@@ -7365,8 +7491,8 @@ def nds_semk(ns: List<&2, Node>, +root: Bool) -> List<&2, Node>:
       Nd{id, op_semk(o, root), it} <> nds_semk(t, root)
 
 def part_semk(+p: Part, +root: Bool) -> Part:
-  Pt{+ps, +ns, +ms, +ts} = p
-  Pt{ps, nds_semk(ns, root), ms, ts}
+  Pt{+ps, +ns, +ms, +ts, +pts, +asms} = p
+  Pt{ps, nds_semk(ns, root), ms, ts, pts, asms}
 
 def tooth_s(+h: Hs, +e: X.Env, +nd: U64, +i: Nat) -> String:
   Hs{+k, +sz, +cls, x, y, r} = h
@@ -7382,9 +7508,24 @@ def teeth_go(hs: List<&2, Hs>, +e: X.Env, +nd: U64, +i: Nat) -> String:
     case []: ""
     case +h <> t: tooth_s(h, e, nd, i) ++ teeth_go(t, e, nd, Nat.add(i, 1n))
 
+def xtooth_s(+sz: String, +cls: String, +nd: U64) -> String:
+  +a = SD.fa(sz)
+  +d = SD.fv(a, 0n)
+  +pp = SD.fv(a, 1n)
+  +rr = F64.sub(F64.mul(0.5f64, d), F64.mul(0.5f64, F64.mul(1.0825317547305483f64, pp)))
+  +c = Bool.pick(String, String.is_empty(cls), "6g", cls)
+  "thread-teeth x" ++ U64.show(nd) ++ " " ++ sz ++ " " ++ c ++
+    " root-flat=" ++ NU.f_show(r6m(F64.mul(0.25f64, pp))) ++
+    " (ISO 68-1 external profile; min-wall above is measured to the thread root at the minor diameter " ++ NU.f_show(r6m(F64.mul(2.0f64, rr))) ++ ")\n"
+
 def op_teeth(o: Op, +e: X.Env, +nd: U64) -> String:
   match o:
     case O_sholes{base, f, +hs, d, thru}: teeth_go(hs, e, nd, 0n)
+    case O_xthread{base, f, +sz, +cls}: xtooth_s(sz, cls, nd)
+    case O_screw{std, +sz, l, thr}:
+      match thr:
+        case True{}: xtooth_s(sz, "6g", nd)
+        case False{}: ""
     case _: ""
 
 def op_isx(o: Op) -> Bool:
@@ -7393,16 +7534,26 @@ def op_isx(o: Op) -> Bool:
     case _: False{}
 
 def part_op(+p: Part, +nd: U64) -> Op:
-  Pt{ps, +ns, ms, ts} = p
+  Pt{ps, +ns, ms, ts, pts, asms} = p
   nd_op(ns, nd)
 
 def part_isx(+p: Part, +nd: U64) -> Bool:
-  Pt{ps, +ns, ms, ts} = p
+  Pt{ps, +ns, ms, ts, pts, asms} = p
   op_isx(nd_op(ns, nd))
 
+def part_teeth_go(fuel: Nat, go: Bool, +ns: List<&2, Node>, +e: X.Env, +nd: U64) -> String:
+  match fuel:
+    case 0n: ""
+    case 1n+k:
+      match go:
+        case False{}: ""
+        case True{}:
+          +o = nd_op(ns, nd)
+          op_teeth(o, e, nd) ++ part_teeth_go(k, op_has_base(o), ns, e, op_base(o))
+
 def part_teeth(+p: Part, +nd: U64) -> String:
-  Pt{+ps, +ns, ms, ts} = p
-  op_teeth(nd_op(ns, nd), X.env_of(pvs_of(ps)), nd)
+  Pt{+ps, +ns, ms, ts, pts, asms} = p
+  part_teeth_go(Nat.add(List.length(&2, Node, ns), 1n), True{}, ns, X.env_of(pvs_of(ps)), nd)
 
 def op_place(o: Op) -> Bool:
   match o:
@@ -7411,11 +7562,7 @@ def op_place(o: Op) -> Bool:
     case _: False{}
 
 def hx_guard(hx: Bool, +o: Op, +b: Body, +b2: Body, +e: X.Env, +nd: U64, +ns: List<&2, Node>) -> NR:
-  match hx:
-    case False{}: op_build(o, b, b2, e, nd, ns)
-    case True{}:
-      bad(op_name(o), "node " ++ U64.show(nd), "modelled-thread-faces: the input has modelled thread (helicoid) faces, which " ++ op_name(o) ++ " does not take yet",
-        "apply every other feature first and model the thread last, or keep the thread semantic (tapped without modelled)")
+  op_build(o, b, b2, e, nd, ns)
 
 def has_hx_if(cond: Bool, +b: Body) -> Bool:
   match cond:
@@ -7660,11 +7807,11 @@ def ev_go(ok: Bool, +p: Part, +old: List<&2, CE>) -> List<&2, CE>:
   match ok:
     case False{}: [CE{0u64, [], bad("part", "-", "duplicate-node-or-parameter-id", "give every node and parameter a distinct id")}]
     case True{}:
-      Pt{ps, +ns, +ms, +ts} = p
+      Pt{ps, +ns, +ms, +ts, pts, asms} = p
       ev_nodes(ns, X.env_of(pvs_of(ps)), old, ns)
 
 def ev_part(+p: Part, +old: List<&2, CE>) -> List<&2, CE>:
-  Pt{+ps, +ns, +ms, +ts} = p
+  Pt{+ps, +ns, +ms, +ts, pts, asms} = p
   ev_go(Bool.not(Bool.or(ids_dup(nd_ids(ns)), ids_dup(pm_ids(ps)))), p, old)
 
 def u_has_zz(xs: List<&2, U64>, zz: Bool, +i: U64) -> Bool:
@@ -7705,7 +7852,7 @@ def ev_sub(ok: Bool, +ps: List<&2, Param>, +sub: List<&2, Node>, +all: List<&2, 
     case True{}: ev_nodes(sub, X.env_of(pvs_of(ps)), old, all)
 
 def ev_for(+p: Part, +ids: List<&2, U64>, +old: List<&2, CE>) -> List<&2, CE>:
-  Pt{+ps, +ns, +ms, +ts} = p
+  Pt{+ps, +ns, +ms, +ts, pts, asms} = p
   +fuel = Nat.add(Nat.mul(3n, List.length(&2, Node, ns)), Nat.add(List.length(&2, U64, ids), 1n))
   ev_sub(Bool.not(Bool.or(ids_dup(nd_ids(ns)), ids_dup(pm_ids(ps)))), ps, nd_keep(ns, nd_need(fuel, ns, ids, [])), ns, old)
 

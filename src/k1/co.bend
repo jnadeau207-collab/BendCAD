@@ -129,12 +129,19 @@ def eps_ea(eas: List<&2, Nat>, +ebs: List<&2, Nat>, +n: V.Dir, +acc: List<&2, EP
     case []: acc
     case +h <> +t: eps_ea(t, ebs, n, eps_eb(ebs, h, n, acc))
 
+def no_sh_es(es: List<&2, Nat>, +b: FB.KB) -> List<&2, Nat>:
+  match es:
+    case []: []
+    case +h <> +t:
+      +rest = no_sh_es(t, b)
+      Bool.pick(List<&2, Nat>, PX.is_sh_k(Ty.ed_kind(FB.edge_at(b, h))), rest, h <> rest)
+
 def edge_pairs(cs: List<&2, CP>, +ba: FB.KB, +bb: FB.KB, +acc: List<&2, EP>) -> List<&2, EP>:
   match cs:
     case []: acc
     case +h <> +t:
       +n = FB.plane_n(FB.face_surf(ba, cp_fa(h)))
-      edge_pairs(t, ba, bb, eps_ea(PX.face_es(ba, cp_fa(h)), PX.face_es(bb, cp_fb(h)), n, acc))
+      edge_pairs(t, ba, bb, eps_ea(no_sh_es(PX.face_es(ba, cp_fa(h)), ba), no_sh_es(PX.face_es(bb, cp_fb(h)), bb), n, acc))
 
 def ek1(xs: List<&2, Ty.EdgeKind>) -> Ty.EdgeKind:
   match xs:

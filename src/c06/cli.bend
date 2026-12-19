@@ -108,7 +108,7 @@ def hx_why(r: M.NR) -> Bool:
   match r:
     case M.NR_err{k, d}:
       M.Dg{w, l, +y, f} = d
-      Bool.or(String.starts_with(y, "modelled-thread-not-supported"), String.starts_with(y, "datum-plane-not-a-solid"))
+      String.starts_with(y, "datum-plane-not-a-solid")
     case M.NR_ok{b, fx}: False{}
 
 def q_say_go(hx: Bool, +r: M.NR, +s: String) -> String:
@@ -266,46 +266,82 @@ def cls_dim(+c: String, +nom: F64) -> M.Dim:
   M.Dm{nom, V.v2_x(v), V.v2_y(v)}
 
 def edit_param(+p: M.Part, +xs: List<&2, S.Sx>) -> M.Part:
-  M.Pt{+ps, +ns, +ms, +ts} = p
+  M.Pt{+ps, +ns, +ms, +ts, +pts, +asms} = p
   +name = S.sx_s(S.sx_nth(xs, 1n))
   +four = Nat.is_eq(List.length(&2, S.Sx, xs), 4n)
   +c = Bool.pick(String, four, S.sx_s(S.sx_nth(xs, 3n)), "")
   +d = Bool.pick(M.Dim, four, cls_dim(c, S.some_v(S.num(S.sx_s(S.sx_nth(xs, 2n))))), dim_of(xs))
-  Bool.pick(M.Part, pm_has(ps, name), M.Pt{pm_set(ps, name, d, c), ns, ms, ts},
-    M.Pt{List.append(&2, M.Param, ps, [M.Pm{(max_id(ps, 0u64) + 1u64 : U64), name, d, c}]), ns, ms, ts})
+  Bool.pick(M.Part, pm_has(ps, name), M.Pt{pm_set(ps, name, d, c), ns, ms, ts, pts, asms},
+    M.Pt{List.append(&2, M.Param, ps, [M.Pm{(max_id(ps, 0u64) + 1u64 : U64), name, d, c}]), ns, ms, ts, pts, asms})
 
 def edit_node(+p: M.Part, +x: S.Sx) -> M.Part:
-  M.Pt{+ps, ns, +ms, +ts} = p
+  M.Pt{+ps, ns, +ms, +ts, +pts, +asms} = p
   +xs = S.sx_xs(x)
   +ni = S.nis_of(ps)
-  M.Pt{ps, nd_set(ns, M.Nd{S.u64_of(S.sx_nth(xs, 1n)), S.op_of(S.sx_nth(xs, 2n), ni), S.it_of(S.sx_nth(xs, 3n))}), ms, ts}
+  M.Pt{ps, nd_set(ns, M.Nd{S.u64_of(S.sx_nth(xs, 1n)), S.op_of(S.sx_nth(xs, 2n), ni), S.it_of(S.sx_nth(xs, 3n))}), ms, ts, pts, asms}
 
 def edit_del(+p: M.Part, +xs: List<&2, S.Sx>) -> M.Part:
-  M.Pt{ps, ns, +ms, +ts} = p
-  M.Pt{ps, nd_del(ns, S.u64_of(S.sx_nth(xs, 1n))), ms, ts}
+  M.Pt{ps, ns, +ms, +ts, +pts, +asms} = p
+  M.Pt{ps, nd_del(ns, S.u64_of(S.sx_nth(xs, 1n))), ms, ts, pts, asms}
 
 def edit_mat(+p: M.Part, +x: S.Sx) -> M.Part:
-  M.Pt{+ps, +ns, +ms, +ts} = p
-  M.Pt{ps, ns, KM.mat_set(ms, S.mt_of(x)), ts}
+  M.Pt{+ps, +ns, +ms, +ts, +pts, +asms} = p
+  M.Pt{ps, ns, KM.mat_set(ms, S.mt_of(x)), ts, pts, asms}
 
 def edit_thr(+p: M.Part, +x: S.Sx) -> M.Part:
-  M.Pt{+ps, +ns, +ms, +ts} = p
-  M.Pt{ps, ns, ms, KT.th_set(ts, S.th_of(x))}
+  M.Pt{+ps, +ns, +ms, +ts, +pts, +asms} = p
+  M.Pt{ps, ns, ms, KT.th_set(ts, S.th_of(x)), pts, asms}
 
-def edit_one_5(is_thr: Bool, +p: M.Part, +x: S.Sx) -> M.Part:
-  match is_thr:
-    case True{}: edit_thr(p, x)
+def edit_part(+p: M.Part, +x: S.Sx) -> M.Part:
+  M.Pt{+ps, +ns, +ms, +ts, +pts, +asms} = p
+  M.Pt{ps, ns, ms, ts, M.pr_set(pts, S.pr_of(x)), asms}
+
+def edit_del_part(+p: M.Part, +xs: List<&2, S.Sx>) -> M.Part:
+  M.Pt{+ps, +ns, +ms, +ts, +pts, +asms} = p
+  M.Pt{ps, ns, ms, ts, M.pr_del(pts, S.sx_s(S.sx_nth(xs, 1n))), asms}
+
+def edit_asm(+p: M.Part, +x: S.Sx) -> M.Part:
+  M.Pt{+ps, +ns, +ms, +ts, +pts, +asms} = p
+  M.Pt{ps, ns, ms, ts, pts, M.ad_set(asms, S.ad_of(x))}
+
+def edit_del_asm(+p: M.Part, +xs: List<&2, S.Sx>) -> M.Part:
+  M.Pt{+ps, +ns, +ms, +ts, +pts, +asms} = p
+  M.Pt{ps, ns, ms, ts, pts, M.ad_del(asms, S.sx_s(S.sx_nth(xs, 1n)))}
+
+def edit_one_9(is_da: Bool, +p: M.Part, +xs: List<&2, S.Sx>) -> M.Part:
+  match is_da:
+    case True{}: edit_del_asm(p, xs)
     case False{}: p
 
-def edit_one_4(is_mat: Bool, +p: M.Part, +x: S.Sx) -> M.Part:
+def edit_one_8(is_as: Bool, +p: M.Part, +x: S.Sx, +xs: List<&2, S.Sx>) -> M.Part:
+  match is_as:
+    case True{}: edit_asm(p, x)
+    case False{}: edit_one_9(S.head_is(x, "delete-assembly"), p, xs)
+
+def edit_one_7(is_dp: Bool, +p: M.Part, +x: S.Sx, +xs: List<&2, S.Sx>) -> M.Part:
+  match is_dp:
+    case True{}: edit_del_part(p, xs)
+    case False{}: edit_one_8(S.head_is(x, "assembly"), p, x, xs)
+
+def edit_one_6(is_pt: Bool, +p: M.Part, +x: S.Sx, +xs: List<&2, S.Sx>) -> M.Part:
+  match is_pt:
+    case True{}: edit_part(p, x)
+    case False{}: edit_one_7(S.head_is(x, "delete-part"), p, x, xs)
+
+def edit_one_5(is_thr: Bool, +p: M.Part, +x: S.Sx, +xs: List<&2, S.Sx>) -> M.Part:
+  match is_thr:
+    case True{}: edit_thr(p, x)
+    case False{}: edit_one_6(S.head_is(x, "part"), p, x, xs)
+
+def edit_one_4(is_mat: Bool, +p: M.Part, +x: S.Sx, +xs: List<&2, S.Sx>) -> M.Part:
   match is_mat:
     case True{}: edit_mat(p, x)
-    case False{}: edit_one_5(S.head_is(x, "thread"), p, x)
+    case False{}: edit_one_5(S.head_is(x, "thread"), p, x, xs)
 
 def edit_one_3(is_del: Bool, +p: M.Part, +x: S.Sx, +xs: List<&2, S.Sx>) -> M.Part:
   match is_del:
     case True{}: edit_del(p, xs)
-    case False{}: edit_one_4(S.head_is(x, "material"), p, x)
+    case False{}: edit_one_4(S.head_is(x, "material"), p, x, xs)
 
 def edit_one_2(is_nd: Bool, +p: M.Part, +x: S.Sx, +xs: List<&2, S.Sx>) -> M.Part:
   match is_nd:
@@ -345,25 +381,108 @@ def mat_why(+x: S.Sx) -> String:
   Bool.pick(String, Bool.and(Bool.and(S.head_is(x, "material"), Nat.is_eq(List.length(&2, S.Sx, xs), 3n)), Bool.not(SD.mat_ok(g))),
     "material-grade-unknown: " ++ g ++ " | fix: a held grade (" ++ SD.mat_grades() ++ "; docs/std.md) or (material NODE GRADE DENSITY CTE [E NU])", "")
 
+def part_why_go(bad: Bool, +nm: String) -> String:
+  match bad:
+    case True{}: "part-name-numeric: " ++ nm ++ " | fix: use a non-numeric identifier in (part NAME NODE)"
+    case False{}: ""
+
+def part_why(+x: S.Sx) -> String:
+  +xs = S.sx_xs(x)
+  +h = S.head_is(x, "part")
+  +len3 = Nat.is_eq(List.length(&2, S.Sx, xs), 3n)
+  +a1 = S.sx_nth(xs, 1n)
+  +isnum = S.nat_ok(a1)
+  part_why_go(Bool.and(h, Bool.and(len3, isnum)), S.sx_s(a1))
+
+def cls_go_p(emp: Bool, +m0: String, +x: S.Sx) -> String:
+  match emp:
+    case True{}: part_why(x)
+    case False{}: m0
+
 def cls_go(xs: List<&2, S.Sx>) -> String:
   match xs:
     case []: ""
     case +x <> t:
       +r = cls_go(t)
-      +m = Bool.pick(String, Bool.and(Bool.and(S.head_is(x, "param"), Nat.is_eq(List.length(&2, S.Sx, S.sx_xs(x)), 4n)), Bool.not(S.is_some(S.num(S.sx_s(S.sx_nth(S.sx_xs(x), 3n)))))), cls_why(S.sx_xs(x)), mat_why(x))
+      +m0 = Bool.pick(String, Bool.and(Bool.and(S.head_is(x, "param"), Nat.is_eq(List.length(&2, S.Sx, S.sx_xs(x)), 4n)), Bool.not(S.is_some(S.num(S.sx_s(S.sx_nth(S.sx_xs(x), 3n)))))), cls_why(S.sx_xs(x)), mat_why(x))
+      +m = cls_go_p(String.is_empty(m0), m0, x)
       Bool.pick(String, String.is_empty(m), r, m)
 
 def thr_ok(+xs: List<&2, S.Sx>) -> Bool:
-  Bool.and(Nat.is_eq(List.length(&2, S.Sx, xs), 8n), S.nat_ok(S.sx_nth(xs, 1n)))
+  +n1 = S.nat_ok(S.sx_nth(xs, 1n))
+  Bool.and(Nat.is_eq(List.length(&2, S.Sx, xs), 8n), n1)
 
 def mat_ok(+xs: List<&2, S.Sx>) -> Bool:
   +k = List.length(&2, S.Sx, xs)
-  +tab = Bool.and(Nat.is_eq(k, 3n), SD.mat_ok(S.sx_s(S.sx_nth(xs, 2n))))
-  Bool.and(Bool.or(tab, Bool.or(Nat.is_eq(k, 5n), Nat.is_eq(k, 7n))), S.nat_ok(S.sx_nth(xs, 1n)))
+  +m2 = SD.mat_ok(S.sx_s(S.sx_nth(xs, 2n)))
+  +n1 = S.nat_ok(S.sx_nth(xs, 1n))
+  +tab = Bool.and(Nat.is_eq(k, 3n), m2)
+  Bool.and(Bool.or(tab, Bool.or(Nat.is_eq(k, 5n), Nat.is_eq(k, 7n))), n1)
+
+def part_edit_ok(+xs: List<&2, S.Sx>) -> Bool:
+  +a1 = S.sx_nth(xs, 1n)
+  +a2 = S.sx_nth(xs, 2n)
+  +nm = S.sx_s(a1)
+  +n1 = S.nat_ok(a1)
+  +n2 = S.nat_ok(a2)
+  Bool.and(Nat.is_eq(List.length(&2, S.Sx, xs), 3n),
+    Bool.and(Bool.not(String.is_empty(nm)), Bool.and(Bool.not(n1), n2)))
+
+def del_nm_ok(+xs: List<&2, S.Sx>) -> Bool:
+  +nm = S.sx_s(S.sx_nth(xs, 1n))
+  Bool.and(Nat.is_eq(List.length(&2, S.Sx, xs), 2n), Bool.not(String.is_empty(nm)))
+
+def asm_edit_ok(+xs: List<&2, S.Sx>) -> Bool:
+  +nm = S.sx_s(S.sx_nth(xs, 1n))
+  Bool.and(Nat.is_le(3n, List.length(&2, S.Sx, xs)), Bool.not(String.is_empty(nm)))
+
+def edit_ok_9(h: Bool, +xs: List<&2, S.Sx>) -> Bool:
+  match h:
+    case True{}: del_nm_ok(xs)
+    case False{}: False{}
+
+def edit_ok_8(h: Bool, +x: S.Sx, +xs: List<&2, S.Sx>) -> Bool:
+  match h:
+    case True{}: asm_edit_ok(xs)
+    case False{}: edit_ok_9(S.head_is(x, "delete-assembly"), xs)
+
+def edit_ok_7(h: Bool, +x: S.Sx, +xs: List<&2, S.Sx>) -> Bool:
+  match h:
+    case True{}: del_nm_ok(xs)
+    case False{}: edit_ok_8(S.head_is(x, "assembly"), x, xs)
+
+def edit_ok_6(h: Bool, +x: S.Sx, +xs: List<&2, S.Sx>) -> Bool:
+  match h:
+    case True{}: part_edit_ok(xs)
+    case False{}: edit_ok_7(S.head_is(x, "delete-part"), x, xs)
+
+def edit_ok_5(h: Bool, +x: S.Sx, +xs: List<&2, S.Sx>) -> Bool:
+  match h:
+    case True{}: thr_ok(xs)
+    case False{}: edit_ok_6(S.head_is(x, "part"), x, xs)
+
+def edit_ok_4(h: Bool, +x: S.Sx, +xs: List<&2, S.Sx>) -> Bool:
+  match h:
+    case True{}: mat_ok(xs)
+    case False{}: edit_ok_5(S.head_is(x, "thread"), x, xs)
+
+def edit_ok_3(h: Bool, +x: S.Sx, +xs: List<&2, S.Sx>) -> Bool:
+  match h:
+    case True{}: True{}
+    case False{}: edit_ok_4(S.head_is(x, "material"), x, xs)
+
+def edit_ok_2(h: Bool, +x: S.Sx, +xs: List<&2, S.Sx>) -> Bool:
+  match h:
+    case True{}: True{}
+    case False{}: edit_ok_3(S.head_is(x, "delete"), x, xs)
+
+def edit_ok_1(h: Bool, +x: S.Sx, +xs: List<&2, S.Sx>) -> Bool:
+  match h:
+    case True{}: pm_ok(xs)
+    case False{}: edit_ok_2(S.head_is(x, "node"), x, xs)
 
 def edit_ok(+x: S.Sx) -> Bool:
-  Bool.or(Bool.and(S.head_is(x, "param"), pm_ok(S.sx_xs(x))), Bool.or(S.head_is(x, "node"), Bool.or(S.head_is(x, "delete"),
-    Bool.or(Bool.and(S.head_is(x, "material"), mat_ok(S.sx_xs(x))), Bool.and(S.head_is(x, "thread"), thr_ok(S.sx_xs(x)))))))
+  edit_ok_1(S.head_is(x, "param"), x, S.sx_xs(x))
 
 def edits_ok_zz(xs: List<&2, S.Sx>, zz: Bool) -> Bool:
   match xs:
@@ -510,7 +629,7 @@ def node_solid(cs: List<&2, M.CE>, +w: String, +id: U64) -> M.NR:
   M.pl_nr(node_raw(cs, id), w, id)
 
 def node_res(cs: List<&2, M.CE>, +id: U64) -> M.NR:
-  M.hx_nr(node_solid(cs, "query", id), "query", id)
+  node_solid(cs, "query", id)
 
 def mom_or(+op: Bool, +b: M.Body) -> String:
   match op:
@@ -533,7 +652,7 @@ def mat_r(r: M.NR, +m: Maybe<&2, M.Grade>) -> String:
     case M.NR_ok{+b, fx}: KM.mass_line(m, M.ms_vol(M.body_ms(b)))
 
 def threads_out(+p: M.Part, +n: U64, +old: List<&2, M.CE>) -> String:
-  M.Pt{+ps, +ns, +ms, +ts} = p
+  M.Pt{+ps, +ns, +ms, +ts, pts, asms} = p
   +r = node_solid(M.ev_for(p, [n], old), "threads", n)
   Bool.pick(String, M.nr_ok(r), "threads node " ++ U64.show(n) ++ "
 " ++ KT.ths_of_node(ts, n, M.nr_body(r)) ++ KSD.taps_s(p, n, old), "error: node failed; nothing listed" ++ M.nr_err_why(r))
@@ -560,15 +679,10 @@ def thr_chk(hx: Bool, +r: M.NR, +p: M.Part, +id: U64, +old: List<&2, M.CE>) -> S
     case False{}: qv_check_s(r)
     case True{}: chk_x(M.part_isx(p, id), p, id, old)
 
-def wall_x(isx: Bool, +p: M.Part, +id: U64, +old: List<&2, M.CE>) -> String:
-  match isx:
-    case True{}: "error invalid-input | wall @ node " ++ U64.show(id) ++ " | why: modelled-thread-not-supported: wall on an external modelled thread | fix: run wall on the shaft before its thread (node " ++ U64.show(M.op_base(M.part_op(p, id))) ++ ")"
-    case False{}: QD.wall_s(node_raw(M.ev_for(M.part_semk(p, True{}), [id], old), id)) ++ "\n" ++ M.part_teeth(p, id)
-
 def thr_wall(hx: Bool, +r: M.NR, +p: M.Part, +id: U64, +old: List<&2, M.CE>) -> String:
   match hx:
     case False{}: qv_wall_s(r)
-    case True{}: wall_x(M.part_isx(p, id), p, id, old)
+    case True{}: QD.wall_s(node_raw(M.ev_for(M.part_semk(p, True{}), [id], old), id)) ++ "\n" ++ M.part_teeth(p, id)
 
 def chk_q(+p: M.Part, +id: U64, +old: List<&2, M.CE>) -> String:
   +r = node_solid(M.ev_for(p, [id], old), "check", id)
@@ -579,12 +693,12 @@ def wall_q(+p: M.Part, +id: U64, +old: List<&2, M.CE>) -> String:
   thr_wall(nr_hx(r), r, p, id, old)
 
 def mass_out(+p: M.Part, +n: U64, +arg: String, +old: List<&2, M.CE>) -> String:
-  M.Pt{+ps, +ns, +ms, +ts} = p
+  M.Pt{+ps, +ns, +ms, +ts, pts, asms} = p
   +cs = M.ev_for(p, [n], old)
   +mo = mom_r(node_res(cs, n))
   +lean = Bool.and(Bool.and(String.eq(arg, ""), bp_r(node_res(cs, n))), String.starts_with(mo, "moments volume="))
   q_say(node_res(cs, n), QM.mass_s(node_res(cs, n), Bool.pick(Nat, lean, 0n, QM.mass_depth(arg))) ++ "
-" ++ mo ++ mat_r(node_res(cs, n), KM.mat_find(ms, n)))
+" ++ mo ++ mat_r(node_res(cs, n), KM.mat_of(ms, ns, n)))
 
 def pm_nom_zz(ps: List<&2, M.Param>, done: Bool, +acc: F64, +name: String) -> F64:
   match ps:
@@ -678,20 +792,20 @@ def sens_rep(+s: String, +c0: List<&2, M.CE>, +cp: List<&2, M.CE>) -> String:
   s ++ "| reused " ++ Nat.show(reuse_n(cp, c0)) ++ " of " ++ Nat.show(List.length(&2, M.CE, cp)) ++ " nodes per step"
 
 def sens_run(fin: Bool, +p: M.Part, +ps: List<&2, M.Param>, +ns: List<&2, M.Node>, +ms: List<&2, M.Grade>,
-    +ts: List<&2, M.Thr>, +name: String, +id: U64, +nom: F64) -> String:
+    +ts: List<&2, M.Thr>, +pts: List<&2, M.PartRef>, +asms: List<&2, M.AsmDef>, +name: String, +id: U64, +nom: F64) -> String:
   match fin:
     case False{}: "error: unknown parameter " ++ name
     case True{}:
       +h = F64.mul(F64.max(F64.abs(nom), 1.0f64), 9.5367431640625e-07f64)
       +c0 = M.ev_for(p, [id], [])
-      +cp = M.ev_for(M.Pt{pm_bump(ps, name, h), ns, ms, ts}, [id], c0)
-      +cm = M.ev_for(M.Pt{pm_bump(ps, name, F64.neg(h)), ns, ms, ts}, [id], c0)
+      +cp = M.ev_for(M.Pt{pm_bump(ps, name, h), ns, ms, ts, pts, asms}, [id], c0)
+      +cm = M.ev_for(M.Pt{pm_bump(ps, name, F64.neg(h)), ns, ms, ts, pts, asms}, [id], c0)
       sens_rep(sens_go(node_raw(c0, id), node_raw(cp, id), node_raw(cm, id), h), c0, cp)
 
 def sens(+p: M.Part, +name: String, +id: U64) -> String:
-  M.Pt{+ps, +ns, +ms, +ts} = p
+  M.Pt{+ps, +ns, +ms, +ts, +pts, +asms} = p
   +nom = pm_nom(ps, name)
-  sens_run(T.is_finite(nom), p, ps, ns, ms, ts, name, id, nom)
+  sens_run(T.is_finite(nom), p, ps, ns, ms, ts, pts, asms, name, id, nom)
 
 def arg_drop(xs: List<&2, String>, +i: Nat) -> List<&2, String>:
   match xs:
@@ -897,9 +1011,39 @@ def commit_go(ok: Bool, +path: String, +p: M.Part) -> IO(String):
         IO.pure(String, "committed")
     case False{}: IO.pure(String, "rejected: the design was not changed")
 
+def pr_err_one(has: Bool, +nm: String, +nd: U64) -> String:
+  match has:
+    case True{}: ""
+    case False{}: "error invalid-input | part " ++ nm ++ " | why: unknown-node " ++ U64.show(nd) ++ " | fix: name an existing node ID\n"
+
+def prs_err(pts: List<&2, M.PartRef>, +cs: List<&2, M.CE>) -> String:
+  match pts:
+    case []: ""
+    case +h <> t: pr_err_one(M.ce_has(cs, M.pr_node(h)), M.pr_name(h), M.pr_node(h)) ++ prs_err(t, cs)
+
+def ad_inst_err(has: Bool, +anm: String, +inm: String, +nd: U64) -> String:
+  match has:
+    case True{}: ""
+    case False{}: "error invalid-input | assembly " ++ anm ++ " | why: unknown-node " ++ U64.show(nd) ++ " for instance " ++ inm ++ " | fix: reference an existing node or part\n"
+
+def ad_insts_err(il: List<&2, AS.Inst>, +cs: List<&2, M.CE>, +anm: String) -> String:
+  match il:
+    case []: ""
+    case +h <> t: ad_inst_err(M.ce_has(cs, AS.inst_node(h)), anm, AS.inst_name(h), AS.inst_node(h)) ++ ad_insts_err(t, cs, anm)
+
+def ad_err_ar(r: AS.AR, +anm: String, +cs: List<&2, M.CE>) -> String:
+  match r:
+    case AS.AR_err{+why, +fix}: "error invalid-input | assembly " ++ anm ++ " | why: " ++ why ++ " | fix: " ++ fix ++ "\n"
+    case AS.AR_ok{+a}: ad_insts_err(AS.asm_insts(a), cs, anm)
+
+def ads_err(asms: List<&2, M.AsmDef>, +pts: List<&2, M.PartRef>, +cs: List<&2, M.CE>) -> String:
+  match asms:
+    case []: ""
+    case +h <> t: ad_err_ar(AS.asm_parse_p(pts, M.ad_body(h)), M.ad_name(h), cs) ++ ads_err(t, pts, cs)
+
 def part_errs(+p: M.Part, +cs: List<&2, M.CE>) -> String:
-  M.Pt{+ps, +ns, +ms, +ts} = p
-  KM.mats_err(ms, cs) ++ KT.ths_err(ts, cs)
+  M.Pt{+ps, +ns, +ms, +ts, +pts, +asms} = p
+  KM.mats_err(ms, cs) ++ KT.ths_err(ts, cs) ++ prs_err(pts, cs) ++ ads_err(asms, pts, cs)
 
 def commit_e(+path: String, +p: M.Part, +cs: List<&2, M.CE>, +errs: String) -> IO(String):
   +head = ces_s(cs) ++ errs
@@ -912,7 +1056,7 @@ def commit(+path: String, +p: M.Part, +cs: List<&2, M.CE>) -> IO(String):
 
 def apply_go(ok: Bool, +path: String, +p: M.Part, +m: String) -> IO(String):
   match ok:
-    case False{}: IO.pure(String, Bool.pick(String, String.is_empty(m), "error invalid-input | apply | why: edits must be (param NAME NOM [LO HI | CLASS]) with finite numbers LO <= NOM <= HI and CLASS an ISO 286 tolerance class, (node ID OP INTENT) or (delete ID) | fix: correct the edit syntax",
+    case False{}: IO.pure(String, Bool.pick(String, String.is_empty(m), "error invalid-input | apply | why: edits must be (param NAME NOM [LO HI | CLASS]) with finite numbers LO <= NOM <= HI and CLASS an ISO 286 tolerance class, (node ID OP INTENT), (delete ID), (material ...), (thread ...), (part NAME NODE), (delete-part NAME), (assembly NAME ...) or (delete-assembly NAME) | fix: correct the edit syntax",
       "error invalid-input | edit | why: " ++ m ++ "\nrejected: the design was not changed"))
     case True{}: commit(path, p, M.ev_part(p, []))
 
@@ -1095,10 +1239,10 @@ def bal_node(r: M.NR, +m: Maybe<&2, M.Grade>, +p: List<&2, I.I>, +d: List<&2, I.
       bal_grade(m, b, p, d, rpm, g))
 
 def bal_args(+ok: Bool, +p: M.Part, +n: U64, +pt: List<&2, I.I>, +dx: F64, +dy: F64, +dz: F64, +rpm: F64, +g: F64, +old: List<&2, M.CE>) -> String:
-  M.Pt{+ps, +ns, +ms, +ts} = p
+  M.Pt{+ps, +ns, +ms, +ts, pts, asms} = p
   +l = F64.sqrt(F64.add(F64.add(F64.mul(dx, dx), F64.mul(dy, dy)), F64.mul(dz, dz)))
   Bool.pick(String, Bool.and(ok, F64.is_lt(0.0f64, l)),
-    bal_node(node_res(M.ev_for(p, [n], old), n), KM.mat_find(ms, n), pt, [I.ipt(F64.div(dx, l)), I.ipt(F64.div(dy, l)), I.ipt(F64.div(dz, l))], rpm, g),
+    bal_node(node_res(M.ev_for(p, [n], old), n), KM.mat_of(ms, ns, n), pt, [I.ipt(F64.div(dx, l)), I.ipt(F64.div(dy, l)), I.ipt(F64.div(dz, l))], rpm, g),
     "error invalid-input | balance | why: needs NODE PX PY PZ DX DY DZ RPM G with a non-zero axis, RPM > 0 and G > 0 | fix: correct the arguments")
 
 def fin_all_zz(xs: List<&2, F64>, zz: Bool) -> Bool:
@@ -1161,8 +1305,8 @@ def fe_node(r: M.NR, +m: Maybe<&2, M.Grade>, +kind: U64, +c: K3S.CL, +k: Nat, +h
 def fe_args(ok: Bool, +p: M.Part, +n: U64, +kind: U64, +c: K3S.CL, +k: Nat, +h: F64, +w: F64, +ld: K3S.LD, +verb: String, +use: String, +old: List<&2, M.CE>) -> String:
   match ok:
     case True{}:
-      M.Pt{ps, ns, +ms, ts} = p
-      fe_node(node_res(M.ev_for(p, [n], old), n), KM.mat_find(ms, n), kind, c, k, h, w, ld, verb)
+      M.Pt{ps, +ns, +ms, ts, pts, asms} = p
+      fe_node(node_res(M.ev_for(p, [n], old), n), KM.mat_of(ms, ns, n), kind, c, k, h, w, ld, verb)
     case False{}: "error invalid-input | " ++ verb ++ " | why: needs " ++ use ++ " | fix: correct the arguments"
 
 def cl_of(+on: Bool, +xs: List<&2, String>, +i: Nat, +pl: Bool, +rg: List<&2, V.Point>) -> K3S.CL:
@@ -1273,19 +1417,30 @@ def sc_sp(n: Nat, xs: List<&2, String>) -> List<&2, List<&2, String>>:
 def sc_specs(+xs: List<&2, String>) -> List<&2, List<&2, String>>:
   sc_sp(List.length(&2, String, xs), xs)
 
-def sc_ids(xs: List<&2, List<&2, String>>) -> List<&2, U64>:
+def sc_ref_id_m(m: Maybe<&2, U64>, +s: String) -> U64:
+  match m:
+    case Some{id}: id
+    case None{}: S.u64_of(S.Sx_a{s})
+
+def sc_ref_id(+pts: List<&2, M.PartRef>, +s: String) -> U64:
+  sc_ref_id_m(M.pr_find(pts, s), s)
+
+def sc_ids(+pts: List<&2, M.PartRef>, xs: List<&2, List<&2, String>>) -> List<&2, U64>:
   match xs:
     case []: []
-    case +h <> t: S.u64_of(S.Sx_a{S.arg_at(h, 1n)}) <> sc_ids(t)
+    case +h <> t: sc_ref_id(pts, S.arg_at(h, 1n)) <> sc_ids(pts, t)
 
 def sc_num(+s: String) -> String:
   S.f_show(f_or_nan(S.dec(s)))
 
-def sc_json(+sp: List<&2, String>, +nt: Nat) -> String:
-  "{\"name\":\"" ++ S.arg_at(sp, 0n) ++ "\",\"mesh\":\"" ++ S.arg_at(sp, 0n) ++ ".obj\",\"node\":" ++ S.arg_at(sp, 1n) ++
+def sc_json_id(+sp: List<&2, String>, +id: U64, +nt: Nat) -> String:
+  "{\"name\":\"" ++ S.arg_at(sp, 0n) ++ "\",\"mesh\":\"" ++ S.arg_at(sp, 0n) ++ ".obj\",\"node\":" ++ U64.show(id) ++
     ",\"color\":[" ++ sc_num(S.arg_at(sp, 2n)) ++ "," ++ sc_num(S.arg_at(sp, 3n)) ++ "," ++ sc_num(S.arg_at(sp, 4n)) ++
     "],\"rotor\":" ++ sc_num(S.arg_at(sp, 5n)) ++ ",\"explode\":[" ++ sc_num(S.arg_at(sp, 6n)) ++ "," ++ sc_num(S.arg_at(sp, 7n)) ++ "," ++
     sc_num(S.arg_at(sp, 8n)) ++ "],\"tris\":" ++ Nat.show(nt) ++ "}"
+
+def sc_json(+sp: List<&2, String>, +nt: Nat) -> String:
+  sc_json_id(sp, S.u64_of(S.Sx_a{S.arg_at(sp, 1n)}), nt)
 
 def bufs_ne_zz(xs: List<&2, ByteBuf>, zz: Bool) -> Bool:
   match xs:
@@ -1298,30 +1453,31 @@ def bufs_ne_zz(xs: List<&2, ByteBuf>, zz: Bool) -> Bool:
 def bufs_nonempty(xs: List<&2, ByteBuf>) -> Bool:
   bufs_ne_zz(xs, False{})
 
-def sc_open_b(show: Bool, +t: M10.Tres, bufs: List<&2, ByteBuf>, +out: String, +sp: List<&2, String>) -> IO(String):
+def sc_open_b(show: Bool, +t: M10.Tres, bufs: List<&2, ByteBuf>, +out: String, +sp: List<&2, String>, +id: U64) -> IO(String):
   match show:
     case False{}: IO.pure(String, "!" ++ S.arg_at(sp, 0n) ++ " refused " ++ M10.tres_why(t))
     case True{}:
+      +js = sc_json_id(sp, id, M10.tres_nt(t))
       do IO<String>:
         w : Unit <- write_buf_chunks(out, bufs)
-        IO.pure(String, String.take(sc_json(sp, M10.tres_nt(t)), Nat.sub(String.length(sc_json(sp, M10.tres_nt(t))), 1n)) ++ ",\"open\":true}")
+        IO.pure(String, String.take(js, Nat.sub(String.length(js), 1n)) ++ ",\"open\":true}")
 
-def sc_tw_b(ok: Bool, +t: M10.Tres, +bufs: List<&2, ByteBuf>, +out: String, +sp: List<&2, String>) -> IO(String):
+def sc_tw_b(ok: Bool, +t: M10.Tres, +bufs: List<&2, ByteBuf>, +out: String, +sp: List<&2, String>, +id: U64) -> IO(String):
   match ok:
-    case False{}: sc_open_b(Bool.and(String.starts_with(M10.tres_why(t), "tess-mesh-not-closed"), bufs_nonempty(bufs)), t, bufs, out, sp)
+    case False{}: sc_open_b(Bool.and(String.starts_with(M10.tres_why(t), "tess-mesh-not-closed"), bufs_nonempty(bufs)), t, bufs, out, sp, id)
     case True{}:
       do IO<String>:
         w : Unit <- write_buf_chunks(out, bufs)
-        IO.pure(String, sc_json(sp, M10.tres_nt(t)))
+        IO.pure(String, sc_json_id(sp, id, M10.tres_nt(t)))
 
-def sc_one_b(r: TS.TresB, +out: String, +sp: List<&2, String>) -> IO(String):
+def sc_one_b(r: TS.TresB, +out: String, +sp: List<&2, String>, +id: U64) -> IO(String):
   TS.TresB{+t, +bufs} = r
-  sc_tw_b(M10.tres_ok_of(t), t, bufs, out, sp)
+  sc_tw_b(M10.tres_ok_of(t), t, bufs, out, sp, id)
 
-def sc_one(r: M.NR, +dir: String, +sp: List<&2, String>, +q: M10.Q) -> IO(String):
+def sc_one(r: M.NR, +dir: String, +sp: List<&2, String>, +id: U64, +q: M10.Q) -> IO(String):
   match r:
     case M.NR_err{k, d}: IO.pure(String, "!" ++ S.arg_at(sp, 0n) ++ " node failed" ++ M.nr_why(k, d))
-    case M.NR_ok{+b, fx}: sc_one_b(TS.body_q_buf(b, q), dir ++ "/" ++ S.arg_at(sp, 0n) ++ ".obj", sp)
+    case M.NR_ok{+b, fx}: sc_one_b(TS.body_q_buf(b, q), dir ++ "/" ++ S.arg_at(sp, 0n) ++ ".obj", sp, id)
 
 def sc_bad(+xs: List<&2, String>) -> String:
   match xs:
@@ -1336,13 +1492,14 @@ def sc_good(+xs: List<&2, String>, +first: Bool) -> String:
       Bool.pick(String, bad, "", Bool.pick(String, first, "", ",
 ") ++ h) ++ sc_good(t, Bool.and(first, bad))
 
-def sc_all(xs: List<&2, List<&2, String>>, +cs: List<&2, M.CE>, +dir: String, +q: M10.Q) -> IO(List<&2, String>):
+def sc_all(xs: List<&2, List<&2, String>>, +pts: List<&2, M.PartRef>, +cs: List<&2, M.CE>, +dir: String, +q: M10.Q) -> IO(List<&2, String>):
   match xs:
     case []: IO.pure(List<&2, String>, [])
     case +h <> t:
+      +id = sc_ref_id(pts, S.arg_at(h, 1n))
       do IO<List<&2, String>>:
-        a : String <- sc_one(node_res(cs, S.u64_of(S.Sx_a{S.arg_at(h, 1n)})), dir, h, q)
-        r : List<&2, String> <- sc_all(t, cs, dir, q)
+        a : String <- sc_one(node_res(cs, id), dir, h, id, q)
+        r : List<&2, String> <- sc_all(t, pts, cs, dir, q)
         IO.pure(List<&2, String>, a <> r)
 
 def sc_fin(+dir: String, +title: String, +es: List<&2, String>) -> IO(String):
@@ -1354,13 +1511,93 @@ def sc_fin(+dir: String, +title: String, +es: List<&2, String>) -> IO(String):
     IO.pure(String, "wrote " ++ dir ++ "/scene.json parts " ++ Nat.show(List.length(&2, String, es)) ++
       Bool.pick(String, String.eq(sc_bad(es), ""), "", " | refused: " ++ sc_bad(es)))
 
+def sc_pal_m(m: Nat) -> List<&2, String>:
+  match m:
+    case 0n: ["0.68", "0.74", "0.80"]
+    case 1n: ["0.82", "0.62", "0.42"]
+    case 2n: ["0.48", "0.72", "0.56"]
+    case 3n: ["0.78", "0.52", "0.52"]
+    case 4n: ["0.64", "0.58", "0.78"]
+    case _: ["0.76", "0.74", "0.48"]
+
+def sc_pal(+k: Nat) -> List<&2, String>:
+  sc_pal_m(Nat.mod(k, 6n))
+
+def sc_ins_all(xs: List<&2, AS.IN>, +k: Nat, +dir: String, +q: M10.Q) -> IO(List<&2, String>):
+  match xs:
+    case []: IO.pure(List<&2, String>, [])
+    case +h <> t:
+      +c = sc_pal(k)
+      +id = KA.in_node(h)
+      +sp = {[AS.in_name(h), U64.show(id), S.arg_at(c, 0n), S.arg_at(c, 1n), S.arg_at(c, 2n), "0", "0", "0", "0"] : List<&2, String>}
+      do IO<List<&2, String>>:
+        a : String <- sc_one(AS.in_nr(h), dir, sp, id, q)
+        r : List<&2, String> <- sc_ins_all(t, Nat.add(k, 1n), dir, q)
+        IO.pure(List<&2, String>, a <> r)
+
+def sc_asm_sol(+s: AS.AS, +a: AS.Asm, +cs: List<&2, M.CE>, +dir: String, +title: String, +q: M10.Q) -> IO(String):
+  match s:
+    case AS.AS_conf{+ids, +res}: IO.pure(String, AS.conf_rep(a, ids, res))
+    case AS.AS_ok{+sx, +dof, +red, +res}:
+      do IO<String>:
+        es : List<&2, String> <- sc_ins_all(AS.place_all(AS.asm_insts(a), sx, cs, 0n), 0n, dir, q)
+        sc_fin(dir, title, es)
+
+def sc_asm_ok(ok: Bool, +e: String, +a: AS.Asm, +cs: List<&2, M.CE>, +dir: String, +title: String, +q: M10.Q) -> IO(String):
+  match ok:
+    case False{}: IO.pure(String, e)
+    case True{}: sc_asm_sol(AS.asm_solve(a, cs), a, cs, dir, title, q)
+
+def sc_asm_ar(ar: AS.AR, +p: M.Part, +dir: String, +title: String, +q: M10.Q, +old: List<&2, M.CE>) -> IO(String):
+  match ar:
+    case AS.AR_err{+why, +fix}: IO.pure(String, "error invalid-input | scene | why: " ++ why ++ " | fix: " ++ fix)
+    case AS.AR_ok{+a}:
+      +cs = M.ev_for(p, AS.inst_ids(AS.asm_insts(a)), old)
+      +e = AS.nodes_err(AS.asm_insts(a), AS.asm_mates(a), cs)
+      sc_asm_ok(String.eq(e, ""), e, a, cs, dir, title, q)
+
+def sc_is_asm_3(is3: Bool, +p: M.Part, +a2: String) -> Bool:
+  match is3:
+    case True{}: KA.is_some_s(M.ad_find(M.pt_asms(p), a2))
+    case False{}: False{}
+
+def sc_is_asm_2(is2: Bool, +n: Nat, +p: M.Part, +a2: String) -> Bool:
+  match is2:
+    case True{}: Nat.is_eq(List.length(&2, M.AsmDef, M.pt_asms(p)), 1n)
+    case False{}: sc_is_asm_3(Nat.is_eq(n, 3n), p, a2)
+
+def sc_is_asm_1(flag: Bool, +n: Nat, +p: M.Part, +a2: String) -> Bool:
+  match flag:
+    case True{}: True{}
+    case False{}: sc_is_asm_2(Nat.is_eq(n, 2n), n, p, a2)
+
+def sc_is_asm(+p: M.Part, +rest: List<&2, String>) -> Bool:
+  +n = List.length(&2, String, rest)
+  +a2 = S.arg_at(rest, 2n)
+  sc_is_asm_1(String.eq(a2, "--asm"), n, p, a2)
+
+def sc_asm_toks_go(isflag: Bool, +rest: List<&2, String>) -> List<&2, String>:
+  match isflag:
+    case True{}: arg_drop(rest, 3n)
+    case False{}: arg_drop(rest, 2n)
+
+def sc_asm_toks(+rest: List<&2, String>) -> List<&2, String>:
+  sc_asm_toks_go(String.eq(S.arg_at(rest, 2n), "--asm"), rest)
+
+def sc_io_go(isasm: Bool, +p: M.Part, +rest: List<&2, String>, +old: List<&2, M.CE>) -> IO(String):
+  match isasm:
+    case True{}: sc_asm_ar(AS.asm_parse_for(p, sc_asm_toks(rest)), p, S.arg_at(rest, 0n), S.arg_at(rest, 1n), M10.q_preset(2u64), old)
+    case False{}:
+      +dir = S.arg_at(rest, 0n)
+      +title = S.arg_at(rest, 1n)
+      +sp = sc_specs(arg_drop(rest, 2n))
+      +pts = M.pt_pts(p)
+      do IO<String>:
+        es : List<&2, String> <- sc_all(sp, pts, M.ev_for(p, sc_ids(pts, sp), old), dir, M10.q_preset(2u64))
+        sc_fin(dir, title, es)
+
 def scene_io(+p: M.Part, +rest: List<&2, String>, +old: List<&2, M.CE>) -> IO(String):
-  +dir = S.arg_at(rest, 0n)
-  +sp = sc_specs(arg_drop(rest, 2n))
-  +q = M10.q_preset(2u64)
-  do IO<String>:
-    es : List<&2, String> <- sc_all(sp, M.ev_for(p, sc_ids(sp), old), dir, q)
-    sc_fin(dir, S.arg_at(rest, 1n), es)
+  sc_io_go(sc_is_asm(p, rest), p, rest, old)
 
 def mach_out(+p: M.Part, +xs: List<&2, String>, +old: List<&2, M.CE>) -> String:
   +d = f_arg(xs, 1n)
@@ -1426,7 +1663,7 @@ def step_k2(r: M.NR, +p: M.Part, +n: U64, +out: String) -> IO(String):
     case M.NR_err{k, d}: IO.pure(String, "error: node failed; nothing exported" ++ M.nr_why(k, d))
     case M.NR_ok{+b, fx}:
       +st = SW.sw_stage(M.bd_brep(b), M.bd_pl(b), 1n)
-      +kb = KX.k2_block(KM.mat_find(KA.part_ms(p), n), KA.part_ts(p), n, SW.er2_n(st))
+      +kb = KX.k2_block(KM.mat_of(M.pt_ms(p), M.pt_ns(p), n), KA.part_ts(p), n, SW.er2_n(st))
       +w = SW.sw_wrap42(st, 1n, KX.kb_s(kb), KX.kb_n(kb))
       do IO<String>:
         o : String <- step_write_go(SW.ws_ok(w), w, out)
@@ -1439,8 +1676,8 @@ def is_some_g(m: Maybe<&2, M.Grade>) -> Bool:
 
 
 def has_k2(+p: M.Part, +n: U64) -> Bool:
-  M.Pt{+ps, +ns, +ms, +ts} = p
-  Bool.or(is_some_g(KM.mat_find(ms, n)), KT.th_any(ts, n))
+  M.Pt{+ps, +ns, +ms, +ts, pts, asms} = p
+  Bool.or(is_some_g(KM.mat_of(ms, ns, n)), KT.th_any(ts, n))
 
 
 def asm_step_io(+w: KA.AW, +out: String) -> IO(String):
@@ -1449,14 +1686,9 @@ def asm_step_io(+w: KA.AW, +out: String) -> IO(String):
     u : String <- step_write_go(SW.ws_ok(ws), ws, out)
     IO.pure(String, u ++ "\ninstances " ++ names)
 
-def asm_c14(md: Bool, +p: M.Part, +rest: List<&2, String>, +old: List<&2, M.CE>) -> String:
-  match md:
-    case True{}: M.hx_asm_s()
-    case False{}: AS.asm_go(p, rest, old)
-
 def asm_k(c14: Bool, +p: M.Part, +rest: List<&2, String>, +old: List<&2, M.CE>) -> String:
   match c14:
-    case True{}: asm_c14(M.part_mod(p), p, rest, old)
+    case True{}: AS.asm_go(p, rest, old)
     case False{}: KA.k2_asm(p, rest, old)
 
 def asm_io(+st: Bool, +p: M.Part, +rest: List<&2, String>, +old: List<&2, M.CE>) -> IO(String):
@@ -1812,7 +2044,7 @@ def solve_sk_go(emp: Bool, +rest: List<&2, String>, +p: M.Part) -> String:
   match emp:
     case True{}: "error invalid-input | solve_sketch | why: missing-argument | fix: pass a sketch node ID or an inline (sketch ...) s-expression"
     case False{}:
-      M.Pt{+ps, +ns, ms, ts} = p
+      M.Pt{+ps, +ns, ms, ts, pts, asms} = p
       solve_sk_id(U64.read(S.arg_at(rest, 0n)), Nat.is_eq(List.length(&2, String, rest), 1n), rest, ps, ns, X.env_of(M.pvs_of(ps)))
 
 def solve_sk_out(+p: M.Part, +rest: List<&2, String>) -> String:
@@ -1868,7 +2100,7 @@ def pmi_k(fits: Bool, +p: M.Part, +ms: List<&2, M.Grade>, +rest: List<&2, String
     case False{}: pmi_vc_go(PM.verb_code(S.arg_at(rest, 0n)), p, rest)
 
 def pmi_run(+p: M.Part, +rest: List<&2, String>) -> IO(String):
-  M.Pt{+ps, +ns, +ms, +ts} = p
+  M.Pt{+ps, +ns, +ms, +ts, pts, asms} = p
   pmi_k(String.eq(S.arg_at(rest, 0n), "fits"), p, ms, rest)
 
 def flat_k(+g: SH.GR, +id: U64, +sc: SH.SC, +e: X.Env, +klo: F64, +khi: F64) -> String:
@@ -1908,7 +2140,7 @@ def flat_has(+has: Bool, +cs: List<&2, M.CE>, +ns: List<&2, M.Node>, +e: X.Env, 
     case True{}: flat_nr(M.nr_ok(node_res(cs, id)), M.sh_chain(ns, id), ns, e, id, klo, khi)
 
 def flat_go(+p: M.Part, +xs: List<&2, String>, +old: List<&2, M.CE>) -> String:
-  M.Pt{+ps, +ns, +ms, +ts} = p
+  M.Pt{+ps, +ns, +ms, +ts, pts, asms} = p
   +id = S.u64_of(S.Sx_a{S.arg_at(xs, 0n)})
   +klo = f_or_nan(S.dec(S.arg_at(xs, 1n)))
   +khi = f_or_nan(S.dec(S.arg_at(xs, 2n)))
@@ -1945,7 +2177,7 @@ def fd_txt(ok: Bool, +p: M.Part, +xs: List<&2, String>, +txt: String, +old: List
   match ok:
     case False{}: IO.pure(String, txt)
     case True{}:
-      M.Pt{+ps, +ns, +ms, +ts} = p
+      M.Pt{+ps, +ns, +ms, +ts, pts, asms} = p
       +id = S.u64_of(S.Sx_a{S.arg_at(xs, 0n)})
       +k = F64.mul(0.5f64, F64.add(f_or_nan(S.dec(S.arg_at(xs, 1n))), f_or_nan(S.dec(S.arg_at(xs, 2n)))))
       +sf = M.sf_find(ns, id)
@@ -1976,13 +2208,13 @@ def blade_has(+has: Bool, +cs: List<&2, M.CE>, +ns: List<&2, M.Node>, +e: X.Env,
     case True{}: blade_nr(M.nr_ok(node_res(cs, id)), M.bl_chain(ns, id), e, id)
 
 def blade_go(+p: M.Part, +xs: List<&2, String>, +old: List<&2, M.CE>) -> String:
-  M.Pt{+ps, +ns, +ms, +ts} = p
+  M.Pt{+ps, +ns, +ms, +ts, pts, asms} = p
   +id = S.u64_of(S.Sx_a{S.arg_at(xs, 0n)})
   +cs = M.ev_for(p, [id], old)
   blade_has(M.ce_has(cs, id), cs, ns, X.env_of(M.pvs_of(ps)), id)
 
 def surf_go(+p: M.Part, +xs: List<&2, String>, +old: List<&2, M.CE>) -> String:
-  M.Pt{+ps, +ns, +ms, +ts} = p
+  M.Pt{+ps, +ns, +ms, +ts, pts, asms} = p
   +id = S.u64_of(S.Sx_a{S.arg_at(xs, 0n)})
   +cs = M.ev_for(p, [id], old)
   surf_has(M.ce_has(cs, id), cs, ns, X.env_of(M.pvs_of(ps)), id)
@@ -2126,7 +2358,7 @@ def run_dec(d: R.Dec, +code: U64, +cmd: String, +path: String, +rest: List<&2, S
     case R.D_over{}: run_over_go(String.eq(cmd, "diag"), cmd, path)
 
 def run_part(+cmd: String, +path: String, +rest: List<&2, String>, +p: M.Part, +cap: U64, +cancel: Bool) -> IO(String):
-  M.Pt{+ps, +ns, +ms, +ts} = p
+  M.Pt{+ps, +ns, +ms, +ts, pts, asms} = p
   run_dec(R.dec_of(cancel, R.over_ids(M.nd_ids(ns), U64.to_nat(cap))), cmd_code(cmd), cmd, path, rest, p)
 
 def run_ok(ok: Bool, +xs: List<&2, S.Sx>, +cmd: String, +path: String, +rest: List<&2, String>, +cap: U64, +cancel: Bool) -> IO(String):
@@ -2195,7 +2427,56 @@ def ce_drop_ids(old: List<&2, M.CE>, +ids: List<&2, U64>, +acc: List<&2, M.CE>) 
 def ce_merge(+new_cs: List<&2, M.CE>, +old_cs: List<&2, M.CE>) -> List<&2, M.CE>:
   List.append(&2, M.CE, new_cs, ce_drop_ids(old_cs, ce_ids(new_cs, []), []))
 
-def verb_ids(code: U64, +rest: List<&2, String>) -> List<&2, U64>:
+def ar_ids(r: AS.AR) -> List<&2, U64>:
+  match r:
+    case AS.AR_ok{+a}: AS.inst_ids(AS.asm_insts(a))
+    case AS.AR_err{why, fix}: []
+
+def asm_rest_c14(vc: U64, +rest: List<&2, String>) -> List<&2, String>:
+  match vc:
+    case 4u64: arg_drop(rest, 5n)
+    case 5u64: arg_drop(rest, 2n)
+    case 6u64: []
+    case _: arg_drop(rest, 1n)
+
+def asm_rest_ip(isip: Bool, +k2: U64, +p: M.Part, +rest: List<&2, String>) -> List<&2, String>:
+  match isip:
+    case True{}: arg_drop(rest, 1n)
+    case False{}: KA.k2_toks(k2, p, rest)
+
+def asm_rest_k2(isc14: Bool, +k2: U64, +v: String, +p: M.Part, +rest: List<&2, String>) -> List<&2, String>:
+  match isc14:
+    case True{}: asm_rest_c14(AS.verb_code(v), rest)
+    case False{}: asm_rest_ip(Bool.or(U64.is_eq(k2, 6u64), U64.is_eq(k2, 7u64)), k2, p, rest)
+
+def asm_rest_step(isst: Bool, +v: String, +p: M.Part, +rest: List<&2, String>) -> List<&2, String>:
+  match isst:
+    case True{}: arg_drop(rest, 2n)
+    case False{}:
+      +k2 = KA.k2_code(v)
+      asm_rest_k2(U64.is_eq(k2, 0u64), k2, v, p, rest)
+
+def asm_rest_toks(+p: M.Part, +rest: List<&2, String>) -> List<&2, String>:
+  +v = S.arg_at(rest, 0n)
+  asm_rest_step(String.eq(v, "step"), v, p, rest)
+
+def asm_verb_ids_go(isl: Bool, +p: M.Part, +rest: List<&2, String>) -> List<&2, U64>:
+  match isl:
+    case True{}: []
+    case False{}: ar_ids(AS.asm_parse_for(p, asm_rest_toks(p, rest)))
+
+def asm_verb_ids(+p: M.Part, +rest: List<&2, String>) -> List<&2, U64>:
+  asm_verb_ids_go(String.eq(S.arg_at(rest, 0n), "list"), p, rest)
+
+def sc_verb_ids_go(isasm: Bool, +p: M.Part, +rest: List<&2, String>) -> List<&2, U64>:
+  match isasm:
+    case True{}: ar_ids(AS.asm_parse_for(p, sc_asm_toks(rest)))
+    case False{}: sc_ids(M.pt_pts(p), sc_specs(arg_drop(rest, 2n)))
+
+def sc_verb_ids(+p: M.Part, +rest: List<&2, String>) -> List<&2, U64>:
+  sc_verb_ids_go(sc_is_asm(p, rest), p, rest)
+
+def verb_ids(code: U64, +p: M.Part, +rest: List<&2, String>) -> List<&2, U64>:
   match code:
     case 3u64: [S.u64_of(S.Sx_a{S.arg_at(rest, 0n)})]
     case 4u64: [S.u64_of(S.Sx_a{S.arg_at(rest, 0n)})]
@@ -2213,6 +2494,7 @@ def verb_ids(code: U64, +rest: List<&2, String>) -> List<&2, U64>:
     case 19u64: [S.u64_of(S.Sx_a{S.arg_at(rest, 0n)})]
     case 20u64: [S.u64_of(S.Sx_a{S.arg_at(rest, 0n)})]
     case 21u64: [S.u64_of(S.Sx_a{S.arg_at(rest, 0n)})]
+    case 22u64: asm_verb_ids(p, rest)
     case 24u64: [S.u64_of(S.Sx_a{S.arg_at(rest, 0n)})]
     case 25u64: [S.u64_of(S.Sx_a{S.arg_at(rest, 0n)})]
     case 26u64: [S.u64_of(S.Sx_a{S.arg_at(rest, 0n)})]
@@ -2221,7 +2503,7 @@ def verb_ids(code: U64, +rest: List<&2, String>) -> List<&2, U64>:
     case 31u64: [S.u64_of(S.Sx_a{S.arg_at(rest, 0n)})]
     case 32u64: [S.u64_of(S.Sx_a{S.arg_at(rest, 0n)})]
     case 33u64: [S.u64_of(S.Sx_a{S.arg_at(rest, 0n)})]
-    case 35u64: sc_ids(sc_specs(arg_drop(rest, 2n)))
+    case 35u64: sc_verb_ids(p, rest)
     case 37u64: [S.u64_of(S.Sx_a{S.arg_at(rest, 0n)})]
     case 38u64: [S.u64_of(S.Sx_a{S.arg_at(rest, 0n)})]
     case 41u64: [S.u64_of(S.Sx_a{S.arg_at(rest, 0n)})]
@@ -2242,10 +2524,10 @@ def batch_need_all_zz(cs: List<&2, List<&2, String>>, zz: Bool) -> Bool:
           +c = cmd_code(S.arg_at(h, 0n))
           batch_need_all_zz(t, Bool.or(U64.is_eq(c, 2u64), U64.is_eq(c, 27u64)))
 
-def batch_ids(cs: List<&2, List<&2, String>>, +acc: List<&2, U64>) -> List<&2, U64>:
+def batch_ids(cs: List<&2, List<&2, String>>, +p: M.Part, +acc: List<&2, U64>) -> List<&2, U64>:
   match cs:
     case []: acc
-    case +h <> t: batch_ids(t, List.append(&2, U64, verb_ids(cmd_code(S.arg_at(h, 0n)), arg_drop(h, 1n)), acc))
+    case +h <> t: batch_ids(t, p, List.append(&2, U64, verb_ids(cmd_code(S.arg_at(h, 0n)), p, arg_drop(h, 1n)), acc))
 
 def srv_ev_ids(ids: List<&2, U64>, +p: M.Part, +old: List<&2, M.CE>) -> List<&2, M.CE>:
   match ids:
@@ -2255,7 +2537,7 @@ def srv_ev_ids(ids: List<&2, U64>, +p: M.Part, +old: List<&2, M.CE>) -> List<&2,
 def srv_ev_batch(all: Bool, +bcs: List<&2, List<&2, String>>, +p: M.Part, +old: List<&2, M.CE>) -> List<&2, M.CE>:
   match all:
     case True{}: M.ev_part(p, old)
-    case False{}: srv_ev_ids(batch_ids(bcs, []), p, old)
+    case False{}: srv_ev_ids(batch_ids(bcs, p, []), p, old)
 
 def srv_ev_for(code: U64, +p: M.Part, +rest: List<&2, String>, +old: List<&2, M.CE>) -> List<&2, M.CE>:
   match code:
@@ -2264,7 +2546,7 @@ def srv_ev_for(code: U64, +p: M.Part, +rest: List<&2, String>, +old: List<&2, M.
     case 34u64:
       +bcs = batch_split(rest, [], [])
       srv_ev_batch(batch_need_all_zz(bcs, False{}), bcs, p, old)
-    case _: srv_ev_ids(verb_ids(code, rest), p, old)
+    case _: srv_ev_ids(verb_ids(code, p, rest), p, old)
 
 def batch_collect(cs: List<&2, List<&2, String>>, +path: String, +p: M.Part, +old: List<&2, M.CE>, +acc: String) -> IO(String):
   match cs:
@@ -2329,7 +2611,7 @@ def srv_commit(s: Socket, +path: String, +p: M.Part, +cs: List<&2, M.CE>, +sc: L
 
 def srv_apply(ok: Bool, s: Socket, +path: String, +p: M.Part, +m: String, +old_cs: List<&2, M.CE>, +sc: List<&2, SE>) -> IO(List<&2, SE>):
   match ok:
-    case False{}: srv_answer(s, IO.pure(String, Bool.pick(String, String.is_empty(m), "error invalid-input | apply | why: edits must be (param NAME NOM [LO HI | CLASS]) with finite numbers LO <= NOM <= HI and CLASS an ISO 286 tolerance class, (node ID OP INTENT) or (delete ID) | fix: correct the edit syntax",
+    case False{}: srv_answer(s, IO.pure(String, Bool.pick(String, String.is_empty(m), "error invalid-input | apply | why: edits must be (param NAME NOM [LO HI | CLASS]) with finite numbers LO <= NOM <= HI and CLASS an ISO 286 tolerance class, (node ID OP INTENT), (delete ID), (material ...), (thread ...), (part NAME NODE), (delete-part NAME), (assembly NAME ...) or (delete-assembly NAME) | fix: correct the edit syntax",
       "error invalid-input | edit | why: " ++ m ++ "\nrejected: the design was not changed")), sc)
     case True{}: srv_commit(s, path, p, M.ev_part(p, old_cs), sc)
 

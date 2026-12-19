@@ -6,6 +6,8 @@ import ../c06/iv.bend as I
 import ../c06/sx.bend as S
 import ../c06/model.bend as M
 import ../c07/sol.bend as SO
+import ../c07/mem.bend as Mm
+import ../c07/hx.bend as HX
 import ../c07/xs.bend as Q
 import ../c07/im.bend as Im
 import ../c07/rb.bend as R
@@ -42,10 +44,25 @@ def f_int_go(m: Maybe<&2, List<&2, I.I>>, +rest: List<&2, V.Point>) -> List<&2, 
     case None{}: rest
     case Some{q}: BO.mid_pt(q) <> rest
 
+def fd_lo_uv(u: Mm.Uv, +c: V.Point, +f: SO.Fd) -> F64:
+  match u:
+    case Mm.Uv_hx{+gw, +z0, +z1}: F64.max(QA.ab_lo(c, QA.ab_of_iv(SO.fd_bx(f))), HX.hx_dist_lb(HX.hx_unbox(gw), z0, z1, c))
+    case _: QA.ab_lo(c, QA.ab_of_iv(SO.fd_bx(f)))
+
 def box_lo(+c: V.Point, fs: List<&2, SO.Fd>, +best: F64) -> F64:
   match fs:
     case []: best
-    case f <> t: box_lo(c, t, F64.min(best, QA.ab_lo(c, QA.ab_of_iv(SO.fd_bx(f)))))
+    case +f <> t: box_lo(c, t, F64.min(best, fd_lo_uv(Mm.fc_uv(SO.fd_fc(f)), c, f)))
+
+def hx_near_uv(u: Mm.Uv, +c: V.Point, +acc: List<&2, V.Point>) -> List<&2, V.Point>:
+  match u:
+    case Mm.Uv_hx{+gw, +z0, +z1}: HX.hx_closest(HX.hx_unbox(gw), z0, z1, c) <> acc
+    case _: acc
+
+def hx_nears(fs: List<&2, SO.Fd>, +c: V.Point, +acc: List<&2, V.Point>) -> List<&2, V.Point>:
+  match fs:
+    case []: acc
+    case +f <> t: hx_nears(t, c, hx_near_uv(Mm.fc_uv(SO.fd_fc(f)), c, acc))
 
 def near_at_zz(ps: List<&2, V.Point>, done: Bool, acc: V.Point, +c: V.Point, +hi: F64) -> V.Point:
   match ps:
@@ -74,10 +91,11 @@ def dist_bd(bd: Bool, +unc: Bool, +c: V.Point, +fs: List<&2, SO.Fd>, +ps: List<&
     case True{}: "distance 0 status=certified state=boundary"
     case False{}:
       +lo = box_lo(c, fs, V.dbl_max())
-      +hi = near_best(c, ps, V.dbl_max())
+      +ps2 = hx_nears(fs, c, ps)
+      +hi = near_best(c, ps2, V.dbl_max())
       "distance " ++ QC.bv_show(QC.bv_mk(lo, hi, QC.st_estimated())) ++ " lo=" ++
         Bool.pick(String, cert, "certified", "estimated") ++ " nearest=" ++
-        pt_s(near_at(c, ps, hi)) ++ " samples=" ++ Nat.show(List.length(&2, V.Point, ps)) ++
+        pt_s(near_at(c, ps2, hi)) ++ " samples=" ++ Nat.show(List.length(&2, V.Point, ps2)) ++
         Bool.pick(String, unc, " classify=uncertain", "")
 
 def wverts_go(ps: List<&2, V.Point>, +mi: List<&2, I.I>, +ti: List<&2, I.I>) -> List<&2, V.Point>:

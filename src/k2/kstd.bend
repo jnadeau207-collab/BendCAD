@@ -702,13 +702,18 @@ def sk_cnt(xs: List<&2, Pf>, +a: Ax, +h: F64, +acc: Nat) -> Nat:
       Pf{+o, +n, ls} = x
       sk_cnt(t, a, h, Bool.pick(Nat, Bool.and(near(ddot(n, ax_n(a)), 0.0f64), near(F64.abs(ddot(dsub(o, ax_p(a)), n)), h)), Nat.add(acc, 1n), acc))
 
-def v_sc2(+hd: Maybe<&2, Cf>, +pf: List<&2, Pf>, +a: Ax, +l: F64, +dk: F64, +kk: F64, +s: F64, +t: F64, +bb: F64) -> Vr:
+def v_sc2(+hd: Maybe<&2, Cf>, +sh: Maybe<&2, Cf>, +pf: List<&2, Pf>, +a: Ax, +d: F64, +l: F64, +dk: F64, +kk: F64, +s: F64, +t: F64, +bb: F64) -> Vr:
   +hh = F64.abs(F64.sub(cf_hi(cf_get(hd)), cf_lo(cf_get(hd))))
   +ns = sk_cnt(pf, a, F64.mul(0.5f64, s), 0n)
   +fl = pf_find(pf, ax_p(a), ax_n(a), F64.sub(F64.add(l, kk), t))
-  Vr{Bool.and(Bool.and(Bool.and(cf_some(hd), near(hh, kk)), Nat.is_eq(ns, 6n)), Bool.and(pf_some(fl), F64.is_le(l, F64.add(bb, 1.0e-9f64)))),
+  +part = F64.is_lt(F64.add(bb, 1.0e-9f64), l)
+  +shlen = F64.abs(F64.sub(cf_hi(cf_get(sh)), cf_lo(cf_get(sh))))
+  +shok = Bool.or(Bool.not(part), Bool.and(cf_some(sh), near(shlen, F64.sub(l, bb))))
+  +tl = Bool.pick(F64, part, bb, l)
+  Vr{Bool.and(Bool.and(Bool.and(cf_some(hd), near(hh, kk)), Nat.is_eq(ns, 6n)), Bool.and(pf_some(fl), shok)),
     ": dk=" ++ S.f_show(dk) ++ " k=" ++ S.f_show(kk) ++ " s=" ++ S.f_show(s) ++ " t=" ++ S.f_show(t) ++ " head=" ++ Bool.pick(String, cf_some(hd), "found height=" ++ n_s(hh), "missing") ++
-    " socket-planes=" ++ Nat.show(ns) ++ " socket-floor=" ++ Bool.pick(String, pf_some(fl), "found", "missing") ++ " thread-length=" ++ S.f_show(l) ++ " b=" ++ S.f_show(bb) ++
+    " socket-planes=" ++ Nat.show(ns) ++ " socket-floor=" ++ Bool.pick(String, pf_some(fl), "found", "missing") ++ " thread-length=" ++ S.f_show(tl) ++ " b=" ++ S.f_show(bb) ++
+    Bool.pick(String, part, " shank-d=" ++ S.f_show(d) ++ " shank-length=" ++ n_s(shlen), "") ++
     " (ISO 4762, modelled at dk max and k max)"}
 
 def pf_sf(+s: KS.SF, +ls: List<&2, Ty.HLoop>, +pl: M.Pl, +acc: List<&2, Pf>) -> List<&2, Pf>:
@@ -723,7 +728,10 @@ def pfa_go(fas: List<&2, Ty.Face>, +pl: M.Pl, +acc: List<&2, Pf>) -> List<&2, Pf
 
 def v_screw(+b: M.Body, +a: Ax, +sz: String, +l: F64) -> Vr:
   +f = SD.fa(sz)
-  v_sc2(cf_find(cfs(b, a), False{}, F64.mul(0.5f64, SD.fv(f, 6n))), pfa_go(Ty.brep_fas(M.bd_brep(b)), M.bd_pl(b), []), a, l,
+  +cs = cfs(b, a)
+  +d = SD.fv(f, 0n)
+  v_sc2(cf_find(cs, False{}, F64.mul(0.5f64, SD.fv(f, 6n))), cf_find(cs, False{}, F64.mul(0.5f64, d)),
+    pfa_go(Ty.brep_fas(M.bd_brep(b)), M.bd_pl(b), []), a, d, l,
     SD.fv(f, 6n), SD.fv(f, 7n), SD.fv(f, 14n), SD.fv(f, 15n), SD.fv(f, 16n))
 
 def pf_hit(+h: Pf, +a: Ax, +f: F64) -> Bool:
@@ -850,7 +858,7 @@ def tl_out(+t: Tl, +nd: U64) -> String:
     " fail, 0 not-analyzed\n" ++ cites()
 
 def ents_of(+p: M.Part, +n: U64, +cs: List<&2, M.CE>) -> List<&2, Ent>:
-  M.Pt{+ps, +ns, ms, ts} = p
+  M.Pt{+ps, +ns, ms, ts, pts, asms} = p
   walk(Nat.add(List.length(&2, M.Node, ns), 1n), True{}, ns, n, [], False{}, M.pl_id(), cs, X.env_of(M.pvs_of(ps)))
 
 def node_std(+p: M.Part, +n: U64, +old: List<&2, M.CE>) -> String:

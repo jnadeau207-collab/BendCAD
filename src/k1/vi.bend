@@ -9,6 +9,7 @@ import ./ef.bend as EF
 import ./fb.bend as FB
 import ./ls.bend as L
 import ../base/par.bend as B
+import ../c07/hx.bend as HX
 
 type VA is Data:
   VA{ vol: F64, ar: F64, slv: F64, sla: F64, ok: Bool }
@@ -54,6 +55,7 @@ def ek_tag(+k: Ty.EdgeKind) -> U64:
         case G.GV_cc{w}: 2u64
         case G.GV_rq{w}: 3u64
         case G.GV_bz{w}: 4u64
+        case G.GV_sh{w}: 5u64
         case _: 9u64
     case Ty.EK_degenerate{}: 0u64
 
@@ -246,10 +248,52 @@ def bz_der(+g: G.GVal, +t: F64) -> V.Dir:
   S.dr(bern_d(S.px(p0), S.px(p1), S.px(p2), S.px(p3), t), bern_d(S.py(p0), S.py(p1), S.py(p2), S.py(p3), t),
     bern_d(S.pz(p0), S.pz(p1), S.pz(p2), S.pz(p3), t))
 
+def bzsh_der(+g: G.GVal, +t: F64) -> V.Dir:
+  match g:
+    case G.GV_sh{w}: HX.sh_der(w, t)
+    case _: bz_der(g, t)
+
+def sh_pl_node(+s: S.SF, +w: G.SpiralHelix, +t: F64) -> F64:
+  +u = S.dot(S.psub(HX.sh_pt(w, t), S.sf_o(s)), S.sf_e1(s))
+  +vp = S.dot(HX.sh_der(w, t), S.sf_e2(s))
+  F64.mul(u, vp)
+
+def sh_pl_q(qs: List<&2, GQ>, +s: S.SF, +w: G.SpiralHelix, +m: F64, +hw: F64, +acc: F64) -> F64:
+  match qs:
+    case []: acc
+    case +q <> +t:
+      GQ{+x, +wt} = q
+      sh_pl_q(t, s, w, m, hw, F64.add(acc, F64.mul(F64.mul(wt, hw), sh_pl_node(s, w, F64.add(m, F64.mul(hw, x))))))
+
+def sh_pl_sub(n: Nat, +s: S.SF, +w: G.SpiralHelix, +lo: F64, +dt: F64, +k: F64, +a8: F64, +sl: F64) -> V.Vec2:
+  match n:
+    case 0n: V.V2{a8, sl}
+    case 1n+m:
+      +mid = F64.add(lo, F64.mul(F64.add(k, 0.5f64), dt))
+      +hw = F64.mul(0.5f64, dt)
+      +v8 = sh_pl_q(gl8(), s, w, mid, hw, 0.0f64)
+      +v4 = sh_pl_q(gl4(), s, w, mid, hw, 0.0f64)
+      sh_pl_sub(m, s, w, lo, dt, F64.add(k, 1.0f64), F64.add(a8, v8), F64.add(sl, F64.abs(F64.sub(v8, v4))))
+
+def pl_sh_g(g: G.GVal, +s: S.SF, +c: V.Point, +lo: F64, +hi: F64, +fw: Bool) -> VA:
+  match g:
+    case G.GV_sh{w}:
+      +dt = F64.div(F64.sub(hi, lo), 8.0f64)
+      +r = sh_pl_sub(8n, s, w, lo, dt, 0.0f64, 0.0f64, 0.0f64)
+      +sg = Bool.pick(F64, fw, 1.0f64, F64.neg(1.0f64))
+      +si = F64.mul(sg, V.v2_x(r))
+      +sl = V.v2_y(r)
+      +d = F64.max(1.0f64, F64.abs(S.dot(S.psub(S.sf_o(s), c), S.sf_a(s))))
+      VA{si, si, F64.mul(F64.div(d, 3.0f64), sl), sl, True{}}
+    case _: va_bad()
+
+def pl_sh(+s: S.SF, +c: V.Point, +k: Ty.EdgeKind, +fw: Bool) -> VA:
+  pl_sh_g(EF.ek_curve(k), s, c, EF.ek_lo(k), EF.ek_hi(k), fw)
+
 def cyl_node(+s: S.SF, +c1: F64, +c2: F64, +g: G.GVal, +t: F64) -> VA:
   +r = S.sf_r(s)
   +d = S.psub(EF.ev(g, t), S.sf_o(s))
-  +dd = bz_der(g, t)
+  +dd = bzsh_der(g, t)
   +x = S.dot(d, S.sf_e1(s))
   +y = S.dot(d, S.sf_e2(s))
   +h = S.dot(d, S.sf_a(s))
@@ -303,13 +347,17 @@ def coedge_disp(+code: U64, +s: S.SF, +c: V.Point, +ks: List<&2, Ty.EdgeKind>, +
     case 2u64: pl_curve(s, ek1(ks), fw, L.nth_p(pp, 0n), L.nth_p(pp, 1n))
     case 4u64: pl_bz(s, ek1(ks), fw)
     case 5u64: cyl_bz(s, c, ek1(ks), fw)
+    case 6u64: pl_sh(s, c, ek1(ks), fw)
     case _: cyl_curve(s, c, ek1(ks), fw)
 
 def cva_code(+tag: U64, +isp: Bool) -> U64:
   +ok = Bool.and(Bool.not(U64.is_eq(tag, 0u64)), Bool.not(U64.is_eq(tag, 9u64)))
   Bool.pick(U64, Bool.not(ok), 0u64,
-    Bool.pick(U64, isp, Bool.pick(U64, U64.is_eq(tag, 1u64), 1u64, Bool.pick(U64, U64.is_eq(tag, 4u64), 4u64, 2u64)),
-      Bool.pick(U64, U64.is_eq(tag, 4u64), 5u64, 3u64)))
+    Bool.pick(U64, isp,
+      Bool.pick(U64, U64.is_eq(tag, 1u64), 1u64,
+        Bool.pick(U64, U64.is_eq(tag, 4u64), 4u64,
+          Bool.pick(U64, U64.is_eq(tag, 5u64), 6u64, 2u64))),
+      Bool.pick(U64, Bool.or(U64.is_eq(tag, 4u64), U64.is_eq(tag, 5u64)), 5u64, 3u64)))
 
 def coedge_va(+s: S.SF, +c: V.Point, +ks: List<&2, Ty.EdgeKind>, +fw: Bool, +pp: List<&2, V.Point>) -> VA:
   +code = cva_code(ks_tag(ks), U64.is_eq(S.sf_kind(s), S.k_plane()))
@@ -510,6 +558,7 @@ def cv_der(+g: G.GVal, +t: F64) -> V.Dir:
     case G.GV_cc{w}: G.gres_d(GO.circ_der(w, t))
     case G.GV_rq{w}: G.gres_d(GO.rqb_der(w, t))
     case G.GV_bz{w}: bz_der(G.GV_bz{w}, t)
+    case G.GV_sh{w}: HX.sh_der(w, t)
     case _: S.dr(0.0f64, 0.0f64, 0.0f64)
 
 def sph_node(+s: S.SF, +g: G.GVal, +t: F64) -> F64:
@@ -738,12 +787,96 @@ def bp_va(+s: S.SF, +b: FB.KB, +fi: Nat, +c: V.Point) -> VA:
     case S.SF_bp{gw}: bp_va_w(S.gbp(gw), b, fi, c)
     case _: VA{0.0f64, 0.0f64, 0.0f64, 0.0f64, False{}}
 
+def hx_jac(+w: G.Helicoid, +s: F64) -> F64:
+  G.Hx{o, u, v, a, +ch, +r0, z0, +dr, +dz} = w
+  +r = F64.add(r0, F64.mul(dr, s))
+  F64.sqrt(F64.add(F64.mul(F64.mul(r, r), F64.add(F64.mul(dr, dr), F64.mul(dz, dz))), F64.mul(F64.mul(ch, ch), F64.mul(dr, dr))))
+
+def hx_ar_q(qs: List<&2, GQ>, +w: G.Helicoid, +acc: F64) -> F64:
+  match qs:
+    case []: acc
+    case +q <> +t:
+      GQ{+x, +wt} = q
+      +s = F64.mul(0.5f64, F64.add(1.0f64, x))
+      hx_ar_q(t, w, F64.add(acc, F64.mul(F64.mul(0.5f64, wt), hx_jac(w, s))))
+
+def hx_vn(+w: G.Helicoid, +c: V.Point, +t: F64, +s: F64) -> F64:
+  S.dot(S.psub(HX.hx_pt(w, t, s), c), HX.hx_nrm_raw(w, t, s))
+
+def hx_vt_q(qs: List<&2, GQ>, +w: G.Helicoid, +c: V.Point, +s: F64, +m: F64, +hw: F64, +acc: F64) -> F64:
+  match qs:
+    case []: acc
+    case +q <> +t:
+      GQ{+x, +wt} = q
+      hx_vt_q(t, w, c, s, m, hw, F64.add(acc, F64.mul(F64.mul(wt, hw), hx_vn(w, c, F64.add(m, F64.mul(hw, x)), s))))
+
+def hx_vt_sub(n: Nat, +w: G.Helicoid, +c: V.Point, +s: F64, +lo: F64, +dt: F64, +k: F64, +acc: V.Vec2) -> V.Vec2:
+  match n:
+    case 0n: acc
+    case 1n+m:
+      +mid = F64.add(lo, F64.mul(F64.add(k, 0.5f64), dt))
+      +hw = F64.mul(0.5f64, dt)
+      +qw = F64.mul(0.5f64, hw)
+      +f8 = hx_vt_q(gl8(), w, c, s, mid, hw, 0.0f64)
+      +h8 = F64.add(hx_vt_q(gl8(), w, c, s, F64.sub(mid, qw), qw, 0.0f64), hx_vt_q(gl8(), w, c, s, F64.add(mid, qw), qw, 0.0f64))
+      hx_vt_sub(m, w, c, s, lo, dt, F64.add(k, 1.0f64), V.V2{F64.add(V.v2_x(acc), h8), F64.add(V.v2_y(acc), F64.abs(F64.sub(h8, f8)))})
+
+def hx_nt(+span: F64) -> Nat:
+  +raw = F64.add(F64.div(span, 1.5707963267948966f64), 1.0f64)
+  Nat.max(4n, Nat.min(4096n, U64.to_nat(F64.to_u64(F64.max(1.0f64, F64.min(4096.0f64, raw))))))
+
+def hx_vs_at(+w: G.Helicoid, +c: V.Point, +z0: F64, +z1: F64, +s: F64) -> V.Vec2:
+  G.Hx{o, u, v, a, +ch, r0, +hz0, dr, +dz} = w
+  +ta = F64.div(F64.sub(F64.sub(z0, hz0), F64.mul(dz, s)), ch)
+  +tb = F64.div(F64.sub(F64.sub(z1, hz0), F64.mul(dz, s)), ch)
+  +tlo = F64.min(ta, tb)
+  +thi = F64.max(ta, tb)
+  +n = hx_nt(F64.sub(thi, tlo))
+  hx_vt_sub(n, w, c, s, tlo, F64.div(F64.sub(thi, tlo), L.f64_of(n)), 0.0f64, V.V2{0.0f64, 0.0f64})
+
+def hx_vs_q(qs: List<&2, GQ>, +w: G.Helicoid, +c: V.Point, +z0: F64, +z1: F64, +acc: V.Vec2) -> V.Vec2:
+  match qs:
+    case []: acc
+    case +q <> +t:
+      GQ{+x, +wt} = q
+      +s = F64.mul(0.5f64, F64.add(1.0f64, x))
+      +r = hx_vs_at(w, c, z0, z1, s)
+      +k = F64.mul(0.5f64, wt)
+      hx_vs_q(t, w, c, z0, z1, V.V2{F64.add(V.v2_x(acc), F64.mul(k, V.v2_x(r))), F64.add(V.v2_y(acc), F64.mul(k, V.v2_y(r)))})
+
+def hx_va_ok(ok: Bool, +w: G.Helicoid, +c: V.Point, +z0: F64, +z1: F64, +same: Bool) -> VA:
+  match ok:
+    case False{}: va0()
+    case True{}:
+      G.Hx{o, u, v, a, +ch, r0, hz0, dr, dz} = w
+      +dt = F64.div(F64.sub(z1, z0), F64.abs(ch))
+      +a8 = hx_ar_q(gl8(), w, 0.0f64)
+      +a4 = hx_ar_q(gl4(), w, 0.0f64)
+      +ar = F64.mul(dt, a8)
+      +sla = F64.mul(dt, F64.abs(F64.sub(a8, a4)))
+      +vr = hx_vs_q(gl4(), w, c, z0, z1, V.V2{0.0f64, 0.0f64})
+      +sg = Bool.pick(F64, same, 1.0f64, F64.neg(1.0f64))
+      VA{F64.div(F64.mul(sg, V.v2_x(vr)), 3.0f64), ar, F64.div(V.v2_y(vr), 3.0f64), sla, True{}}
+
+def hx_va_w(+w: G.Helicoid, +b: FB.KB, +fi: Nat, +c: V.Point) -> VA:
+  G.Hx{o, u, v, a, +ch, r0, hz0, dr, dz} = w
+  +zs = HX.hx_zspan(w, FB.kb_f(b, fi), FB.kb_x(b))
+  +z0 = V.v2_x(zs)
+  +z1 = V.v2_y(zs)
+  hx_va_ok(Bool.and(F64.is_lt(0.0f64, F64.abs(ch)), F64.is_lt(z0, z1)), w, c, z0, z1, FB.face_same(b, fi))
+
+def hx_va(+s: S.SF, +b: FB.KB, +fi: Nat, +c: V.Point) -> VA:
+  match s:
+    case S.SF_hx{gw}: hx_va_w(S.ghx(gw), b, fi, c)
+    case _: va_bad()
+
 def face_kv(+kd: U64, +b: FB.KB, +fi: Nat, +c: V.Point) -> VA:
   match kd:
     case 3u64: cone_va(b, fi, S.sf_of(FB.face_surf(b, fi)), c)
     case 4u64: sph_va(b, fi, c)
     case 5u64: tor_va(b, fi, c)
     case 6u64: bp_va(S.sf_of(FB.face_surf(b, fi)), b, fi, c)
+    case 7u64: hx_va(S.sf_of(FB.face_surf(b, fi)), b, fi, c)
     case _: face_va_go(b, fi, c)
 
 def face_va(+b: FB.KB, +fi: Nat, +c: V.Point) -> VA:

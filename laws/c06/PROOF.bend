@@ -152,3 +152,27 @@ def Laws.shell_f_has_base(base, t, fs):
 
 def Laws.shell_f_base(base, t, fs):
   {==}
+
+def Laws.hx_guard_allows_downstream(hx, o, b, b2, e, nd, ns):
+  {==}
+
+def Laws.part_ref_name(nm, nd):
+  {==}
+
+def Laws.part_ref_node(nm, nd):
+  {==}
+
+def Laws.asm_def_name(nm, body):
+  {==}
+
+def Laws.asm_def_body(nm, body):
+  {==}
+
+def Laws.screw_semk_root_tag(std, sz, l):
+  {==}
+
+def Laws.screw_semk_nonroot_preserves_std(std, sz, l, thr):
+  {==}
+
+def Laws.xthread_semk_root_tag(base, f, sz, cls):
+  {==}

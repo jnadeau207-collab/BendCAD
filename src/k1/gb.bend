@@ -16,6 +16,7 @@ import ./co.bend as CO
 import ./asm.bend as K1
 import ./vi.bend as VI
 import ../base/par.bend as B
+import ../c07/hx.bend as HX
 
 
 
@@ -177,6 +178,7 @@ def rebuild_go(+c: G.GVal, +a: F64, +b: F64, +pa: V.Point, +pb: V.Point, +pm: V.
       +kk = F64.div(F64.mul(w1, w1), F64.sub(1.0f64, F64.mul(w1, w1)))
       +c0 = S.padd(m, kk, S.psub(m, p1))
       arc_rebuild(c0, S.dunit(S.cross(S.psub(p0, c0), S.psub(p1, c0))), pa, pb, pm)
+    case G.GV_sh{w}: [Ty.EK_curve{G.GV_sh{w}, G.Dom{a, b}}]
     case _: []
 
 def k1l(xs: List<&2, Ty.EdgeKind>) -> Ty.EdgeKind:
@@ -532,9 +534,15 @@ def ry_bp(far: Bool, +w: G.BezP, +ob: FB.KB, +fi: Nat, +p: V.Point, +d: V.Dir, +
     case True{}: r
     case False{}: ry_hx(Y.inter_cs_w(G.GV_ln{G.Ln{p, d}}, G.Dom{0.0f64, len}, G.GV_bp{w}, 40n), ob, fi, p, tol, r)
 
+def ry_hx_sf(+w: G.Helicoid, +ob: FB.KB, +fi: Nat, +p: V.Point, +d: V.Dir, +len: F64, +tol: F64, +r: RY) -> RY:
+  +zs = HX.hx_zspan(w, FB.kb_f(ob, fi), FB.kb_x(ob))
+  +rc = HX.hx_ray(w, V.v2_x(zs), V.v2_y(zs), p, d, len, False{}, tol)
+  RY{Nat.add(ry_n(r), HX.hxrc_n(rc)), U64.max(ry_st(r), HX.hxrc_st(rc))}
+
 def ry_sf(+s: S.SF, +ob: FB.KB, +fi: Nat, +k: Ty.EdgeKind, +p: V.Point, +d: V.Dir, +len: F64, +tol: F64, +r: RY) -> RY:
   match s:
     case S.SF_bp{gw}: ry_bp(EF.cs_far(G.GV_ln{G.Ln{p, d}}, 0.0f64, len, S.gbp(gw)), S.gbp(gw), ob, fi, p, d, len, tol, r)
+    case S.SF_hx{gw}: ry_hx_sf(S.ghx(gw), ob, fi, p, d, len, tol, r)
     case _:
       +e = EF.edge_hits(k, s, [FB.face_surf(ob, fi)])
       ry_hits(EF.ehs_hs(e), ob, fi, p, tol, Bool.pick(RY, EF.ehs_near(e), ry_bad(r, 2u64), r))
@@ -642,17 +650,81 @@ def classify_rgs(rs: List<&2, W.RG>, +s: S.SF, +fdo: List<&2, SO.Fd>, +bbo: List
       KC{keep_of(op, sd, c) <> kc_ks(rest), Bool.and(good, kc_ok(rest)),
         Bool.pick(U64, good, kc_why(rest), Bool.pick(U64, W.sp_ok(sp), 92u64, 91u64))}
 
+def hx_ce_pc(+c: FB.CE, +b: FB.KB, +sd: U64, +vmap: List<&2, Nat>) -> W.PC:
+  +e = FB.ce_e(c)
+  +ed = FB.edge_at(b, e)
+  +k = Ty.ed_kind(ed)
+  +v0 = L.nth_n(vmap, Ty.hv_idx(Ty.ed_v0(ed)))
+  +v1 = L.nth_n(vmap, Ty.hv_idx(Ty.ed_v1(ed)))
+  +fw = FB.ce_fw(c)
+  +er = mk_er(key_sub(sd, e, 0n), v0, v1, k, fw)
+  mk_pc(Bool.pick(Nat, fw, v0, v1), Bool.pick(Nat, fw, v1, v0), [], True{}, [er], 0.0f64)
+
+def hx_lp_pcs(cs: List<&2, FB.CE>, +b: FB.KB, +sd: U64, +vmap: List<&2, Nat>) -> List<&2, W.PC>:
+  match cs:
+    case []: []
+    case +h <> +t: hx_ce_pc(h, b, sd, vmap) <> hx_lp_pcs(t, b, sd, vmap)
+
+def hx_hes_fwd(n: Nat, +i: Nat) -> List<&2, W.HE>:
+  match n:
+    case 0n: []
+    case 1n+m: W.HE{i, True{}} <> hx_hes_fwd(m, Nat.add(i, 1n))
+
+def hx_hes_rev(n: Nat) -> List<&2, W.HE>:
+  match n:
+    case 0n: []
+    case 1n+(+m): W.HE{m, False{}} <> hx_hes_rev(m)
+
+def hx_hes(same: Bool, +n: Nat) -> List<&2, W.HE>:
+  match same:
+    case True{}: hx_hes_fwd(n, 0n)
+    case False{}: hx_hes_rev(n)
+
+def hx_cys(ls: List<&2, List<&2, FB.CE>>, +b: FB.KB, +sd: U64, +vmap: List<&2, Nat>, +same: Bool) -> FR:
+  match ls:
+    case []: FR{[], [], [], False{}, 93u64}
+    case +h <> t:
+      +pcs = hx_lp_pcs(h, b, sd, vmap)
+      +cy = {W.CY{hx_hes(same, List.length(&2, W.PC, pcs)), [], 0.0f64, 0.0f64} : W.CY}
+      FR{[W.RG{[cy], False{}}], pcs, [], True{}, 0u64}
+
+def face_run_hx(+w: G.Helicoid, +b: FB.KB, +fi: Nat, +sd: U64, +vmap: List<&2, Nat>, +fdo: List<&2, SO.Fd>,
+    +bbo: List<&2, I.I>, +op: U64, +ob: FB.KB, +ck: CK) -> FR:
+  G.Hx{o, u, v, a, +ch, r0, +hz0, dr, +dz} = w
+  +zs = HX.hx_zspan(w, FB.kb_f(b, fi), FB.kb_x(b))
+  +zm = F64.mul(0.5f64, F64.add(V.v2_x(zs), V.v2_y(zs)))
+  +tm = F64.div(F64.sub(F64.sub(zm, hz0), F64.mul(0.5f64, dz)), ch)
+  +p = HX.hx_pt(w, tm, 0.5f64)
+  +c = cls_ck(ck, fdo, bbo, p, ob)
+  +good = U64.is_le(c, 1u64)
+  +base = hx_cys(FB.face_ce(b, fi), b, sd, vmap, FB.face_same(b, fi))
+  +ok = Bool.and(fr_ok(base), good)
+  FR{fr_rgs(base), fr_pcs(base), [keep_of(op, sd, c)], ok, Bool.pick(U64, fr_ok(base), Bool.pick(U64, good, 0u64, 92u64), 93u64)}
+
+def sf_hx_m(s: S.SF) -> Maybe<&2, G.Helicoid>:
+  match s:
+    case S.SF_hx{gw}: Some{S.ghx(gw)}
+    case _: None{}
+
+def face_run_sf(mh: Maybe<&2, G.Helicoid>, +s: S.SF, +b: FB.KB, +fi: Nat, +sd: U64, +vmap: List<&2, Nat>, +hs: List<&2, PX.HX>,
+    +chs: List<&2, PX.CH>, +fdo: List<&2, SO.Fd>, +bbo: List<&2, I.I>, +op: U64,
+    +cps: List<&2, CO.CP>, +ob: FB.KB, +vmo: List<&2, Nat>, +gv: PX.GV, +ck: CK) -> FR:
+  match mh:
+    case Some{w}: face_run_hx(w, b, fi, sd, vmap, fdo, bbo, op, ob, ck)
+    case None{}:
+      +pcs = face_pcs(b, fi, sd, vmap, hs, chs, cps, ob, vmo, gv)
+      +cs = W.face_cycles(s, pcs)
+      +rs = W.regions(s, W.cs_cys(cs))
+      +kc = classify_rgs(W.rs_rgs(rs), s, fdo, bbo, op, sd, CO.partner_of(cps, sd, fi), ob, ck)
+      +ok = Bool.and(W.cs_ok(cs), Bool.and(W.rs_ok(rs), kc_ok(kc)))
+      FR{W.rs_rgs(rs), pcs, kc_ks(kc), ok,
+        Bool.pick(U64, W.cs_ok(cs), Bool.pick(U64, W.rs_ok(rs), kc_why(kc), 94u64), 93u64)}
+
 def face_run(+b: FB.KB, +fi: Nat, +sd: U64, +vmap: List<&2, Nat>, +hs: List<&2, PX.HX>,
     +chs: List<&2, PX.CH>, +fdo: List<&2, SO.Fd>, +bbo: List<&2, I.I>, +op: U64,
     +cps: List<&2, CO.CP>, +ob: FB.KB, +vmo: List<&2, Nat>, +gv: PX.GV, +ck: CK) -> FR:
   +s = FB.face_sf(b, fi)
-  +pcs = face_pcs(b, fi, sd, vmap, hs, chs, cps, ob, vmo, gv)
-  +cs = W.face_cycles(s, pcs)
-  +rs = W.regions(s, W.cs_cys(cs))
-  +kc = classify_rgs(W.rs_rgs(rs), s, fdo, bbo, op, sd, CO.partner_of(cps, sd, fi), ob, ck)
-  +ok = Bool.and(W.cs_ok(cs), Bool.and(W.rs_ok(rs), kc_ok(kc)))
-  FR{W.rs_rgs(rs), pcs, kc_ks(kc), ok,
-    Bool.pick(U64, W.cs_ok(cs), Bool.pick(U64, W.rs_ok(rs), kc_why(kc), 94u64), 93u64)}
+  face_run_sf(sf_hx_m(s), s, b, fi, sd, vmap, hs, chs, fdo, bbo, op, cps, ob, vmo, gv, ck)
 
 def em_st(+m: EM) -> K1.AS:
   EM{st, ok, why} = m
@@ -1070,19 +1142,73 @@ def gbrun_ch(none: Bool, +hok: Bool, +hwhy: U64, +cok: Bool, +op: U64, +ra: Ty.B
       +why = Bool.pick(U64, hok, Bool.pick(U64, cok, PX.cr_why(cr), 97u64), hwhy)
       gbrun_fin(ok, why, op, ra, rb, ba, bb, va, vb, hs2, cr, cps, fda, fdb)
 
+def bb_iv3(+x: FB.BB) -> List<&2, I.I>:
+  FB.BB{+x0, +x1, +y0, +y1, +z0, +z1} = x
+  [I.I{x0, x1}, I.I{y0, y1}, I.I{z0, z1}]
+
+def hx_clear_bbs_zz(bs: List<&2, FB.BB>, zz: Bool, +w: G.Helicoid, +z0: F64, +z1: F64) -> Bool:
+  match bs:
+    case []: zz
+    case +h <> +t:
+      match zz:
+        case False{}: False{}
+        case True{}: hx_clear_bbs_zz(t, HX.hx_shell_clear_bx(w, z0, z1, bb_iv3(h)), w, z0, z1)
+
+def hx_clear_fa(s: S.SF, +b: FB.KB, +fi: Nat, +obs: List<&2, FB.BB>) -> Bool:
+  match s:
+    case S.SF_hx{gw}:
+      +w = S.ghx(gw)
+      +zs = HX.hx_zspan(w, FB.kb_f(b, fi), FB.kb_x(b))
+      hx_clear_bbs_zz(obs, True{}, w, V.v2_x(zs), V.v2_y(zs))
+    case _: True{}
+
+def hx_clear_fs_zz(fs: List<&2, Nat>, zz: Bool, +b: FB.KB, +obs: List<&2, FB.BB>) -> Bool:
+  match fs:
+    case []: zz
+    case +h <> +t:
+      match zz:
+        case False{}: False{}
+        case True{}: hx_clear_fs_zz(t, hx_clear_fa(S.sf_of(FB.face_surf(b, h)), b, h, obs), b, obs)
+
+def has_hx_zz(fs: List<&2, Nat>, zz: Bool, +b: FB.KB) -> Bool:
+  match fs:
+    case []: zz
+    case +h <> +t:
+      match zz:
+        case True{}: True{}
+        case False{}: has_hx_zz(t, S.is_hx(S.sf_of(FB.face_surf(b, h))), b)
+
+def hx_clear_side(has: Bool, +b: FB.KB, +ob: FB.KB) -> Bool:
+  match has:
+    case False{}: True{}
+    case True{}: hx_clear_fs_zz(L.nat_range(FB.nfaces(b)), True{}, b, face_bbs(L.nat_range(FB.nfaces(ob)), ob))
+
+def hx_clear_both(ok_a: Bool, +ba: FB.KB, +bb: FB.KB) -> Bool:
+  match ok_a:
+    case False{}: False{}
+    case True{}: hx_clear_side(has_hx_zz(L.nat_range(FB.nfaces(bb)), False{}, bb), bb, ba)
+
+def gbrun_hx(clear: Bool, +strict: Bool, +op: U64, +ra: Ty.Brep, +rb: Ty.Brep, +ba: FB.KB, +bb: FB.KB,
+    +fda: List<&2, SO.Fd>, +fdb: List<&2, SO.Fd>) -> K1.KR:
+  match clear:
+    case False{}: K1.KR{False{}, 88u64, ra, 0n, 0n, 0n, 0n, []}
+    case True{}:
+      +va = PX.add_vs(Ty.brep_vs(ra), PX.gv_empty(), [])
+      +vb = PX.add_vs(Ty.brep_vs(rb), PX.vm_g(va), [])
+      +hs = PX.all_hits(ba, bb, PX.vm_g(vb))
+      +cps = CO.coin_pairs(ba, bb)
+      +cx0 = CO.crossings(cps, ba, bb, PX.hs_g(hs))
+      +tj = CO.tjunctions(cps, ba, bb, CO.cx_g(cx0))
+      +cok = Bool.and(CO.cx_ok(cx0), CO.cx_ok(tj))
+      +hs2 = List.append(&2, PX.HX, PX.hs_hs(hs), List.append(&2, PX.HX, CO.cx_hs(cx0), CO.cx_hs(tj)))
+      +none = Bool.and(strict, Bool.and(Nat.is_eq(List.length(&2, PX.HX, hs2), 0n), Nat.is_eq(List.length(&2, CO.CP, cps), 0n)))
+      gbrun_ch(none, PX.hs_ok(hs), PX.hs_why(hs), cok, op, ra, rb, ba, bb, va, vb, hs2, CO.cx_g(tj), cps, fda, fdb)
+
 def gbrun_go(+strict: Bool, +op: U64, +ra: Ty.Brep, +rb: Ty.Brep, +fda: List<&2, SO.Fd>, +fdb: List<&2, SO.Fd>) -> K1.KR:
   +ba = FB.kb_poly(FB.kb_of(ra))
   +bb = FB.kb_poly(FB.kb_of(rb))
-  +va = PX.add_vs(Ty.brep_vs(ra), PX.gv_empty(), [])
-  +vb = PX.add_vs(Ty.brep_vs(rb), PX.vm_g(va), [])
-  +hs = PX.all_hits(ba, bb, PX.vm_g(vb))
-  +cps = CO.coin_pairs(ba, bb)
-  +cx0 = CO.crossings(cps, ba, bb, PX.hs_g(hs))
-  +tj = CO.tjunctions(cps, ba, bb, CO.cx_g(cx0))
-  +cok = Bool.and(CO.cx_ok(cx0), CO.cx_ok(tj))
-  +hs2 = List.append(&2, PX.HX, PX.hs_hs(hs), List.append(&2, PX.HX, CO.cx_hs(cx0), CO.cx_hs(tj)))
-  +none = Bool.and(strict, Bool.and(Nat.is_eq(List.length(&2, PX.HX, hs2), 0n), Nat.is_eq(List.length(&2, CO.CP, cps), 0n)))
-  gbrun_ch(none, PX.hs_ok(hs), PX.hs_why(hs), cok, op, ra, rb, ba, bb, va, vb, hs2, CO.cx_g(tj), cps, fda, fdb)
+  +cl = hx_clear_both(hx_clear_side(has_hx_zz(L.nat_range(FB.nfaces(ba)), False{}, ba), ba, bb), ba, bb)
+  gbrun_hx(cl, strict, op, ra, rb, ba, bb, fda, fdb)
 
 def fas_sup(fs: List<&2, Ty.Face>, +ok: Bool) -> Bool:
   match fs:

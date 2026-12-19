@@ -87,3 +87,24 @@ def Laws.clearance_states_compose(xs, ys):
 
 def Laws.transition_states_compose(xs, ys):
   mix_go(xs, ys)
+
+def Laws.mat_explicit_wins(g, ms, ns, n):
+  {==}
+
+def Laws.mat_mix_absorbing(g):
+  {==}
+
+def Laws.mat_mix_yields_none():
+  {==}
+
+def Laws.mat_one_yields_some(g):
+  {==}
+
+def Laws.mat_diff_inherits_base_only(a, b):
+  {==}
+
+def Laws.mat_union_checks_both(a, b):
+  {==}
+
+def Laws.mat_xthread_inherits_base(base, f, sz, cls):
+  {==}

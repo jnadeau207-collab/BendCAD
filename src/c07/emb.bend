@@ -16,6 +16,8 @@ import ./ss.bend as SS
 import ./isect.bend as Y
 import ./mem.bend as Mm
 import ./sol.bend as SO
+import ./hx.bend as HX
+import ../k1/sf.bend as KS
 import ../c16/skcert.bend as SC
 import ../c03/bpi.bend as BI
 
@@ -165,9 +167,35 @@ def eg_c(m: Maybe<&2, R.Cv>, +g: G.GVal, +d: G.Dom, +a: Nat, +b: Nat, +pa: List<
     case None{}: Eg{[g], d, a, b, pa, pb, cv0(), [], 2u64, 0n}
     case Some{+c}: Eg{[g], d, a, b, pa, pb, c, R.cv_hbox(c), 0u64, 0n}
 
+def gv_sh(g: G.GVal) -> Maybe<&2, G.SpiralHelix>:
+  match g:
+    case G.GV_sh{w}: Some{w}
+    case _: None{}
+
+def gv_pl(g: G.GVal) -> Maybe<&2, G.Plane3>:
+  match g:
+    case G.GV_pl{w}: Some{w}
+    case _: None{}
+
+type UvHx is Data:
+  UH{ gw: List<&2, G.GVal>, z0: F64, z1: F64 }
+
+def uv_hx(u: Mm.Uv) -> Maybe<&2, UvHx>:
+  match u:
+    case Mm.Uv_hx{gw, z0, z1}: Some{UH{gw, z0, z1}}
+    case _: None{}
+
+def eg_kc_m(m: Maybe<&2, G.SpiralHelix>, +g: G.GVal, +d: G.Dom, +a: Nat, +b: Nat, +pa: List<&2, I.I>, +pb: List<&2, I.I>) -> Eg:
+  match m:
+    case Some{+w}: Eg{[G.GV_sh{w}], d, a, b, pa, pb, cv0(), HX.sh_sub_bx(w, G.dom_lo(d), G.dom_hi(d)), 3u64, 0n}
+    case None{}: eg_c(S.gv_cv(g, d), g, d, a, b, pa, pb)
+
+def eg_kc(+g: G.GVal, +d: G.Dom, +a: Nat, +b: Nat, +pa: List<&2, I.I>, +pb: List<&2, I.I>) -> Eg:
+  eg_kc_m(gv_sh(g), g, d, a, b, pa, pb)
+
 def eg_k(k: Ty.EdgeKind, +a: Nat, +b: Nat, +tv: B.Tb<&2, Ty.Vertex>) -> Eg:
   match k:
-    case Ty.EK_curve{+g, +d}: eg_c(S.gv_cv(g, d), g, d, a, b, vp(tv, a), vp(tv, b))
+    case Ty.EK_curve{+g, +d}: eg_kc(g, d, a, b, vp(tv, a), vp(tv, b))
     case Ty.EK_degenerate{}: Eg{[], G.Dom{0.0f64, 1.0f64}, a, b, [], [], cv0(), [], 1u64, 0n}
 
 def eg_of(e: Ty.Edge, +tv: B.Tb<&2, Ty.Vertex>) -> Eg:
@@ -1054,7 +1082,53 @@ def ee_extra(done: Bool, +x: Eg, +y: Eg, +e00: Bool, +e01: Bool, +e10: Bool, +e1
       +sv = sh_pt(Bool.or(e00, e01), eg_pa(x), sh_pt(Bool.or(e10, e11), eg_pb(x), []))
       ee_lc1(ln_circ_one(lx, x, y, sv, tol), lx, ly, x, y, sv, e00, e01, e10, e11, tol)
 
-def ee(+x: Eg, +y: Eg, +ia: Nat, +ib: Nat, +tol: F64, +cross: Bool,
+def sh_clear_bx(+w: G.SpiralHelix, +lo: F64, +hi: F64, +bx: List<&2, I.I>) -> Bool:
+  G.Sh{+o, +u, +v, +a, +r0, +kr, +z0, +kz} = w
+  +ra = F64.add(r0, F64.mul(kr, lo))
+  +rb = F64.add(r0, F64.mul(kr, hi))
+  +za = F64.add(z0, F64.mul(kz, lo))
+  +zb = F64.add(z0, F64.mul(kz, hi))
+  +dv = X.vsub(bx, M.p3(o))
+  +ui = X.vdot(dv, M.d3(u))
+  +vi = X.vdot(dv, M.d3(v))
+  +zi = X.vdot(dv, M.d3(a))
+  +eps = {1.0e-7f64 : F64}
+  +zout = Bool.or(F64.is_lt(I.i_hi(zi), F64.sub(F64.min(za, zb), eps)), F64.is_lt(F64.add(F64.max(za, zb), eps), I.i_lo(zi)))
+  +r2 = I.iadd(I.isq(ui), I.isq(vi))
+  +ri = I.isqrt(I.I{F64.max(0.0f64, I.i_lo(r2)), F64.max(0.0f64, I.i_hi(r2))})
+  +rout = Bool.or(F64.is_lt(I.i_hi(ri), F64.sub(F64.min(ra, rb), eps)), F64.is_lt(F64.add(F64.max(ra, rb), eps), I.i_lo(ri)))
+  Bool.or(zout, rout)
+
+def sh_same_ax(+wa: G.SpiralHelix, +wb: G.SpiralHelix) -> Bool:
+  G.Sh{+oa, ua, va, +aa, ra, kra, za, kza} = wa
+  G.Sh{+ob, ub, vb, +ab, rb, krb, zb, kzb} = wb
+  +c1 = KS.dlen(KS.cross(aa, ab))
+  +c2 = KS.dlen(KS.cross(KS.psub(ob, oa), aa))
+  Bool.and(F64.is_lt(c1, 1.0e-6f64), F64.is_lt(c2, 1.0e-6f64))
+
+def sh_ee_chk(skip: Bool, +w: G.SpiralHelix, +d: G.Dom, +bx: List<&2, I.I>, +ia: Nat, +ib: Nat) -> List<&2, SO.Fi>:
+  match skip:
+    case True{}: []
+    case False{}: Bool.pick(List<&2, SO.Fi>, sh_clear_bx(w, G.dom_lo(d), G.dom_hi(d), bx), [], fi1("edge-cross", ia, ib))
+
+def sh_ee_m(ma: Maybe<&2, G.SpiralHelix>, mb: Maybe<&2, G.SpiralHelix>, +da: G.Dom, +db: G.Dom, +xa: Eg, +xb: Eg, +ia: Nat, +ib: Nat) -> List<&2, SO.Fi>:
+  match ma:
+    case Some{+wa}:
+      match mb:
+        case Some{+wb}:
+          sh_ee_chk(Bool.or(sh_same_ax(wa, wb), X.vdisj(eg_bx(xa), eg_bx(xb))), wa, da, eg_bx(xb), ia, ib)
+        case None{}:
+          sh_ee_chk(X.vdisj(eg_bx(xa), eg_bx(xb)), wa, da, eg_bx(xb), ia, ib)
+    case None{}:
+      match mb:
+        case Some{+wb}:
+          sh_ee_chk(X.vdisj(eg_bx(xa), eg_bx(xb)), wb, db, eg_bx(xa), ia, ib)
+        case None{}: []
+
+def sh_ee_g(+ga: G.GVal, +gb: G.GVal, +da: G.Dom, +db: G.Dom, +xa: Eg, +xb: Eg, +ia: Nat, +ib: Nat) -> List<&2, SO.Fi>:
+  sh_ee_m(gv_sh(ga), gv_sh(gb), da, db, xa, xb, ia, ib)
+
+def ee_std(+x: Eg, +y: Eg, +ia: Nat, +ib: Nat, +tol: F64, +cross: Bool,
     +sfs: B.Tb<&2, List<&2, SO.Fd>>, +sbx: B.Tb<&2, List<&2, I.I>>) -> List<&2, SO.Fi>:
   +e00 = vq(eg_a(x), eg_a(y), eg_pa(x), eg_pa(y))
   +e01 = vq(eg_a(x), eg_b(y), eg_pa(x), eg_pb(y))
@@ -1062,6 +1136,16 @@ def ee(+x: Eg, +y: Eg, +ia: Nat, +ib: Nat, +tol: F64, +cross: Bool,
   +e11 = vq(eg_b(x), eg_b(y), eg_pb(x), eg_pb(y))
   +ap0 = ln_apart(is_ln(eg_g(x)), is_ln(eg_g(y)), e00, e01, e10, e11, x, y, tol)
   ee_fin(ee_extra(ap0, x, y, e00, e01, e10, e11, tol), x, y, ia, ib, tol, cross, sfs, sbx, e00, e01, e10, e11)
+
+def ee_sh(has_sh: Bool, +x: Eg, +y: Eg, +ia: Nat, +ib: Nat, +tol: F64, +cross: Bool,
+    +sfs: B.Tb<&2, List<&2, SO.Fd>>, +sbx: B.Tb<&2, List<&2, I.I>>) -> List<&2, SO.Fi>:
+  match has_sh:
+    case True{}: sh_ee_g(eg_g(x), eg_g(y), eg_d(x), eg_d(y), x, y, ia, ib)
+    case False{}: ee_std(x, y, ia, ib, tol, cross, sfs, sbx)
+
+def ee(+x: Eg, +y: Eg, +ia: Nat, +ib: Nat, +tol: F64, +cross: Bool,
+    +sfs: B.Tb<&2, List<&2, SO.Fd>>, +sbx: B.Tb<&2, List<&2, I.I>>) -> List<&2, SO.Fi>:
+  ee_sh(Bool.or(U64.is_eq(eg_u(x), 3u64), U64.is_eq(eg_u(y), 3u64)), x, y, ia, ib, tol, cross, sfs, sbx)
 
 def m_code(+m: U64, +bad: String, +a: Nat, +b: Nat) -> List<&2, SO.Fi>:
   Bool.pick(List<&2, SO.Fi>, U64.is_eq(m, 0u64), [], fi1(Bool.pick(String, U64.is_eq(m, 1u64), bad, "edge-face-uncertain"), a, b))
@@ -1977,13 +2061,77 @@ def e_far(done: Bool, +e: Eg, +fd: SO.Fd, +tol: F64) -> Bool:
     case True{}: True{}
     case False{}: e_far1(Nat.is_eq(List.length(&2, I.I, eg_bx(e)), 3n), e, fd, F64.mul(tol, tol))
 
+def hx_same_sh(+wa: G.Helicoid, +wb: G.SpiralHelix) -> Bool:
+  G.Hx{+oa, ua, va, +aa, ca, ra, za, dra, dza} = wa
+  G.Sh{+ob, ub, vb, +ab, rb, krb, zb, kzb} = wb
+  Bool.and(F64.is_lt(KS.dlen(KS.cross(aa, ab)), 1.0e-6f64), F64.is_lt(KS.dlen(KS.cross(KS.psub(ob, oa), aa)), 1.0e-6f64))
+
+def ef_hx_same(same: Bool, +w: G.Helicoid, +z0: F64, +z1: F64, +bx: List<&2, I.I>, +ie: Nat, +jf: Nat) -> List<&2, SO.Fi>:
+  match same:
+    case True{}: []
+    case False{}: Bool.pick(List<&2, SO.Fi>, HX.hx_shell_clear_bx(w, z0, z1, bx), [], fi1("edge-pierces-face", ie, jf))
+
+def ef_hx_eg_m(m: Maybe<&2, G.SpiralHelix>, +w: G.Helicoid, +z0: F64, +z1: F64, +bx: List<&2, I.I>, +ie: Nat, +jf: Nat) -> List<&2, SO.Fi>:
+  match m:
+    case Some{ws}: ef_hx_same(hx_same_sh(w, ws), w, z0, z1, bx, ie, jf)
+    case None{}: ef_hx_same(False{}, w, z0, z1, bx, ie, jf)
+
+def ef_hx_eg(+g: G.GVal, +w: G.Helicoid, +z0: F64, +z1: F64, +bx: List<&2, I.I>, +ie: Nat, +jf: Nat) -> List<&2, SO.Fi>:
+  ef_hx_eg_m(gv_sh(g), w, z0, z1, bx, ie, jf)
+
+def sh_on_pl_m(m: Maybe<&2, G.Plane3>, +ws: G.SpiralHelix, +lo: F64, +hi: F64) -> Bool:
+  match m:
+    case Some{pl}:
+      G.Pl{+op, +up, +vp} = pl
+      G.Sh{+os, us, vs, +as, r0, kr, +zs, +kz} = ws
+      +n = KS.dunit(KS.cross(up, vp))
+      +par = F64.is_lt(KS.dlen(KS.cross(n, as)), 1.0e-6f64)
+      +p0 = HX.sh_pt(ws, lo)
+      +p1 = HX.sh_pt(ws, hi)
+      +on0 = F64.is_le(F64.abs(KS.dot(KS.psub(p0, op), n)), 1.0e-6f64)
+      +on1 = F64.is_le(F64.abs(KS.dot(KS.psub(p1, op), n)), 1.0e-6f64)
+      Bool.and(par, Bool.or(on0, on1))
+    case None{}: False{}
+
+def sh_on_pl(+g: G.GVal, +ws: G.SpiralHelix, +lo: F64, +hi: F64) -> Bool:
+  sh_on_pl_m(gv_pl(g), ws, lo, hi)
+
+def ef_sh_chk(onpl: Bool, +ws: G.SpiralHelix, +lo: F64, +hi: F64, +bx: List<&2, I.I>, +ie: Nat, +jf: Nat) -> List<&2, SO.Fi>:
+  match onpl:
+    case True{}: []
+    case False{}: Bool.pick(List<&2, SO.Fi>, sh_clear_bx(ws, lo, hi, bx), [], fi1("edge-pierces-face", ie, jf))
+
+def ef_sh_f_m(m: Maybe<&2, G.SpiralHelix>, +d: G.Dom, +fd: SO.Fd, +ie: Nat, +jf: Nat) -> List<&2, SO.Fi>:
+  match m:
+    case Some{+ws}: ef_sh_chk(sh_on_pl(SO.fd_g(fd), ws, G.dom_lo(d), G.dom_hi(d)), ws, G.dom_lo(d), G.dom_hi(d), SO.fd_bx(fd), ie, jf)
+    case None{}: []
+
+def ef_sh_f(+g: G.GVal, +d: G.Dom, +fd: SO.Fd, +ie: Nat, +jf: Nat) -> List<&2, SO.Fi>:
+  ef_sh_f_m(gv_sh(g), d, fd, ie, jf)
+
+def ef_nonhx(is_sh: Bool, +x: Eg, +f: Fg, +fe: List<&2, Nat>, +tf: B.Tb<&2, Fg>, +ie: Nat, +jf: Nat, +tol: F64,
+    +cross: Bool, +ofds: List<&2, SO.Fd>) -> List<&2, SO.Fi>:
+  match is_sh:
+    case True{}: ef_sh_f(eg_g(x), eg_d(x), fg_fd(f), ie, jf)
+    case False{}:
+      +fd = fg_fd(f)
+      ef_sp(e_far(Bool.or(sep_e(x, fd, tol), circ_tan(x, fd, fg_vs(f), tol)), x, fd, tol), x, fd, f, fe, tf, ie, jf, tol, cross, ofds)
+
+def ef_uv_m(m: Maybe<&2, UvHx>, +x: Eg, +f: Fg, +fe: List<&2, Nat>, +tf: B.Tb<&2, Fg>, +ie: Nat, +jf: Nat, +tol: F64,
+    +cross: Bool, +ofds: List<&2, SO.Fd>) -> List<&2, SO.Fi>:
+  match m:
+    case Some{UH{+gw, +z0, +z1}}: ef_hx_eg(eg_g(x), HX.hx_unbox(gw), z0, z1, eg_bx(x), ie, jf)
+    case None{}: ef_nonhx(U64.is_eq(eg_u(x), 3u64), x, f, fe, tf, ie, jf, tol, cross, ofds)
+
+def ef_uv(+u: Mm.Uv, +x: Eg, +f: Fg, +fe: List<&2, Nat>, +tf: B.Tb<&2, Fg>, +ie: Nat, +jf: Nat, +tol: F64,
+    +cross: Bool, +ofds: List<&2, SO.Fd>) -> List<&2, SO.Fi>:
+  ef_uv_m(uv_hx(u), x, f, fe, tf, ie, jf, tol, cross, ofds)
+
 def ef_go(own: Bool, +x: Eg, +f: Fg, +fe: List<&2, Nat>, +tf: B.Tb<&2, Fg>, +ie: Nat, +jf: Nat, +tol: F64,
     +cross: Bool, +ofds: List<&2, SO.Fd>) -> List<&2, SO.Fi>:
   match own:
     case True{}: []
-    case False{}:
-      +fd = fg_fd(f)
-      ef_sp(e_far(Bool.or(sep_e(x, fd, tol), circ_tan(x, fd, fg_vs(f), tol)), x, fd, tol), x, fd, f, fe, tf, ie, jf, tol, cross, ofds)
+    case False{}: ef_uv(Mm.fc_uv(SO.fd_fc(fg_fd(f))), x, f, fe, tf, ie, jf, tol, cross, ofds)
 
 def ef(+x: Eg, +f: Fg, +fe: List<&2, Nat>, +tf: B.Tb<&2, Fg>, +ie: Nat, +jf: Nat, +tol: F64, +cross: Bool,
     +ofds: List<&2, SO.Fd>) -> List<&2, SO.Fi>:
@@ -3061,8 +3209,46 @@ def ff_go2(far: Bool, +k: U64, +x: Fg, +y: Fg, +te: B.Tb<&2, Eg>, +ia: Nat, +ib:
 def ff_go(k: U64, +x: Fg, +y: Fg, +te: B.Tb<&2, Eg>, +ia: Nat, +ib: Nat, +tol: F64, +cross: Bool) -> List<&2, SO.Fi>:
   ff_go2(sph_far(cross, fg_fd(x), fg_fd(y)), k, x, y, te, ia, ib, tol, cross)
 
+def hx_same_hx(+wa: G.Helicoid, +wb: G.Helicoid) -> Bool:
+  G.Hx{+oa, ua, va, +aa, +ca, ra, za, dra, dza} = wa
+  G.Hx{+ob, ub, vb, +ab, +cb, rb, zb, drb, dzb} = wb
+  Bool.and(F64.is_lt(KS.dlen(KS.cross(aa, ab)), 1.0e-6f64),
+    Bool.and(F64.is_lt(KS.dlen(KS.cross(KS.psub(ob, oa), aa)), 1.0e-6f64), F64.is_lt(F64.abs(F64.sub(F64.abs(ca), F64.abs(cb))), 1.0e-9f64)))
+
+def hx_pl_end_m(m: Maybe<&2, G.Plane3>, +w: G.Helicoid, +z0: F64, +z1: F64) -> Bool:
+  match m:
+    case Some{pl}:
+      G.Pl{+op, +up, +vp} = pl
+      G.Hx{+o, u, v, +a, c, r0, hz0, dr, dz} = w
+      +n = KS.dunit(KS.cross(up, vp))
+      +par = F64.is_lt(KS.dlen(KS.cross(n, a)), 1.0e-6f64)
+      +zp = KS.dot(KS.psub(op, o), a)
+      Bool.and(par, Bool.or(F64.is_le(F64.abs(F64.sub(zp, z0)), 1.0e-6f64), F64.is_le(F64.abs(F64.sub(zp, z1)), 1.0e-6f64)))
+    case None{}: False{}
+
+def hx_pl_end(+g: G.GVal, +w: G.Helicoid, +z0: F64, +z1: F64) -> Bool:
+  hx_pl_end_m(gv_pl(g), w, z0, z1)
+
+def ff_hx_clr(skip: Bool, +wa: G.Helicoid, +z0: F64, +z1: F64, +bx: List<&2, I.I>, +ia: Nat, +ib: Nat) -> List<&2, SO.Fi>:
+  match skip:
+    case True{}: []
+    case False{}: Bool.pick(List<&2, SO.Fi>, HX.hx_shell_clear_bx(wa, z0, z1, bx), [], fi1("face-penetration", ia, ib))
+
+def ff_hx_other_m(mb: Maybe<&2, UvHx>, +wa: G.Helicoid, +z0: F64, +z1: F64, +fb: SO.Fd, +ia: Nat, +ib: Nat) -> List<&2, SO.Fi>:
+  match mb:
+    case Some{UH{+gwb, zb0, zb1}}: ff_hx_clr(hx_same_hx(wa, HX.hx_unbox(gwb)), wa, z0, z1, SO.fd_bx(fb), ia, ib)
+    case None{}: ff_hx_clr(hx_pl_end(SO.fd_g(fb), wa, z0, z1), wa, z0, z1, SO.fd_bx(fb), ia, ib)
+
+def ff_uv_m(ma: Maybe<&2, UvHx>, mb: Maybe<&2, UvHx>, +x: Fg, +y: Fg, +te: B.Tb<&2, Eg>, +ia: Nat, +ib: Nat, +tol: F64, +cross: Bool) -> List<&2, SO.Fi>:
+  match ma:
+    case Some{UH{+gwa, +z0, +z1}}: ff_hx_other_m(mb, HX.hx_unbox(gwa), z0, z1, fg_fd(y), ia, ib)
+    case None{}:
+      match mb:
+        case Some{UH{+gwb, +zb0, +zb1}}: ff_hx_other_m(None{}, HX.hx_unbox(gwb), zb0, zb1, fg_fd(x), ia, ib)
+        case None{}: ff_go(ff_code(Y.flat_pl(SO.fd_g(fg_fd(x))), Y.flat_pl(SO.fd_g(fg_fd(y)))), x, y, te, ia, ib, tol, cross)
+
 def ff(+x: Fg, +y: Fg, +te: B.Tb<&2, Eg>, +ia: Nat, +ib: Nat, +tol: F64, +cross: Bool) -> List<&2, SO.Fi>:
-  ff_go(ff_code(Y.flat_pl(SO.fd_g(fg_fd(x))), Y.flat_pl(SO.fd_g(fg_fd(y)))), x, y, te, ia, ib, tol, cross)
+  ff_uv_m(uv_hx(Mm.fc_uv(SO.fd_fc(fg_fd(x)))), uv_hx(Mm.fc_uv(SO.fd_fc(fg_fd(y)))), x, y, te, ia, ib, tol, cross)
 
 def chk_ee(+a: Nat, +b: Nat, +te: B.Tb<&2, Eg>, +tol: F64, +sfs: B.Tb<&2, List<&2, SO.Fd>>, +sbx: B.Tb<&2, List<&2, I.I>>) -> Fs:
   +x = B.tb_get(Eg, te, U32.from_nat(a))

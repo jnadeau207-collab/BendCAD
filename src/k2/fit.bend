@@ -312,15 +312,15 @@ def needs_mat_zz(ts: List<&2, TE>, zz: Bool) -> Bool:
 def needs_mat(ts: List<&2, TE>) -> Bool:
   needs_mat_zz(ts, False{})
 
-def fit_ok(+f: FE, +fc: FC, +ms: List<&2, M.Grade>, +tes: List<&2, TE>, +d: F64) -> String:
+def fit_ok(+f: FE, +fc: FC, +ms: List<&2, M.Grade>, +ns: List<&2, M.Node>, +tes: List<&2, TE>, +d: F64) -> String:
   FE{+nm, +a, +hs, +b, +ss, +c, +k} = f
   FC{+ok, +hl, +hg, +sl, +sg} = fc
   +hd = hole_dev(hl, hg, d)
   +sd = shaft_dev(sl, sg, d)
   +h = hole_lim(hl, hg, d)
   +s = shaft_lim(sl, sg, d)
-  +ah = Bool.pick(F64, needs_mat(tes), cte_of(KM.mat_find(ms, a)), 0.0f64)
-  +as = Bool.pick(F64, needs_mat(tes), cte_of(KM.mat_find(ms, b)), 0.0f64)
+  +ah = Bool.pick(F64, needs_mat(tes), cte_of(KM.mat_of(ms, ns, a)), 0.0f64)
+  +as = Bool.pick(F64, needs_mat(tes), cte_of(KM.mat_of(ms, ns, b)), 0.0f64)
   +cl = List.reverse(&2, I.I, temps_go(tes, hd, sd, d, ah, as, []))
   +v = verdict_of(k, cl)
   +head = "fit " ++ nm ++ " hole " ++ U64.show(a) ++ "." ++ hs ++ " " ++ hl ++ Nat.show(hg) ++ "=" ++ iv_s(V.v2_x(h), V.v2_y(h)) ++
@@ -367,17 +367,17 @@ def fe_c(+f: FE) -> String:
   FE{+nm, +a, +hs, +b, +ss, +c, +k} = f
   c
 
-def fit_k(+code: U64, +f: FE, +fc: FC, +cs: List<&2, M.CE>, +ms: List<&2, M.Grade>, +tes: List<&2, TE>) -> String:
+def fit_k(+code: U64, +f: FE, +fc: FC, +cs: List<&2, M.CE>, +ms: List<&2, M.Grade>, +ns: List<&2, M.Node>, +tes: List<&2, TE>) -> String:
   match code:
-    case 0u64: fit_ok(f, fc, ms, tes, M.d_nom(F64.mul(2.0f64, KT.tg_r(tg_at(cs, fe_a(f), fe_hs(f))))))
+    case 0u64: fit_ok(f, fc, ms, ns, tes, M.d_nom(F64.mul(2.0f64, KT.tg_r(tg_at(cs, fe_a(f), fe_hs(f))))))
     case _: fit_err(code, f)
 
-def fits_go(fs: List<&2, FE>, +cs: List<&2, M.CE>, +ms: List<&2, M.Grade>, +tes: List<&2, TE>) -> String:
+def fits_go(fs: List<&2, FE>, +cs: List<&2, M.CE>, +ms: List<&2, M.Grade>, +ns: List<&2, M.Node>, +tes: List<&2, TE>) -> String:
   match fs:
     case []: ""
     case +h <> +t:
       +fc = fc_of(fe_c(h))
-      fit_k(fit_code(h, fc, cs), h, fc, cs, ms, tes) ++ fits_go(t, cs, ms, tes)
+      fit_k(fit_code(h, fc, cs), h, fc, cs, ms, ns, tes) ++ fits_go(t, cs, ms, ns, tes)
 
 def body_xs(+r: S.PS) -> List<&2, S.Sx>:
   S.PS{+ok, +xs} = r
@@ -387,4 +387,4 @@ def fits_s(+p: M.Part, +ms: List<&2, M.Grade>, +text: String) -> String:
   +es = body_xs(S.parse(text))
   +fs = fes_of(es)
   Bool.pick(String, Nat.is_eq(List.length(&2, FE, fs), 0n), "error invalid-input | pmi fits | why: no fit entries | fix: add (fit NAME HOLE_NODE HOLE_FACE SHAFT_NODE SHAFT_FACE CLASS KIND)",
-    "fits " ++ Nat.show(List.length(&2, FE, fs)) ++ "\n" ++ fits_go(fs, M.ev_part(p, []), ms, tes_or(tes_of(es))))
+    "fits " ++ Nat.show(List.length(&2, FE, fs)) ++ "\n" ++ fits_go(fs, M.ev_part(p, []), ms, M.pt_ns(p), tes_or(tes_of(es))))

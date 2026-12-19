@@ -168,8 +168,8 @@ def us(+e: Nat, +f: Bool, +a: V.Vec2, +b: V.Vec2) -> BD.Use:
   BD.Us{e, f, a, b}
 
 def th_loop4(+k: Nat, +ne: Nat, +pa: V.Vec2, +pb: V.Vec2, +pc: V.Vec2, +pdd: V.Vec2) -> List<&2, BD.Use>:
-  [us(Nat.add(ne, Nat.add(4n, k)), False{}, pa, pdd), us(Nat.add(ne, k), True{}, pdd, pc),
-   us(Nat.add(ne, Nat.add(8n, k)), True{}, pc, pb), us(Nat.add(ne, prv(k)), False{}, pb, pa)]
+  [us(Nat.add(ne, Nat.add(4n, k)), False{}, pdd, pa), us(Nat.add(ne, k), True{}, pdd, pc),
+   us(Nat.add(ne, Nat.add(8n, k)), True{}, pc, pb), us(Nat.add(ne, prv(k)), False{}, pa, pb)]
 
 def th_loop2(+k: Nat, +ne: Nat, +z0: F64, +z1: F64, +c: F64, +l: F64) -> List<&2, BD.Use>:
   th_loop4(k, ne, v2(th_c(0.0f64, z0, c), 0.0f64), v2(th_c(l, z0, c), 0.0f64), v2(th_c(l, z1, c), 1.0f64), v2(th_c(0.0f64, z1, c), 1.0f64))
@@ -178,8 +178,8 @@ def th_loop(+k: Nat, +ne: Nat, +q: Tq, +f: Fp) -> List<&2, BD.Use>:
   th_loop2(k, ne, fp_z0(f), F64.add(fp_z0(f), fp_dz(f)), q_c(q), q_l(q))
 
 def th_loop4r(+k: Nat, +ne: Nat, +pa: V.Vec2, +pb: V.Vec2, +pc: V.Vec2, +pdd: V.Vec2) -> List<&2, BD.Use>:
-  [us(Nat.add(ne, prv(k)), True{}, pa, pb), us(Nat.add(ne, Nat.add(8n, k)), False{}, pb, pc),
-   us(Nat.add(ne, k), False{}, pc, pdd), us(Nat.add(ne, Nat.add(4n, k)), True{}, pdd, pa)]
+  [us(Nat.add(ne, prv(k)), True{}, pa, pb), us(Nat.add(ne, Nat.add(8n, k)), False{}, pc, pb),
+   us(Nat.add(ne, k), False{}, pdd, pc), us(Nat.add(ne, Nat.add(4n, k)), True{}, pdd, pa)]
 
 def th_loop2x(+k: Nat, +ne: Nat, +z0: F64, +z1: F64, +c: F64, +l: F64) -> List<&2, BD.Use>:
   th_loop4r(k, ne, v2(th_c(0.0f64, z0, c), 0.0f64), v2(th_c(l, z0, c), 0.0f64), v2(th_c(l, z1, c), 1.0f64), v2(th_c(0.0f64, z1, c), 1.0f64))
@@ -191,17 +191,25 @@ def th_loopx(+ext: Bool, +k: Nat, +ne: Nat, +q: Tq, +f: Fp) -> List<&2, BD.Use>:
 def th_fs(+k: Nat, +ne: Nat, +q: Tq, +f: Fp, +nm: BD.Fn, +ext: Bool) -> BD.FS:
   BD.FS{0n, G.GV_hx{hx_mk(q, f)}, ext, [th_loopx(ext, k, ne, q, f)], nm}
 
-def z2() -> V.Vec2:
-  v2(0.0f64, 0.0f64)
+def pl_uv(sf: G.GVal, +p: V.Point) -> V.Vec2:
+  match sf:
+    case G.GV_pl{w}:
+      G.Pl{+o, +u, +v} = w
+      +d = S.psub(p, o)
+      V.V2{F64.div(S.dot(d, u), S.dot(u, u)), F64.div(S.dot(d, v), S.dot(v, v))}
+    case _: v2(0.0f64, 0.0f64)
 
-def ccw4(+e0: Nat, +ne: Nat) -> List<&2, BD.Use>:
-  [us(Nat.add(ne, e0), True{}, z2(), z2()), us(Nat.add(ne, Nat.add(e0, 3n)), True{}, z2(), z2()), us(Nat.add(ne, Nat.add(e0, 2n)), True{}, z2(), z2()), us(Nat.add(ne, Nat.add(e0, 1n)), True{}, z2(), z2())]
+def end_use(+e0: Nat, +ne: Nat, +k: Nat, +fwd: Bool, +sf: G.GVal, +q: Tq, +fs: List<&2, Fp>, +h: F64) -> BD.Use:
+  us(Nat.add(ne, Nat.add(e0, k)), fwd, pl_uv(sf, vtx_mk(q, fp_at(fs, nxt(k)), h)), pl_uv(sf, vtx_mk(q, fp_at(fs, k), h)))
 
-def cw4(+e0: Nat, +ne: Nat) -> List<&2, BD.Use>:
-  [us(Nat.add(ne, e0), False{}, z2(), z2()), us(Nat.add(ne, Nat.add(e0, 1n)), False{}, z2(), z2()), us(Nat.add(ne, Nat.add(e0, 2n)), False{}, z2(), z2()), us(Nat.add(ne, Nat.add(e0, 3n)), False{}, z2(), z2())]
+def ccw4(+e0: Nat, +ne: Nat, +sf: G.GVal, +q: Tq, +fs: List<&2, Fp>, +h: F64) -> List<&2, BD.Use>:
+  [end_use(e0, ne, 0n, True{}, sf, q, fs, h), end_use(e0, ne, 3n, True{}, sf, q, fs, h), end_use(e0, ne, 2n, True{}, sf, q, fs, h), end_use(e0, ne, 1n, True{}, sf, q, fs, h)]
 
-def end_loop(+e0: Nat, +ne: Nat, +ccw: Bool) -> List<&2, BD.Use>:
-  Bool.pick(List<&2, BD.Use>, ccw, ccw4(e0, ne), cw4(e0, ne))
+def cw4(+e0: Nat, +ne: Nat, +sf: G.GVal, +q: Tq, +fs: List<&2, Fp>, +h: F64) -> List<&2, BD.Use>:
+  [end_use(e0, ne, 0n, False{}, sf, q, fs, h), end_use(e0, ne, 1n, False{}, sf, q, fs, h), end_use(e0, ne, 2n, False{}, sf, q, fs, h), end_use(e0, ne, 3n, False{}, sf, q, fs, h)]
+
+def end_loop(+e0: Nat, +ne: Nat, +ccw: Bool, +sf: G.GVal, +q: Tq, +fs: List<&2, Fp>, +h: F64) -> List<&2, BD.Use>:
+  Bool.pick(List<&2, BD.Use>, ccw, ccw4(e0, ne, sf, q, fs, h), cw4(e0, ne, sf, q, fs, h))
 
 def trim_a(t: G.GVal) -> V.Vec2:
   match t:
@@ -282,30 +290,30 @@ def ce2_eb(+x: Ce2) -> Nat:
   Ce2{ea, +eb, ca, cb} = x
   eb
 
-def lp_new(+us0: List<&2, BD.Use>, +x: Ce2, +ne: Nat) -> List<&2, BD.Use>:
+def lp_new(+us0: List<&2, BD.Use>, +x: Ce2, +ne: Nat, +sf: G.GVal, +q: Tq, +fs: List<&2, Fp>) -> List<&2, BD.Use>:
   Ce2{+ea, +eb, +ca, +cb} = x
-  Bool.pick(List<&2, BD.Use>, us_has(us0, ea), end_loop(4n, ne, Bool.not(Bool.xor(us_fwd(us0, ea), ca))),
-    Bool.pick(List<&2, BD.Use>, us_has(us0, eb), end_loop(8n, ne, Bool.not(Bool.xor(us_fwd(us0, eb), cb))), us_map(us0, ea, eb)))
+  Bool.pick(List<&2, BD.Use>, us_has(us0, ea), end_loop(4n, ne, Bool.not(Bool.xor(us_fwd(us0, ea), ca)), sf, q, fs, 0.0f64),
+    Bool.pick(List<&2, BD.Use>, us_has(us0, eb), end_loop(8n, ne, Bool.not(Bool.xor(us_fwd(us0, eb), cb)), sf, q, fs, q_l(q)), us_map(us0, ea, eb)))
 
-def lps_new(ls: List<&2, List<&2, BD.Use>>, +x: Ce2, +ne: Nat) -> List<&2, List<&2, BD.Use>>:
+def lps_new(ls: List<&2, List<&2, BD.Use>>, +x: Ce2, +ne: Nat, +sf: G.GVal, +q: Tq, +fs: List<&2, Fp>) -> List<&2, List<&2, BD.Use>>:
   match ls:
     case []: []
-    case +h <> +t: lp_new(h, x, ne) <> lps_new(t, x, ne)
+    case +h <> +t: lp_new(h, x, ne, sf, q, fs) <> lps_new(t, x, ne, sf, q, fs)
 
-def fa_fs(+f: Ty.Face, +n: BD.Fn, +x: Ce2, +ne: Nat, +tl: B.Tb<&2, Ty.Loop>, +tc: B.Tb<&2, Ty.Coedge>) -> BD.FS:
+def fa_fs(+f: Ty.Face, +n: BD.Fn, +x: Ce2, +ne: Nat, +tl: B.Tb<&2, Ty.Loop>, +tc: B.Tb<&2, Ty.Coedge>, +q: Tq, +fs: List<&2, Fp>) -> BD.FS:
   Ty.Fa{g, +sf, +ls, +same, slv, sla} = f
-  BD.FS{0n, sf, same, lps_new(hls_uses(ls, tl, tc), x, ne), n}
+  BD.FS{0n, sf, same, lps_new(hls_uses(ls, tl, tc), x, ne, sf, q, fs), n}
 
 def fas_keep(fas: List<&2, Ty.Face>, fns: List<&2, BD.Fn>, +i: Nat, +fb: Nat, +x: Ce2, +ne: Nat,
-    +tl: B.Tb<&2, Ty.Loop>, +tc: B.Tb<&2, Ty.Coedge>, +acc: List<&2, BD.FS>) -> List<&2, BD.FS>:
+    +tl: B.Tb<&2, Ty.Loop>, +tc: B.Tb<&2, Ty.Coedge>, +q: Tq, +fs: List<&2, Fp>, +acc: List<&2, BD.FS>) -> List<&2, BD.FS>:
   match fas:
     case []: acc
     case +f <> +t:
       match fns:
         case []: acc
         case +n <> +u:
-          +rest = fas_keep(t, u, Nat.add(i, 1n), fb, x, ne, tl, tc, acc)
-          Bool.pick(List<&2, BD.FS>, Nat.is_eq(i, fb), rest, fa_fs(f, n, x, ne, tl, tc) <> rest)
+          +rest = fas_keep(t, u, Nat.add(i, 1n), fb, x, ne, tl, tc, q, fs, acc)
+          Bool.pick(List<&2, BD.FS>, Nat.is_eq(i, fb), rest, fa_fs(f, n, x, ne, tl, tc, q, fs) <> rest)
 
 def tol_keep(fas: List<&2, Ty.Face>, +i: Nat, +fb: Nat, +acc: List<&2, V.Vec2>) -> List<&2, V.Vec2>:
   match fas:
@@ -382,7 +390,7 @@ def thread_go(+br: Ty.Brep, +fns: List<&2, BD.Fn>, +fb: Nat, +x: Ce2, +q: Tq, +f
     +nm: BD.Fn, +ext: Bool, +vs: List<&2, Ty.Vertex>, +es: List<&2, Ty.Edge>) -> BD.Bt:
   +nv = List.length(&2, Ty.Vertex, vs)
   +ne = List.length(&2, Ty.Edge, es)
-  bt_tol(F9.pack(cat_v(vs, new_vs(q, fs)), cat_e(es, new_es(nv, q, fs)), cat_f(fas_keep(Ty.brep_fas(br), fns, 0n, fb, x, ne, tl_of(br), tc_of(br), []), ths4(ne, q, fs, nm, ext))),
+  bt_tol(F9.pack(cat_v(vs, new_vs(q, fs)), cat_e(es, new_es(nv, q, fs)), cat_f(fas_keep(Ty.brep_fas(br), fns, 0n, fb, x, ne, tl_of(br), tc_of(br), q, fs, []), ths4(ne, q, fs, nm, ext))),
     tols_th(tol_keep(Ty.brep_fas(br), 0n, fb, [])))
 
 def thread_bt(+br: Ty.Brep, +fns: List<&2, BD.Fn>, +fb: Nat, +x: Ce2, +va: Nat, +vb: Nat, +q: Tq, +fs: List<&2, Fp>,

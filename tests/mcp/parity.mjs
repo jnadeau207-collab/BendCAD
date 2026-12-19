@@ -21,10 +21,11 @@ const mcpSrc = readFileSync(join(root, 'tools', 'mcp', 'bendcad-mcp.mjs'), 'utf8
 const missing = cliVerbs.filter(v => !new RegExp(`['"\`]${v.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}['"\`]`).test(mcpSrc));
 assert.deepEqual(missing, [], `CLI verbs missing from MCP server: ${missing.join(', ')}`);
 
-// Also assert asm swing is exposed in MCP
+// Also assert asm swing and asm list are exposed in MCP
 assert.ok(mcpSrc.includes("'swing'"), 'asm swing missing from MCP server');
+assert.ok(mcpSrc.includes("'list'"), 'asm list missing from MCP server');
 
-console.log(`STATIC PARITY PASS: all ${cliVerbs.length} CLI cmd_code verbs (+ asm swing) exposed in bendcad-mcp.mjs`);
+console.log(`STATIC PARITY PASS: all ${cliVerbs.length} CLI cmd_code verbs (+ asm swing, asm list) exposed in bendcad-mcp.mjs`);
 if (staticOnly) process.exit(0);
 
 // 2. Live JSON-RPC MCP E2E smoke test exercising all 9 newly exposed verbs + asm swing
@@ -188,7 +189,44 @@ try {
   assert.match(res.text, /\(edge 1 n1\.c0\./, res.text);
   assert.match(res.text, /convex deg=90/, res.text);
 
-  console.log('LIVE MCP E2E PARITY PASS: all 12 new tools + asm swing verified end-to-end');
+  // 13. CP-3.4 multi-part workspace + material propagation + partial-thread screw + saved assembly
+  res = await callTool('apply', {
+    design: designPath,
+    edits: [
+      '(material 1 6082-T6 2700 23.1e-6)',
+      '(node 4 (holes 1 (face 1 n1.c0.top) through (tapped M4 30 30 modelled)) (intent remove any any 1 1))',
+      '(node 5 (screw ISO4762 M4 25) (intent create any 0 1 0))',
+      '(material 5 AISI304-ANN)',
+      '(part plate 4)',
+      '(part bolt 5)',
+      '(assembly joint (inst p plate 0 0 0 0) (inst b bolt 30 30 0 0) (fix 1 p) (fix 2 b))',
+    ],
+  });
+  assert.equal(res.isError, false, res.text);
+
+  res = await callTool('assembly', { design: designPath, action: 'list' });
+  assert.equal(res.isError, false, res.text);
+  assert.match(res.text, /part plate node 4/, res.text);
+  assert.match(res.text, /assembly joint ninst=2 nmates=2/, res.text);
+
+  res = await callTool('assembly', { design: designPath, action: 'mass', assembly: 'joint' });
+  assert.equal(res.isError, false, res.text);
+  assert.match(res.text, /p 6082-T6 mass=/, res.text);
+  assert.match(res.text, /b AISI304-ANN mass=/, res.text);
+
+  res = await callTool('assembly', { design: designPath, action: 'clear', assembly: 'joint' });
+  assert.equal(res.isError, false, res.text);
+  assert.match(res.text, /pair p b/, res.text);
+
+  const asmSceneDir = toWsl(join(work, 'asm_scene'));
+  const mkdir2 = spawn(process.platform === 'win32' ? 'wsl.exe' : 'mkdir',
+    process.platform === 'win32' ? ['-e', 'mkdir', '-p', asmSceneDir] : ['-p', asmSceneDir]);
+  await new Promise(r => mkdir2.on('close', r));
+  res = await callTool('scene', { design: designPath, dir: asmSceneDir, title: 'joint-scene', assembly: 'joint' });
+  assert.equal(res.isError, false, res.text);
+  assert.match(res.text, /scene\.json parts 2/, res.text);
+
+  console.log('LIVE MCP E2E PARITY PASS: all tools + asm swing/list + CP-3.4 workspaces verified end-to-end');
 } finally {
   child.stdin.end();
   child.kill();

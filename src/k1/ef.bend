@@ -1044,4 +1044,5 @@ def bp_hits(+isc: Bool, +w: G.BezP, +c: G.GVal, +gs: List<&2, G.GVal>, +lo: F64,
 def edge_hits(+k: Ty.EdgeKind, +s: S.SF, +gs: List<&2, G.GVal>) -> EHS:
   match s:
     case S.SF_bp{gw}: bp_hits(ek_is_curve(k), S.gbp(gw), ek_curve(k), gs, ek_lo(k), ek_hi(k))
+    case S.SF_hx{gw}: EHS{[], False{}, ek_lo(k)}
     case _: edge_hits_go(ek_is_curve(k), s, ek_curve(k), gs, ek_lo(k), ek_hi(k))

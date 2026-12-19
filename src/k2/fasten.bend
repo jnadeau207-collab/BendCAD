@@ -122,10 +122,20 @@ def cyl_span_zz(xs: List<&2, KSD.Cf>, done: Bool, +acc: V.Vec2, +r: F64) -> V.Ve
 def cyl_span(xs: List<&2, KSD.Cf>, +r: F64) -> V.Vec2:
   cyl_span_zz(xs, False{}, V.V2{1.0e300f64, F64.neg(1.0e300f64)}, r)
 
+def hx_span_m(m: Maybe<&2, KSD.Hf>) -> V.Vec2:
+  match m:
+    case None{}: V.V2{1.0e300f64, F64.neg(1.0e300f64)}
+    case Some{+h}: V.V2{F64.min(KSD.hf_lo(h), KSD.hf_hi(h)), F64.max(KSD.hf_lo(h), KSD.hf_hi(h))}
+
+def en_span(ismod: Bool, +b: M.Body, +a: KSD.Ax, +rb: F64) -> V.Vec2:
+  match ismod:
+    case True{}: hx_span_m(KSD.hf_band(KSD.hfs(b, a), rb))
+    case False{}: cyl_span(KSD.cfs(b, a), rb)
+
 def en_it(+en: KSD.Ent, +b: M.Body, +o: V.Point, +d: V.Dir, +sz: String, +pn: U64) -> It:
   KSD.Ent{nd, i, +k, +h, +a, +rb, std, g} = en
   M.Hs{kk, +hsz, +cls, x, y, r} = h
-  +sp = cyl_span(KSD.cfs(b, KSD.Ax{o, M.dneg(d)}), rb)
+  +sp = en_span(U64.is_eq(k, 5u64), b, KSD.Ax{o, M.dneg(d)}, rb)
   It{Bool.and(Bool.or(U64.is_eq(k, 4u64), U64.is_eq(k, 5u64)), Bool.and(same_size(hsz, sz), coax_w(KSD.ax_p(a), KSD.ax_n(a), o, d))),
     pn, KT.ds_name(KT.desig(hsz)) ++ " " ++ M.hs_cls(cls) ++ Bool.pick(String, U64.is_eq(k, 5u64), " (modelled tapped hole)", " (tapped hole)"),
     V.v2_x(sp), V.v2_y(sp), U64.is_eq(k, 5u64)}
@@ -182,10 +192,9 @@ def th_req(+g: String, +d: F64, +eng: F64, +what: String, +nd: U64) -> Ck:
       " required=" ++ KSD.n_s(req) ++ Bool.pick(String, U64.is_eq(f, 2u64), " (2 x d in aluminium, ", " (1 x d in steel, ") ++ g ++ " by designation; Nord-Lock 2015)") ++
     " status=" ++ st_s(st) ++ "\n"}
 
-def th_ck(+t: It, +ms: List<&2, M.Grade>, +d: F64, +l: F64, +sz: String) -> Ck:
+def th_ck(+t: It, +ms: List<&2, M.Grade>, +nds: List<&2, M.Node>, +d: F64, +tl: F64, +sz: String) -> Ck:
   Bool.pick(Ck, Bool.not(it_ok(t)), Ck{2n, "fasten thread: no internal " ++ KT.ds_name(KT.desig(sz)) ++ " thread in the listed parts is coaxial with the screw status=fail\n"},
-    Bool.pick(Ck, it_mod(t), Ck{1n, "fasten thread into " ++ it_what(t) ++ " node " ++ U64.show(it_nd(t)) ++ ": the span of a modelled tapped hole along the screw is not measured yet status=not-analyzed\n"},
-      th_req(mat_g(KM.mat_find(ms, it_nd(t))), d, ov(it_lo(t), it_hi(t), l), it_what(t), it_nd(t))))
+    th_req(mat_g(KM.mat_of(ms, nds, it_nd(t))), d, ov(it_lo(t), it_hi(t), tl), it_what(t), it_nd(t)))
 
 type Pl2 is Data:
   Pl2{ seat: Bool, cut: F64, below: F64 }
@@ -459,9 +468,9 @@ def cl_body(+b: M.Body, +g: String, +o: V.Point, +d: V.Dir, +t0: F64, +t1: F64, 
     cz_go(fas, False{}, pl, d, bore, cz_no()), o, d, t0, dt, sz, dk, dh)
 
 def cl_of(+t: It, +p: M.Part, +cs: List<&2, M.CE>, +o: V.Point, +d: V.Dir, +te: F64, +l: F64, +rs: F64, +sz: String, +dk: F64) -> List<&2, Ck>:
-  M.Pt{ps, nds, +ms, ts} = p
+  M.Pt{ps, +nds, +ms, ts, pts, asms} = p
   Bool.pick(List<&2, Ck>, Bool.and(it_ok(t), F64.is_lt(rs, 1.0e299f64)),
-    cl_body(M.nr_body(M.ce_r(M.ce_find(cs, it_nd(t)))), mat_g(KM.mat_find(ms, it_nd(t))), o, d, F64.max(0.0f64, F64.sub(te, 1.0f64)), l,
+    cl_body(M.nr_body(M.ce_r(M.ce_find(cs, it_nd(t)))), mat_g(KM.mat_of(ms, nds, it_nd(t))), o, d, F64.max(0.0f64, F64.sub(te, 1.0f64)), l,
       F64.mul(0.5f64, F64.add(rs, F64.mul(0.5f64, dk))), sz, dk, F64.mul(2.0f64, rs)), [])
 
 def ck_more(xs: List<&2, Ck>, +acc: Ck) -> Ck:
@@ -479,30 +488,34 @@ def fz_it(ns: List<&2, U64>, +p: M.Part, +cs: List<&2, M.CE>, +o: V.Point, +d: V
   match ns:
     case []: acc
     case +n <> t:
-      M.Pt{ps, nds, ms, +ts} = p
+      M.Pt{ps, nds, ms, +ts, pts, asms} = p
       +b = M.nr_body(M.ce_r(M.ce_find(cs, n)))
       fz_it(t, p, cs, o, d, sz, l, ens_it(KSD.ents_of(p, n, cs), b, o, d, sz, l, n, ths_it(ts, n, b, o, d, sz, l, acc)))
 
 def fz_go(+p: M.Part, +cs: List<&2, M.CE>, +s: U64, +ns: List<&2, U64>, +sz: String, +l: F64) -> String:
-  M.Pt{ps, nds, +ms, ts} = p
+  M.Pt{ps, +nds, +ms, ts, pts, asms} = p
   +f = SD.fa(sz)
+  +dn = SD.fv(f, 0n)
   +dk = SD.fv(f, 6n)
   +k = SD.fv(f, 7n)
-  +rc = M.sc_rc(SD.fv(f, 0n), SD.fv(f, 1n))
+  +bb = SD.fv(f, 16n)
+  +tl = F64.min(l, bb)
+  +rc = M.sc_rc(dn, SD.fv(f, 1n))
+  +rsh = Bool.pick(F64, F64.is_lt(F64.add(bb, 1.0e-9f64), l), F64.mul(0.5f64, dn), rc)
   +pl = M.bd_pl(M.nr_body(M.ce_r(M.ce_find(cs, s))))
   +o = M.pl_pt(V.Pt{0.0f64, 0.0f64, 0.0f64}, pl)
   +d = M.pl_dir(V.Dr{0.0f64, 0.0f64, 1.0f64}, pl)
-  +th = fz_it(ns, p, cs, o, d, sz, l, it_none())
+  +th = fz_it(ns, p, cs, o, d, sz, tl, it_none())
   +te = Bool.pick(F64, it_ok(th), F64.max(0.0f64, F64.min(it_hi(th), l)), 0.0f64)
   +tb = Bool.pick(F64, it_ok(th), F64.max(0.0f64, F64.min(it_lo(th), l)), 0.0f64)
-  +sp = List.append(&2, V.Point, rings(o, d, F64.mul(0.98f64, rc), te, l), Bool.pick(List<&2, V.Point>, F64.is_lt(0.1f64, tb), rings(o, d, F64.mul(0.98f64, rc), 0.0f64, tb), []))
+  +sp = List.append(&2, V.Point, rings(o, d, F64.mul(0.98f64, rsh), te, l), Bool.pick(List<&2, V.Point>, F64.is_lt(0.1f64, tb), rings(o, d, F64.mul(0.98f64, rc), 0.0f64, tb), []))
   +p2 = pl_go(pts_pl(ns, cs, []), o, d, l, F64.add(l, k), Pl2{False{}, 0.0f64, F64.neg(1.0e300f64)})
   +rh = pts_cy(ns, cs, o, d, F64.add(l, F64.max(pl2_cut(p2), 0.0f64)), F64.add(l, k), 1.0e300f64)
   +rs = pts_cy(ns, cs, o, d, te, l, 1.0e300f64)
   fz_out([hl_ck(rh, rs, sz), hd_ck(p2, rh, dk, k, l,
         pts_in(ns, cs, rings(o, d, F64.mul(0.49f64, dk), l, F64.add(l, k)), 0n)),
-      sh_ck(rs, rc, te, l, pts_in(ns, cs, sp, 0n), List.length(&2, V.Point, sp)),
-      th_ck(th, ms, SD.fv(f, 0n), l, sz)], cl_of(th, p, cs, o, d, te, l, rs, sz, dk),
+      sh_ck(rs, rsh, te, l, pts_in(ns, cs, sp, 0n), List.length(&2, V.Point, sp)),
+      th_ck(th, ms, nds, dn, tl, sz)], cl_of(th, p, cs, o, d, te, l, rs, sz, dk),
     "fasten screw " ++ U64.show(s) ++ " ISO 4762 " ++ sz ++ "x" ++ KSD.n_s(l) ++ " tip=(" ++ KSD.n_s(V.pt_x(o)) ++ "," ++ KSD.n_s(V.pt_y(o)) ++ "," ++ KSD.n_s(V.pt_z(o)) ++ ")" ++
       " along=" ++ KSD.dir_s(d) ++ " parts" ++ ids_s(ns) ++ "\n", s)
 
@@ -526,7 +539,7 @@ def fz_sw(+w: Sw, +p: M.Part, +cs: List<&2, M.CE>, +s: U64, +ns: List<&2, U64>) 
   fz_sw2(sw_ok(w), w, p, cs, s, ns)
 
 def fasten_out(+p: M.Part, +args: List<&2, String>, +old: List<&2, M.CE>) -> String:
-  M.Pt{+ps, +ns, ms, ts} = p
+  M.Pt{+ps, +ns, ms, ts, pts, asms} = p
   +ids = ids_of(args)
   +s = S.u64_of(S.Sx_a{S.arg_at(args, 0n)})
   +rest = tl_u(ids)

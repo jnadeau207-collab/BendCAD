@@ -135,7 +135,7 @@ const tools = [
     inputSchema: { type: 'object', properties: {} }, run: () => ({ ok: true, text: REF, diags: [] }) },
   { name: 'new_design', description: 'Create an empty design file.',
     inputSchema: { type: 'object', properties: { design }, required: ['design'] }, run: a => call([a.design, 'new']) },
-  { name: 'apply', description: 'Apply edits atomically. Each edit is (param NAME NOM [LO HI]), (node ID OP INTENT), (material NODE GRADE RHO CTE [E NU]), (thread NODE NAME FACE DESIG CLASS Z0 Z1) or (delete ID). The change is committed only if every node builds and meets its declared intent; otherwise nothing changes and each failure is diagnosed.',
+  { name: 'apply', description: 'Apply edits atomically. Each edit is (param NAME NOM [LO HI | CLASS]), (node ID OP INTENT), (material NODE GRADE [RHO CTE [E NU]]), (thread NODE NAME FACE DESIG CLASS Z0 Z1), (part NAME NODE), (delete-part NAME), (assembly NAME FORM...), (delete-assembly NAME) or (delete ID). Materials automatically propagate down feature chains (overrideable per node). The change is committed only if every node builds and meets its declared intent and every material/thread/part/assembly reference is valid; otherwise nothing changes and each failure is diagnosed.',
     inputSchema: { type: 'object', properties: { design, edits: { type: 'array', items: { type: 'string' }, description: 'One edit per string; a single string holding several edits is also accepted' } }, required: ['design', 'edits'] },
     run: a => call([a.design, 'apply', ...(typeof a.edits === 'string' ? [a.edits] : Array.isArray(a.edits) ? a.edits.map(String) : [])]) },
   { name: 'show', description: 'Print the design (parameters and nodes) as stored.',
@@ -235,10 +235,10 @@ const tools = [
         profile: { type: 'string' } }, required: ['file', 'out'] },
     run: a => call(['geom', '3mf_of', a.file, a.out, a.preset ?? '', a.chord ?? '', a.angle ?? '',
       a.maxTris ?? '', a.profile ?? ''].map(String)) },
-  { name: 'assembly', description: 'Solve an assembly of design-node instances with mates (see reference: Assemblies; Materials, threads and fits). Actions: solve (placements, dof, redundant mates, lineage), interf/clear (pairwise certified interference/clearance over solved placements), explode (exploded placements along dx,dy,dz with gap), faces (assembly-qualified face names of one instance), mass (per-instance and total certified mass from bound materials), engage (certified engagement of thread a.thread on inst with thread b.thread on inst2), gap (certified minimum gap between z-extruded inst and inst2, optionally against named faces of inst2), mesh (certified minimum gap of gears inst and inst2 over one pitch, teeth and teeth2), swing (certified clearance of moving inst rotated about (px, py) from deg0 to deg1 degrees against fixed inst2), step (STEP AP242 of every placed instance as its own solid, in instance order, to out).',
-    inputSchema: { type: 'object', properties: { design, action: { type: 'string', description: 'solve, interf, clear, explode, faces, mass, engage, gap, mesh, swing or step' },
+  { name: 'assembly', description: 'Manage and solve assemblies of design-node or named-(part ...) instances with mates (see reference: Assemblies; Materials, threads and fits). Actions: list (list saved (part ...) and (assembly NAME ...) definitions in the .bcd workspace), solve (placements, dof, redundant mates, lineage), interf/clear (pairwise certified interference/clearance over solved placements, including modelled threads), explode (exploded placements along dx,dy,dz with gap), faces (assembly-qualified face names of one instance), mass (per-instance and total certified mass from bound or propagated materials), engage (certified engagement of thread a.thread on inst with thread b.thread on inst2), gap (certified minimum gap between z-extruded inst and inst2, optionally against named faces of inst2), mesh (certified minimum gap of gears inst and inst2 over one pitch, teeth and teeth2), swing (certified clearance of moving inst rotated about (px, py) from deg0 to deg1 degrees against fixed inst2), step (STEP AP242 of every placed instance as its own solid, in instance order, to out). The assembly parameter may be an inline "(assembly ...)" form, a saved assembly NAME, or omitted for action="list" or when the design has exactly one saved assembly.',
+    inputSchema: { type: 'object', properties: { design, action: { type: 'string', description: 'list, solve, interf, clear, explode, faces, mass, engage, gap, mesh, swing or step' },
         out: { type: 'string', description: 'Output STEP path inside WSL (step)' },
-        assembly: { type: 'string', description: 'One (assembly ...) form' }, inst: { type: 'string', description: 'Instance name (faces, engage, gap, mesh, swing moving)' },
+        assembly: { type: 'string', description: 'Optional: inline (assembly ...) form or saved assembly NAME (omit for list or sole saved assembly)' }, inst: { type: 'string', description: 'Instance name (faces, engage, gap, mesh, swing moving)' },
         inst2: { type: 'string', description: 'Second instance (engage, gap, mesh, swing fixed)' },
         thread: { type: 'string', description: 'Thread name on inst (engage)' }, thread2: { type: 'string', description: 'Thread name on inst2 (engage)' },
         teeth: { type: 'number', description: 'Tooth count of inst (mesh)' }, teeth2: { type: 'number', description: 'Tooth count of inst2 (mesh)' },
@@ -246,16 +246,19 @@ const tools = [
         deg0: { type: 'number', description: 'Start angle in degrees (swing)' }, deg1: { type: 'number', description: 'End angle in degrees (swing)' },
         faces: { type: 'array', items: { type: 'string' }, description: 'Faces of inst2 to measure against (gap)' },
         dx: { type: 'number' }, dy: { type: 'number' }, dz: { type: 'number' }, gap: { type: 'number' } },
-      required: ['design', 'action', 'assembly'] },
-    run: a => a.action === 'explode'
-      ? call([a.design, 'asm', 'explode', a.dx ?? '', a.dy ?? '', a.dz ?? '', a.gap ?? '', a.assembly].map(String))
-      : a.action === 'faces' ? call([a.design, 'asm', 'faces', a.inst ?? '', a.assembly])
-      : a.action === 'engage' ? call([a.design, 'asm', 'engage', a.inst ?? '', a.thread ?? '', a.inst2 ?? '', a.thread2 ?? '', a.assembly].map(String))
-      : a.action === 'gap' ? call([a.design, 'asm', 'gap', a.inst ?? '', a.inst2 ?? '', ...(a.faces ?? []), a.assembly].map(String))
-      : a.action === 'step' ? call([a.design, 'asm', 'step', a.out ?? '', a.assembly].map(String))
-      : a.action === 'mesh' ? call([a.design, 'asm', 'mesh', a.inst ?? '', a.teeth ?? '', a.inst2 ?? '', a.teeth2 ?? '', a.assembly].map(String))
-      : a.action === 'swing' ? call([a.design, 'asm', 'swing', a.inst ?? '', a.inst2 ?? '', a.px ?? '', a.py ?? '', a.deg0 ?? '', a.deg1 ?? '', a.assembly].map(String))
-      : call([a.design, 'asm', String(a.action), a.assembly]) },
+      required: ['design', 'action'] },
+    run: a => {
+      const tail = a.assembly !== undefined && a.assembly !== '' ? [String(a.assembly)] : [];
+      if (a.action === 'list') return call([a.design, 'asm', 'list']);
+      if (a.action === 'explode') return call([a.design, 'asm', 'explode', String(a.dx ?? ''), String(a.dy ?? ''), String(a.dz ?? ''), String(a.gap ?? ''), ...tail]);
+      if (a.action === 'faces') return call([a.design, 'asm', 'faces', String(a.inst ?? ''), ...tail]);
+      if (a.action === 'engage') return call([a.design, 'asm', 'engage', String(a.inst ?? ''), String(a.thread ?? ''), String(a.inst2 ?? ''), String(a.thread2 ?? ''), ...tail]);
+      if (a.action === 'gap') return call([a.design, 'asm', 'gap', String(a.inst ?? ''), String(a.inst2 ?? ''), ...(a.faces ?? []).map(String), ...tail]);
+      if (a.action === 'step') return call([a.design, 'asm', 'step', String(a.out ?? ''), ...tail]);
+      if (a.action === 'mesh') return call([a.design, 'asm', 'mesh', String(a.inst ?? ''), String(a.teeth ?? ''), String(a.inst2 ?? ''), String(a.teeth2 ?? ''), ...tail]);
+      if (a.action === 'swing') return call([a.design, 'asm', 'swing', String(a.inst ?? ''), String(a.inst2 ?? ''), String(a.px ?? ''), String(a.py ?? ''), String(a.deg0 ?? ''), String(a.deg1 ?? ''), ...tail]);
+      return call([a.design, 'asm', String(a.action), ...tail]);
+    } },
   { name: 'pmi', description: 'Semantic PMI and GD&T (see reference: Semantic PMI; Materials, threads and fits). Actions: check (validate and evaluate), stack (worst-case stack-ups over envelope and states), toler (per-state interference/clearance plus envelope), fits (ISO 286 fits per material at every (temp NAME T)), step42 (STEP AP242 export with PMI).',
     inputSchema: { type: 'object', properties: { design, action: { type: 'string', description: 'check, stack, toler, fits or step42' },
         pmi: { type: 'string', description: 'One (pmi ...) form' }, out: { type: 'string', description: 'Output file (step42 only)' } },
@@ -336,18 +339,27 @@ const tools = [
     inputSchema: { type: 'object', properties: { design, node, out: { type: 'string', description: 'Output DXF path inside WSL' } },
       required: ['design', 'node', 'out'] },
     run: a => call([a.design, 'drawing', String(a.node), String(a.out)]) },
-  { name: 'scene', description: 'Export a multi-part 3D scene directory (one preset-2 OBJ mesh per part plus scene.json manifest with colors, rotor flags and explode vectors) for the viewer.',
+  { name: 'scene', description: 'Export a multi-part 3D scene directory (one preset-2 OBJ mesh per part plus scene.json manifest) for the viewer. Either pass an explicit parts array (each part\'s node may be a node id or a saved (part NAME NODE) name) or pass assembly (a saved assembly NAME, inline "(assembly ...)", or omit both parts and assembly when the design has one saved assembly) to export solved assembly placements directly.',
     inputSchema: { type: 'object', properties: { design, dir: { type: 'string', description: 'Output directory inside WSL' },
         title: { type: 'string', description: 'Scene title' },
+        assembly: { type: 'string', description: 'Optional saved assembly NAME or inline (assembly ...) form to solve and export' },
         parts: { type: 'array', items: { type: 'object', properties: {
-            name: { type: 'string' }, node: { type: 'integer' },
+            name: { type: 'string' }, node: { description: 'Node id or saved part name' },
             color: { type: 'array', items: { type: 'number' }, description: '[R, G, B] in 0..1' },
             rotor: { type: 'number', description: '0 static, 1 rotor' },
             explode: { type: 'array', items: { type: 'number' }, description: '[EX, EY, EZ] explode offset (mm)' } },
           required: ['name', 'node', 'color', 'rotor', 'explode'] } } },
-      required: ['design', 'dir', 'title', 'parts'] },
-    run: a => call([a.design, 'scene', String(a.dir), String(a.title),
-      ...a.parts.flatMap(p => [String(p.name), String(p.node), ...p.color.map(String), String(p.rotor), ...p.explode.map(String)])]) },
+      required: ['design', 'dir', 'title'] },
+    run: a => {
+      if (a.assembly !== undefined && a.assembly !== '') {
+        return call([a.design, 'scene', String(a.dir), String(a.title), '--asm', String(a.assembly)]);
+      }
+      if (!Array.isArray(a.parts) || a.parts.length === 0) {
+        return call([a.design, 'scene', String(a.dir), String(a.title)]);
+      }
+      return call([a.design, 'scene', String(a.dir), String(a.title),
+        ...a.parts.flatMap(p => [String(p.name), String(p.node), ...p.color.map(String), String(p.rotor), ...p.explode.map(String)])]);
+    } },
   { name: 'batch', description: 'Evaluate a design once and execute multiple CLI commands against the shared in-memory node cache in a single invocation (commands are arrays of CLI tokens, e.g. [["faces","1"],["mass","1"]]).',
     inputSchema: { type: 'object', properties: { design,
         commands: { type: 'array', items: { type: 'array', items: { type: 'string' } }, description: 'List of CLI command token arrays separated internally by ::' } },

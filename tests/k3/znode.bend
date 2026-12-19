@@ -77,7 +77,7 @@ def walk(ids: List<&2, U64>, +p: M.Part, +cs: List<&2, M.CE>, +t0: Nat) -> IO(Un
         walk(t, p, List.append(&2, M.CE, M.ev_for(p, [hd(t)], cs), cs), t3)
 
 def ids_of(+p: M.Part) -> List<&2, U64>:
-  M.Pt{+ps, +ns, +ms, +ts} = p
+  M.Pt{+ps, +ns, +ms, +ts, pts, asms} = p
   M.nd_ids(ns)
 
 def go(+src: String) -> IO(Unit):

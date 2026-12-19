@@ -204,7 +204,7 @@ def dim_exp(+ok: Bool, +nm: String, +nom: F64, +lo: F64, +hi: F64) -> ER:
       "write (dim NAME PARAM) or (dim NAME NOM LO HI) with finite numbers LO <= NOM <= HI"}
     case True{}: ER_dm{Dim{nm, nom, lo, hi}}
 def pm_dim_of(+p: M.Part, +nm: String) -> Maybe<&2, M.Dim>:
-  M.Pt{+ps, +ns, +ms, +ts} = p
+  M.Pt{+ps, +ns, +ms, +ts, pts, asms} = p
   pm_dim(ps, nm)
 def kind_of(+k: String) -> U64:
   Bool.pick(U64, String.eq(k, "flatness"), 1u64,
@@ -758,7 +758,7 @@ def pwidth(+ps: List<&2, M.Param>, +acc: F64) -> F64:
       M.Dm{+nom, +lo, +hi} = d
       pwidth(t, F64.add(acc, F64.sub(hi, lo)))
 def pmi_w(+p: M.Part) -> F64:
-  M.Pt{+ps, +ns, +ms, +ts} = p
+  M.Pt{+ps, +ns, +ms, +ts, pts, asms} = p
   pwidth(ps, 0.0f64)
 def env_rep_s(+a: String, +b: String, +c: String) -> String:
   "envelope clearance [" ++ a ++ ", " ++ b ++ "] estimated widen=" ++ c ++ "\n"
@@ -809,7 +809,7 @@ def nd_go(+has: Bool, +ok: Bool, +id: U64, +hdr: String, +tail: String) -> Strin
     case True{}: Bool.pick(String, ok, "",
       "error: node " ++ U64.show(id) ++ tail)
 def nd_line(+cs: List<&2, M.CE>, +id: U64, +hdr: String, +tail: String) -> String:
-  nd_go(M.ce_has(cs, id), M.nr_ok(M.hx_nr(M.ce_r(M.ce_find(cs, id)), "pmi", id)), id, hdr, tail)
+  nd_go(M.ce_has(cs, id), M.nr_ok(M.ce_r(M.ce_find(cs, id))), id, hdr, tail)
 def nd_body(+cs: List<&2, M.CE>, +id: U64) -> M.Body:
   M.nr_body(M.ce_r(M.ce_find(cs, id)))
 def q_check_e_go(+c: Bool, +e: String, +m: PMI, +p: M.Part, +cs: List<&2, M.CE>, +id: U64) -> String:

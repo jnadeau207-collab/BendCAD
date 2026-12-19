@@ -8,12 +8,28 @@ failure is reported as `error KIND | what @ where | why: ... | fix: ...`.
 
 ## Edits
 
-- `(param NAME NOM)` or `(param NAME NOM LO HI)` — add or change a parameter
-  (nominal value and tolerance zone, `LO <= NOM <= HI`; units are millimetres
+- `(param NAME NOM)` or `(param NAME NOM LO HI)` or `(param NAME NOM CLASS)` — add or change a parameter
+  (nominal value and tolerance zone, `LO <= NOM <= HI`, or ISO 286 class; units are millimetres
   by convention).
 - `(node ID OP INTENT)` — add a node, or replace the node with that id.
   A node may only use nodes with smaller positions in the list as inputs.
 - `(delete ID)` — remove a node.
+- `(material NODE GRADE [RHO CTE [E NU]])` — bind a material grade to `NODE`
+  (table grade or explicit density/CTE/elastic constants). Automatically
+  propagates down feature chains (`pad`, `pocket`, `holes`, `fillet`, `chamfer`,
+  `draft`, `shell`, `xthread`, `move`, `rotate`, `difference`, and same-grade
+  `union`/`intersection`; overrideable per node; conflicting mixed-grade unions
+  leave the result unbound).
+- `(thread NODE NAME FACE DESIG CLASS Z0 Z1)` — bind a semantic ISO metric
+  thread callout to `NODE`.
+- `(part NAME NODE)` / `(delete-part NAME)` — declare or remove a named part
+  alias (`NAME` non-numeric) pointing to `NODE` in a multi-part `.bcd`
+  workspace. Part names can be used wherever an assembly `(inst ...)` or `scene`
+  expects a node id.
+- `(assembly NAME FORM...)` / `(delete-assembly NAME)` — save or remove a named
+  assembly definition (containing `(inst ...)`, mates, and optional `(press ...)`)
+  directly inside the `.bcd` file. Every `(part ...)` and `(assembly ...)`
+  reference is validated atomically on `apply`.
 
 ## Expressions
 
@@ -503,19 +519,24 @@ means no intersection there. Surface/surface queries need `BOX`.
   control points, row by row).
 - `BOX` is `(box X0 X1 Y0 Y1 Z0 Z1)`.
 
-## Assemblies
+## Assemblies and Multi-Part Workspaces
 
-`assembly` solves and queries an assembly: named instances of design nodes
-with placements, plus mates. Actions: `solve` (solved placements, kinematic
+A `.bcd` file can hold multiple named parts via `(part NAME NODE)` and one or
+more saved assemblies via `(assembly NAME (inst ...) (fix ...) ...)`.
+
+`assembly` lists, solves and queries an assembly: named instances of design nodes
+or `(part ...)` aliases with placements, plus mates. Actions: `list` (list saved
+parts and saved assemblies in the workspace), `solve` (solved placements, kinematic
 dof, redundant mates, lineage), `interf` and `clear` (pairwise certified
-interference and clearance over the solved placements), `explode` (exploded
-placements along a direction) and `faces` (assembly-qualified durable face
-names `INST.nN.cK.top|bottom|wall.I.J`). The assembly text is one
-`(assembly ...)` form; it is solved fresh on every call, so design edits
-propagate through it.
+interference and clearance over the solved placements, including modelled-thread
+solids), `explode` (exploded placements along a direction) and `faces`
+(assembly-qualified durable face names `INST.nN.cK.top|bottom|wall.I.J`). The
+assembly argument can be an inline `(assembly ...)` form, a saved assembly
+`NAME`, or omitted when the `.bcd` file defines exactly one saved assembly; it is
+solved fresh on every call, so design edits propagate through it.
 
-- `(inst NAME NODE TX TY TZ Q)` — instance of design node `NODE` with
-  initial translation and turn code `Q` (0-5, as `move`).
+- `(inst NAME NODE_OR_PART TX TY TZ Q)` — instance of design node `NODE` or
+  saved part `PART` with initial translation and turn code `Q` (0-5, as `move`).
 - `(fix ID INST)` — pin the instance to its declared translation.
 - `(coinc ID A AX AY AZ B BX BY BZ)` — the point `(AX,AY,AZ)` in A's node
   frame coincides with `(BX,BY,BZ)` in B's node frame.
@@ -656,9 +677,24 @@ evaluated fresh on every call, so design edits propagate through it.
 
 Two more edits go through `apply` with the nodes and persist in `show`:
 
-- `(material NODE GRADE RHO CTE [E NU])` — named grade (`6082-T6`, `16MnCr5`,
-  `NBR70`), density in kg/m3 and linear expansion in 1/K. `mass N` then
-  prints the mass interval in kg; rebinding replaces the grade.
+- `(material NODE GRADE [RHO CTE [E NU]])` — named grade (`6082-T6`, `16MnCr5`,
+  `NBR70`, etc. from the built-in table or explicit density in kg/m3, linear
+  expansion in 1/K, and optional `E`/`NU`). Materials automatically propagate
+  down feature chains (`pad`, `pocket`, `holes`, `fillet`, `chamfer`, `draft`,
+  `shell`, `xthread`, `move`, `rotate`, `difference`, and same-grade
+  `union`/`intersection`) across `mass`, `balance`, `modes`, `forced`, `load`,
+  `spin`, `step`, `asm mass`, `fasten`, and `pmi fits`, and can be overridden on
+  any downstream node.
+- Modelled ISO 68-1 helical threads (`(holes ... (tapped SIZE [CLASS] X Y modelled))`,
+  `(xthread BASE FACE SIZE [CLASS])`, and `(screw ISO4762 SIZE L)` — including
+  partial-thread screws with `L > b`, which build a plain shank `[b, L]` of
+  diameter `d` above the `[0, b]` modelled thread) are first-class solids across
+  `mass` (exact divergence-theorem moments + octree), `dist`, `section`,
+  `classify`, `interf`, `clearance`, `wall` (measured to thread root minor/major
+  diameter with tooth report), `asm` (`solve`, `interf`, `clear`, `faces`,
+  `mass`, `step`), `fasten`, and downstream non-thread features. A downstream
+  boolean tool that cuts into the helical thread zone is refused cleanly as
+  `thread-shell-intersection`.
 - `(thread NODE NAME FACE DESIG CLASS Z0 Z1)` — ISO metric thread on the
   cylinder `FACE` (as printed by `faces`), designation `M8` (coarse pitch)
   or `M8x1.25`, class `5H 6H 7H 6G` on holes or `4h 6h 6g 6f 6e` on
@@ -873,8 +909,10 @@ them.
 - `asm swing MOVING FIXED PX PY DEG0 DEG1 (assembly ...)`: certifies clearance
   of `MOVING` rotated about `(PX, PY)` from `DEG0` to `DEG1` degrees against
   `FIXED`.
-- `scene DIR TITLE (NAME NODE R G B ROTOR EX EY EZ)...`: exports preset-2 OBJ
-  meshes and `scene.json` manifest for the 3D viewer.
+- `scene DIR TITLE (NAME NODE_OR_PART R G B ROTOR EX EY EZ)...` or
+  `scene DIR TITLE [--asm [ASM_NAME]]`: exports preset-2 OBJ meshes and
+  `scene.json` manifest for the 3D viewer, either from explicit part specs or
+  directly from a solved saved/inline assembly.
 - `batch CMD1 ... :: CMD2 ...`: evaluates the design once and runs multiple
   queries against the shared cache in a single CLI call.
 - `forced NODE K H CLAMP...` / `load NODE H FX FY FZ X0 Y0 Z0 X1 Y1 Z1 CLAMP...`:

@@ -2018,10 +2018,33 @@ def ths_sx(xs: List<&2, M.Thr>) -> List<&2, Sx>:
     case []: []
     case h <> t: th_sx(h) <> ths_sx(t)
 
+def pr_sx(r: M.PartRef) -> Sx:
+  M.PR{nm, nd} = r
+  ls([at("part"), at(nm), at(U64.show(nd))])
+
+def prs_sx(xs: List<&2, M.PartRef>) -> List<&2, Sx>:
+  match xs:
+    case []: []
+    case h <> t: pr_sx(h) <> prs_sx(t)
+
+def ad_sx_ps(+nm: String, r: PS) -> Sx:
+  PS{ok, +xs} = r
+  ls(at("assembly") <> at(nm) <> sx_drop(sx_xs(sx_nth(xs, 0n)), 1n))
+
+def ad_sx(a: M.AsmDef) -> Sx:
+  M.AD{+nm, +body} = a
+  ad_sx_ps(nm, parse(body))
+
+def ads_sx(xs: List<&2, M.AsmDef>) -> List<&2, Sx>:
+  match xs:
+    case []: []
+    case h <> t: ad_sx(h) <> ads_sx(t)
+
 def part_show(+p: M.Part) -> String:
-  M.Pt{+ps, ns, +ms, +ts} = p
+  M.Pt{+ps, ns, +ms, +ts, +pts, +asms} = p
   "(bendcad 1)\n" ++ part_lines(List.append(&2, Sx, pms_sx(ps), List.append(&2, Sx, nds_sx(ns, nis_of(ps)),
-    List.append(&2, Sx, mts_sx(ms), ths_sx(ts)))))
+    List.append(&2, Sx, mts_sx(ms), List.append(&2, Sx, ths_sx(ts),
+      List.append(&2, Sx, prs_sx(pts), ads_sx(asms)))))))
 
 def pm_of(+x: Sx) -> M.Param:
   +xs = sx_xs(x)
@@ -2086,9 +2109,37 @@ def ths_of(xs: List<&2, Sx>) -> List<&2, M.Thr>:
       +r = ths_of(t)
       Bool.pick(List<&2, M.Thr>, head_is(x, "thread"), th_of(x) <> r, r)
 
+def pr_of(+x: Sx) -> M.PartRef:
+  +xs = sx_xs(x)
+  M.PR{sx_s(sx_nth(xs, 1n)), u64_of(sx_nth(xs, 2n))}
+
+def pr_one(isp: Bool, +x: Sx) -> List<&2, M.PartRef>:
+  match isp:
+    case False{}: []
+    case True{}: [pr_of(x)]
+
+def prs_of(xs: List<&2, Sx>) -> List<&2, M.PartRef>:
+  match xs:
+    case []: []
+    case +x <> t: List.append(&2, M.PartRef, pr_one(head_is(x, "part"), x), prs_of(t))
+
+def ad_of(+x: Sx) -> M.AsmDef:
+  +xs = sx_xs(x)
+  M.AD{sx_s(sx_nth(xs, 1n)), sx_show(ls(at("assembly") <> sx_drop(xs, 2n)))}
+
+def ad_one(isa: Bool, +x: Sx) -> List<&2, M.AsmDef>:
+  match isa:
+    case False{}: []
+    case True{}: [ad_of(x)]
+
+def ads_of(xs: List<&2, Sx>) -> List<&2, M.AsmDef>:
+  match xs:
+    case []: []
+    case +x <> t: List.append(&2, M.AsmDef, ad_one(head_is(x, "assembly"), x), ads_of(t))
+
 def part_of(+xs: List<&2, Sx>) -> M.Part:
   +ps = pms_of(xs)
-  M.Pt{ps, nds_of(xs, nis_of(ps)), mts_of(xs), ths_of(xs)}
+  M.Pt{ps, nds_of(xs, nis_of(ps)), mts_of(xs), ths_of(xs), prs_of(xs), ads_of(xs)}
 
 def arg_at(xs: List<&2, String>, +i: Nat) -> String:
   match xs:

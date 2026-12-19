@@ -63,20 +63,20 @@ def mass_one(g: Maybe<&2, M.Grade>, +h: A4.IN, +ok: Bool, +txt: String, +tot: I.
 ",
         I.iadd(tot, k)}
 
-def mass_go(xs: List<&2, A4.IN>, +ms: List<&2, M.Grade>, +acc: MS) -> MS:
+def mass_go(xs: List<&2, A4.IN>, +ms: List<&2, M.Grade>, +ns: List<&2, M.Node>, +acc: MS) -> MS:
   match xs:
     case []: acc
     case +h <> +t:
       MS{+ok, +txt, +tot} = acc
-      mass_go(t, ms, mass_one(KM.mat_find(ms, in_node(h)), h, ok, txt, tot))
+      mass_go(t, ms, ns, mass_one(KM.mat_of(ms, ns, in_node(h)), h, ok, txt, tot))
 
 def mass_fmt(+r: MS) -> String:
   MS{+ok, +txt, +tot} = r
   Bool.pick(String, ok, "assembly mass\n" ++ txt ++ "total=[" ++ S.f_show(I.i_lo(tot)) ++ ", " ++ S.f_show(I.i_hi(tot)) ++
     "] kg status=certified", txt)
 
-def mass_rep(+xs: List<&2, A4.IN>, +ms: List<&2, M.Grade>) -> String:
-  mass_fmt(mass_go(xs, ms, MS{True{}, "", I.ipt(0.0f64)}))
+def mass_rep(+xs: List<&2, A4.IN>, +ms: List<&2, M.Grade>, +ns: List<&2, M.Node>) -> String:
+  mass_fmt(mass_go(xs, ms, ns, MS{True{}, "", I.ipt(0.0f64)}))
 
 def th_find_zz(ts: List<&2, M.Thr>, done: Bool, +acc: Maybe<&2, M.Thr>, +n: U64, +nm: String) -> Maybe<&2, M.Thr>:
   match ts:
@@ -178,11 +178,11 @@ def eng_go(ma: Maybe<&2, A4.IN>, mb: Maybe<&2, A4.IN>, +ts: List<&2, M.Thr>, +xs
         case Some{+b}: eng_th(th_find(ts, in_node(a), S.arg_at(xs, 2n)), th_find(ts, in_node(b), S.arg_at(xs, 4n)), a, b)
 
 def part_ms(+p: M.Part) -> List<&2, M.Grade>:
-  M.Pt{+ps, +ns, +ms, +ts} = p
+  M.Pt{+ps, +ns, +ms, +ts, pts, asms} = p
   ms
 
 def part_ts(+p: M.Part) -> List<&2, M.Thr>:
-  M.Pt{+ps, +ns, +ms, +ts} = p
+  M.Pt{+ps, +ns, +ms, +ts, pts, asms} = p
   ts
 
 def sel_take_zz(xs: List<&2, String>, done: Bool, +rev: List<&2, String>) -> List<&2, String>:
@@ -203,13 +203,132 @@ def sel_of(xs: List<&2, String>, +i: Nat) -> List<&2, String>:
         case 0n: sel_take_zz(h <> t, False{}, [])
         case 1n+j: sel_of(t, j)
 
-def gap_go(ma: Maybe<&2, A4.IN>, mb: Maybe<&2, A4.IN>, +xs: List<&2, String>) -> String:
+def k2_skip_zz(xs: List<&2, String>, done: Bool, +i: Nat) -> Nat:
+  match xs:
+    case []: i
+    case +h <> +t:
+      match done:
+        case True{}: i
+        case False{}:
+          +hit = U32.is_eq(KT.s_head(h), 40)
+          k2_skip_zz(t, hit, Bool.pick(Nat, hit, i, Nat.add(i, 1n)))
+
+def k2_skip(xs: List<&2, String>, +i: Nat) -> Nat:
+  k2_skip_zz(xs, False{}, i)
+
+def is_some_s(m: Maybe<&2, String>) -> Bool:
+  match m:
+    case None{}: False{}
+    case Some{x}: True{}
+
+def s_last(xs: List<&2, String>, +acc: String) -> String:
+  match xs:
+    case []: acc
+    case +h <> t: s_last(t, h)
+
+def s_init(xs: List<&2, String>) -> List<&2, String>:
+  match xs:
+    case []: []
+    case +h <> t:
+      match t:
+        case []: []
+        case y <> u: h <> s_init(y <> u)
+
+def s_has_paren_zz(xs: List<&2, String>, zz: Bool) -> Bool:
+  match xs:
+    case []: zz
+    case +h <> t:
+      match zz:
+        case True{}: True{}
+        case False{}: s_has_paren_zz(t, U32.is_eq(KT.s_head(h), 40))
+
+def s_has_paren(xs: List<&2, String>) -> Bool:
+  s_has_paren_zz(xs, False{})
+
+def all_face_zz(xs: List<&2, String>, zz: Bool) -> Bool:
+  match xs:
+    case []: zz
+    case +h <> t:
+      match zz:
+        case False{}: False{}
+        case True{}: all_face_zz(t, String.starts_with(h, "n"))
+
+def gap_sels_np2(use: Bool, +full: List<&2, String>) -> List<&2, String>:
+  match use:
+    case True{}: full
+    case False{}: []
+
+def gap_sels_np1(hit: Bool, +full: List<&2, String>, +p: M.Part) -> List<&2, String>:
+  match hit:
+    case True{}: s_init(full)
+    case False{}:
+      +one = Nat.is_eq(List.length(&2, M.AsmDef, M.pt_asms(p)), 1n)
+      +af = all_face_zz(full, True{})
+      gap_sels_np2(Bool.and(one, af), full)
+
+def gap_sels_np(xs: List<&2, String>, +p: M.Part) -> List<&2, String>:
+  match xs:
+    case []: []
+    case +h <> +t:
+      +full = {h <> t : List<&2, String>}
+      +lst = s_last(full, "")
+      gap_sels_np1(is_some_s(M.ad_find(M.pt_asms(p), lst)), full, p)
+
+def gap_sels_p(hasp: Bool, +p: M.Part, +xs: List<&2, String>, +tail: List<&2, String>) -> List<&2, String>:
+  match hasp:
+    case True{}: sel_of(xs, 3n)
+    case False{}: gap_sels_np(tail, p)
+
+def gap_sels(+p: M.Part, +xs: List<&2, String>) -> List<&2, String>:
+  +tail = A4.sdrop(xs, 3n)
+  gap_sels_p(s_has_paren(tail), p, xs, tail)
+
+def gap_toks_np2(use: Bool, +lst: String) -> List<&2, String>:
+  match use:
+    case True{}: []
+    case False{}: [lst]
+
+def gap_toks_np1(hit: Bool, +lst: String, +full: List<&2, String>, +p: M.Part) -> List<&2, String>:
+  match hit:
+    case True{}: [lst]
+    case False{}:
+      +one = Nat.is_eq(List.length(&2, M.AsmDef, M.pt_asms(p)), 1n)
+      +af = all_face_zz(full, True{})
+      gap_toks_np2(Bool.and(one, af), lst)
+
+def gap_toks_np(xs: List<&2, String>, +p: M.Part) -> List<&2, String>:
+  match xs:
+    case []: []
+    case +h <> +t:
+      +full = {h <> t : List<&2, String>}
+      +lst = s_last(full, "")
+      gap_toks_np1(is_some_s(M.ad_find(M.pt_asms(p), lst)), lst, full, p)
+
+def gap_toks_p(hasp: Bool, +p: M.Part, +xs: List<&2, String>, +tail: List<&2, String>) -> List<&2, String>:
+  match hasp:
+    case True{}: A4.sdrop(xs, k2_skip(xs, 0n))
+    case False{}: gap_toks_np(tail, p)
+
+def gap_toks(+p: M.Part, +xs: List<&2, String>) -> List<&2, String>:
+  +tail = A4.sdrop(xs, 3n)
+  gap_toks_p(s_has_paren(tail), p, xs, tail)
+
+def k2_toks(+code: U64, +p: M.Part, +xs: List<&2, String>) -> List<&2, String>:
+  match code:
+    case 1u64: A4.sdrop(xs, 1n)
+    case 2u64: A4.sdrop(xs, 5n)
+    case 3u64: gap_toks(p, xs)
+    case 4u64: A4.sdrop(xs, 5n)
+    case 8u64: A4.sdrop(xs, 7n)
+    case _: A4.sdrop(xs, k2_skip(xs, 0n))
+
+def gap_go(ma: Maybe<&2, A4.IN>, mb: Maybe<&2, A4.IN>, +p: M.Part, +xs: List<&2, String>) -> String:
   match ma:
     case None{}: "error invalid-input | asm gap | why: unknown-instance " ++ S.arg_at(xs, 1n) ++ " | fix: asm gap INST INST [FACE ...] (assembly ...)"
     case Some{+a}:
       match mb:
         case None{}: "error invalid-input | asm gap | why: unknown-instance " ++ S.arg_at(xs, 2n) ++ " | fix: asm gap INST INST [FACE ...] (assembly ...)"
-        case Some{+b}: KG.gap_s(A4.in_name(a), A4.in_name(b), KG.traces(M.nr_body(A4.in_nr(a)), []), KG.traces(M.nr_body(A4.in_nr(b)), sel_of(xs, 3n)))
+        case Some{+b}: KG.gap_s(A4.in_name(a), A4.in_name(b), KG.traces(M.nr_body(A4.in_nr(a)), []), KG.traces(M.nr_body(A4.in_nr(b)), gap_sels(p, xs)))
 
 def mesh_go(ma: Maybe<&2, A4.IN>, mb: Maybe<&2, A4.IN>, +xs: List<&2, String>) -> String:
   match ma:
@@ -235,9 +354,9 @@ def swing_go(ma: Maybe<&2, A4.IN>, mb: Maybe<&2, A4.IN>, +xs: List<&2, String>) 
 
 def k2_solved(+code: U64, +p: M.Part, +a: A4.Asm, +ins: List<&2, A4.IN>, +xs: List<&2, String>) -> String:
   match code:
-    case 1u64: mass_rep(ins, part_ms(p))
+    case 1u64: mass_rep(ins, part_ms(p), M.pt_ns(p))
     case 2u64: eng_go(in_find(ins, S.arg_at(xs, 1n)), in_find(ins, S.arg_at(xs, 3n)), part_ts(p), xs)
-    case 3u64: gap_go(in_find(ins, S.arg_at(xs, 1n)), in_find(ins, S.arg_at(xs, 2n)), xs)
+    case 3u64: gap_go(in_find(ins, S.arg_at(xs, 1n)), in_find(ins, S.arg_at(xs, 2n)), p, xs)
     case 4u64: mesh_go(in_find(ins, S.arg_at(xs, 1n)), in_find(ins, S.arg_at(xs, 3n)), xs)
     case 8u64: swing_go(in_find(ins, S.arg_at(xs, 1n)), in_find(ins, S.arg_at(xs, 2n)), xs)
     case _: "error invalid-input | asm | why: unknown verb"
@@ -252,37 +371,18 @@ def k2_ar_err(ok: Bool, +e: String, +code: U64, +p: M.Part, +a: A4.Asm, +cs: Lis
     case True{}: k2_sol(code, p, a, A4.asm_solve(a, cs), cs, xs)
     case False{}: e
 
-def k2_ar_go(hx: Bool, +code: U64, +p: M.Part, +a: A4.Asm, +cs: List<&2, M.CE>, +xs: List<&2, String>) -> String:
-  match hx:
-    case True{}: M.hx_asm_s()
-    case False{}:
-      +e = A4.nodes_err(A4.asm_insts(a), A4.asm_mates(a), cs)
-      k2_ar_err(String.eq(e, ""), e, code, p, a, cs, xs)
-
 def k2_ar(+code: U64, +p: M.Part, +ar: A4.AR, +xs: List<&2, String>, +old: List<&2, M.CE>) -> String:
   match ar:
     case A4.AR_err{+why, +fix}: "error invalid-input | asm | why: " ++ why ++ " | fix: " ++ fix
     case A4.AR_ok{+a}:
       +cs = M.ev_for(p, A4.inst_ids(A4.asm_insts(a)), old)
-      k2_ar_go(M.ces_hxw(cs), code, p, a, cs, xs)
+      +e = A4.nodes_err(A4.asm_insts(a), A4.asm_mates(a), cs)
+      k2_ar_err(String.eq(e, ""), e, code, p, a, cs, xs)
 
 def k2_code(+v: String) -> U64:
   Bool.pick(U64, String.eq(v, "mass"), 1u64, Bool.pick(U64, String.eq(v, "engage"), 2u64,
     Bool.pick(U64, String.eq(v, "gap"), 3u64, Bool.pick(U64, String.eq(v, "mesh"), 4u64,
       Bool.pick(U64, String.eq(v, "interf"), 6u64, Bool.pick(U64, String.eq(v, "clear"), 7u64, Bool.pick(U64, String.eq(v, "swing"), 8u64, 0u64)))))))
-
-def k2_skip_zz(xs: List<&2, String>, done: Bool, +i: Nat) -> Nat:
-  match xs:
-    case []: i
-    case +h <> +t:
-      match done:
-        case True{}: i
-        case False{}:
-          +hit = U32.is_eq(KT.s_head(h), 40)
-          k2_skip_zz(t, hit, Bool.pick(Nat, hit, i, Nat.add(i, 1n)))
-
-def k2_skip(xs: List<&2, String>, +i: Nat) -> Nat:
-  k2_skip_zz(xs, False{}, i)
 
 type PD is Data:
   PD{ name: String, a: String, fa: String, b: String, fb: String }
@@ -594,32 +694,30 @@ def ip_ok(+ok: Bool, +e: String, +a: A4.Asm, +cs: List<&2, M.CE>, +c: PX) -> Str
     case False{}: e
     case True{}: ip_sol(A4.asm_solve(a, cs), a, cs, c)
 
-def ip_ar_go(hx: Bool, +a: A4.Asm, +cs: List<&2, M.CE>, +c: PX) -> String:
-  match hx:
-    case True{}: M.hx_asm_s()
-    case False{}:
-      +e = A4.nodes_err(A4.asm_insts(a), A4.asm_mates(a), cs)
-      ip_ok(String.eq(e, ""), e, a, cs, c)
-
 def ip_ar(+p: M.Part, +ar: A4.AR, +c: PX, +old: List<&2, M.CE>) -> String:
   match ar:
     case A4.AR_err{+why, +fix}: "error invalid-input | asm | why: " ++ why ++ " | fix: " ++ fix
     case A4.AR_ok{+a}:
       +cs = M.ev_for(p, A4.inst_ids(A4.asm_insts(a)), old)
-      ip_ar_go(M.ces_hxw(cs), a, cs, c)
+      +e = A4.nodes_err(A4.asm_insts(a), A4.asm_mates(a), cs)
+      ip_ok(String.eq(e, ""), e, a, cs, c)
 
 def top_items(+r: S.PS) -> List<&2, S.Sx>:
   S.PS{+ok, +xs} = r
   S.sx_xs(S.sx_nth(xs, 0n))
 
+def k2_interf_at(+p: M.Part, r: A4.AT, +cl: Bool, +old: List<&2, M.CE>) -> String:
+  match r:
+    case A4.AT_err{+why, +fix}: "error invalid-input | asm | why: " ++ why ++ " | fix: " ++ fix
+    case A4.AT_ok{+txt}: ip_ar(p, A4.asm_parse_p(M.pt_pts(p), txt), PX{presses(top_items(S.parse(txt))), cl}, old)
+
 def k2_interf(+p: M.Part, +xs: List<&2, String>, +cl: Bool, +old: List<&2, M.CE>) -> String:
-  +txt = A4.cat(A4.sdrop(xs, k2_skip(xs, 0n)))
-  ip_ar(p, A4.asm_parse(txt), PX{presses(top_items(S.parse(txt))), cl}, old)
+  k2_interf_at(p, A4.asm_resolve_toks(p, A4.sdrop(xs, 1n)), cl, old)
 
 def k2_pick(+i: Bool, +code: U64, +p: M.Part, +xs: List<&2, String>, +old: List<&2, M.CE>) -> String:
   match i:
     case True{}: k2_interf(p, xs, U64.is_eq(code, 7u64), old)
-    case False{}: k2_ar(code, p, A4.asm_parse(A4.cat(A4.sdrop(xs, k2_skip(xs, 0n)))), xs, old)
+    case False{}: k2_ar(code, p, A4.asm_parse_for(p, k2_toks(code, p, xs)), xs, old)
 
 def k2_asm(+p: M.Part, +xs: List<&2, String>, +old: List<&2, M.CE>) -> String:
   +code = k2_code(S.arg_at(xs, 0n))
@@ -659,19 +757,13 @@ def step_ok(+ok: Bool, +e: String, +a: A4.Asm, +cs: List<&2, M.CE>) -> AW:
     case False{}: aw_err(e)
     case True{}: step_sol(A4.asm_solve(a, cs), a, cs)
 
-def step_ar_go(hx: Bool, +a: A4.Asm, +cs: List<&2, M.CE>) -> AW:
-  match hx:
-    case True{}: aw_err("modelled-thread-not-supported: an instance has modelled thread (helicoid) faces, which assembly STEP does not take yet")
-    case False{}:
-      +e = A4.nodes_err(A4.asm_insts(a), A4.asm_mates(a), cs)
-      step_ok(String.eq(e, ""), e, a, cs)
-
 def step_ar(+p: M.Part, +ar: A4.AR, +old: List<&2, M.CE>) -> AW:
   match ar:
     case A4.AR_err{+why, +fix}: aw_err(why)
     case A4.AR_ok{+a}:
       +cs = M.ev_for(p, A4.inst_ids(A4.asm_insts(a)), old)
-      step_ar_go(M.ces_hxw(cs), a, cs)
+      +e = A4.nodes_err(A4.asm_insts(a), A4.asm_mates(a), cs)
+      step_ok(String.eq(e, ""), e, a, cs)
 
 def k2_step(+p: M.Part, +xs: List<&2, String>, +old: List<&2, M.CE>) -> AW:
-  step_ar(p, A4.asm_parse(A4.cat(A4.sdrop(xs, k2_skip(xs, 0n)))), old)
+  step_ar(p, A4.asm_parse_for(p, A4.sdrop(xs, 2n)), old)

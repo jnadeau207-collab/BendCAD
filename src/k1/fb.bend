@@ -6,6 +6,9 @@ import ./sf.bend as S
 import ./ef.bend as EF
 import ./ls.bend as L
 import ../base/par.bend as B
+import ../c06/iv.bend as I
+import ../c07/ivx.bend as X
+import ../c07/hx.bend as HX
 
 
 
@@ -398,6 +401,16 @@ def arc_dist(+c0: V.Point, +n: V.Dir, +r: F64, +pa: V.Point, +pb: V.Point, +pm: 
   +inside = Bool.pick(Bool, F64.is_le(tm, tb), F64.is_le(td, tb), F64.is_le(tb, td))
   Bool.pick(F64, inside, circ_dist(c0, n, r, p), F64.min(S.dist(p, pa), S.dist(p, pb)))
 
+def sh_dist_go(n: Nat, +w: G.SpiralHelix, +t0: F64, +dt: F64, +k: F64, +prev: V.Point, +p: V.Point, +best: F64) -> F64:
+  match n:
+    case 0n: best
+    case 1n+m:
+      +q = HX.sh_pt(w, F64.add(t0, F64.mul(k, dt)))
+      sh_dist_go(m, w, t0, dt, F64.add(k, 1.0f64), q, p, F64.min(best, seg3_dist(prev, q, p)))
+
+def sh_dist(+w: G.SpiralHelix, +lo: F64, +hi: F64, +p: V.Point) -> F64:
+  sh_dist_go(16n, w, lo, F64.div(F64.sub(hi, lo), 16.0f64), 1.0f64, HX.sh_pt(w, lo), p, F64.div(1.0f64, 0.0f64))
+
 def curve_dist(+c: G.GVal, +lo: F64, +hi: F64, +p: V.Point) -> F64:
   match c:
     case G.GV_ln{w}:
@@ -419,6 +432,7 @@ def curve_dist(+c: G.GVal, +lo: F64, +hi: F64, +p: V.Point) -> F64:
     case G.GV_bz{w}:
       G.Bz{+p0, +p1, +p2, +p3} = w
       seg3_dist(p0, p3, p)
+    case G.GV_sh{w}: sh_dist(w, lo, hi, p)
     case _: F64.div(1.0f64, 0.0f64)
 
 def ces_dist(cs: List<&2, CE>, +b: KB, +p: V.Point, +best: F64) -> F64:
@@ -491,7 +505,8 @@ def face_polys_k(c: Bool, +b: KB, +fi: Nat) -> List<&2, List<&2, V.Vec2>>:
     case False{}: face_polys_c(b, fi)
 
 def face_an(+b: KB, +fi: Nat) -> Bool:
-  Bool.not(U64.is_eq(S.sf_kind(face_sf(b, fi)), 6u64))
+  +k = S.sf_kind(face_sf(b, fi))
+  Bool.and(Bool.not(U64.is_eq(k, 6u64)), Bool.not(U64.is_eq(k, 7u64)))
 
 def face_polys(+b: KB, +fi: Nat) -> List<&2, List<&2, V.Vec2>>:
   face_polys_k(Bool.and(kb_np(b), face_an(b, fi)), b, fi)
@@ -554,6 +569,12 @@ def cc_bb(+c: G.Circle3) -> BB:
   BB{F64.sub(V.pt_x(o), hx), F64.add(V.pt_x(o), hx), F64.sub(V.pt_y(o), hy), F64.add(V.pt_y(o), hy),
     F64.sub(V.pt_z(o), hz), F64.add(V.pt_z(o), hz)}
 
+def iv3_bb(+bx: List<&2, I.I>) -> BB:
+  +ix = X.vn(bx, 0n)
+  +iy = X.vn(bx, 1n)
+  +iz = X.vn(bx, 2n)
+  BB{I.i_lo(ix), I.i_hi(ix), I.i_lo(iy), I.i_hi(iy), I.i_lo(iz), I.i_hi(iz)}
+
 def curve_bb(+g: G.GVal, +lo: F64, +hi: F64) -> BB:
   match g:
     case G.GV_ln{w}: bb_join(bb_pt(EF.ev(g, lo)), bb_pt(EF.ev(g, hi)))
@@ -564,6 +585,7 @@ def curve_bb(+g: G.GVal, +lo: F64, +hi: F64) -> BB:
     case G.GV_bz{w}:
       G.Bz{+p0, +p1, +p2, +p3} = w
       bb_join(bb_join(bb_pt(p0), bb_pt(p1)), bb_join(bb_pt(p2), bb_pt(p3)))
+    case G.GV_sh{w}: iv3_bb(HX.sh_sub_bx(w, lo, hi))
     case _: bb_huge()
 
 def ek_bb(+k: Ty.EdgeKind) -> BB:

@@ -675,6 +675,7 @@ def gval_is_curve(c: G.GVal) -> Bool:
     case G.GV_bz{v}: True{}
     case G.GV_rq{v}: True{}
     case G.GV_nb{v}: True{}
+    case G.GV_sh{v}: True{}
     case _: False{}
 
 def gval_is_surf(s: G.GVal) -> Bool:
@@ -685,6 +686,7 @@ def gval_is_surf(s: G.GVal) -> Bool:
     case G.GV_sp{v}: True{}
     case G.GV_to{v}: True{}
     case G.GV_bp{v}: True{}
+    case G.GV_hx{v}: True{}
     case _: False{}
 
 def gval_is_trim(t: G.GVal) -> Bool:

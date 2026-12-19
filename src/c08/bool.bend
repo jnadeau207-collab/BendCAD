@@ -10,6 +10,7 @@ import ../c06/iv.bend as I
 import ../c06/prof.bend as F
 import ../c06/build.bend as BD
 import ../c07/sol.bend as SO
+import ../c07/hx.bend as HX7
 import ../c07/ivx.bend as X
 import ../c07/emb.bend as EM
 import ../c07/xs.bend as S
@@ -590,6 +591,10 @@ def xf_gval(+m: V.Mat3, +tx: F64, +ty: F64, +tz: F64, +g: G.GVal) -> G.GVal:
         V.Pt{x0, y1, z1}, V.Pt{x1, y0, z0}, V.Pt{x1, y0, z1}, V.Pt{x1, y1, z0}, V.Pt{x1, y1, z1}]))
     case G.GV_nb{G.Nb{ks, ps, ws}}:
       G.GV_nb{G.Nb{ks, xf_pts(m, tx, ty, tz, ps), ws}}
+    case G.GV_hx{G.Hx{o, u, v, a, c, r0, z0, dr, dz}}:
+      G.GV_hx{G.Hx{xf_pt(m, tx, ty, tz, o), xf_dr(m, u), xf_dr(m, v), xf_dr(m, a), c, r0, z0, dr, dz}}
+    case G.GV_sh{G.Sh{o, u, v, a, r0, kr, z0, kz}}:
+      G.GV_sh{G.Sh{xf_pt(m, tx, ty, tz, o), xf_dr(m, u), xf_dr(m, v), xf_dr(m, a), r0, kr, z0, kz}}
     case _: g
 
 def xf_ek(+m: V.Mat3, +tx: F64, +ty: F64, +tz: F64, +k: Ty.EdgeKind) -> Ty.EdgeKind:
@@ -1130,6 +1135,7 @@ def surf_admit_nb(+s: G.GVal) -> U64:
   match s:
     case G.GV_nb{w}: 2u64
     case G.GV_bp{w}: 0u64
+    case G.GV_hx{w}: 0u64
     case _: 3u64
 
 def surf_admit_go(m: Maybe<&2, MM.Im>, +s: G.GVal) -> U64:
@@ -1180,6 +1186,7 @@ def edge_code(+k: Ty.EdgeKind) -> U64:
     case Ty.EK_curve{G.GV_bz{w}, d}: 0u64
     case Ty.EK_curve{G.GV_cc{w}, d}: 0u64
     case Ty.EK_curve{G.GV_rq{w}, d}: 0u64
+    case Ty.EK_curve{G.GV_sh{w}, d}: 0u64
     case _: 1u64
 
 def admit_eds_zz(es: List<&2, Ty.Edge>, done: Bool, +acc: U64) -> U64:
@@ -1253,9 +1260,14 @@ def cv_mid(+m: Maybe<&2, R.Cv>) -> Maybe<&2, V.Point>:
     case None{}: None{}
     case Some{+c}: Some{mid_pt(R.cv_box(c, I.ipt(0.5f64)))}
 
+def ed_mid_c(g: G.GVal, +d: G.Dom) -> Maybe<&2, V.Point>:
+  match g:
+    case G.GV_sh{w}: Some{HX7.sh_pt(w, F64.mul(0.5f64, F64.add(G.dom_lo(d), G.dom_hi(d))))}
+    case _: cv_mid(S.gv_cv(g, d))
+
 def ed_mid(+k: Ty.EdgeKind) -> Maybe<&2, V.Point>:
   match k:
-    case Ty.EK_curve{+g, +d}: cv_mid(S.gv_cv(g, d))
+    case Ty.EK_curve{+g, +d}: ed_mid_c(g, d)
     case _: None{}
 
 def ce_mid(+b: Ty.Brep, +h: Ty.HCoedge) -> Maybe<&2, V.Point>:
@@ -2531,10 +2543,18 @@ def k1_out(+kr: K1.KR, +op: U64, +a: In, +b: In, +ba: Ty.Brep, +bb: Ty.Brep, +nd
 def k1_curved(+kr: K1.KR) -> Bool:
   U64.is_eq(K1.kr_why(kr), 2u64)
 
+def k1_hxcut(+kr: K1.KR) -> Bool:
+  U64.is_eq(K1.kr_why(kr), 88u64)
+
 def k1_curved_out(+nd: U64, +stage: String) -> Out:
   out_fail(fk_unsupported(), stage, "node " ++ U64.show(nd),
     "curved-surface-operand: freeform (curved Bezier or NURBS) faces are not admitted",
     "use plane, cylinder, cone, sphere, torus or flat-patch operands")
+
+def k1_hxcut_out(+nd: U64, +stage: String) -> Out:
+  out_fail(fk_unsupported(), stage, "node " ++ U64.show(nd),
+    "thread-shell-intersection: boolean tool intersects a modelled helical thread zone",
+    "keep downstream features outside the thread root/crest annulus or apply the thread after the intersecting cut")
 
 def out_why_add(o: Out, +x: String) -> Out:
   Out{ok, kind, what, loc, why, fix, carry, brep, cells, fns, rv, nc, vol, area, bb, lin, hasm, mat,
@@ -2550,8 +2570,9 @@ def run_k1v_go(ok: Bool, +kr: K1.KR, +op: U64, +a: In, +b: In, +ba: Ty.Brep, +bb
   match ok:
     case True{}: k1_out(kr, op, a, b, ba, bb, nd)
     case False{}:
-      Bool.pick(Out, k1_curved(kr), k1_curved_out(nd, "intersect"),
-        out_why_add(intersect_fail(nd, an, bn, v), k1_note(kr)))
+      Bool.pick(Out, k1_hxcut(kr), k1_hxcut_out(nd, "intersect"),
+        Bool.pick(Out, k1_curved(kr), k1_curved_out(nd, "intersect"),
+          out_why_add(intersect_fail(nd, an, bn, v), k1_note(kr))))
 
 def run_k1v(+op: U64, +a: In, +b: In, +ba: Ty.Brep, +bb: Ty.Brep, +nd: U64, +an: U64,
     +bn: U64, +v: VR) -> Out:
@@ -2570,11 +2591,17 @@ def run_k1r_fb(+has3: Bool, +ra: List<&2, U64>, +rb: List<&2, U64>, +nd: U64, +a
         rel_why(ra, rb) ++ " between nodes " ++ U64.show(an) ++ " and " ++ U64.show(bn),
         "separate the operands or nest one strictly inside the other")
 
+def run_k1r_hx(hx: Bool, +kr: K1.KR, +has3: Bool, +ra: List<&2, U64>, +rb: List<&2, U64>, +nd: U64,
+    +an: U64, +bn: U64) -> Out:
+  match hx:
+    case True{}: k1_hxcut_out(nd, "classify")
+    case False{}: out_why_add(run_k1r_fb(has3, ra, rb, nd, an, bn), k1_note(kr))
+
 def run_k1r_err(cv: Bool, +kr: K1.KR, +has3: Bool, +ra: List<&2, U64>, +rb: List<&2, U64>, +nd: U64,
     +an: U64, +bn: U64) -> Out:
   match cv:
     case True{}: k1_curved_out(nd, "classify")
-    case False{}: out_why_add(run_k1r_fb(has3, ra, rb, nd, an, bn), k1_note(kr))
+    case False{}: run_k1r_hx(k1_hxcut(kr), kr, has3, ra, rb, nd, an, bn)
 
 def run_k1r_go(ok: Bool, +kr: K1.KR, +has3: Bool, +ra: List<&2, U64>, +rb: List<&2, U64>, +nd: U64,
     +an: U64, +bn: U64, +op: U64, +a: In, +b: In, +ba: Ty.Brep, +bb: Ty.Brep) -> Out:
@@ -2591,10 +2618,11 @@ def run_k1m_go(ok: Bool, +kr: K1.KR, +op: U64, +a: In, +b: In, +ba: Ty.Brep, +bb
   match ok:
     case True{}: k1_out(kr, op, a, b, ba, bb, nd)
     case False{}:
-      Bool.pick(Out, k1_curved(kr), k1_curved_out(nd, "classify"),
-        out_why_add(out_fail(fk_unsupported(), "classify", "node " ++ U64.show(nd),
-          "mixed-solid-relations: one operand has solids both inside and outside the other",
-          "boolean operands with mixed containment need per-solid measures (a C11 item)"), k1_note(kr)))
+      Bool.pick(Out, k1_hxcut(kr), k1_hxcut_out(nd, "classify"),
+        Bool.pick(Out, k1_curved(kr), k1_curved_out(nd, "classify"),
+          out_why_add(out_fail(fk_unsupported(), "classify", "node " ++ U64.show(nd),
+            "mixed-solid-relations: one operand has solids both inside and outside the other",
+            "boolean operands with mixed containment need per-solid measures (a C11 item)"), k1_note(kr))))
 
 def run_k1m(+op: U64, +a: In, +b: In, +ba: Ty.Brep, +bb: Ty.Brep, +nd: U64, +an: U64,
     +bn: U64) -> Out:
@@ -2836,6 +2864,14 @@ def far_apart(+ba: Ty.Brep, +fda: List<&2, SO.Fd>, +fdb: List<&2, SO.Fd>) -> Boo
   +bx = SO.bbox(List.append(&2, SO.Fd, fda, fdb), [])
   far_apart_go(Nat.is_eq(List.length(&2, I.I, bx), 3n), ba, fda, fdb, bx)
 
+def run_intersect_hx(hxc: Bool, +kr: K1.KR, +op: U64, +a: In, +b: In, +ba: Ty.Brep, +bb: Ty.Brep, +nd: U64,
+    +an: U64, +bn: U64, +fda: List<&2, SO.Fd>, +fdb: List<&2, SO.Fd>) -> Out:
+  match hxc:
+    case True{}: k1_hxcut_out(nd, "intersect")
+    case False{}:
+      +o = k1_first(K1.kr_ok(kr), kr, op, a, b, ba, bb, nd, fda, fdb)
+      run_intersect_cls(Out_ok(o), o, op, a, b, ba, bb, nd, an, bn, fda, fdb, U64.is_eq(K1.kr_why(kr), 98u64))
+
 def run_intersect_k(far: Bool, +op: U64, +a: In, +b: In, +ba: Ty.Brep, +bb: Ty.Brep, +nd: U64, +an: U64,
     +bn: U64, +fda: List<&2, SO.Fd>, +fdb: List<&2, SO.Fd>) -> Out:
   match far:
@@ -2843,8 +2879,7 @@ def run_intersect_k(far: Bool, +op: U64, +a: In, +b: In, +ba: Ty.Brep, +bb: Ty.B
       run_intersect_cls(False{}, out_fail(fk_unsupported(), "k1", "node " ++ U64.show(nd), "k1-refused", ""), op, a, b, ba, bb, nd, an, bn, fda, fdb, True{})
     case False{}:
       +kr = GB.gbrun_f(True{}, op, ba, bb, fda, fdb)
-      +o = k1_first(K1.kr_ok(kr), kr, op, a, b, ba, bb, nd, fda, fdb)
-      run_intersect_cls(Out_ok(o), o, op, a, b, ba, bb, nd, an, bn, fda, fdb, U64.is_eq(K1.kr_why(kr), 98u64))
+      run_intersect_hx(k1_hxcut(kr), kr, op, a, b, ba, bb, nd, an, bn, fda, fdb)
 
 def run_intersect(+op: U64, +a: In, +b: In, +ba: Ty.Brep, +bb: Ty.Brep, +nd: U64, +an: U64,
     +bn: U64, +fda: List<&2, SO.Fd>, +fdb: List<&2, SO.Fd>) -> Out:

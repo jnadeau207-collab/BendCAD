@@ -328,3 +328,53 @@ law shell_f_base:
   for t: X.Xp
   for fs: List<&2, String>
   {M.op_base(M.O_shell_f{base, t, fs}) == base : U64}
+
+law hx_guard_allows_downstream:
+  for hx: Bool
+  for o: M.Op
+  for b: M.Body
+  for b2: M.Body
+  for e: X.Env
+  for nd: U64
+  for ns: List<&2, M.Node>
+  {M.hx_guard(hx, o, b, b2, e, nd, ns) == M.op_build(o, b, b2, e, nd, ns) : M.NR}
+
+law part_ref_name:
+  for +nm: String
+  for nd: U64
+  {M.pr_name(M.PR{nm, nd}) == nm : String}
+
+law part_ref_node:
+  for nm: String
+  for +nd: U64
+  {M.pr_node(M.PR{nm, nd}) == nd : U64}
+
+law asm_def_name:
+  for +nm: String
+  for body: String
+  {M.ad_name(M.AD{nm, body}) == nm : String}
+
+law asm_def_body:
+  for nm: String
+  for +body: String
+  {M.ad_body(M.AD{nm, body}) == body : String}
+
+law screw_semk_root_tag:
+  for std: String
+  for +sz: String
+  for +l: X.Xp
+  {M.op_semk(M.O_screw{std, sz, l, True{}}, True{}) == M.O_screw{"__root__", sz, l, False{}} : M.Op}
+
+law screw_semk_nonroot_preserves_std:
+  for +std: String
+  for +sz: String
+  for +l: X.Xp
+  for thr: Bool
+  {M.op_semk(M.O_screw{std, sz, l, thr}, False{}) == M.O_screw{std, sz, l, False{}} : M.Op}
+
+law xthread_semk_root_tag:
+  for +base: U64
+  for +f: M.Sel
+  for +sz: String
+  for cls: String
+  {M.op_semk(M.O_xthread{base, f, sz, cls}, True{}) == M.O_xthread{base, f, sz, "__root__"} : M.Op}

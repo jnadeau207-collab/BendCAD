@@ -14,6 +14,7 @@ import ../c07/xs.bend as Q
 import ../c03/types.bend as G
 import ../k1/sf.bend as KS
 import ../c07/bp.bend as BP
+import ../c07/hx.bend as HX
 import ../base/par.bend as B
 
 type Bd is Data:
@@ -527,6 +528,8 @@ type En is Data:
   En_e{ c: R.Cv, s: Im.Im, k: List<&2, Sk> }
   En_v{}
   En_p{ f: SO.Fd, q: BP.Bq, v: I.I }
+  En_hx{ gw: List<&2, G.GVal>, z0: F64, z1: F64, s: I.I }
+  En_sh{ gw: List<&2, G.GVal> }
 
 type Cl is Data:
   Cl{ e: En, bx: List<&2, I.I>, t: I.I, st: U64, es: List<&2, Mm.Er> }
@@ -565,6 +568,8 @@ def en_im(e: En) -> Im.Im:
     case En_e{c, s, ek}: s
     case En_v{}: Im.M_no{}
     case En_p{f, q, v}: Im.M_no{}
+    case En_hx{w, z0, z1, s}: Im.M_no{}
+    case En_sh{w}: Im.M_no{}
 
 def unit_t() -> I.I:
   I.I{0.0f64, 1.0f64}
@@ -647,6 +652,8 @@ def near_iv(e: En, +bx: List<&2, I.I>, +t: I.I, +sb: Im.Im) -> I.I:
     case En_e{+c, s, ek}: iabs(near_e(c, bx, t, sb))
     case En_v{}: iabs(sd_iv(sb, bx))
     case En_p{f, q, v}: iabs(sd_iv(sb, bx))
+    case En_hx{w, z0, z1, s}: iabs(sd_iv(sb, bx))
+    case En_sh{w}: iabs(sd_iv(sb, bx))
 
 def near_s(+sb: Im.Im, +e: En, +bx: List<&2, I.I>, +t: I.I) -> I.I:
   match sb:
@@ -784,6 +791,8 @@ def crit(e: En, +bx: List<&2, I.I>, +t: I.I, +d: List<&2, I.I>) -> Bool:
     case En_e{c, s, ek}: X.has0(X.vdot(d, R.cv_der(c, t)))
     case En_v{}: True{}
     case En_p{f, +q, +v}: crit_p(q, t, v, d)
+    case En_hx{w, z0, z1, s}: True{}
+    case En_sh{w}: True{}
 
 def crit_pair(+x: Cb) -> Bool:
   Cb{+a, +b, ra, rb} = x
@@ -796,6 +805,8 @@ def fac(e: En, +bx: List<&2, I.I>, +d: List<&2, I.I>) -> Bool:
     case En_e{c, s, ek}: True{}
     case En_v{}: True{}
     case En_p{f, q, v}: True{}
+    case En_hx{w, z0, z1, s}: True{}
+    case En_sh{w}: True{}
 
 def dir_ff(+fa: SO.Fd, +xa: List<&2, I.I>, +fb: SO.Fd, +xb: List<&2, I.I>) -> Bool:
   +na = inw(fa, xa)
@@ -811,6 +822,8 @@ def dir_b(eb: En, +xb: List<&2, I.I>, +tb: I.I, +fa: SO.Fd, +xa: List<&2, I.I>) 
     case En_e{+c, s, ek}: dir_ef(c, tb, fa, xa)
     case En_v{}: True{}
     case En_p{f, q, v}: True{}
+    case En_hx{w, z0, z1, s}: True{}
+    case En_sh{w}: True{}
 
 def dir_e(eb: En, +xb: List<&2, I.I>, +c: R.Cv, +ta: I.I) -> Bool:
   match eb:
@@ -818,6 +831,8 @@ def dir_e(eb: En, +xb: List<&2, I.I>, +c: R.Cv, +ta: I.I) -> Bool:
     case En_e{c2, s, ek}: True{}
     case En_v{}: True{}
     case En_p{f, q, v}: True{}
+    case En_hx{w, z0, z1, s}: True{}
+    case En_sh{w}: True{}
 
 def dir_ok(ea: En, +eb: En, +xa: List<&2, I.I>, +ta: I.I, +xb: List<&2, I.I>, +tb: I.I) -> Bool:
   match ea:
@@ -825,6 +840,8 @@ def dir_ok(ea: En, +eb: En, +xa: List<&2, I.I>, +ta: I.I, +xb: List<&2, I.I>, +t
     case En_e{+c, s, ek}: dir_e(eb, xb, c, ta)
     case En_v{}: True{}
     case En_p{f, q, v}: True{}
+    case En_hx{w, z0, z1, s}: True{}
+    case En_sh{w}: True{}
 
 def wall_ok(+x: Cb) -> Bool:
   Cb{+a, +b, ra, rb} = x
@@ -982,6 +999,8 @@ def cl_rs(e: En, +bx: List<&2, I.I>, +t: I.I, +st: U64, +es: List<&2, Mm.Er>) ->
     case En_e{+c, +s, +ek}: Cl{En_e{c, s, ek}, bx, t, st, es}
     case En_v{}: Cl{En_v{}, bx, t, st, es}
     case En_p{+f, +q, +v}: Cl{En_p{f, q, v}, bx, t, st, es}
+    case En_hx{+w, +z0, +z1, +s}: Cl{En_hx{w, z0, z1, s}, bx, t, st, es}
+    case En_sh{+w}: Cl{En_sh{w}, bx, t, st, es}
 
 def cl_res(+c: Cl) -> Cl:
   Cl{+e, +bx, +t, +st, +es} = c
@@ -1009,12 +1028,37 @@ def p_cut(+f: SO.Fd, +q: BP.Bq, +u: I.I, +v: I.I, +up: Bool) -> Cl:
   +ev = F64.mul(iw(v), vlen_hi(BP.bq_dv(q, u, v)))
   Bool.pick(Cl, F64.is_le(ev, eu), p_cl(f, q, half(u, up), v), p_cl(f, q, u, half(v, up)))
 
+def hx_cl_w(+w: G.Helicoid, +gw: List<&2, G.GVal>, +z0: F64, +z1: F64, +ti: I.I, +si: I.I) -> Cl:
+  G.Hx{o, u, v, a, +c, r0, +hz0, dr, +dz} = w
+  +zi = I.iadd(I.iadd(I.ipt(hz0), I.imul(I.ipt(dz), si)), I.imul(I.ipt(c), ti))
+  +out = Bool.or(F64.is_lt(I.i_hi(zi), z0), F64.is_lt(z1, I.i_lo(zi)))
+  +bx = HX.hx_sub_bx(w, z0, z1, I.i_lo(ti), I.i_hi(ti), I.i_lo(si), I.i_hi(si))
+  Cl{En_hx{gw, z0, z1, si}, bx, ti, Bool.pick(U64, out, 0u64, 1u64), []}
+
+def hx_cl(+gw: List<&2, G.GVal>, +z0: F64, +z1: F64, +ti: I.I, +si: I.I) -> Cl:
+  hx_cl_w(HX.hx_unbox(gw), gw, z0, z1, ti, si)
+
+def hx_cut_w(+w: G.Helicoid, +gw: List<&2, G.GVal>, +z0: F64, +z1: F64, +ti: I.I, +si: I.I, +up: Bool) -> Cl:
+  G.Hx{o, u, v, a, +c, +r0, hz0, +dr, +dz} = w
+  +rmax = F64.max(F64.abs(r0), F64.abs(F64.add(r0, dr)))
+  +et = F64.mul(iw(ti), F64.sqrt(F64.add(F64.mul(rmax, rmax), F64.mul(c, c))))
+  +es = F64.mul(iw(si), F64.sqrt(F64.add(F64.mul(dr, dr), F64.mul(dz, dz))))
+  Bool.pick(Cl, F64.is_le(es, et), hx_cl(gw, z0, z1, half(ti, up), si), hx_cl(gw, z0, z1, ti, half(si, up)))
+
+def hx_cut(+gw: List<&2, G.GVal>, +z0: F64, +z1: F64, +ti: I.I, +si: I.I, +up: Bool) -> Cl:
+  hx_cut_w(HX.hx_unbox(gw), gw, z0, z1, ti, si, up)
+
+def sh_cl(+gw: List<&2, G.GVal>, +ti: I.I) -> Cl:
+  Cl{En_sh{gw}, HX.sh_sub_bx(HX.sh_unbox(gw), I.i_lo(ti), I.i_hi(ti)), ti, 1u64, []}
+
 def cl_cut(e: En, +bx: List<&2, I.I>, +t: I.I, +st: U64, +es: List<&2, Mm.Er>, +up: Bool) -> Cl:
   match e:
     case En_f{+f}: Cl{En_f{f}, cut(bx, axis_of(bx), up), t, Bool.pick(U64, U64.is_eq(st, 1u64), 1u64, 3u64), es}
     case En_e{+c, +s, +ek}: Cl{En_e{c, s, ek}, R.cv_box(c, half(t, up)), half(t, up), 1u64, []}
     case En_v{}: Cl{En_v{}, bx, t, 1u64, []}
     case En_p{+f, +q, +v}: p_cut(f, q, t, v, up)
+    case En_hx{+gw, +z0, +z1, +s}: hx_cut(gw, z0, z1, t, s, up)
+    case En_sh{+gw}: sh_cl(gw, half(t, up))
 
 def cl_half(+c: Cl, +up: Bool) -> Cl:
   Cl{+e, +bx, +t, +st, +es} = c
@@ -1077,6 +1121,8 @@ def wp_of(e: En, +bx: List<&2, I.I>, +t: I.I, +c: List<&2, I.I>) -> Wp:
     case En_e{cv, s, ek}: wp_e(R.cv_box(cv, I.ipt(I.imid(t))))
     case En_v{}: Wp{True{}, bx, 0.0f64}
     case En_p{f, q, v}: Wp{False{}, bx, 0.0f64}
+    case En_hx{+gw, +z0, +z1, s}: Wp{True{}, Im.p3(HX.hx_closest(HX.hx_unbox(gw), z0, z1, SO.pt_of(c))), 0.0f64}
+    case En_sh{+gw}: Wp{True{}, Im.p3(HX.sh_pt(HX.sh_unbox(gw), I.imid(t))), 0.0f64}
 
 def wp_c(+a: Cl, +c: List<&2, I.I>) -> Wp:
   wp_of(cl_e(a), cl_bx(a), cl_t(a), c)
@@ -1091,6 +1137,8 @@ def on_e(e: En, +p: List<&2, I.I>) -> Bool:
     case En_e{c, s, ek}: True{}
     case En_v{}: True{}
     case En_p{f, q, v}: False{}
+    case En_hx{+gw, +z0, +z1, s}: HX.hx_on(HX.hx_unbox(gw), z0, z1, SO.pt_of(p), 1.0e-7f64)
+    case En_sh{gw}: True{}
 
 def mem_gate(go: Bool, +a: Cl, +b: Cl, +p: List<&2, I.I>, +q: List<&2, I.I>, +d: F64) -> F64:
   match go:
@@ -1118,6 +1166,8 @@ def sig(e: En, +p: List<&2, I.I>, +t: I.I, +d: List<&2, I.I>) -> F64:
     case En_e{+c, s, ek}: F64.div(X.imag(X.vdot(d, R.cv_der(c, I.ipt(I.imid(t))))), F64.mul(vlen_lo(d), vlen_lo(R.cv_der(c, I.ipt(I.imid(t))))))
     case En_v{}: 0.0f64
     case En_p{f, q, v}: 2.0f64
+    case En_hx{w, z0, z1, s}: 2.0f64
+    case En_sh{w}: 2.0f64
 
 def wv_s(+sa: F64, +sb: F64, +a: Cl, +b: Cl, +p: List<&2, I.I>, +q: List<&2, I.I>, +ea: F64, +eb: F64, +n: F64, +okd: Bool, +hw: F64) -> F64:
   +l = F64.add(F64.mul(n, F64.add(1.0f64, F64.add(F64.add(F64.mul(sa, sa), F64.mul(sb, sb)), 4.5e-16f64))), F64.add(ea, eb))
@@ -1156,9 +1206,16 @@ def en_n(e: En, +p: List<&2, I.I>) -> List<&2, I.I>:
     case En_e{c, s, ek}: [Im.i_all(), Im.i_all(), Im.i_all()]
     case En_v{}: [Im.i_all(), Im.i_all(), Im.i_all()]
     case En_p{f, q, v}: [Im.i_all(), Im.i_all(), Im.i_all()]
+    case En_hx{w, z0, z1, s}: [Im.i_all(), Im.i_all(), Im.i_all()]
+    case En_sh{w}: [Im.i_all(), Im.i_all(), Im.i_all()]
+
+def wq_t_go(pos: Bool, +b: Cl, +p: List<&2, I.I>, +n: List<&2, I.I>, +t: F64) -> Wp:
+  match pos:
+    case True{}: wp_c(b, X.vadd(p, Mm.vs(I.ipt(t), n)))
+    case False{}: Wp{False{}, p, 0.0f64}
 
 def wq_t(+b: Cl, +p: List<&2, I.I>, +n: List<&2, I.I>, +t: F64) -> Wp:
-  Bool.pick(Wp, F64.is_lt(0.0f64, t), wp_c(b, X.vadd(p, Mm.vs(I.ipt(t), n))), Wp{False{}, p, 0.0f64})
+  wq_t_go(F64.is_lt(0.0f64, t), b, p, n, t)
 
 def wray(+a: Cl, +b: Cl, +pa: Wp, +far: Bool, +hw: F64) -> F64:
   +p = wp_p(pa)
@@ -1184,6 +1241,8 @@ def pull(e: En, +bx: List<&2, I.I>, +x: Pp, +q: List<&2, I.I>) -> Pp:
     case En_e{+c, s, ek}: pull_e(c, x, q)
     case En_v{}: Pp{bx, 0.0f64}
     case En_p{f, w, v}: x
+    case En_hx{+gw, +z0, +z1, s}: Pp{Im.p3(HX.hx_closest(HX.hx_unbox(gw), z0, z1, SO.pt_of(q))), 0.0f64}
+    case En_sh{gw}: x
 
 def pp_wp(e: En, +x: Pp) -> Wp:
   match e:
@@ -1191,6 +1250,8 @@ def pp_wp(e: En, +x: Pp) -> Wp:
     case En_e{c, s, ek}: Wp{X.vfin(pp_p(x)), pp_p(x), X.vwid(pp_p(x))}
     case En_v{}: Wp{X.vfin(pp_p(x)), pp_p(x), X.vwid(pp_p(x))}
     case En_p{f, q, v}: Wp{False{}, pp_p(x), 0.0f64}
+    case En_hx{w, z0, z1, s}: Wp{X.vfin(pp_p(x)), pp_p(x), 0.0f64}
+    case En_sh{w}: Wp{X.vfin(pp_p(x)), pp_p(x), 0.0f64}
 
 type Pq is Data:
   Pq{ a: Pp, b: Pp }
@@ -1208,6 +1269,8 @@ def pp_init(e: En, +bx: List<&2, I.I>, +t: I.I) -> Pp:
     case En_e{+c, s, ek}: Pp{R.cv_box(c, I.ipt(I.imid(t))), I.imid(t)}
     case En_v{}: Pp{bx, 0.0f64}
     case En_p{f, q, v}: Pp{bx, 0.0f64}
+    case En_hx{+gw, +z0, +z1, s}: Pp{Im.p3(HX.hx_closest(HX.hx_unbox(gw), z0, z1, SO.pt_of(mid(bx)))), 0.0f64}
+    case En_sh{+gw}: Pp{Im.p3(HX.sh_pt(HX.sh_unbox(gw), I.imid(t))), I.imid(t)}
 
 def pong_d(w: Bool, +a: Cl, +b: Cl, +xa: Pp, +xb: Pp, +hw: F64) -> F64:
   match w:
@@ -1298,6 +1361,8 @@ def rr_f(e: En, +so: Im.Im) -> I.I:
     case En_e{c, s, ek}: rr_all()
     case En_v{}: rr_all()
     case En_p{f, q, v}: rr_all()
+    case En_hx{w, z0, z1, s}: rr_all()
+    case En_sh{w}: rr_all()
 
 def gd(+a: V.Dir, +b: V.Dir) -> F64:
   F64.add(F64.add(F64.mul(V.dr_x(a), V.dr_x(b)), F64.mul(V.dr_y(a), V.dr_y(b))), F64.mul(V.dr_z(a), V.dr_z(b)))
@@ -1596,9 +1661,17 @@ def en_bp(no: Bool, +w: G.BezP, +f: SO.Fd) -> Cl:
     case True{}: p_cl(f, BP.bq_of(w), unit_t(), unit_t())
     case False{}: en_one(f)
 
+def en_hx_uv(u: Mm.Uv, +f: SO.Fd) -> Cl:
+  match u:
+    case Mm.Uv_hx{+gw, +z0, +z1}:
+      +ts = HX.hx_t_span(HX.hx_unbox(gw), z0, z1)
+      hx_cl(gw, z0, z1, I.I{V.v2_x(ts), V.v2_y(ts)}, unit_t())
+    case _: en_one(f)
+
 def en_g(g: G.GVal, +f: SO.Fd) -> Cl:
   match g:
     case G.GV_bp{+w}: en_bp(is_no(SO.fd_im(f)), w, f)
+    case G.GV_hx{w}: en_hx_uv(Mm.fc_uv(SO.fd_fc(f)), f)
     case _: en_one(f)
 
 def en_fsp(fs: List<&2, SO.Fd>) -> List<&2, Cl>:
@@ -1626,10 +1699,15 @@ def ed_sk(g: G.GVal) -> Sk:
       Sk_cy{p, gu(d), 0.0f64}
     case _: Sk_no{}
 
+def el_kc(+g: G.GVal, +d: G.Dom, +ks: List<&2, Sk>, +cs: List<&2, Cl>, +ok: Bool, +bb: List<&2, I.I>) -> El:
+  match g:
+    case G.GV_sh{+w}: El{sh_cl([G.GV_sh{w}], I.I{G.dom_lo(d), G.dom_hi(d)}) <> cs, ok, bb}
+    case _: el_cv(Q.gv_cv(g, d), ed_im(g), ed_sk(g) <> ks, cs, ok, bb)
+
 def el_k(k: Ty.EdgeKind, +ks: List<&2, Sk>, +cs: List<&2, Cl>, +ok: Bool, +bb: List<&2, I.I>) -> El:
   match k:
     case Ty.EK_degenerate{}: El{cs, ok, bb}
-    case Ty.EK_curve{+g, +d}: el_cv(Q.gv_cv(g, d), ed_im(g), ed_sk(g) <> ks, cs, ok, bb)
+    case Ty.EK_curve{+g, +d}: el_kc(g, d, ks, cs, ok, bb)
 
 type Ek is Data:
   Ek{ i: Nat, k: Sk }

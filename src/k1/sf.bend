@@ -10,6 +10,7 @@ type SF is Data:
   SF{ kind: U64, o: V.Point, e1: V.Dir, a: V.Dir, r: F64, r2: F64, t0: F64 }
   SF_none{}
   SF_bp{ g: List<&2, G.GVal> }
+  SF_hx{ g: List<&2, G.GVal> }
 
 
 
@@ -194,6 +195,32 @@ def gbp(gs: List<&2, G.GVal>) -> G.BezP:
     case []: gbp1(G.GV_f{0.0f64})
     case +h <> t: gbp1(h)
 
+def ghx1(+g: G.GVal) -> G.Helicoid:
+  match g:
+    case G.GV_hx{w}: w
+    case _: G.Hx{V.Pt{0.0f64, 0.0f64, 0.0f64}, V.Dr{1.0f64, 0.0f64, 0.0f64}, V.Dr{0.0f64, 1.0f64, 0.0f64}, V.Dr{0.0f64, 0.0f64, 1.0f64}, 1.0f64, 1.0f64, 0.0f64, 0.0f64, 1.0f64}
+
+def ghx(gs: List<&2, G.GVal>) -> G.Helicoid:
+  match gs:
+    case []: ghx1(G.GV_f{0.0f64})
+    case +h <> t: ghx1(h)
+
+def hx_o(+w: G.Helicoid) -> V.Point:
+  G.Hx{+o, u, v, a, c, r0, z0, dr, dz} = w
+  o
+
+def hx_u(+w: G.Helicoid) -> V.Dir:
+  G.Hx{o, +u, v, a, c, r0, z0, dr, dz} = w
+  u
+
+def hx_v(+w: G.Helicoid) -> V.Dir:
+  G.Hx{o, u, +v, a, c, r0, z0, dr, dz} = w
+  v
+
+def hx_a(+w: G.Helicoid) -> V.Dir:
+  G.Hx{o, u, v, +a, c, r0, z0, dr, dz} = w
+  a
+
 def bw(+t: F64) -> BW:
   +s = F64.sub(1.0f64, t)
   BW{F64.mul(F64.mul(s, s), s), F64.mul(3.0f64, F64.mul(F64.mul(s, s), t)), F64.mul(3.0f64, F64.mul(s, F64.mul(t, t))),
@@ -353,54 +380,68 @@ def sf_kind(+s: SF) -> U64:
     case SF{kind, o, e1, a, r, r2, t0}: kind
     case SF_none{}: 0u64
     case SF_bp{gw}: 6u64
+    case SF_hx{gw}: 7u64
 
 def sf_o(+s: SF) -> V.Point:
   match s:
     case SF{kind, o, e1, a, r, r2, t0}: o
     case SF_none{}: pt(0.0f64, 0.0f64, 0.0f64)
     case SF_bp{gw}: bp_c00(gbp(gw))
+    case SF_hx{gw}: hx_o(ghx(gw))
 
 def sf_e1(+s: SF) -> V.Dir:
   match s:
     case SF{kind, o, e1, a, r, r2, t0}: e1
     case SF_none{}: dr(1.0f64, 0.0f64, 0.0f64)
     case SF_bp{gw}: dunit(bp_su(gbp(gw), 0.5f64, 0.5f64))
+    case SF_hx{gw}: hx_u(ghx(gw))
 
 def sf_e2(+s: SF) -> V.Dir:
   match s:
     case SF{kind, o, e1, a, r, r2, t0}: cross(a, e1)
     case SF_none{}: dr(0.0f64, 1.0f64, 0.0f64)
     case SF_bp{gw}: dunit(bp_sv(gbp(gw), 0.5f64, 0.5f64))
+    case SF_hx{gw}: hx_v(ghx(gw))
 
 def sf_a(+s: SF) -> V.Dir:
   match s:
     case SF{kind, o, e1, a, r, r2, t0}: a
     case SF_none{}: dr(0.0f64, 0.0f64, 1.0f64)
     case SF_bp{gw}: bp_nrm(gbp(gw), 0.5f64, 0.5f64)
+    case SF_hx{gw}: hx_a(ghx(gw))
 
 def sf_r(+s: SF) -> F64:
   match s:
     case SF{kind, o, e1, a, r, r2, t0}: r
     case SF_none{}: 0.0f64
     case SF_bp{gw}: 0.0f64
+    case SF_hx{gw}: 0.0f64
 
 def sf_r2(+s: SF) -> F64:
   match s:
     case SF{kind, o, e1, a, r, r2, t0}: r2
     case SF_none{}: 0.0f64
     case SF_bp{gw}: 0.0f64
+    case SF_hx{gw}: 0.0f64
 
 def sf_t0(+s: SF) -> F64:
   match s:
     case SF{kind, o, e1, a, r, r2, t0}: t0
     case SF_none{}: 0.0f64
     case SF_bp{gw}: 0.0f64
+    case SF_hx{gw}: 0.0f64
 
 def k_bp() -> U64:
   6u64
 
 def is_bp(+s: SF) -> Bool:
   U64.is_eq(sf_kind(s), k_bp())
+
+def k_hx() -> U64:
+  7u64
+
+def is_hx(+s: SF) -> Bool:
+  U64.is_eq(sf_kind(s), k_hx())
 
 def k_none() -> U64:
   0u64
@@ -475,6 +516,7 @@ def sf_of(+g: G.GVal) -> SF:
       +flat = F64.is_lt(off_max([p01, p02, p03, p10, p11, p12, p13, p20, p21, p22, p23, p30, p31, p32, p33], p00, a, 0.0f64),
         F64.mul(1.0e-12f64, F64.add(1.0f64, dlen(psub(p33, p00)))))
       Bool.pick(SF, flat, SF{k_plane(), p00, e1, a, 0.0f64, 0.0f64, 0.0f64}, SF_bp{[G.GV_bp{G.Bp{p00, p01, p02, p03, p10, p11, p12, p13, p20, p21, p22, p23, p30, p31, p32, p33}}]})
+    case G.GV_hx{w}: SF_hx{[G.GV_hx{w}]}
     case _: sf_none()
 
 def sf_ok(+s: SF) -> Bool:

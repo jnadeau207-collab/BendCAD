@@ -439,6 +439,9 @@ def Laws.asurf_cone(w):
 def Laws.asurf_torus(w):
   {==}
 
+def Laws.asurf_helicoid(w):
+  {==}
+
 def Laws.asurf_other(v):
   {==}
 
@@ -524,6 +527,9 @@ def Laws.asm_verb_explode(p, xs, old):
   {==}
 
 def Laws.asm_verb_faces(p, xs, old):
+  {==}
+
+def Laws.asm_verb_list(p, xs, old):
   {==}
 
 def Laws.asm_verb_unknown(p, xs, old):

@@ -598,12 +598,17 @@ def fb_one(sharp: Bool, +ob: FB.KB, +fi: Nat) -> FB.BB:
     case True{}: FB.face_bb(ob, fi)
     case False{}: FB.bb_huge()
 
+def is_sh_k(+k: Ty.EdgeKind) -> Bool:
+  match k:
+    case Ty.EK_curve{G.GV_sh{w}, d}: True{}
+    case _: False{}
+
 def fbs_of(n: Nat, +ob: FB.KB, +acc: List<&2, FB.BB>) -> List<&2, FB.BB>:
   match n:
     case 0n: acc
     case 1n+(+i):
       +k = S.sf_kind(S.sf_of(FB.face_surf(ob, i)))
-      fbs_of(i, ob, fb_one(Bool.and(U64.is_le(S.k_plane(), k), U64.is_le(k, S.k_bp())), ob, i) <> acc)
+      fbs_of(i, ob, fb_one(Bool.and(U64.is_le(S.k_plane(), k), U64.is_le(k, S.k_hx())), ob, i) <> acc)
 
 def near_fs(bs: List<&2, FB.BB>, +eb: FB.BB, +i: Nat) -> List<&2, Nat>:
   match bs:
@@ -626,10 +631,15 @@ def ep_fs(fs: List<&2, Nat>, +e: Nat, +acc: List<&2, EP>) -> List<&2, EP>:
     case []: acc
     case +h <> +t: EP{e, h} <> ep_fs(t, e, acc)
 
+def ep_all_if(sh: Bool, +h: Nat, +b: FB.KB, +fbs: List<&2, FB.BB>, +rest: List<&2, EP>) -> List<&2, EP>:
+  match sh:
+    case True{}: rest
+    case False{}: ep_fs(near_fs(fbs, edge_box(b, h), 0n), h, rest)
+
 def ep_all(es: List<&2, Nat>, +b: FB.KB, +fbs: List<&2, FB.BB>) -> List<&2, EP>:
   match es:
     case []: []
-    case +h <> +t: ep_fs(near_fs(fbs, edge_box(b, h), 0n), h, ep_all(t, b, fbs))
+    case +h <> +t: ep_all_if(is_sh_k(Ty.ed_kind(FB.edge_at(b, h))), h, b, fbs, ep_all(t, b, fbs))
 
 def iv_lo(+a: IV) -> F64:
   IV{+l, +h} = a
@@ -714,6 +724,7 @@ def far_k(+k: U64, +v: FV, +r: F64, +r2: F64, +t: F64) -> Bool:
 def far_f(+s: S.SF, +x: FB.BB) -> Bool:
   match s:
     case S.SF_bp{gw}: FB.bb_dis(FB.bb_pad(FB.cnet_bb(S.gbp(gw)), BI.bp_tol(S.gbp(gw))), x)
+    case S.SF_hx{gw}: True{}
     case _: far_k(S.sf_kind(s), fv_of(s, x), S.sf_r(s), S.sf_r2(s), EF.near_tol(s))
 
 def ej_far(far: Bool, +b: FB.KB, +e: Nat, +k: Ty.EdgeKind, +g: G.GVal) -> EF.EHS:
@@ -790,8 +801,8 @@ def vd_x(b: FB.KB, e: Nat) -> VD:
 
 def vd_go(+d: VD, +p: V.Point, +tol: F64) -> Bool:
   VD{+e, +k, +bx, +q0, +q1} = d
-  Bool.and(Bool.not(FB.bb_dis(FB.bb_pad(bx, tol), FB.bb_pt(p))),
-    Bool.and(F64.is_lt(tol, S.dist(p, q0)), F64.is_lt(tol, S.dist(p, q1))))
+  Bool.and(Bool.not(is_sh_k(k)), Bool.and(Bool.not(FB.bb_dis(FB.bb_pad(bx, tol), FB.bb_pt(p))),
+    Bool.and(F64.is_lt(tol, S.dist(p, q0)), F64.is_lt(tol, S.dist(p, q1)))))
 
 def vd_e(+d: VD) -> Nat:
   VD{+e, k, bx, q0, q1} = d
@@ -1860,6 +1871,13 @@ def pq_if(skip: Bool, +fa: Nat, +fb: Nat, +rest: List<&2, PQ>) -> List<&2, PQ>:
     case True{}: rest
     case False{}: PQ{fa, fb} <> rest
 
+def pq_b_hx(ishx: Bool, +bxa: FB.BB, +x: FB.BB, +wa: WD, +w: WD, +rha: V.Vec2, +rh: V.Vec2, +ba: FB.KB, +fa: Nat, +bb: FB.KB, +h: Nat, +rest: List<&2, PQ>) -> List<&2, PQ>:
+  match ishx:
+    case True{}: rest
+    case False{}:
+      +skip = cs_sep(Bool.or(skip_q(bxa, x, wa, w, ba, fa, bb, h), skip_t(bxa, x, rha, rh, ba, fa, bb, h)), bxa, x, FB.face_sf(ba, fa), FB.face_sf(bb, h))
+      pq_if(skip, fa, h, rest)
+
 def pq_b(fbs: List<&2, Nat>, +bxs: List<&2, FB.BB>, +wds: List<&2, WD>, +rhs: List<&2, V.Vec2>, +bxa: FB.BB, +wa: WD, +rha: V.Vec2, +ba: FB.KB, +fa: Nat, +bb: FB.KB) -> List<&2, PQ>:
   match fbs:
     case []: []
@@ -1873,13 +1891,17 @@ def pq_b(fbs: List<&2, Nat>, +bxs: List<&2, FB.BB>, +wds: List<&2, WD>, +rhs: Li
               match rhs:
                 case []: []
                 case +rh <> +rt:
-                  +skip = cs_sep(Bool.or(skip_q(bxa, x, wa, w, ba, fa, bb, h), skip_t(bxa, x, rha, rh, ba, fa, bb, h)), bxa, x, FB.face_sf(ba, fa), FB.face_sf(bb, h))
-                  pq_if(skip, fa, h, pq_b(t, xt, wt, rt, bxa, wa, rha, ba, fa, bb))
+                  pq_b_hx(S.is_hx(FB.face_sf(bb, h)), bxa, x, wa, w, rha, rh, ba, fa, bb, h, pq_b(t, xt, wt, rt, bxa, wa, rha, ba, fa, bb))
+
+def pq_job_hx(ishx: Bool, +bxs: List<&2, FB.BB>, +wds: List<&2, WD>, +rhs: List<&2, V.Vec2>, +ba: FB.KB, +f: Nat, +bb: FB.KB) -> List<&2, PQ>:
+  match ishx:
+    case True{}: []
+    case False{}: pq_b(L.nat_range(FB.nfaces(bb)), bxs, wds, rhs, FB.face_bb(ba, f), wd_of(ba, f), rho_of(ba, f), ba, f, bb)
 
 def pq_job(c: PC, fa: Nat) -> List<&2, PQ>:
   PC{+bxs, +wds, +rhs, hs, +ba, +bb} = c
   +f = fa
-  pq_b(L.nat_range(FB.nfaces(bb)), bxs, wds, rhs, FB.face_bb(ba, f), wd_of(ba, f), rho_of(ba, f), ba, f, bb)
+  pq_job_hx(S.is_hx(FB.face_sf(ba, f)), bxs, wds, rhs, ba, f, bb)
 
 def pq_mk(c: PC, q: PQ) -> PJ:
   PC{bxs, wds, rhs, +hs, +ba, +bb} = c

@@ -762,6 +762,10 @@ law asurf_torus:
   for w: G.Torus
   {AS.asurf_s(G.GV_to{w}) == "torus" : String}
 
+law asurf_helicoid:
+  for w: G.Helicoid
+  {AS.asurf_s(G.GV_hx{w}) == "helicoid" : String}
+
 law asurf_other:
   for v: F64
   {AS.asurf_s(G.GV_f{v}) == "other" : String}
@@ -944,7 +948,7 @@ law explode_go_yes:
   for dz: F64
   for gap: F64
   for old: List<&2, M.CE>
-  {AS.asm_explode_go(True{}, p, xs, dx, dy, dz, gap, old) == AS.asm_q_go(p, AS.asm_parse(AS.cat(AS.sdrop(xs, 5n))), AS.RQ{4u64, "", [dx, dy, dz, gap]}, old) : String}
+  {AS.asm_explode_go(True{}, p, xs, dx, dy, dz, gap, old) == AS.asm_q_go(p, AS.asm_parse_for(p, AS.sdrop(xs, 5n)), AS.RQ{4u64, "", [dx, dy, dz, gap]}, old) : String}
 
 law faces_go_needy:
   for p: M.Part
@@ -958,25 +962,25 @@ law faces_go_yes:
   for xs: List<&2, String>
   for nm: String
   for old: List<&2, M.CE>
-  {AS.asm_faces_go(False{}, p, xs, nm, old) == AS.asm_q_go(p, AS.asm_parse(AS.cat(AS.sdrop(xs, 2n))), AS.RQ{5u64, nm, []}, old) : String}
+  {AS.asm_faces_go(False{}, p, xs, nm, old) == AS.asm_q_go(p, AS.asm_parse_for(p, AS.sdrop(xs, 2n)), AS.RQ{5u64, nm, []}, old) : String}
 
 law asm_verb_solve:
   for p: M.Part
   for xs: List<&2, String>
   for old: List<&2, M.CE>
-  {AS.asm_verb(1u64, p, xs, old) == AS.asm_q_go(p, AS.asm_parse(AS.cat(AS.sdrop(xs, 1n))), AS.RQ{1u64, "", []}, old) : String}
+  {AS.asm_verb(1u64, p, xs, old) == AS.asm_q_go(p, AS.asm_parse_for(p, AS.sdrop(xs, 1n)), AS.RQ{1u64, "", []}, old) : String}
 
 law asm_verb_interf:
   for p: M.Part
   for xs: List<&2, String>
   for old: List<&2, M.CE>
-  {AS.asm_verb(2u64, p, xs, old) == AS.asm_q_go(p, AS.asm_parse(AS.cat(AS.sdrop(xs, 1n))), AS.RQ{2u64, "", []}, old) : String}
+  {AS.asm_verb(2u64, p, xs, old) == AS.asm_q_go(p, AS.asm_parse_for(p, AS.sdrop(xs, 1n)), AS.RQ{2u64, "", []}, old) : String}
 
 law asm_verb_clear:
   for p: M.Part
   for xs: List<&2, String>
   for old: List<&2, M.CE>
-  {AS.asm_verb(3u64, p, xs, old) == AS.asm_q_go(p, AS.asm_parse(AS.cat(AS.sdrop(xs, 1n))), AS.RQ{3u64, "", []}, old) : String}
+  {AS.asm_verb(3u64, p, xs, old) == AS.asm_q_go(p, AS.asm_parse_for(p, AS.sdrop(xs, 1n)), AS.RQ{3u64, "", []}, old) : String}
 
 law asm_verb_explode:
   for p: M.Part
@@ -989,6 +993,12 @@ law asm_verb_faces:
   for xs: List<&2, String>
   for old: List<&2, M.CE>
   {AS.asm_verb(5u64, p, xs, old) == AS.asm_faces_v(p, xs, old) : String}
+
+law asm_verb_list:
+  for p: M.Part
+  for xs: List<&2, String>
+  for old: List<&2, M.CE>
+  {AS.asm_verb(6u64, p, xs, old) == AS.asm_list_s(p) : String}
 
 law asm_verb_unknown:
   for p: M.Part

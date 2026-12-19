@@ -7,6 +7,7 @@ import ./ivx.bend as X
 import ./rb.bend as R
 import ./im.bend as M
 import ./eng.bend as N
+import ./hx.bend as HX
 import ../k1/sf.bend as KS
 import ../base/par.bend as B
 
@@ -36,6 +37,7 @@ type Uv is Data:
   Uv_cy{ sf: KS.SF, r: F64, segs: List<&2, B.Tb<&2, List<&2, Sg>>>, tol: F64, xs: List<&2, B.Tb<&2, List<&2, Sg>>>, xtol: F64 }
   Uv_bp{ sf: KS.SF, segs: List<&2, Sg>, s3: List<&2, S3>, cr: List<&2, Cr>, tol: F64, slv: F64 }
   Uv_to{ sf: KS.SF, ur: F64, vr: F64, segs: List<&2, Sg>, s3: List<&2, S3>, tol: F64 }
+  Uv_hx{ gw: List<&2, G.GVal>, z0: F64, z1: F64 }
 
 
 
@@ -660,6 +662,7 @@ def uv_has(u: Uv) -> Bool:
     case Uv_cy{sf, r, segs, tol, xs, xtol}: True{}
     case Uv_bp{sf, segs, s3, cr, tol, slv}: True{}
     case Uv_to{sf, ur, vr, segs, s3, tol}: True{}
+    case Uv_hx{gw, z0, z1}: True{}
 
 def two_pi() -> F64:
   6.283185307179586f64
@@ -873,6 +876,7 @@ def uv_member(u: Uv, +q: List<&2, I.I>) -> U64:
     case Uv_cy{+sf, +r, +segs, +tol, +xs, +xtol}: uv_mem_b(KS.sf_uv(sf, q_mid(q)), r, segs, tol, xs, xtol)
     case Uv_bp{+sf, +segs, +s3, +cr, +tol, +slv}: bp_mem_f(KS.sf_uv(sf, q_mid(q)), segs, s3, cr, sf, q_mid(q), F64.add(tol, q_rad(q)), slv, q_rad(q))
     case Uv_to{+sf, +ur, +vr, +segs, +s3, +tol}: bp_mem(tor_jit(tor_w(sf, ur, vr, q_mid(q))), segs, s3, q_mid(q), F64.add(F64.add(tol, q_rad(q)), tor_jd(sf)))
+    case Uv_hx{+gw, +z0, +z1}: Bool.pick(U64, HX.hx_on(HX.hx_unbox(gw), z0, z1, q_mid(q), F64.add(q_rad(q), 1.0e-9f64)), 1u64, 0u64)
 
 def is_sph_im(s: M.Im) -> Bool:
   match s:

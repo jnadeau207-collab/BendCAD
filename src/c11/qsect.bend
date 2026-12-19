@@ -9,6 +9,8 @@ import ../c06/sx.bend as S
 import ../c06/model.bend as M
 import ../c07/ivx.bend as X
 import ../c07/sol.bend as SO
+import ../c07/mem.bend as Mm
+import ../c07/hx.bend as HX
 import ../c07/xs.bend as Q
 import ../c07/par.bend as PA
 import ../c07/ss.bend as SS
@@ -297,8 +299,21 @@ def sect_on(m: Maybe<&2, ON>, +p: M.Pl, idp: Bool) -> Maybe<&2, G.GVal>:
       ON{+o, +n} = w
       sect_plane_id(idp, o, n, p)
 
+def sect_miss(+at: Nat) -> Sg:
+  Sg{"face " ++ Nat.show(at) ++ ":\nunresolved no-descriptor\n", 0n, 1n, 0n, False{}}
+
+def sect_hx_pl(pl: G.GVal, +w: G.Helicoid, +z0: F64, +z1: F64, +at: Nat) -> Sg:
+  match pl:
+    case G.GV_pl{+p}: sect_ss(HX.hx_sect_plane(w, z0, z1, p), 0u64, False{}, G.GV_pl{p}, G.GV_hx{w}, at)
+    case _: sect_miss(at)
+
+def sect_one_uv(u: Mm.Uv, +pl: G.GVal, +f: Ty.Face, +fd: SO.Fd, +at: Nat) -> Sg:
+  match u:
+    case Mm.Uv_hx{+gw, +z0, +z1}: sect_hx_pl(pl, HX.hx_unbox(gw), z0, z1, at)
+    case _: sect_sr(Y.inter_ss(pl, Ty.fa_surf(f), SO.fd_bx(fd)), pl, Ty.fa_surf(f), at)
+
 def sect_one(+pl: G.GVal, +f: Ty.Face, +fd: SO.Fd, +at: Nat) -> Sg:
-  sect_sr(Y.inter_ss(pl, Ty.fa_surf(f), SO.fd_bx(fd)), pl, Ty.fa_surf(f), at)
+  sect_one_uv(Mm.fc_uv(SO.fd_fc(fd)), pl, f, fd, at)
 
 def sect_find_zz(fds: List<&2, SO.Fd>, done: Bool, acc: Maybe<&2, SO.Fd>, +at: Nat) -> Maybe<&2, SO.Fd>:
   match fds:
@@ -312,9 +327,6 @@ def sect_find_zz(fds: List<&2, SO.Fd>, done: Bool, acc: Maybe<&2, SO.Fd>, +at: N
 
 def sect_find(fds: List<&2, SO.Fd>, +at: Nat) -> Maybe<&2, SO.Fd>:
   sect_find_zz(fds, False{}, None{}, at)
-
-def sect_miss(+at: Nat) -> Sg:
-  Sg{"face " ++ Nat.show(at) ++ ":\nunresolved no-descriptor\n", 0n, 1n, 0n, False{}}
 
 def sect_at(m: Maybe<&2, SO.Fd>, +pl: G.GVal, +f: Ty.Face, +at: Nat) -> Sg:
   match m:

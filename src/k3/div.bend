@@ -9,6 +9,7 @@ import ../k1/fb.bend as FB
 import ../k1/ls.bend as L
 import ../k1/vi.bend as VI
 import ../base/par.bend as B
+import ../c07/hx.bend as HX
 
 type MV is Data:
   MV{ v: F64, x: F64, y: F64, z: F64, xx: F64, yy: F64, zz: F64, xy: F64, yz: F64, zx: F64 }
@@ -282,9 +283,63 @@ def face_mp_a(+b: FB.KB, +fi: Nat, +c: V.Point) -> MP:
   +lp = lps_mp(FB.face_ce(b, fi), b, [s], c, mp0())
   mp_add(mp_add(lp, pole_mp(np, sg, [s], c, r)), pole_mp(sp, F64.neg(sg), [s], c, F64.neg(r)))
 
+def hx_mv_at(+w: G.Helicoid, +c: V.Point, +sg: F64, +t: F64, +s: F64) -> MV:
+  +p = S.psub(HX.hx_pt(w, t, s), c)
+  mv_pw(p, F64.mul(sg, S.dot(p, HX.hx_nrm_raw(w, t, s))))
+
+def hx_mt_q(qs: List<&2, VI.GQ>, +w: G.Helicoid, +c: V.Point, +sg: F64, +s: F64, +m: F64, +hw: F64, +acc: MV) -> MV:
+  match qs:
+    case []: acc
+    case +q <> +t:
+      VI.GQ{+x, +wt} = q
+      hx_mt_q(t, w, c, sg, s, m, hw, mv_axpy(F64.mul(wt, hw), hx_mv_at(w, c, sg, F64.add(m, F64.mul(hw, x)), s), acc))
+
+def hx_mt_sub(n: Nat, +w: G.Helicoid, +c: V.Point, +sg: F64, +s: F64, +lo: F64, +dt: F64, +k: F64, +acc: MP) -> MP:
+  match n:
+    case 0n: acc
+    case 1n+m:
+      +mid = F64.add(lo, F64.mul(F64.add(k, 0.5f64), dt))
+      +hw = F64.mul(0.5f64, dt)
+      +qw = F64.mul(0.5f64, hw)
+      +f8 = hx_mt_q(VI.gl8(), w, c, sg, s, mid, hw, mv0())
+      +h8 = mv_axpy(1.0f64, hx_mt_q(VI.gl8(), w, c, sg, s, F64.sub(mid, qw), qw, mv0()),
+        hx_mt_q(VI.gl8(), w, c, sg, s, F64.add(mid, qw), qw, mv0()))
+      hx_mt_sub(m, w, c, sg, s, lo, dt, F64.add(k, 1.0f64), mp_add(acc, MP{h8, mv_dev(h8, f8)}))
+
+def hx_ms_at(+w: G.Helicoid, +c: V.Point, +sg: F64, +z0: F64, +z1: F64, +s: F64) -> MP:
+  G.Hx{o, u, v, a, +ch, r0, +hz0, dr, +dz} = w
+  +ta = F64.div(F64.sub(F64.sub(z0, hz0), F64.mul(dz, s)), ch)
+  +tb = F64.div(F64.sub(F64.sub(z1, hz0), F64.mul(dz, s)), ch)
+  +tlo = F64.min(ta, tb)
+  +thi = F64.max(ta, tb)
+  +n = VI.hx_nt(F64.sub(thi, tlo))
+  hx_mt_sub(n, w, c, sg, s, tlo, F64.div(F64.sub(thi, tlo), L.f64_of(n)), 0.0f64, mp0())
+
+def hx_ms_q(qs: List<&2, VI.GQ>, +w: G.Helicoid, +c: V.Point, +sg: F64, +z0: F64, +z1: F64, +acc: MP) -> MP:
+  match qs:
+    case []: acc
+    case +q <> +t:
+      VI.GQ{+x, +wt} = q
+      +s = F64.mul(0.5f64, F64.add(1.0f64, x))
+      hx_ms_q(t, w, c, sg, z0, z1, mp_fma(acc, F64.mul(0.5f64, wt), hx_ms_at(w, c, sg, z0, z1, s)))
+
+def hx_mp_ok(ok: Bool, +w: G.Helicoid, +c: V.Point, +sg: F64, +z0: F64, +z1: F64) -> MP:
+  match ok:
+    case False{}: mp0()
+    case True{}: hx_ms_q(VI.gl4(), w, c, sg, z0, z1, mp0())
+
+def hx_mp(+w: G.Helicoid, +b: FB.KB, +fi: Nat, +c: V.Point) -> MP:
+  G.Hx{o, u, v, a, +ch, r0, hz0, dr, dz} = w
+  +zs = HX.hx_zspan(w, FB.kb_f(b, fi), FB.kb_x(b))
+  +z0 = V.v2_x(zs)
+  +z1 = V.v2_y(zs)
+  +sg = Bool.pick(F64, FB.face_same(b, fi), 1.0f64, F64.neg(1.0f64))
+  hx_mp_ok(Bool.and(F64.is_lt(0.0f64, F64.abs(ch)), F64.is_lt(z0, z1)), w, c, sg, z0, z1)
+
 def face_mp_s(+s: S.SF, +b: FB.KB, +fi: Nat, +c: V.Point) -> MP:
   match s:
     case S.SF_bp{gw}: bm_face(gw, b, fi, c)
+    case S.SF_hx{gw}: hx_mp(S.ghx(gw), b, fi, c)
     case S.SF_none{}: mp_inf()
     case _: face_mp_a(b, fi, c)
 

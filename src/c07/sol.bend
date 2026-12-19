@@ -10,6 +10,7 @@ import ./im.bend as M
 import ./xs.bend as S
 import ./mem.bend as Mm
 import ./isect.bend as Y
+import ./hx.bend as HX
 import ../base/par.bend as B
 
 
@@ -130,9 +131,28 @@ def cv_ers(m: Maybe<&2, R.Cv>, +fwd: Bool) -> Maybe<&2, List<&2, Mm.Er>>:
     case None{}: None{}
     case Some{c}: Some{[Mm.Er{c, fwd}]}
 
+def sh_ers_go(cs: List<&2, R.Cv>, +fwd: Bool) -> List<&2, Mm.Er>:
+  match cs:
+    case []: []
+    case +c <> +t: Mm.Er{c, fwd} <> sh_ers_go(t, fwd)
+
+def sh_ers_flat(flat: Bool, +w: G.SpiralHelix, +lo: F64, +hi: F64, +fwd: Bool) -> Maybe<&2, List<&2, Mm.Er>>:
+  match flat:
+    case True{}: Some{sh_ers_go(HX.sh_to_cvs(w, lo, hi), fwd)}
+    case False{}: None{}
+
+def sh_ers(+w: G.SpiralHelix, +lo: F64, +hi: F64, +fwd: Bool) -> Maybe<&2, List<&2, Mm.Er>>:
+  G.Sh{o, u, v, a, r0, kr, z0, +kz} = w
+  sh_ers_flat(F64.is_eq(kz, 0.0f64), w, lo, hi, fwd)
+
+def ek_c_ers(c: G.GVal, +d: G.Dom, +fwd: Bool) -> Maybe<&2, List<&2, Mm.Er>>:
+  match c:
+    case G.GV_sh{w}: sh_ers(w, G.dom_lo(d), G.dom_hi(d), fwd)
+    case _: cv_ers(S.gv_cv(c, d), fwd)
+
 def ek_ers(k: Ty.EdgeKind, +fwd: Bool) -> Maybe<&2, List<&2, Mm.Er>>:
   match k:
-    case Ty.EK_curve{c, d}: cv_ers(S.gv_cv(c, d), fwd)
+    case Ty.EK_curve{c, d}: ek_c_ers(c, d, fwd)
     case Ty.EK_degenerate{}: Some{[]}
 
 def ed_add(e: Ty.Edge, +fwd: Bool, +acc: Ea) -> Ea:
@@ -336,9 +356,20 @@ def fd_mk(m: Maybe<&2, M.Im>, +s: G.GVal, +same: Bool, +ea: Ea, +sh: Nat, +fi: N
       +fc = {Mm.Fc{im, same, es, Mm.uv_of(F64.is_lt(0.0f64, slv), s, es, slv)} : Mm.Fc}
       Fd{fc, [s], fbox(im, eb_go(es, []), fc, s), ea_ok(ea), sh, fi}
 
+def fd_hx(+w: G.Helicoid, +f: Ty.Face, +x: Ty.Ix, +same: Bool, +sh: Nat, +fi: Nat) -> Fd:
+  +zs = HX.hx_zspan(w, f, x)
+  +z0 = V.v2_x(zs)
+  +z1 = V.v2_y(zs)
+  Fd{Mm.Fc{M.M_no{}, same, [], Mm.Uv_hx{[G.GV_hx{w}], z0, z1}}, [G.GV_hx{w}], HX.hx_bx(w, z0, z1), True{}, sh, fi}
+
+def fd_of_s(+s: G.GVal, +f: Ty.Face, +x: Ty.Ix, +ls: List<&2, Ty.HLoop>, +same: Bool, +sh: Nat, +fi: Nat, +slv: F64) -> Fd:
+  match s:
+    case G.GV_hx{w}: fd_hx(w, f, x, same, sh, fi)
+    case _: fd_mk(S.gv_im(s), s, same, lps_go(ls, x, Ea{[], True{}}), sh, fi, slv)
+
 def fd_of(f: Ty.Face, +x: Ty.Ix, +sh: Nat, +fi: Nat) -> Fd:
-  Ty.Fa{g, +s, ls, same, +slv, sla} = f
-  fd_mk(S.gv_im(s), s, same, lps_go(ls, x, Ea{[], True{}}), sh, fi, slv)
+  Ty.Fa{g, +s, +ls, +same, +slv, sla} = f
+  fd_of_s(s, f, x, ls, same, sh, fi, slv)
 
 def fj_hs(hs: List<&2, Ty.HFace>, +sh: Nat) -> List<&2, FJ>:
   match hs:
@@ -493,12 +524,21 @@ def hits_any(+g: G.GVal, +d: G.Dom, +s: G.GVal, im: M.Im) -> List<&2, S.Hit>:
     case M.M_no{}: hx_hits(Y.inter_cs_w(g, d, s, 40n))
     case _: S.inter_cs(g, d, s, 40n)
 
+def ray_hx_add(+r: HX.HxRc, +acc: Rc) -> Rc:
+  Rc{+n, +st} = acc
+  Rc{Nat.add(n, HX.hxrc_n(r)), U64.max(st, HX.hxrc_st(r))}
+
+def ray_face_uv(u: Mm.Uv, +f: Fd, +fc: Mm.Fc, +p: V.Point, +d: V.Dir, +tmax: F64, +self: Bool, +e0: F64, +acc: Rc) -> Rc:
+  match u:
+    case Mm.Uv_hx{+gw, +z0, +z1}: ray_hx_add(HX.hx_ray(HX.hx_unbox(gw), z0, z1, p, d, tmax, self, e0), acc)
+    case _: hits_go(hits_any(G.GV_ln{G.Ln{p, d}}, G.Dom{0.0f64, tmax}, fd_g(f), Mm.fc_s(fc)), fc, Mm.fc_s(fc), self, e0, acc)
+
 def ray_face(k: U64, +f: Fd, +p: V.Point, +d: V.Dir, +tmax: F64, +self: Bool, +e0: F64, +acc: Rc) -> Rc:
   match k:
     case 0u64: acc
     case 1u64:
       +fc = fd_fc(f)
-      hits_go(hits_any(G.GV_ln{G.Ln{p, d}}, G.Dom{0.0f64, tmax}, fd_g(f), Mm.fc_s(fc)), fc, Mm.fc_s(fc), self, e0, acc)
+      ray_face_uv(Mm.fc_uv(fc), f, fc, p, d, tmax, self, e0, acc)
     case _: rc_put(acc, False{}, 2u64)
 
 def ray(fs: List<&2, Fd>, stop: Bool, +p: V.Point, +d: V.Dir, +tmax: F64, +sb: List<&2, I.I>, +skip: Nat, +i: Nat, +e0: F64, +acc: Rc) -> Rc:
@@ -572,10 +612,15 @@ def wide(xs: List<&2, I.I>, +e: F64) -> List<&2, I.I>:
     case []: []
     case x <> t: I.iwiden(x, e) <> wide(t, e)
 
+def near_uv(u: Mm.Uv, +f: Fd, +p: List<&2, I.I>, +eps: F64) -> Bool:
+  match u:
+    case Mm.Uv_hx{+gw, +z0, +z1}: HX.hx_on(HX.hx_unbox(gw), z0, z1, pt_of(p), eps)
+    case _: F64.is_le(dist(fd_im(f), p), eps)
+
 def near_ok(ok: Bool, +f: Fd, +p: List<&2, I.I>, +eps: F64) -> Bool:
   match ok:
     case False{}: False{}
-    case True{}: F64.is_le(dist(fd_im(f), p), eps)
+    case True{}: near_uv(Mm.fc_uv(fd_fc(f)), f, p, eps)
 
 def near_in(far: Bool, +f: Fd, +p: List<&2, I.I>, +eps: F64) -> Bool:
   match far:
@@ -685,19 +730,37 @@ def ip_es(es: List<&2, Mm.Er>, +m: Maybe<&2, List<&2, I.I>>, +fc: Mm.Fc, +im: M.
         case Some{q}: Some{q}
         case None{}: ip_es(t, ip_edge(e, fc, im), fc, im)
 
+def ip_uv(u: Mm.Uv, +fc: Mm.Fc, +im: M.Im) -> Maybe<&2, List<&2, I.I>>:
+  match u:
+    case Mm.Uv_hx{+gw, +z0, +z1}:
+      +w = HX.hx_unbox(gw)
+      +ts = HX.hx_t_span(w, z0, z1)
+      +tm = F64.mul(0.5f64, F64.add(V.v2_x(ts), V.v2_y(ts)))
+      Some{M.p3(HX.hx_pt(w, tm, 0.5f64))}
+    case _: ip_es(Mm.fc_es(fc), None{}, fc, im)
+
 def ip_ok(ok: Bool, +fc: Mm.Fc, +im: M.Im) -> Maybe<&2, List<&2, I.I>>:
   match ok:
-    case True{}: ip_es(Mm.fc_es(fc), None{}, fc, im)
+    case True{}: ip_uv(Mm.fc_uv(fc), fc, im)
     case False{}: None{}
 
 def interior(+f: Fd) -> Maybe<&2, List<&2, I.I>>:
   +fc = fd_fc(f)
   ip_ok(fd_ok(f), fc, fd_im(f))
 
+def ip_nrm(u: Mm.Uv, +f: Fd, +q: List<&2, I.I>) -> List<&2, I.I>:
+  match u:
+    case Mm.Uv_hx{+gw, +z0, +z1}:
+      +w = HX.hx_unbox(gw)
+      +ts = HX.hx_t_span(w, z0, z1)
+      +tm = F64.mul(0.5f64, F64.add(V.v2_x(ts), V.v2_y(ts)))
+      M.d3(HX.hx_nrm_raw(w, tm, 0.5f64))
+    case _: M.im_grad(fd_im(f), q)
+
 def ip_mk(m: Maybe<&2, List<&2, I.I>>, +i: Nat, +f: Fd) -> Maybe<&2, Ip>:
   match m:
     case None{}: None{}
-    case Some{+q}: Some{Ip{i, q, Mm.neg_if(Mm.fc_same(fd_fc(f)), M.im_grad(fd_im(f), q))}}
+    case Some{+q}: Some{Ip{i, q, Mm.neg_if(Mm.fc_same(fd_fc(f)), ip_nrm(Mm.fc_uv(fd_fc(f)), f, q))}}
 
 def ip_sel(ok: Bool, +f: Fd, +i: Nat) -> Maybe<&2, Ip>:
   match ok:
@@ -1000,6 +1063,12 @@ def kgv(+g: G.GVal, +ok: Bool, +acc: List<&2, U64>) -> KA:
     case G.GV_to{+v}:
       G.To{+o, +d, +rr, +r} = v
       KA{ok, 10u64 <> kpt(o, kdr(d, kf(rr, kf(r, acc))))}
+    case G.GV_hx{+v}:
+      G.Hx{+o, +u, +w, +a, +c, +r0, +z0, +dr, +dz} = v
+      KA{ok, 16u64 <> kpt(o, kdr(u, kdr(w, kdr(a, kf(c, kf(r0, kf(z0, kf(dr, kf(dz, acc)))))))))}
+    case G.GV_sh{+v}:
+      G.Sh{+o, +u, +w, +a, +r0, +kr, +z0, +kz} = v
+      KA{ok, 17u64 <> kpt(o, kdr(u, kdr(w, kdr(a, kf(r0, kf(kr, kf(z0, kf(kz, acc))))))))}
     case _: KA{False{}, acc}
 
 def kbool(+b: Bool, +acc: List<&2, U64>) -> List<&2, U64>:

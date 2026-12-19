@@ -142,7 +142,34 @@
     "(node 1003 (holes 1001 (face 1000 0 top) through (hole 2.5 0 0.3)) (intent remove any any 1 any))"
    ],
    "must": [
-    "modelled-thread-faces",
+    "^committed",
+    "node 1003: ok material=remove",
+    "volume=\\[241\\.57447\\d+, 241\\.57447\\d+\\]",
+    "faces=13 solids=1 genus=2"
+   ],
+   "must_not": [
+    "modelled-thread-faces"
+   ],
+   "stop_on_fail": false
+  },
+  {
+   "args": [
+    "faces",
+    "1003"
+   ],
+   "count": [
+    "^\\S+ helicoid ",
+    4
+   ],
+   "stop_on_fail": false
+  },
+  {
+   "args": [
+    "apply",
+    "(node 1004 (holes 1001 (face 1000 0 top) through (hole 1.4 0 0.3)) (intent remove any any 1 any))"
+   ],
+   "must": [
+    "thread-shell-intersection",
     "fix: ",
     "^rejected"
    ],

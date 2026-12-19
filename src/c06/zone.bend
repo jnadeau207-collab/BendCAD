@@ -227,7 +227,7 @@ def z_bool_go(n: Nat, mo: Maybe<&2, M.Op>, +ns: List<&2, M.Node>) -> Bool:
             case _: False{}
 
 def z_bool(+p: M.Part, +id: U64) -> Bool:
-  M.Pt{+ps, +ns, +ms, +ts} = p
+  M.Pt{+ps, +ns, +ms, +ts, +pts, +asms} = p
   z_bool_go(Nat.add(1n, List.length(&2, M.Node, ns)), nd_find(ns, id), ns)
 
 def zone_pm_ok(p: M.Param) -> Bool:
@@ -1192,8 +1192,8 @@ def nr_ok(r: M.NR) -> Bool:
     case M.NR_ok{b, fx}: True{}
 
 def zone_prof(+p: M.Part, +id: U64) -> ZR:
-  M.Pt{+ps, +ns, +ms, +ts} = p
-  +cs = M.ev_for(M.Pt{ps, ns, ms, ts}, [id], [])
+  M.Pt{+ps, +ns, +ms, +ts, +pts, +asms} = p
+  +cs = M.ev_for(M.Pt{ps, ns, ms, ts, pts, asms}, [id], [])
   zone_nom(nr_ok(M.ce_r(M.ce_find(cs, id))), ps, ns, cs, id)
 
 def zone_pick(prof: Bool, +w: String, +p: M.Part, +id: U64) -> ZR:
@@ -1207,5 +1207,5 @@ def zone_k(r: ZR, +p: M.Part, +id: U64) -> ZR:
     case Z_ok{v, a}: Z_ok{v, a}
 
 def zone(+p: M.Part, +id: U64) -> ZR:
-  M.Pt{+ps, +ns, +ms, +ts} = p
-  zone_k(Bool.pick(ZR, zones_ok(ps), z_go(Nat.add(1n, List.length(&2, M.Node, ns)), nd_find(ns, id), ns, ze_of(ps)), Z_err{"zone-not-ordered"}), M.Pt{ps, ns, ms, ts}, id)
+  M.Pt{+ps, +ns, +ms, +ts, +pts, +asms} = p
+  zone_k(Bool.pick(ZR, zones_ok(ps), z_go(Nat.add(1n, List.length(&2, M.Node, ns)), nd_find(ns, id), ns, ze_of(ps)), Z_err{"zone-not-ordered"}), M.Pt{ps, ns, ms, ts, pts, asms}, id)

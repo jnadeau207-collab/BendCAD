@@ -2106,3 +2106,91 @@ def nurbs_eval(+n: G.Nurb, +t: F64, fuel: Nat) -> G.GRes:
     case 0n: G.gerr(T.F_exhausted{})
     case 1n+f: nurbs_eval_go(G.nb_ks(n), G.nb_ps(n), G.nb_ws(n), t,
       f)
+
+def hx_sin_poly(+x: F64) -> F64:
+  +x2 = F64.mul(x, x)
+  +q0 = F64.add(F64.neg(7.647163731819816e-13f64), F64.mul(x2, 2.811457254345521e-15f64))
+  +q1 = F64.add(1.6059043836821613e-10f64, F64.mul(x2, q0))
+  +p = F64.add(F64.neg(2.5052108385441718e-8f64), F64.mul(x2, q1))
+  +p1 = F64.add(2.7557319223985893e-6f64, F64.mul(x2, p))
+  +p2 = F64.add(F64.neg(1.984126984126984e-4f64), F64.mul(x2, p1))
+  +p3 = F64.add(8.333333333333333e-3f64, F64.mul(x2, p2))
+  +p4 = F64.add(F64.neg(1.6666666666666666e-1f64), F64.mul(x2, p3))
+  F64.add(x, F64.mul(F64.mul(x, x2), p4))
+
+def hx_cos_poly(+x: F64) -> F64:
+  +x2 = F64.mul(x, x)
+  +q0 = F64.add(4.779477332387385e-14f64, F64.mul(x2, F64.neg(1.5619206968586225e-16f64)))
+  +q1 = F64.add(F64.neg(1.1470745597729725e-11f64), F64.mul(x2, q0))
+  +p = F64.add(2.08767569878681e-9f64, F64.mul(x2, q1))
+  +p1 = F64.add(F64.neg(2.755731922398589e-7f64), F64.mul(x2, p))
+  +p2 = F64.add(2.48015873015873e-5f64, F64.mul(x2, p1))
+  +p3 = F64.add(F64.neg(1.388888888888889e-3f64), F64.mul(x2, p2))
+  +p4 = F64.add(4.1666666666666664e-2f64, F64.mul(x2, p3))
+  +p5 = F64.add(F64.neg(0.5f64), F64.mul(x2, p4))
+  F64.add(1.0f64, F64.mul(x2, p5))
+
+def hx_round(+x: F64) -> F64:
+  F64.sub(F64.add(x, 6755399441055744.0f64), 6755399441055744.0f64)
+
+def hx_quad(+k: F64) -> U64:
+  +m = F64.sub(k, F64.mul(4.0f64, hx_round(F64.mul(k, 0.25f64))))
+  +n = Bool.pick(F64, F64.is_lt(m, 0.0f64), F64.add(m, 4.0f64), m)
+  Bool.pick(U64, F64.is_lt(n, 0.5f64), 0u64,
+    Bool.pick(U64, F64.is_lt(n, 1.5f64), 1u64,
+      Bool.pick(U64, F64.is_lt(n, 2.5f64), 2u64, 3u64)))
+
+def hx_red(+x: F64, +k: F64) -> F64:
+  F64.sub(F64.sub(x, F64.mul(k, 1.5707963267341256f64)), F64.mul(k, 6.077100506506192e-11f64))
+
+def hx_sin_q(+q: U64, +r: F64) -> F64:
+  Bool.pick(F64, U64.is_eq(q, 0u64), hx_sin_poly(r),
+    Bool.pick(F64, U64.is_eq(q, 1u64), hx_cos_poly(r),
+      Bool.pick(F64, U64.is_eq(q, 2u64), F64.neg(hx_sin_poly(r)), F64.neg(hx_cos_poly(r)))))
+
+def hx_cos_q(+q: U64, +r: F64) -> F64:
+  Bool.pick(F64, U64.is_eq(q, 0u64), hx_cos_poly(r),
+    Bool.pick(F64, U64.is_eq(q, 1u64), F64.neg(hx_sin_poly(r)),
+      Bool.pick(F64, U64.is_eq(q, 2u64), F64.neg(hx_cos_poly(r)), hx_sin_poly(r))))
+
+def hx_sin(+x: F64) -> F64:
+  +k = hx_round(F64.div(x, 1.5707963267948966f64))
+  hx_sin_q(hx_quad(k), hx_red(x, k))
+
+def hx_cos(+x: F64) -> F64:
+  +k = hx_round(F64.div(x, 1.5707963267948966f64))
+  hx_cos_q(hx_quad(k), hx_red(x, k))
+
+def sh_fin(+w: G.SpiralHelix) -> Bool:
+  G.Sh{+o, +u, +v, +a, +r0, +kr, +z0, +kz} = w
+  Bool.and(V.pt_fin(o),
+    Bool.and(V.dr_fin(u),
+      Bool.and(V.dr_fin(v),
+        Bool.and(V.dr_fin(a),
+          Bool.and(T.is_finite(r0),
+            Bool.and(T.is_finite(kr),
+              Bool.and(T.is_finite(z0), T.is_finite(kz))))))))
+
+def hx_fin(+w: G.Helicoid) -> Bool:
+  G.Hx{+o, +u, +v, +a, +c, +r0, +z0, +dr, +dz} = w
+  Bool.and(V.pt_fin(o),
+    Bool.and(V.dr_fin(u),
+      Bool.and(V.dr_fin(v),
+        Bool.and(V.dr_fin(a),
+          Bool.and(Bool.and(T.is_finite(c), Bool.not(F64.is_eq(c, 0.0f64))),
+            Bool.and(T.is_finite(r0),
+              Bool.and(T.is_finite(z0),
+                Bool.and(T.is_finite(dr), T.is_finite(dz)))))))))
+
+def sh_eval(+w: G.SpiralHelix, +t: F64) -> G.GRes:
+  G.Sh{+o, +u, +v, +a, +r0, +kr, +z0, +kz} = w
+  +r = F64.add(r0, F64.mul(kr, t))
+  +p = pd_add_raw(pd_add_raw(pd_add_raw(o, F64.mul(r, hx_cos(t)), u), F64.mul(r, hx_sin(t)), v), F64.add(z0, F64.mul(kz, t)), a)
+  gate_p(p, Bool.and(Bool.and(sh_fin(w), T.is_finite(t)), V.pt_fin(p)), T.F_invalid{})
+
+def hx_eval(+w: G.Helicoid, +t: F64, +s: F64) -> G.GRes:
+  G.Hx{+o, +u, +v, +a, +c, +r0, +z0, +dr, +dz} = w
+  +r = F64.add(r0, F64.mul(dr, s))
+  +z = F64.add(F64.add(z0, F64.mul(dz, s)), F64.mul(c, t))
+  +p = pd_add_raw(pd_add_raw(pd_add_raw(o, F64.mul(r, hx_cos(t)), u), F64.mul(r, hx_sin(t)), v), z, a)
+  gate_p(p, Bool.and(Bool.and(hx_fin(w), Bool.and(T.is_finite(t), T.is_finite(s))), V.pt_fin(p)), T.F_invalid{})

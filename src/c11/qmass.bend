@@ -6,6 +6,8 @@ import ../c06/sx.bend as S
 import ../c06/model.bend as M
 import ../c07/ivx.bend as X
 import ../c07/sol.bend as SO
+import ../c07/mem.bend as Mm
+import ../c07/hx.bend as HX
 import ../c07/im.bend as MI
 import ../base/par.bend as B
 import ./qcert.bend as QC
@@ -110,10 +112,15 @@ def im_hit(+im: MI.Im, +cell: List<&2, I.I>) -> Bool:
   +v = MI.im_val(im, cell)
   Bool.and(F64.is_le(I.i_lo(v), 0.0f64), F64.is_le(0.0f64, I.i_hi(v)))
 
+def qx_hit_uv(u: Mm.Uv, +f: SO.Fd, +cell: List<&2, I.I>) -> Bool:
+  match u:
+    case Mm.Uv_hx{+gw, +z0, +z1}: HX.hx_cell_hit(HX.hx_unbox(gw), z0, z1, cell)
+    case _: im_hit(SO.fd_im(f), cell)
+
 def qx_hit(ov: Bool, +f: SO.Fd, +cell: List<&2, I.I>) -> Bool:
   match ov:
     case False{}: False{}
-    case True{}: im_hit(SO.fd_im(f), cell)
+    case True{}: qx_hit_uv(Mm.fc_uv(SO.fd_fc(f)), f, cell)
 
 def qx_cross_go_zz(fs: List<&2, SO.Fd>, zz: Bool, +cell: List<&2, I.I>) -> Bool:
   match fs:

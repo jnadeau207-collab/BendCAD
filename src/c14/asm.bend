@@ -182,20 +182,35 @@ def entry_kind(+h: String) -> U64:
       Bool.or(String.eq(h, "coinc"), Bool.or(String.eq(h, "plane"), String.eq(h, "axis")))), 2u64,
         Bool.pick(U64, String.eq(h, "press"), 3u64, 0u64)))
 
-def inst_of(+x: S.Sx) -> ER:
+def inst_ref_ok(m: Maybe<&2, U64>, +ref: S.Sx) -> Bool:
+  match m:
+    case Some{id}: True{}
+    case None{}: is_u64(ref)
+
+def inst_ref_id(m: Maybe<&2, U64>, +ref: S.Sx) -> U64:
+  match m:
+    case Some{id}: id
+    case None{}: uval(ref)
+
+def inst_of_p(+pts: List<&2, M.PartRef>, +x: S.Sx) -> ER:
   +xs = S.sx_xs(x)
   +nm = S.sx_s(S.sx_nth(xs, 1n))
-  +nd = uval(S.sx_nth(xs, 2n))
+  +ref = S.sx_nth(xs, 2n)
+  +pr = M.pr_find(pts, S.sx_s(ref))
+  +nd = inst_ref_id(pr, ref)
   +tx = fnum(S.sx_nth(xs, 3n))
   +ty = fnum(S.sx_nth(xs, 4n))
   +tz = fnum(S.sx_nth(xs, 5n))
   +q = uval(S.sx_nth(xs, 6n))
   +ok = Bool.and(Nat.is_eq(List.length(&2, S.Sx, xs), 7n),
-    Bool.and(Bool.not(String.eq(nm, "")), Bool.and(is_u64(S.sx_nth(xs, 2n)),
+    Bool.and(Bool.not(String.eq(nm, "")), Bool.and(inst_ref_ok(pr, ref),
       Bool.and(T.is_finite(tx), Bool.and(T.is_finite(ty), Bool.and(T.is_finite(tz),
         Bool.and(is_u64(S.sx_nth(xs, 6n)), U64.is_lt(q, 6u64))))))))
   Bool.pick(ER, ok, ER_inst{Inst{nm, nd, tx, ty, tz, q}},
     ER_err{"bad-instance", "write (inst NAME NODE TX TY TZ Q) with finite numbers and a turn code 0-5"})
+
+def inst_of(+x: S.Sx) -> ER:
+  inst_of_p([], x)
 
 def mate_fix(+xs: List<&2, S.Sx>) -> ER:
   +b = S.sx_s(S.sx_nth(xs, 2n))
@@ -326,13 +341,16 @@ def insts_nacc(+k: U64, +r: ER, +acc: List<&2, Inst>) -> List<&2, Inst>:
     case 1u64: insts_nacc_i(r, acc)
     case _: acc
 
-def insts_go(xs: List<&2, S.Sx>, +acc: List<&2, Inst>) -> IR:
+def insts_go_p(xs: List<&2, S.Sx>, +pts: List<&2, M.PartRef>, +acc: List<&2, Inst>) -> IR:
   match xs:
     case []: IR_ok{List.reverse(&2, Inst, acc)}
     case +x <> t:
       +k = entry_kind(S.sx_s(S.sx_nth(S.sx_xs(x), 0n)))
-      +r = inst_of(x)
-      insts_wrap(k, r, insts_go(t, insts_nacc(k, r, acc)), acc)
+      +r = inst_of_p(pts, x)
+      insts_wrap(k, r, insts_go_p(t, pts, insts_nacc(k, r, acc)), acc)
+
+def insts_go(xs: List<&2, S.Sx>, +acc: List<&2, Inst>) -> IR:
+  insts_go_p(xs, [], acc)
 
 def mate_ref_ok(+m: Mate, +il: List<&2, Inst>) -> Bool:
   Bool.pick(Bool, U64.is_eq(mate_kind(m), 2u64),
@@ -392,28 +410,85 @@ def asm_ir(+r: IR, +xs: List<&2, S.Sx>) -> AR:
     case IR_err{+why, +fix}: AR_err{why, fix}
     case IR_ok{+l}: asm_join(l, mates_go(xs, l, []))
 
-def asm_head_go(+h: Bool, +x: S.Sx) -> AR:
+def asm_head_go_p(+h: Bool, +x: S.Sx, +pts: List<&2, M.PartRef>) -> AR:
   match h:
     case False{}: AR_err{"assembly-parse-failed", "write one (assembly ...) form"}
     case True{}:
       +xs = S.sx_drop(S.sx_xs(x), 1n)
-      asm_ir(insts_go(xs, []), xs)
+      asm_ir(insts_go_p(xs, pts, []), xs)
 
-def asm_head(+x: S.Sx) -> AR:
-  asm_head_go(S.head_is(x, "assembly"), x)
+def asm_head_p(+x: S.Sx, +pts: List<&2, M.PartRef>) -> AR:
+  asm_head_go_p(S.head_is(x, "assembly"), x, pts)
 
-def asm_one(+xs: List<&2, S.Sx>) -> AR:
-  Bool.pick(AR, Nat.is_eq(List.length(&2, S.Sx, xs), 1n), asm_head(S.sx_nth(xs, 0n)),
-    AR_err{"assembly-parse-failed", "write one (assembly ...) form"})
+def asm_one_go(one: Bool, +xs: List<&2, S.Sx>, +pts: List<&2, M.PartRef>) -> AR:
+  match one:
+    case True{}: asm_head_p(S.sx_nth(xs, 0n), pts)
+    case False{}: AR_err{"assembly-parse-failed", "write one (assembly ...) form"}
 
-def asm_ps(r: S.PS) -> AR:
+def asm_one_p(+xs: List<&2, S.Sx>, +pts: List<&2, M.PartRef>) -> AR:
+  asm_one_go(Nat.is_eq(List.length(&2, S.Sx, xs), 1n), xs, pts)
+
+def asm_ps_p(r: S.PS, +pts: List<&2, M.PartRef>) -> AR:
   S.PS{+ok, +xs} = r
   match ok:
     case False{}: AR_err{"assembly-parse-failed", "write one (assembly ...) form"}
-    case True{}: asm_one(xs)
+    case True{}: asm_one_p(xs, pts)
+
+def asm_head_go(+h: Bool, +x: S.Sx) -> AR:
+  asm_head_go_p(h, x, [])
+
+def asm_head(+x: S.Sx) -> AR:
+  asm_head_p(x, [])
+
+def asm_one(+xs: List<&2, S.Sx>) -> AR:
+  asm_one_p(xs, [])
+
+def asm_ps(r: S.PS) -> AR:
+  asm_ps_p(r, [])
+
+def asm_parse_p(+pts: List<&2, M.PartRef>, +s: String) -> AR:
+  asm_ps_p(S.parse(s), pts)
 
 def asm_parse(+s: String) -> AR:
-  asm_ps(S.parse(s))
+  asm_parse_p([], s)
+
+type AT is Data:
+  AT_ok{ txt: String }
+  AT_err{ why: String, fix: String }
+
+def asm_res_empty(asms: List<&2, M.AsmDef>) -> AT:
+  match asms:
+    case []: AT_err{"assembly-parse-failed", "write one (assembly ...) form"}
+    case +a <> t:
+      match t:
+        case []: AT_ok{M.ad_body(a)}
+        case _ <> _: AT_err{"ambiguous-assembly", "more than one saved assembly exists; pass its NAME (see asm list)"}
+
+def asm_res_named(m: Maybe<&2, String>, +nm: String) -> AT:
+  match m:
+    case Some{body}: AT_ok{body}
+    case None{}: AT_err{"unknown-assembly " ++ nm, "declare (assembly NAME ...) or list saved assemblies with asm list"}
+
+def asm_res_head(isp: Bool, +h: String, +t: List<&2, String>, +p: M.Part) -> AT:
+  match isp:
+    case True{}: AT_ok{cat(h <> t)}
+    case False{}:
+      match t:
+        case []: asm_res_named(M.ad_find(M.pt_asms(p), h), h)
+        case _ <> _: AT_err{"assembly-parse-failed", "write one (assembly ...) form"}
+
+def asm_resolve_toks(+p: M.Part, +toks: List<&2, String>) -> AT:
+  match toks:
+    case []: asm_res_empty(M.pt_asms(p))
+    case +h <> +t: asm_res_head(String.starts_with(h, "("), h, t, p)
+
+def asm_parse_at(+pts: List<&2, M.PartRef>, r: AT) -> AR:
+  match r:
+    case AT_err{+why, +fix}: AR_err{why, fix}
+    case AT_ok{+txt}: asm_parse_p(pts, txt)
+
+def asm_parse_for(+p: M.Part, +toks: List<&2, String>) -> AR:
+  asm_parse_at(M.pt_pts(p), asm_resolve_toks(p, toks))
 
 def col_of(+k: Nat, +i: Nat) -> U32:
   U32.from_nat(Nat.add(Nat.mul(k, 3n), i))
@@ -737,6 +812,7 @@ def asurf_s(s: G.GVal) -> String:
     case G.GV_sp{w}: "sphere"
     case G.GV_co{w}: "cone"
     case G.GV_to{w}: "torus"
+    case G.GV_hx{w}: "helicoid"
     case _: "other"
 
 def afaces_go(fs: List<&2, BD.Fn>, fas: List<&2, Ty.Face>, +pre: String) -> String:
@@ -812,7 +888,7 @@ def asm_explode_go(+ok: Bool, +p: M.Part, +xs: List<&2, String>, +dx: F64, +dy: 
     +dz: F64, +gap: F64, +old: List<&2, M.CE>) -> String:
   match ok:
     case False{}: "error invalid-input | asm explode | why: need DX DY DZ GAP finite with a nonzero direction | fix: asm explode DX DY DZ GAP (assembly ...)"
-    case True{}: asm_q_go(p, asm_parse(cat(sdrop(xs, 5n))), RQ{4u64, "", [dx, dy, dz, gap]}, old)
+    case True{}: asm_q_go(p, asm_parse_for(p, sdrop(xs, 5n)), RQ{4u64, "", [dx, dy, dz, gap]}, old)
 
 def asm_explode_v(+p: M.Part, +xs: List<&2, String>, +old: List<&2, M.CE>) -> String:
   +dx = sdec(S.arg_at(xs, 1n))
@@ -824,24 +900,50 @@ def asm_explode_v(+p: M.Part, +xs: List<&2, String>, +old: List<&2, M.CE>) -> St
 def asm_faces_go(+e: Bool, +p: M.Part, +xs: List<&2, String>, +nm: String, +old: List<&2, M.CE>) -> String:
   match e:
     case True{}: "error invalid-input | asm faces | why: need an instance name | fix: asm faces INST (assembly ...)"
-    case False{}: asm_q_go(p, asm_parse(cat(sdrop(xs, 2n))), RQ{5u64, nm, []}, old)
+    case False{}: asm_q_go(p, asm_parse_for(p, sdrop(xs, 2n)), RQ{5u64, nm, []}, old)
 
 def asm_faces_v(+p: M.Part, +xs: List<&2, String>, +old: List<&2, M.CE>) -> String:
   +nm = S.arg_at(xs, 1n)
   asm_faces_go(String.eq(nm, ""), p, xs, nm, old)
 
+def pr_list_s(xs: List<&2, M.PartRef>) -> String:
+  match xs:
+    case []: ""
+    case +h <> t: "part " ++ M.pr_name(h) ++ " node " ++ U64.show(M.pr_node(h)) ++ "\n" ++ pr_list_s(t)
+
+def ad_line_ar(+nm: String, r: AR) -> String:
+  match r:
+    case AR_ok{+a}:
+      +il = asm_insts(a)
+      +ml = asm_mates(a)
+      "assembly " ++ nm ++ " ninst=" ++ Nat.show(List.length(&2, Inst, il)) ++ " nmates=" ++
+        Nat.show(List.length(&2, Mate, ml)) ++ " insts=" ++ lin_go(il, True{}) ++ "\n"
+    case AR_err{+why, fix}: "assembly " ++ nm ++ " error=" ++ why ++ "\n"
+
+def ad_list_s(xs: List<&2, M.AsmDef>, +pts: List<&2, M.PartRef>) -> String:
+  match xs:
+    case []: ""
+    case +h <> t: ad_line_ar(M.ad_name(h), asm_parse_p(pts, M.ad_body(h))) ++ ad_list_s(t, pts)
+
+def asm_list_s(+p: M.Part) -> String:
+  +pts = M.pt_pts(p)
+  +asms = M.pt_asms(p)
+  "parts " ++ Nat.show(List.length(&2, M.PartRef, pts)) ++ "\n" ++ pr_list_s(pts) ++
+    "assemblies " ++ Nat.show(List.length(&2, M.AsmDef, asms)) ++ "\n" ++ ad_list_s(asms, pts)
+
 def verb_code(+v: String) -> U64:
   Bool.pick(U64, String.eq(v, "solve"), 1u64, Bool.pick(U64, String.eq(v, "interf"), 2u64,
     Bool.pick(U64, String.eq(v, "clear"), 3u64, Bool.pick(U64, String.eq(v, "explode"), 4u64,
-      Bool.pick(U64, String.eq(v, "faces"), 5u64, 0u64)))))
+      Bool.pick(U64, String.eq(v, "faces"), 5u64, Bool.pick(U64, String.eq(v, "list"), 6u64, 0u64))))))
 
 def asm_verb(+code: U64, +p: M.Part, +xs: List<&2, String>, +old: List<&2, M.CE>) -> String:
   match code:
-    case 1u64: asm_q_go(p, asm_parse(cat(sdrop(xs, 1n))), RQ{1u64, "", []}, old)
-    case 2u64: asm_q_go(p, asm_parse(cat(sdrop(xs, 1n))), RQ{2u64, "", []}, old)
-    case 3u64: asm_q_go(p, asm_parse(cat(sdrop(xs, 1n))), RQ{3u64, "", []}, old)
+    case 1u64: asm_q_go(p, asm_parse_for(p, sdrop(xs, 1n)), RQ{1u64, "", []}, old)
+    case 2u64: asm_q_go(p, asm_parse_for(p, sdrop(xs, 1n)), RQ{2u64, "", []}, old)
+    case 3u64: asm_q_go(p, asm_parse_for(p, sdrop(xs, 1n)), RQ{3u64, "", []}, old)
     case 4u64: asm_explode_v(p, xs, old)
     case 5u64: asm_faces_v(p, xs, old)
+    case 6u64: asm_list_s(p)
     case _: "error invalid-input | asm | why: unknown verb | fix: asm solve|interf|clear|explode|faces ..."
 
 def asm_go(+p: M.Part, +xs: List<&2, String>, +old: List<&2, M.CE>) -> String:

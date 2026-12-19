@@ -127,6 +127,7 @@ def curve_fin_ok(c: G.GVal, fuel: Nat) -> Bool:
     case G.GV_bz{w}: G.bz_fin(w)
     case G.GV_rq{w}: G.rq_valid(w)
     case G.GV_nb{w}: G.gres_ok(GO.nurbs_checked(w, fuel))
+    case G.GV_sh{w}: GO.sh_fin(w)
     case _: False{}
 
 def surf_fin_ok(s: G.GVal) -> Bool:
@@ -137,6 +138,7 @@ def surf_fin_ok(s: G.GVal) -> Bool:
     case G.GV_sp{w}: G.sp_valid(w)
     case G.GV_to{w}: G.to_valid(w)
     case G.GV_bp{w}: G.bp_fin(w)
+    case G.GV_hx{w}: GO.hx_fin(w)
     case _: False{}
 
 def curve_at(c: G.GVal, t: F64, fuel: Nat) -> G.GRes:
@@ -146,6 +148,7 @@ def curve_at(c: G.GVal, t: F64, fuel: Nat) -> G.GRes:
     case G.GV_bz{w}: GO.bez3_eval(w, t)
     case G.GV_rq{w}: GO.rqb_eval(w, t)
     case G.GV_nb{w}: GO.nurbs_eval(w, t, fuel)
+    case G.GV_sh{w}: GO.sh_eval(w, t)
     case _: G.gerr(T.F_invalid{})
 
 def ax1(+x: F64, +y: F64, +z: F64) -> Bool:
@@ -173,6 +176,10 @@ def p_near(+a: V.Point, +b: V.Point) -> Bool:
   +sc = F64.max(p_scale(a), p_scale(b))
   Bool.and(f_near(V.pt_x(a), V.pt_x(b), sc), Bool.and(f_near(V.pt_y(a), V.pt_y(b), sc), f_near(V.pt_z(a), V.pt_z(b), sc)))
 
+def p_near_s(+a: V.Point, +b: V.Point, +e: F64) -> Bool:
+  +sc = F64.max(F64.max(p_scale(a), p_scale(b)), e)
+  Bool.and(f_near(V.pt_x(a), V.pt_x(b), sc), Bool.and(f_near(V.pt_y(a), V.pt_y(b), sc), f_near(V.pt_z(a), V.pt_z(b), sc)))
+
 def g_of(ss: List<&2, G.GVal>) -> G.GVal:
   match ss:
     case []: Ty.surf_zero()
@@ -197,26 +204,37 @@ def cv_on(c: G.GVal, +p: V.Point) -> Bool:
       G.Cc{+o, +u, +v, +r} = w
       Bool.and(GO.q_on_s(G.GV_sp{G.Sp{o, r}}, p), pl_on(G.Pl{o, u, v}, p))
     case G.GV_ln{w}: True{}
+    case G.GV_sh{w}: True{}
     case _: False{}
 
-def ends_near(+curve: G.GVal, +q0: V.Point, +q1: V.Point, +p0: V.Point, +p1: V.Point) -> Bool:
-  Bool.and(Bool.and(p_near(q0, p0), p_near(q1, p1)), Bool.and(cv_on(curve, p0), cv_on(curve, p1)))
+def sh_cond(+w: G.SpiralHelix, +lo: F64, +hi: F64) -> F64:
+  G.Sh{o, u, v, a, +r0, +kr, z0, +kz} = w
+  +tm = F64.max(F64.abs(lo), F64.abs(hi))
+  F64.mul(tm, F64.add(F64.add(F64.abs(r0), F64.mul(F64.abs(kr), tm)), F64.abs(kz)))
 
-def ends_x(ex: Bool, +cs: List<&2, G.GVal>, +q0: V.Point, +q1: V.Point, +p0: V.Point, +p1: V.Point) -> Bool:
+def ends_cond(c: G.GVal, +lo: F64, +hi: F64) -> F64:
+  match c:
+    case G.GV_sh{w}: sh_cond(w, lo, hi)
+    case _: 0.0f64
+
+def ends_near(+curve: G.GVal, +q0: V.Point, +q1: V.Point, +p0: V.Point, +p1: V.Point, +e: F64) -> Bool:
+  Bool.and(Bool.and(p_near_s(q0, p0, e), p_near_s(q1, p1, e)), Bool.and(cv_on(curve, p0), cv_on(curve, p1)))
+
+def ends_x(ex: Bool, +cs: List<&2, G.GVal>, +q0: V.Point, +q1: V.Point, +p0: V.Point, +p1: V.Point, +e: F64) -> Bool:
   match ex:
     case True{}: True{}
-    case False{}: ends_near(g_of(cs), q0, q1, p0, p1)
+    case False{}: ends_near(g_of(cs), q0, q1, p0, p1, e)
 
-def ends_m(ok: Bool, +cs: List<&2, G.GVal>, +q0: V.Point, +q1: V.Point, +p0: V.Point, +p1: V.Point) -> Bool:
+def ends_m(ok: Bool, +cs: List<&2, G.GVal>, +q0: V.Point, +q1: V.Point, +p0: V.Point, +p1: V.Point, +e: F64) -> Bool:
   match ok:
     case False{}: False{}
-    case True{}: ends_x(Bool.and(pt_eq(q0, p0), pt_eq(q1, p1)), cs, q0, q1, p0, p1)
+    case True{}: ends_x(Bool.and(pt_eq(q0, p0), pt_eq(q1, p1)), cs, q0, q1, p0, p1, e)
 
-def ends_go(+cs: List<&2, G.GVal>, +r0: G.GRes, +r1: G.GRes, +p0: V.Point, +p1: V.Point) -> Bool:
-  ends_m(Bool.and(G.gres_ok(r0), G.gres_ok(r1)), cs, G.gres_p(r0), G.gres_p(r1), p0, p1)
+def ends_go(+cs: List<&2, G.GVal>, +r0: G.GRes, +r1: G.GRes, +p0: V.Point, +p1: V.Point, +e: F64) -> Bool:
+  ends_m(Bool.and(G.gres_ok(r0), G.gres_ok(r1)), cs, G.gres_p(r0), G.gres_p(r1), p0, p1, e)
 
 def ends_at(+cs: List<&2, G.GVal>, +lo: F64, +hi: F64, +p0: V.Point, +p1: V.Point, +fuel: Nat) -> Bool:
-  ends_go(cs, curve_at(g_of(cs), lo, fuel), curve_at(g_of(cs), hi, fuel), p0, p1)
+  ends_go(cs, curve_at(g_of(cs), lo, fuel), curve_at(g_of(cs), hi, fuel), p0, p1, ends_cond(g_of(cs), lo, hi))
 
 def edge_ends_on_curve(kind: Ty.EdgeKind, +p0: V.Point, +p1: V.Point,
     +fuel: Nat) -> Bool:
@@ -231,6 +249,7 @@ def surf_at(s: G.GVal, u: F64, v: F64) -> G.GRes:
   match s:
     case G.GV_pl{w}: GO.plane_eval(w, u, v)
     case G.GV_bp{w}: GO.bezp_eval(w, u, v)
+    case G.GV_hx{w}: GO.hx_eval(w, u, v)
     case _: G.gerr(T.F_unsupported{})
 
 def use_rule_ok(+count: Nat, saw_t: Bool, saw_f: Bool,
@@ -953,10 +972,6 @@ def ev_sc(s: G.GVal, +t: V.Vec2) -> F64:
       G.Pl{+o, +u, +v} = w
       F64.mul(2.0f64, F64.add(p_scale(o), F64.add(F64.mul(F64.abs(V.v2_x(t)), d_scale(u)), F64.mul(F64.abs(V.v2_y(t)), d_scale(v)))))
     case _: 0.0f64
-
-def p_near_s(+a: V.Point, +b: V.Point, +e: F64) -> Bool:
-  +sc = F64.max(F64.max(p_scale(a), p_scale(b)), e)
-  Bool.and(f_near(V.pt_x(a), V.pt_x(b), sc), Bool.and(f_near(V.pt_y(a), V.pt_y(b), sc), f_near(V.pt_z(a), V.pt_z(b), sc)))
 
 def ce_near(n: Bool, +ss: List<&2, G.GVal>, +ps: V.Point, +pe: V.Point) -> Bool:
   match n:
