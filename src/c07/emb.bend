@@ -726,20 +726,36 @@ def vq(+i: Nat, +j: Nat, +p: List<&2, I.I>, +q: List<&2, I.I>) -> Bool:
 def pt_eq(+a: V.Point, +b: V.Point) -> Bool:
   Bool.and(F64.is_eq(V.pt_x(a), V.pt_x(b)), Bool.and(F64.is_eq(V.pt_y(a), V.pt_y(b)), F64.is_eq(V.pt_z(a), V.pt_z(b))))
 
-def rq_eq(+p: G.RQBez, +q: G.RQBez) -> Bool:
+def rq_dir(+p: G.RQBez, +q: G.RQBez) -> U64:
   G.Rq{+a, +c, +b, +w0, +w1, +w2} = p
   G.Rq{+a2, +c2, +b2, +v0, +v1, +v2} = q
+  +mid = Bool.and(pt_eq(c, c2), F64.is_eq(w1, v1))
   +fw = Bool.and(Bool.and(pt_eq(a, a2), pt_eq(b, b2)), Bool.and(F64.is_eq(w0, v0), F64.is_eq(w2, v2)))
   +bw = Bool.and(Bool.and(pt_eq(a, b2), pt_eq(b, a2)), Bool.and(F64.is_eq(w0, v2), F64.is_eq(w2, v0)))
-  Bool.and(Bool.and(pt_eq(c, c2), F64.is_eq(w1, v1)), Bool.or(fw, bw))
+  Bool.pick(U64, Bool.and(mid, fw), 1u64, Bool.pick(U64, Bool.and(mid, bw), 2u64, 0u64))
 
-def g_same(g: G.GVal, h: G.GVal) -> Bool:
+def dom_ov(+da: G.Dom, +db: G.Dom, +rev: Bool) -> Bool:
+  +a0 = S.dlo(da)
+  +a1 = S.dhi(da)
+  +b0 = Bool.pick(F64, rev, F64.sub(1.0f64, S.dhi(db)), S.dlo(db))
+  +b1 = Bool.pick(F64, rev, F64.sub(1.0f64, S.dlo(db)), S.dhi(db))
+  F64.is_lt(F64.add(F64.max(a0, b0), 1.0e-12f64), F64.min(a1, b1))
+
+def g_same_d(+d: U64, +da: G.Dom, +db: G.Dom) -> U64:
+  match d:
+    case 0u64: 0u64
+    case 1u64: Bool.pick(U64, dom_ov(da, db, False{}), 1u64, 2u64)
+    case _: Bool.pick(U64, dom_ov(da, db, True{}), 1u64, 2u64)
+
+def g_same_rq(h: G.GVal, +p: G.RQBez, +da: G.Dom, +db: G.Dom) -> U64:
+  match h:
+    case G.GV_rq{q}: g_same_d(rq_dir(p, q), da, db)
+    case _: 0u64
+
+def g_same(g: G.GVal, +h: G.GVal, +da: G.Dom, +db: G.Dom) -> U64:
   match g:
-    case G.GV_rq{p}:
-      match h:
-        case G.GV_rq{q}: rq_eq(p, q)
-        case _: False{}
-    case _: False{}
+    case G.GV_rq{p}: g_same_rq(h, p, da, db)
+    case _: 0u64
 
 def ee_sel(ex: Bool, +x: Eg, +y: Eg, +cs: List<&2, Cr>, +tol: F64) -> List<&2, S.Hit>:
   match ex:
@@ -749,10 +765,11 @@ def ee_sel(ex: Bool, +x: Eg, +y: Eg, +cs: List<&2, Cr>, +tol: F64) -> List<&2, S
       +cb = eg_c_of(y)
       bb_cells(cells_of(cs, ca, cb, tol), eg_g(x), eg_g(y), ca, cb)
 
-def ee_same(same: Bool, ex: Bool, +x: Eg, +y: Eg, +cs: List<&2, Cr>, +tol: F64) -> List<&2, S.Hit>:
+def ee_same(+same: U64, ex: Bool, +x: Eg, +y: Eg, +cs: List<&2, Cr>, +tol: F64) -> List<&2, S.Hit>:
   match same:
-    case True{}: [S.H_ov{I.I{0.0f64, 1.0f64}, X.iz()}]
-    case False{}: ee_sel(ex, x, y, cs, tol)
+    case 1u64: [S.H_ov{I.I{0.0f64, 1.0f64}, X.iz()}]
+    case 2u64: []
+    case _: ee_sel(ex, x, y, cs, tol)
 
 def bz_is_ln(+p0: V.Point, +p1: V.Point, +p2: V.Point, +p3: V.Point) -> Bool:
   +dx = F64.sub(V.pt_x(p3), V.pt_x(p0))
@@ -875,7 +892,7 @@ def ee_fin(apart: Bool, +x: Eg, +y: Eg, +ia: Nat, +ib: Nat, +tol: F64, +cross: B
       +sx = Bool.pick(List<&2, List<&2, I.I>>, cross, [eg_pa(x), eg_pb(x), eg_pa(y), eg_pb(y)], [])
       +fda = B.tb_get(List<&2, SO.Fd>, sfs, U32.from_nat(eg_so(x)))
       +fdb = B.tb_get(List<&2, SO.Fd>, sfs, U32.from_nat(eg_so(y)))
-      first(ee_hits(ee_same(g_same(eg_g(x), eg_g(y)), S.cc_exact(eg_g(x), eg_g(y)), x, y, crs(e00, e01, e10, e11), tol), sv, sx, tol, ia, ib,
+      first(ee_hits(ee_same(g_same(eg_g(x), eg_g(y), eg_d(x), eg_d(y)), S.cc_exact(eg_g(x), eg_g(y)), x, y, crs(e00, e01, e10, e11), tol), sv, sx, tol, ia, ib,
         cross, x, y, fda, B.tb_get(List<&2, I.I>, sbx, U32.from_nat(eg_so(x))), fdb, B.tb_get(List<&2, I.I>, sbx, U32.from_nat(eg_so(y)))))
 
 def vsub3(+a: V.Point, +b: V.Point) -> V.Dir:

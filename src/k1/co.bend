@@ -150,9 +150,16 @@ def ek1(xs: List<&2, Ty.EdgeKind>) -> Ty.EdgeKind:
 
 def bz_line(+p0: V.Point, +p1: V.Point, +p2: V.Point, +p3: V.Point) -> Bool:
   +d = S.psub(p3, p0)
-  +e = F64.mul(1.0e-12f64, F64.add(1.0f64, F64.add(S.dlen(d), S.dist(p0, S.pt(0.0f64, 0.0f64, 0.0f64)))))
-  Bool.and(F64.is_lt(0.0f64, S.dlen(d)),
-    Bool.and(F64.is_le(S.dist(p1, S.padd(p0, F64.div(1.0f64, 3.0f64), d)), e), F64.is_le(S.dist(p2, S.padd(p0, F64.div(2.0f64, 3.0f64), d)), e)))
+  +l2 = S.dot(d, d)
+  +dl = S.dlen(d)
+  +d1 = S.psub(p1, p0)
+  +d2 = S.psub(p2, p0)
+  +u1 = F64.div(S.dot(d1, d), l2)
+  +u2 = F64.div(S.dot(d2, d), l2)
+  +lim = F64.mul(1.0e-11f64, F64.mul(dl, F64.add(1.0f64, F64.add(dl, S.dist(p0, S.pt(0.0f64, 0.0f64, 0.0f64))))))
+  +col = Bool.and(F64.is_le(S.dlen(S.cross(d1, d)), lim), F64.is_le(S.dlen(S.cross(d2, d)), lim))
+  +mon = Bool.and(F64.is_le(F64.neg(1.0e-12f64), u1), Bool.and(F64.is_le(u1, F64.add(u2, 1.0e-12f64)), F64.is_le(u2, F64.add(1.0f64, 1.0e-12f64))))
+  Bool.and(F64.is_lt(1.0e-12f64, dl), Bool.and(col, mon))
 
 def extr_go(+c: G.GVal, +n: V.Dir) -> List<&2, G.GVal>:
   match c:
@@ -204,6 +211,33 @@ def rq_t(+p0: V.Point, +p1: V.Point, +p2: V.Point, +w: F64, +p: V.Point) -> F64:
   +g = {G.GV_rq{G.Rq{p0, p1, p2, 1.0f64, w, 1.0f64}} : G.GVal}
   rq_bis(80n, g, c0, nn, a, rq_ang(c0, nn, a, p), 0.0f64, 1.0f64)
 
+def co_bz_inv(n: Nat, +a: F64, +b: F64, +u1: F64, +u2: F64, +u: F64) -> F64:
+  match n:
+    case 0n: F64.mul(0.5f64, F64.add(a, b))
+    case 1n+m:
+      +mid = F64.mul(0.5f64, F64.add(a, b))
+      +s = F64.sub(1.0f64, mid)
+      +um = F64.add(F64.add(F64.mul(3.0f64, F64.mul(F64.mul(s, s), F64.mul(mid, u1))),
+        F64.mul(3.0f64, F64.mul(s, F64.mul(F64.mul(mid, mid), u2)))), F64.mul(mid, F64.mul(mid, mid)))
+      +lt = F64.is_lt(um, u)
+      co_bz_inv(m, Bool.pick(F64, lt, mid, a), Bool.pick(F64, lt, b, mid), u1, u2, u)
+
+def ta_bz_inv(in01: Bool, +u1: F64, +u2: F64, +s: F64) -> F64:
+  match in01:
+    case True{}: co_bz_inv(55n, 0.0f64, 1.0f64, u1, u2, s)
+    case False{}: s
+
+def ta_bz(ok: Bool, +p0: V.Point, +p1: V.Point, +p2: V.Point, +p3: V.Point, +p: V.Point) -> F64:
+  match ok:
+    case False{}: F64.neg(1.0f64)
+    case True{}:
+      +d = S.psub(p3, p0)
+      +l2 = S.dot(d, d)
+      +s = F64.div(S.dot(S.psub(p, p0), d), l2)
+      +u1 = F64.max(0.0f64, F64.min(1.0f64, F64.div(S.dot(S.psub(p1, p0), d), l2)))
+      +u2 = F64.max(0.0f64, F64.min(1.0f64, F64.div(S.dot(S.psub(p2, p0), d), l2)))
+      ta_bz_inv(Bool.and(F64.is_le(0.0f64, s), F64.is_le(s, 1.0f64)), u1, u2, s)
+
 def ta_go(+c: G.GVal, +p: V.Point) -> F64:
   match c:
     case G.GV_ln{w}:
@@ -220,8 +254,7 @@ def ta_go(+c: G.GVal, +p: V.Point) -> F64:
       rq_t(p0, p1, p2, w1, p)
     case G.GV_bz{w}:
       G.Bz{+p0, +p1, +p2, +p3} = w
-      +d = S.psub(p3, p0)
-      Bool.pick(F64, bz_line(p0, p1, p2, p3), F64.div(S.dot(S.psub(p, p0), d), S.dot(d, d)), F64.neg(1.0f64))
+      ta_bz(bz_line(p0, p1, p2, p3), p0, p1, p2, p3, p)
     case _: F64.neg(1.0f64)
 
 def ta_of(+k: List<&2, Ty.EdgeKind>, +p: V.Point) -> F64:

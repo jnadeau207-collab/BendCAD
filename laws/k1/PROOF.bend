@@ -1,9 +1,12 @@
 import Base
+import ../../src/c01/types.bend as V
 import ../../src/c03/types.bend as G
 import ../../src/c06/build.bend as BD
 import ../../src/c07/mem.bend as Mm
 import ../../src/c08/bool.bend as B8
 import ../../src/k1/fb.bend as FB
+import ../../src/k1/sf.bend as SF
+import ../../src/k1/ss.bend as SS
 import ./LAWS.bend as Laws
 
 def or6(p1: Bool, p2: Bool, p3: Bool, p4: Bool, p5: Bool, p6: Bool) -> {Bool.or(p1, Bool.or(p2, Bool.or(p3, Bool.or(p4, Bool.or(p5, p6))))) == Bool.or(p2, Bool.or(p1, Bool.or(p4, Bool.or(p3, Bool.or(p6, p5))))) : Bool}:
@@ -154,3 +157,27 @@ def lin_go(xs: List<&2, B8.LK>, all: List<&2, B8.LK>, seen: List<&2, B8.LK>) -> 
 
 def Laws.lineage_one_name_per_face(xs, all, seen):
   lin_go(xs, all, seen)
+
+def Laws.k5_unbounded_refuses_kind(s1, s2, gs, bx, hs):
+  {==}
+
+def Laws.k5_skip_preserves_state(p, s1, s2, h, gs, bx, tb, trs, rest):
+  {==}
+
+def Laws.k5_out_of_box_trace_skipped(tr, s1, s2, gs, bx, rest):
+  {==}
+
+def Laws.k5_far_pairs_empty(g1, g2, bx, hs):
+  {==}
+
+def Laws.k5_ssi_b_delegates_to_ssi_bh(g1, g2, bx):
+  {==}
+
+def Laws.k5_ssi_delegates_to_bx_all(g1, g2):
+  {==}
+
+def Laws.k5_seen_empty_false(p, tp):
+  {==}
+
+def Laws.k5_bp_domain_unit(s, bx):
+  {==}

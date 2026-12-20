@@ -626,11 +626,318 @@ def sw_surf_sp_t(+w: Bool, +e: BL.ES, +f: BL.NS, +ctr: Nat) -> ER2:
         3n)) ++ "," ++ BL.ns_s(f) ++ ")"),
         Nat.add(ctr, 5n), [Nat.add(ctr, 4n)])
 
-def sw_surf_sp(+w: G.Sphere, +pl: M.Pl, +ctr: Nat) -> ER2:
+def sw_seg_d(+a: V.Point, +b: V.Point, +p: V.Point) -> F64:
+  +d = KS.psub(b, a)
+  +l2 = KS.dot(d, d)
+  +t0 = Bool.pick(F64, F64.is_lt(0.0f64, l2), F64.div(KS.dot(KS.psub(p, a), d), l2), 0.0f64)
+  +t = F64.min(1.0f64, F64.max(0.0f64, t0))
+  KS.dist(p, KS.padd(a, t, d))
+
+def sw_rq_mid(+w: G.RQBez, +pl: M.Pl) -> V.Point:
+  G.Rq{+p0, +p1, +p2, +w0, +w1, +w2} = w
+  +a = TS.pl_pt(p0, pl)
+  +b = TS.pl_pt(p1, pl)
+  +c = TS.pl_pt(p2, pl)
+  +d = F64.add(F64.add(w0, F64.mul(2.0f64, w1)), w2)
+  +k = F64.mul(2.0f64, w1)
+  V.Pt{F64.div(F64.add(F64.add(F64.mul(w0, V.pt_x(a)), F64.mul(k, V.pt_x(b))), F64.mul(w2, V.pt_x(c))), d),
+    F64.div(F64.add(F64.add(F64.mul(w0, V.pt_y(a)), F64.mul(k, V.pt_y(b))), F64.mul(w2, V.pt_y(c))), d),
+    F64.div(F64.add(F64.add(F64.mul(w0, V.pt_z(a)), F64.mul(k, V.pt_z(b))), F64.mul(w2, V.pt_z(c))), d)}
+
+def sw_bz_mid(+w: G.Bez3, +pl: M.Pl) -> V.Point:
+  G.Bz{+p0, +p1, +p2, +p3} = w
+  +a = TS.pl_pt(p0, pl)
+  +b = TS.pl_pt(p1, pl)
+  +c = TS.pl_pt(p2, pl)
+  +d = TS.pl_pt(p3, pl)
+  V.Pt{F64.add(F64.add(F64.mul(0.125f64, V.pt_x(a)), F64.mul(0.375f64, V.pt_x(b))), F64.add(F64.mul(0.375f64, V.pt_x(c)), F64.mul(0.125f64, V.pt_x(d)))),
+    F64.add(F64.add(F64.mul(0.125f64, V.pt_y(a)), F64.mul(0.375f64, V.pt_y(b))), F64.add(F64.mul(0.375f64, V.pt_y(c)), F64.mul(0.125f64, V.pt_y(d)))),
+    F64.add(F64.add(F64.mul(0.125f64, V.pt_z(a)), F64.mul(0.375f64, V.pt_z(b))), F64.add(F64.mul(0.375f64, V.pt_z(c)), F64.mul(0.125f64, V.pt_z(d))))}
+
+def sw_cc_d(+cc: G.Circle3, +pl: M.Pl, +p: V.Point) -> F64:
+  G.Cc{+c0, +u, +v, +r} = cc
+  +mc = TS.pl_pt(c0, pl)
+  +mu = sw_dmap(u, pl)
+  +mv = sw_dmap(v, pl)
+  +n = KS.dunit(KS.cross(mu, mv))
+  +q = KS.psub(p, mc)
+  +h = KS.dot(q, n)
+  +rad = KS.dlen(KS.dadd(q, F64.neg(h), n))
+  +dr = F64.sub(rad, r)
+  F64.sqrt(F64.add(F64.mul(dr, dr), F64.mul(h, h)))
+
+def sw_ek_d(+k: Ty.EdgeKind, +pa: V.Point, +pb: V.Point, +pl: M.Pl, +p: V.Point) -> F64:
+  match k:
+    case Ty.EK_degenerate{}: sw_seg_d(pa, pb, p)
+    case Ty.EK_curve{c, d}:
+      match c:
+        case G.GV_rq{w}:
+          +m = sw_rq_mid(w, pl)
+          F64.min(sw_seg_d(pa, m, p), sw_seg_d(m, pb, p))
+        case G.GV_bz{w}:
+          +m = sw_bz_mid(w, pl)
+          F64.min(sw_seg_d(pa, m, p), sw_seg_d(m, pb, p))
+        case G.GV_cc{w}: sw_cc_d(w, pl, p)
+        case _: sw_seg_d(pa, pb, p)
+
+def sw_ces_d(hs: List<&2, Ty.HCoedge>, +tc: B.Tb<&2, Ty.Coedge>, +te: B.Tb<&2, Ty.Edge>, +tv: B.Tb<&2, Ty.Vertex>, +pl: M.Pl, +p: V.Point, +best: F64) -> F64:
+  match hs:
+    case []: best
+    case +h <> +t:
+      +ed = B.tb_get(Ty.Edge, te, U32.from_nat(Ty.he_idx(Ty.ce_edge(B.tb_get(Ty.Coedge, tc, U32.from_nat(Ty.hc_idx(h)))))))
+      +pa = TS.pl_pt(M.vpt(tv, Ty.ed_v0(ed), M.pl_id()), pl)
+      +pb = TS.pl_pt(M.vpt(tv, Ty.ed_v1(ed), M.pl_id()), pl)
+      sw_ces_d(t, tc, te, tv, pl, p, F64.min(best, sw_ek_d(Ty.ed_kind(ed), pa, pb, pl, p)))
+
+def sw_lps_d(ls: List<&2, Ty.HLoop>, +tl: B.Tb<&2, Ty.Loop>, +tc: B.Tb<&2, Ty.Coedge>, +te: B.Tb<&2, Ty.Edge>, +tv: B.Tb<&2, Ty.Vertex>, +pl: M.Pl, +p: V.Point, +best: F64) -> F64:
+  match ls:
+    case []: best
+    case +l <> t: sw_lps_d(t, tl, tc, te, tv, pl, p, sw_ces_d(Ty.lp_ces(B.tb_get(Ty.Loop, tl, U32.from_nat(Ty.hlp_idx(l)))), tc, te, tv, pl, p, best))
+
+def sw_sph_axes() -> List<&2, V.Dir>:
+  +k = {0.5773502691896258f64 : F64}
+  [V.Dr{0.0f64, 0.0f64, 1.0f64}, V.Dr{1.0f64, 0.0f64, 0.0f64}, V.Dr{0.0f64, 1.0f64, 0.0f64},
+    V.Dr{k, k, k}, V.Dr{k, F64.neg(k), k}, V.Dr{F64.neg(k), k, k}, V.Dr{k, k, F64.neg(k)}]
+
+def sw_best_sp(xs: List<&2, V.Dir>, +ls: List<&2, Ty.HLoop>, +tl: B.Tb<&2, Ty.Loop>, +tc: B.Tb<&2, Ty.Coedge>, +te: B.Tb<&2, Ty.Edge>, +tv: B.Tb<&2, Ty.Vertex>,
+    +pl: M.Pl, +mc: V.Point, +r: F64, +best: V.Dir, +bd: F64) -> V.Dir:
+  match xs:
+    case []: best
+    case +h <> +t:
+      +inf = F64.div(1.0f64, 0.0f64)
+      +d = F64.min(sw_lps_d(ls, tl, tc, te, tv, pl, KS.padd(mc, r, h), inf),
+        sw_lps_d(ls, tl, tc, te, tv, pl, KS.padd(mc, F64.neg(r), h), inf))
+      +ok = F64.is_lt(bd, d)
+      sw_best_sp(t, ls, tl, tc, te, tv, pl, mc, r, Bool.pick(V.Dir, ok, h, best), Bool.pick(F64, ok, d, bd))
+
+type SpFr is Data:
+  SpFr{ ax: V.Dir, rf: V.Dir }
+
+type SpGc is Data:
+  SpGc{ has: Bool, n: V.Dir, ps: List<&2, V.Dir>, vs: V.Dir }
+
+def sw_dadd3(+a: V.Dir, +b: V.Dir) -> V.Dir:
+  V.Dr{F64.add(V.dr_x(a), V.dr_x(b)), F64.add(V.dr_y(a), V.dr_y(b)), F64.add(V.dr_z(a), V.dr_z(b))}
+
+def sw_gc_add2(same: Bool, +n: V.Dir, +gn: V.Dir, +a: V.Dir, +b: V.Dir, +ps: List<&2, V.Dir>, +vs: V.Dir) -> SpGc:
+  match same:
+    case True{}: SpGc{True{}, gn, KS.dunit(a) <> (KS.dunit(b) <> ps), vs}
+    case False{}: SpGc{True{}, gn, ps, vs}
+
+def sw_gc_add1(has: Bool, +n: V.Dir, +gn: V.Dir, +a: V.Dir, +b: V.Dir, +ps: List<&2, V.Dir>, +vs: V.Dir) -> SpGc:
+  match has:
+    case False{}: SpGc{True{}, n, KS.dunit(a) <> (KS.dunit(b) <> ps), vs}
+    case True{}: sw_gc_add2(F64.is_lt(0.999999f64, F64.abs(KS.dot(n, gn))), n, gn, a, b, ps, vs)
+
+def sw_gc_add(is_gc: Bool, +n: V.Dir, +a: V.Dir, +b: V.Dir, +acc: SpGc) -> SpGc:
+  match is_gc:
+    case False{}: acc
+    case True{}:
+      SpGc{+has, +gn, +ps, +vs} = acc
+      sw_gc_add1(has, n, gn, a, b, ps, vs)
+
+def sw_gc_rq(+w: G.RQBez, +pl: M.Pl, +mc: V.Point, +r: F64, +acc: SpGc) -> SpGc:
+  G.Rq{+p0, +p1, +p2, w0, w1, w2} = w
+  +q0 = TS.pl_pt(p0, pl)
+  +q1 = TS.pl_pt(p1, pl)
+  +q2 = TS.pl_pt(p2, pl)
+  +a = KS.psub(q0, mc)
+  +b = KS.psub(q2, mc)
+  +cr = KS.cross(KS.psub(q1, q0), KS.psub(q2, q1))
+  +nl = KS.dlen(cr)
+  +n = KS.dunit(cr)
+  +ok = Bool.and(F64.is_lt(F64.mul(1.0e-12f64, F64.mul(r, r)), nl),
+    F64.is_lt(F64.abs(KS.dot(a, n)), F64.mul(1.0e-5f64, r)))
+  sw_gc_add(ok, n, a, b, acc)
+
+def sw_gc_ek(k: Ty.EdgeKind, +pl: M.Pl, +mc: V.Point, +r: F64, +acc: SpGc) -> SpGc:
+  match k:
+    case Ty.EK_degenerate{}: acc
+    case Ty.EK_curve{c, d}:
+      match c:
+        case G.GV_rq{w}: sw_gc_rq(w, pl, mc, r, acc)
+        case _: acc
+
+def sw_gc_vadd(acc: SpGc, +dv: V.Dir) -> SpGc:
+  SpGc{has, gn, ps, vs} = acc
+  SpGc{has, gn, ps, sw_dadd3(vs, dv)}
+
+def sw_gc_ces(hs: List<&2, Ty.HCoedge>, +tc: B.Tb<&2, Ty.Coedge>, +te: B.Tb<&2, Ty.Edge>, +tv: B.Tb<&2, Ty.Vertex>,
+    +pl: M.Pl, +mc: V.Point, +r: F64, +acc: SpGc) -> SpGc:
+  match hs:
+    case []: acc
+    case +h <> +t:
+      +ed = B.tb_get(Ty.Edge, te, U32.from_nat(Ty.he_idx(Ty.ce_edge(B.tb_get(Ty.Coedge, tc, U32.from_nat(Ty.hc_idx(h)))))))
+      +pa = TS.pl_pt(M.vpt(tv, Ty.ed_v0(ed), M.pl_id()), pl)
+      +pb = TS.pl_pt(M.vpt(tv, Ty.ed_v1(ed), M.pl_id()), pl)
+      +acc1 = sw_gc_vadd(acc, sw_dadd3(KS.psub(pa, mc), KS.psub(pb, mc)))
+      sw_gc_ces(t, tc, te, tv, pl, mc, r, sw_gc_ek(Ty.ed_kind(ed), pl, mc, r, acc1))
+
+def sw_gc_lps(ls: List<&2, Ty.HLoop>, +tl: B.Tb<&2, Ty.Loop>, +tc: B.Tb<&2, Ty.Coedge>, +te: B.Tb<&2, Ty.Edge>,
+    +tv: B.Tb<&2, Ty.Vertex>, +pl: M.Pl, +mc: V.Point, +r: F64, +acc: SpGc) -> SpGc:
+  match ls:
+    case []: acc
+    case +l <> +t:
+      sw_gc_lps(t, tl, tc, te, tv, pl, mc, r,
+        sw_gc_ces(Ty.lp_ces(B.tb_get(Ty.Loop, tl, U32.from_nat(Ty.hlp_idx(l)))), tc, te, tv, pl, mc, r, acc))
+
+def sw_has_z_zz(ps: List<&2, V.Dir>, zz: Bool) -> Bool:
+  match ps:
+    case []: zz
+    case +u <> t:
+      match zz:
+        case True{}: True{}
+        case False{}: sw_has_z_zz(t, F64.is_lt(0.999999999f64, F64.abs(V.dr_z(u))))
+
+def sw_has_anti_zz(xs: List<&2, V.Dir>, zz: Bool, +u: V.Dir) -> Bool:
+  match xs:
+    case []: zz
+    case +v <> t:
+      match zz:
+        case True{}: True{}
+        case False{}: sw_has_anti_zz(t, F64.is_lt(KS.dot(u, v), F64.neg(0.99999f64)), u)
+
+def sw_pick_ax_zz(xs: List<&2, V.Dir>, done: Bool, +cur: V.Dir, +all: List<&2, V.Dir>) -> V.Dir:
+  match xs:
+    case []: cur
+    case +u <> t:
+      match done:
+        case True{}: cur
+        case False{}:
+          +hit = sw_has_anti_zz(all, False{}, u)
+          sw_pick_ax_zz(t, hit, Bool.pick(V.Dir, hit, u, cur), all)
+
+def sw_hd_d(xs: List<&2, V.Dir>) -> V.Dir:
+  match xs:
+    case []: V.Dr{0.0f64, 0.0f64, 1.0f64}
+    case +h <> t: h
+
+def sw_sp_canon() -> SpFr:
+  SpFr{V.Dr{0.0f64, 0.0f64, 1.0f64}, V.Dr{1.0f64, 0.0f64, 0.0f64}}
+
+type SpSp is Data:
+  SpSp{ lo: F64, hi: F64 }
+
+def sw_sp_acc(s: SpSp, +d: F64) -> SpSp:
+  SpSp{lo, hi} = s
+  SpSp{F64.min(lo, d), F64.max(hi, d)}
+
+def sw_span_ces(hs: List<&2, Ty.HCoedge>, +tc: B.Tb<&2, Ty.Coedge>, +te: B.Tb<&2, Ty.Edge>, +tv: B.Tb<&2, Ty.Vertex>,
+    +pl: M.Pl, +mc: V.Point, +gn: V.Dir, +acc: SpSp) -> SpSp:
+  match hs:
+    case []: acc
+    case +h <> +t:
+      +ed = B.tb_get(Ty.Edge, te, U32.from_nat(Ty.he_idx(Ty.ce_edge(B.tb_get(Ty.Coedge, tc, U32.from_nat(Ty.hc_idx(h)))))))
+      +da = KS.dot(KS.psub(TS.pl_pt(M.vpt(tv, Ty.ed_v0(ed), M.pl_id()), pl), mc), gn)
+      +db = KS.dot(KS.psub(TS.pl_pt(M.vpt(tv, Ty.ed_v1(ed), M.pl_id()), pl), mc), gn)
+      sw_span_ces(t, tc, te, tv, pl, mc, gn, sw_sp_acc(sw_sp_acc(acc, da), db))
+
+def sw_span_lps(ls: List<&2, Ty.HLoop>, +tl: B.Tb<&2, Ty.Loop>, +tc: B.Tb<&2, Ty.Coedge>, +te: B.Tb<&2, Ty.Edge>,
+    +tv: B.Tb<&2, Ty.Vertex>, +pl: M.Pl, +mc: V.Point, +gn: V.Dir, +acc: SpSp) -> SpSp:
+  match ls:
+    case []: acc
+    case +l <> +t:
+      sw_span_lps(t, tl, tc, te, tv, pl, mc, gn,
+        sw_span_ces(Ty.lp_ces(B.tb_get(Ty.Loop, tl, U32.from_nat(Ty.hlp_idx(l)))), tc, te, tv, pl, mc, gn, acc))
+
+def sw_dneg(+d: V.Dir) -> V.Dir:
+  V.Dr{F64.neg(V.dr_x(d)), F64.neg(V.dr_y(d)), F64.neg(V.dr_z(d))}
+
+def sw_sp_anti_rf(cut: Bool, +hi: F64, +nlo: F64, +gn: V.Dir, +dflt_rf: V.Dir) -> V.Dir:
+  match cut:
+    case False{}: dflt_rf
+    case True{}: Bool.pick(V.Dir, F64.is_lt(nlo, hi), sw_dneg(gn), gn)
+
+def sw_sp_anti_sp(sp: SpSp, +ax: V.Dir, +gn: V.Dir, +dflt_rf: V.Dir, +r: F64) -> SpFr:
+  SpSp{+lo, +hi} = sp
+  +nlo = F64.neg(lo)
+  SpFr{ax, sw_sp_anti_rf(F64.is_lt(F64.mul(1.0e-4f64, r), F64.max(hi, nlo)), hi, nlo, gn, dflt_rf)}
+
+def sw_sp_anti(+ax: V.Dir, +gn: V.Dir, +dflt_rf: V.Dir, +ls: List<&2, Ty.HLoop>, +tl: B.Tb<&2, Ty.Loop>,
+    +tc: B.Tb<&2, Ty.Coedge>, +te: B.Tb<&2, Ty.Edge>, +tv: B.Tb<&2, Ty.Vertex>, +pl: M.Pl, +mc: V.Point, +r: F64) -> SpFr:
+  sw_sp_anti_sp(sw_span_lps(ls, tl, tc, te, tv, pl, mc, gn, SpSp{0.0f64, 0.0f64}), ax, gn, dflt_rf, r)
+
+def sw_sp_rot(+gn: V.Dir, +ps: List<&2, V.Dir>, +ls: List<&2, Ty.HLoop>, +tl: B.Tb<&2, Ty.Loop>,
+    +tc: B.Tb<&2, Ty.Coedge>, +te: B.Tb<&2, Ty.Edge>, +tv: B.Tb<&2, Ty.Vertex>, +pl: M.Pl, +mc: V.Point, +r: F64) -> SpFr:
+  +ax = sw_pick_ax_zz(ps, False{}, sw_hd_d(ps), ps)
+  sw_sp_anti(ax, gn, KS.dunit(KS.cross(gn, ax)), ls, tl, tc, te, tv, pl, mc, r)
+
+def sw_sp_gc_d(ok: Bool, +gn: V.Dir, +ps: List<&2, V.Dir>, +ls: List<&2, Ty.HLoop>, +tl: B.Tb<&2, Ty.Loop>,
+    +tc: B.Tb<&2, Ty.Coedge>, +te: B.Tb<&2, Ty.Edge>, +tv: B.Tb<&2, Ty.Vertex>, +pl: M.Pl, +mc: V.Point, +r: F64) -> SpFr:
+  match ok:
+    case True{}: sw_sp_anti(V.Dr{0.0f64, 0.0f64, 1.0f64}, gn, V.Dr{1.0f64, 0.0f64, 0.0f64}, ls, tl, tc, te, tv, pl, mc, r)
+    case False{}: sw_sp_rot(gn, ps, ls, tl, tc, te, tv, pl, mc, r)
+
+def sw_sp_gc_z(hz: Bool, +gn: V.Dir, +ps: List<&2, V.Dir>, +ls: List<&2, Ty.HLoop>, +tl: B.Tb<&2, Ty.Loop>,
+    +tc: B.Tb<&2, Ty.Coedge>, +te: B.Tb<&2, Ty.Edge>, +tv: B.Tb<&2, Ty.Vertex>, +pl: M.Pl, +mc: V.Point, +r: F64) -> SpFr:
+  match hz:
+    case True{}: sw_sp_anti(V.Dr{0.0f64, 0.0f64, 1.0f64}, gn, V.Dr{1.0f64, 0.0f64, 0.0f64}, ls, tl, tc, te, tv, pl, mc, r)
+    case False{}:
+      +z = {V.Dr{0.0f64, 0.0f64, 1.0f64} : V.Dir}
+      +inf = F64.div(1.0f64, 0.0f64)
+      +d0 = F64.min(sw_lps_d(ls, tl, tc, te, tv, pl, KS.padd(mc, r, z), inf),
+        sw_lps_d(ls, tl, tc, te, tv, pl, KS.padd(mc, F64.neg(r), z), inf))
+      sw_sp_gc_d(F64.is_le(F64.mul(1.0e-4f64, r), d0), gn, ps, ls, tl, tc, te, tv, pl, mc, r)
+
+def sw_sp_gc_y(cy: Bool, +gn: V.Dir, +ps: List<&2, V.Dir>, +ls: List<&2, Ty.HLoop>, +tl: B.Tb<&2, Ty.Loop>,
+    +tc: B.Tb<&2, Ty.Coedge>, +te: B.Tb<&2, Ty.Edge>, +tv: B.Tb<&2, Ty.Vertex>, +pl: M.Pl, +mc: V.Point, +r: F64) -> SpFr:
+  match cy:
+    case True{}: sw_sp_gc_z(sw_has_z_zz(ps, False{}), gn, ps, ls, tl, tc, te, tv, pl, mc, r)
+    case False{}: sw_sp_rot(gn, ps, ls, tl, tc, te, tv, pl, mc, r)
+
+def sw_sp_cap_v(ok: Bool, +vu: V.Dir, +ls: List<&2, Ty.HLoop>, +tl: B.Tb<&2, Ty.Loop>, +tc: B.Tb<&2, Ty.Coedge>,
+    +te: B.Tb<&2, Ty.Edge>, +tv: B.Tb<&2, Ty.Vertex>, +pl: M.Pl, +mc: V.Point, +r: F64, +d0: F64) -> SpFr:
+  match ok:
+    case True{}:
+      +ax = BL.perp_of(V.dr_x(vu), V.dr_y(vu), V.dr_z(vu))
+      SpFr{ax, BL.perp_of(V.dr_x(ax), V.dr_y(ax), V.dr_z(ax))}
+    case False{}:
+      +z = {V.Dr{0.0f64, 0.0f64, 1.0f64} : V.Dir}
+      +ax = sw_best_sp(sw_sph_axes(), ls, tl, tc, te, tv, pl, mc, r, z, d0)
+      SpFr{ax, BL.perp_of(V.dr_x(ax), V.dr_y(ax), V.dr_z(ax))}
+
+def sw_sp_cap_c(ok: Bool, +vl: F64, +vs: V.Dir, +ls: List<&2, Ty.HLoop>, +tl: B.Tb<&2, Ty.Loop>, +tc: B.Tb<&2, Ty.Coedge>,
+    +te: B.Tb<&2, Ty.Edge>, +tv: B.Tb<&2, Ty.Vertex>, +pl: M.Pl, +mc: V.Point, +r: F64, +d0: F64) -> SpFr:
+  match ok:
+    case True{}: sw_sp_canon()
+    case False{}: sw_sp_cap_v(F64.is_lt(F64.mul(1.0e-6f64, r), vl), KS.dunit(vs), ls, tl, tc, te, tv, pl, mc, r, d0)
+
+def sw_sp_frame(has: Bool, +gn: V.Dir, +ps: List<&2, V.Dir>, +vs: V.Dir, +ls: List<&2, Ty.HLoop>, +tl: B.Tb<&2, Ty.Loop>,
+    +tc: B.Tb<&2, Ty.Coedge>, +te: B.Tb<&2, Ty.Edge>, +tv: B.Tb<&2, Ty.Vertex>, +pl: M.Pl, +mc: V.Point, +r: F64) -> SpFr:
+  match has:
+    case True{}: sw_sp_gc_y(F64.is_lt(0.999999999f64, F64.abs(V.dr_y(gn))), gn, ps, ls, tl, tc, te, tv, pl, mc, r)
+    case False{}:
+      +z = {V.Dr{0.0f64, 0.0f64, 1.0f64} : V.Dir}
+      +inf = F64.div(1.0f64, 0.0f64)
+      +d0 = F64.min(sw_lps_d(ls, tl, tc, te, tv, pl, KS.padd(mc, r, z), inf),
+        sw_lps_d(ls, tl, tc, te, tv, pl, KS.padd(mc, F64.neg(r), z), inf))
+      +vl = KS.dlen(vs)
+      +z_ok = Bool.and(F64.is_le(F64.mul(0.05f64, r), d0),
+        Bool.or(F64.is_le(vl, F64.mul(1.0e-6f64, r)), F64.is_lt(F64.abs(V.dr_z(KS.dunit(vs))), 0.7f64)))
+      sw_sp_cap_c(z_ok, vl, vs, ls, tl, tc, te, tv, pl, mc, r, d0)
+
+def sw_sp_fr_of(gc: SpGc, +ls: List<&2, Ty.HLoop>, +tl: B.Tb<&2, Ty.Loop>, +tc: B.Tb<&2, Ty.Coedge>,
+    +te: B.Tb<&2, Ty.Edge>, +tv: B.Tb<&2, Ty.Vertex>, +pl: M.Pl, +mc: V.Point, +r: F64) -> SpFr:
+  SpGc{has, gn, ps, vs} = gc
+  sw_sp_frame(has, gn, ps, vs, ls, tl, tc, te, tv, pl, mc, r)
+
+def sw_surf_sp_fr(fr: SpFr, +mc: V.Point, +r: F64, +ctr: Nat) -> ER2:
+  SpFr{ax, rf} = fr
+  +e = sw_axis2(mc, ax, rf, ctr)
+  +fn = sw_f(r)
+  sw_surf_sp_t(Bool.and(BL.es_ok_of(e), BL.ns_ok(fn)), e, fn, ctr)
+
+def sw_surf_sp(+w: G.Sphere, +f: Ty.Face, +br: Ty.Brep, +pl: M.Pl, +ctr: Nat) -> ER2:
   G.Sp{+c, +r} = w
-  +e = sw_axis2(TS.pl_pt(c, pl), V.Dr{0.0f64, 0.0f64, 1.0f64}, V.Dr{1.0f64, 0.0f64, 0.0f64}, ctr)
-  +f = sw_f(r)
-  sw_surf_sp_t(Bool.and(BL.es_ok_of(e), BL.ns_ok(f)), e, f, ctr)
+  +mc = TS.pl_pt(c, pl)
+  +ls = Ty.fa_loops(f)
+  +tl = M.tl_of(br)
+  +tc = M.tc_of(br)
+  +te = M.te_of(br)
+  +tv = M.tv_of(br)
+  +gc = sw_gc_lps(ls, tl, tc, te, tv, pl, mc, r,
+    SpGc{False{}, V.Dr{0.0f64, 1.0f64, 0.0f64}, [], V.Dr{0.0f64, 0.0f64, 0.0f64}})
+  sw_surf_sp_fr(sw_sp_fr_of(gc, ls, tl, tc, te, tv, pl, mc, r), mc, r, ctr)
 
 def sw_surf_cy_t(+w: Bool, +e: BL.ES, +f: BL.NS, +ctr: Nat) -> ER2:
   match w:
@@ -640,12 +947,44 @@ def sw_surf_cy_t(+w: Bool, +e: BL.ES, +f: BL.NS, +ctr: Nat) -> ER2:
         3n)) ++ "," ++ BL.ns_s(f) ++ ")"),
         Nat.add(ctr, 5n), [Nat.add(ctr, 4n)])
 
-def sw_surf_cy(+w: G.Cyl, +pl: M.Pl, +ctr: Nat) -> ER2:
+def sw_ax_al(+d: V.Dir) -> Bool:
+  +nz = U64.add(Bool.pick(U64, F64.is_eq(V.dr_x(d), 0.0f64), 0u64, 1u64),
+    U64.add(Bool.pick(U64, F64.is_eq(V.dr_y(d), 0.0f64), 0u64, 1u64),
+      Bool.pick(U64, F64.is_eq(V.dr_z(d), 0.0f64), 0u64, 1u64)))
+  U64.is_eq(nz, 1u64)
+
+def sw_cy_ref_ces(cs: List<&2, Ty.HCoedge>, +tc: B.Tb<&2, Ty.Coedge>, +te: B.Tb<&2, Ty.Edge>, +tv: B.Tb<&2, Ty.Vertex>,
+    +pl: M.Pl, +mo: V.Point, +ma: V.Dir, +dflt: V.Dir) -> V.Dir:
+  match cs:
+    case []: dflt
+    case +h <> ht:
+      +ed = B.tb_get(Ty.Edge, te, U32.from_nat(Ty.he_idx(Ty.ce_edge(B.tb_get(Ty.Coedge, tc, U32.from_nat(Ty.hc_idx(h)))))))
+      +vp = TS.pl_pt(M.vpt(tv, Ty.ed_v0(ed), M.pl_id()), pl)
+      +d = KS.psub(vp, mo)
+      +dp = KS.dadd(d, F64.neg(KS.dot(d, ma)), ma)
+      Bool.pick(V.Dir, F64.is_lt(1.0e-9f64, KS.dlen(dp)), KS.dunit(dp), dflt)
+
+def sw_cy_ref_go(ls: List<&2, Ty.HLoop>, +tl: B.Tb<&2, Ty.Loop>, +tc: B.Tb<&2, Ty.Coedge>, +te: B.Tb<&2, Ty.Edge>, +tv: B.Tb<&2, Ty.Vertex>,
+    +pl: M.Pl, +mo: V.Point, +ma: V.Dir, +dflt: V.Dir) -> V.Dir:
+  match ls:
+    case []: dflt
+    case +l <> lt:
+      sw_cy_ref_ces(Ty.lp_ces(B.tb_get(Ty.Loop, tl, U32.from_nat(Ty.hlp_idx(l)))), tc, te, tv, pl, mo, ma, dflt)
+
+def sw_cy_ref(al: Bool, +f: Ty.Face, +br: Ty.Brep, +pl: M.Pl, +mo: V.Point, +ma: V.Dir, +dflt: V.Dir) -> V.Dir:
+  match al:
+    case True{}: dflt
+    case False{}: sw_cy_ref_go(Ty.fa_loops(f), M.tl_of(br), M.tc_of(br), M.te_of(br), M.tv_of(br), pl, mo, ma, dflt)
+
+def sw_surf_cy(+w: G.Cyl, +f: Ty.Face, +br: Ty.Brep, +pl: M.Pl, +ctr: Nat) -> ER2:
   G.Cy{+o, +a, +r} = w
+  +mo = TS.pl_pt(o, pl)
   +ma = sw_norm(sw_dmap(a, pl))
-  +e = sw_axis2(TS.pl_pt(o, pl), ma, BL.perp_of(V.dr_x(ma), V.dr_y(ma), V.dr_z(ma)), ctr)
-  +f = sw_f(r)
-  sw_surf_cy_t(Bool.and(BL.es_ok_of(e), BL.ns_ok(f)), e, f, ctr)
+  +dflt = BL.perp_of(V.dr_x(ma), V.dr_y(ma), V.dr_z(ma))
+  +rf = sw_cy_ref(sw_ax_al(ma), f, br, pl, mo, ma, dflt)
+  +e = sw_axis2(mo, ma, rf, ctr)
+  +fn = sw_f(r)
+  sw_surf_cy_t(Bool.and(BL.es_ok_of(e), BL.ns_ok(fn)), e, fn, ctr)
 
 def sw_surf_co_t(+w: Bool, +e: BL.ES, +f: BL.NS, +g: BL.NS, +ctr: Nat) -> ER2:
   match w:
@@ -789,11 +1128,11 @@ def sw_bp(+w: G.BezP, +pl: M.Pl, +ctr: Nat) -> ER2:
   +s = KS.sf_of(G.GV_bp{w})
   sw_bp_t(U64.is_eq(KS.sf_kind(s), KS.k_plane()), s, w, pl, ctr)
 
-def sw_surf_kind(+g: G.GVal, +pl: M.Pl, +ctr: Nat) -> ER2:
+def sw_surf_kind(+g: G.GVal, +f: Ty.Face, +br: Ty.Brep, +pl: M.Pl, +ctr: Nat) -> ER2:
   match g:
     case G.GV_pl{w}: sw_surf_pl(w, pl, ctr)
-    case G.GV_sp{w}: sw_surf_sp(w, pl, ctr)
-    case G.GV_cy{w}: sw_surf_cy(w, pl, ctr)
+    case G.GV_sp{w}: sw_surf_sp(w, f, br, pl, ctr)
+    case G.GV_cy{w}: sw_surf_cy(w, f, br, pl, ctr)
     case G.GV_to{w}: sw_surf_to(w, pl, ctr)
     case G.GV_co{w}: sw_surf_co(w, pl, ctr)
     case G.GV_bp{w}: sw_bp(w, pl, ctr)
@@ -851,7 +1190,7 @@ def fa_th(+f: Ty.Face, +br: Ty.Brep, +w: G.Helicoid) -> V.Vec2:
 def sw_surf_hx(g: G.GVal, +f: Ty.Face, +br: Ty.Brep, +pl: M.Pl, +ctr: Nat) -> ER2:
   match g:
     case G.GV_hx{+w}: sw_hx(w, fa_th(f, br, w), pl, ctr)
-    case _: sw_surf_kind(g, pl, ctr)
+    case _: sw_surf_kind(g, f, br, pl, ctr)
 
 def hx_note(+b: M.Body) -> String:
   Bool.pick(String, M.has_hx(b), " | helicoid faces and helix edges written as C1 cubic B-splines, deviation <= " ++ BL.ns_s(sw_f(hm_eps())) ++

@@ -75,7 +75,7 @@ def dlen(+d: V.Dir) -> F64:
 
 def dunit(+d: V.Dir) -> V.Dir:
   +l = dlen(d)
-  Bool.pick(V.Dir, F64.is_lt(0.0f64, l), dscale(F64.div(1.0f64, l), d), d)
+  Bool.pick(V.Dir, F64.is_lt(0.0f64, l), dr(F64.div(dx(d), l), F64.div(dy(d), l), F64.div(dz(d), l)), d)
 
 def dist(+a: V.Point, +b: V.Point) -> F64:
   dlen(psub(a, b))
@@ -476,12 +476,12 @@ def perp_of(+a: V.Dir) -> V.Dir:
   +az = F64.abs(dz(a))
   +t = Bool.pick(V.Dir, Bool.and(F64.is_le(ax, ay), F64.is_le(ax, az)), dr(1.0f64, 0.0f64, 0.0f64),
     Bool.pick(V.Dir, F64.is_le(ay, az), dr(0.0f64, 1.0f64, 0.0f64), dr(0.0f64, 0.0f64, 1.0f64)))
-  +exact = Bool.or(Bool.and(F64.is_eq(dx(a), 0.0f64), F64.is_eq(dy(a), 0.0f64)),
-    Bool.or(Bool.and(F64.is_eq(dy(a), 0.0f64), F64.is_eq(dz(a), 0.0f64)),
-      Bool.and(F64.is_eq(dx(a), 0.0f64), F64.is_eq(dz(a), 0.0f64))))
-  +ex = Bool.pick(V.Dir, F64.is_eq(F64.abs(dz(a)), 1.0f64), dr(1.0f64, 0.0f64, 0.0f64),
-    Bool.pick(V.Dir, F64.is_eq(F64.abs(dx(a)), 1.0f64), dr(0.0f64, 1.0f64, 0.0f64),
-      dr(0.0f64, 0.0f64, 1.0f64)))
+  +zxy = Bool.and(F64.is_eq(dx(a), 0.0f64), F64.is_eq(dy(a), 0.0f64))
+  +zyz = Bool.and(F64.is_eq(dy(a), 0.0f64), F64.is_eq(dz(a), 0.0f64))
+  +zxz = Bool.and(F64.is_eq(dx(a), 0.0f64), F64.is_eq(dz(a), 0.0f64))
+  +exact = Bool.or(zxy, Bool.or(zyz, zxz))
+  +ex = Bool.pick(V.Dir, zxy, dr(1.0f64, 0.0f64, 0.0f64),
+    Bool.pick(V.Dir, zyz, dr(0.0f64, 1.0f64, 0.0f64), dr(0.0f64, 0.0f64, 1.0f64)))
   Bool.pick(V.Dir, exact, ex, dunit(cross(a, t)))
 
 def off_max(ps: List<&2, V.Point>, +o: V.Point, +n: V.Dir, +acc: F64) -> F64:

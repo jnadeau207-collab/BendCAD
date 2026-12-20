@@ -198,10 +198,71 @@ def noisy(fs: List<&2, I.I>, +tol: F64) -> Bool:
 def pb_cls(+n: Nat, +m: Nat) -> U64:
   Bool.pick(U64, Nat.is_eq(m, n), 0u64, Bool.pick(U64, Nat.is_eq(Nat.add(m, 1n), n), 1u64, 2u64))
 
-def code_qa(ex: Bool, +p: Pb, +x: List<&2, I.I>, +jx: List<&2, List<&2, I.I>>, +y: List<&2, I.I>, +fy: List<&2, I.I>) -> U64:
+def fdot_go(xs: List<&2, F64>, ys: List<&2, F64>) -> F64:
+  match xs:
+    case []: 0.0f64
+    case +a <> t:
+      match ys:
+        case []: 0.0f64
+        case +b <> u: F64.add(F64.mul(a, b), fdot_go(t, u))
+
+def vsc_i(+s: I.I, xs: List<&2, I.I>) -> List<&2, I.I>:
+  match xs:
+    case []: []
+    case +x <> t: I.imul(s, x) <> vsc_i(s, t)
+
+def mv2_chk(ok: Bool, +al: F64, +fa: I.I, +fb: I.I, +ga: List<&2, I.I>, +gb: List<&2, I.I>, +dx: List<&2, I.I>) -> Bool:
+  match ok:
+    case False{}: False{}
+    case True{}:
+      +a = I.ipt(al)
+      +h = I.iadd(I.isub(fb, I.imul(a, fa)), X.vdot(X.vsub(gb, vsc_i(a, ga)), dx))
+      Bool.or(X.ipos(h), X.ineg_c(h))
+
+def mv2_pair(+f1: I.I, +f2: I.I, +g1: List<&2, I.I>, +g2: List<&2, I.I>, +dx: List<&2, I.I>) -> Bool:
+  +m1 = X.vmid(g1)
+  +m2 = X.vmid(g2)
+  +n1 = fdot_go(m1, m1)
+  +n2 = fdot_go(m2, m2)
+  +d12 = fdot_go(m1, m2)
+  +use1 = F64.is_le(n2, n1)
+  +den = Bool.pick(F64, use1, n1, n2)
+  +al = F64.div(d12, den)
+  +ok = Bool.and(F64.is_lt(0.0f64, den), T.is_finite(al))
+  mv2_chk(ok, al, Bool.pick(I.I, use1, f1, f2), Bool.pick(I.I, use1, f2, f1),
+    Bool.pick(List<&2, I.I>, use1, g1, g2), Bool.pick(List<&2, I.I>, use1, g2, g1), dx)
+
+def mv2_j(jx: List<&2, List<&2, I.I>>, +f1: I.I, +f2: I.I, +dx: List<&2, I.I>) -> Bool:
+  match jx:
+    case []: False{}
+    case +g1 <> jt:
+      match jt:
+        case []: False{}
+        case +g2 <> jt2:
+          match jt2:
+            case []: mv2_pair(f1, f2, g1, g2, dx)
+            case _: False{}
+
+def mv2_ex(fy: List<&2, I.I>, +jx: List<&2, List<&2, I.I>>, +x: List<&2, I.I>, +y: List<&2, I.I>) -> Bool:
+  match fy:
+    case []: False{}
+    case +f1 <> ft:
+      match ft:
+        case []: False{}
+        case +f2 <> ft2:
+          match ft2:
+            case []: mv2_j(jx, f1, f2, X.vsub(x, y))
+            case _: False{}
+
+def code_qa2(ex: Bool, +p: Pb, +x: List<&2, I.I>, +jx: List<&2, List<&2, I.I>>, +y: List<&2, I.I>, +fy: List<&2, I.I>) -> U64:
   match ex:
     case True{}: 0u64
     case False{}: code_sq(fy, x, y, jx, pb_n(p))
+
+def code_qa(ex: Bool, +p: Pb, +x: List<&2, I.I>, +jx: List<&2, List<&2, I.I>>, +y: List<&2, I.I>, +fy: List<&2, I.I>) -> U64:
+  match ex:
+    case True{}: 0u64
+    case False{}: code_qa2(mv2_ex(fy, jx, x, y), p, x, jx, y, fy)
 
 def code_qj(ex: Bool, +p: Pb, +x: List<&2, I.I>) -> U64:
   match ex:
@@ -464,11 +525,17 @@ def code_b(nz: Bool, +p: Pb, +x: List<&2, I.I>, +jx: List<&2, List<&2, I.I>>, +y
     case True{}: 8u64
     case False{}: code_c(pb_cls(pb_n(p), pb_m(p)), p, x, jx, y, fy)
 
-def code_a(ex: Bool, +p: Pb, +x: List<&2, I.I>, +jx: List<&2, List<&2, I.I>>, +fx: List<&2, I.I>, +tol: F64, +small: Bool,
+def code_a2(ex: Bool, +p: Pb, +x: List<&2, I.I>, +jx: List<&2, List<&2, I.I>>, +fx: List<&2, I.I>, +tol: F64, +small: Bool,
     +y: List<&2, I.I>, +fy: List<&2, I.I>) -> U64:
   match ex:
     case True{}: 0u64
     case False{}: code_b(Bool.and(small, noisy(fx, tol)), p, x, jx, y, fy)
+
+def code_a(ex: Bool, +p: Pb, +x: List<&2, I.I>, +jx: List<&2, List<&2, I.I>>, +fx: List<&2, I.I>, +tol: F64, +small: Bool,
+    +y: List<&2, I.I>, +fy: List<&2, I.I>) -> U64:
+  match ex:
+    case True{}: 0u64
+    case False{}: code_a2(mv2_ex(fy, jx, x, y), p, x, jx, fx, tol, small, y, fy)
 
 def code_j(ex: Bool, +p: Pb, +x: List<&2, I.I>, +fx: List<&2, I.I>, +tol: F64, +small: Bool) -> U64:
   match ex:

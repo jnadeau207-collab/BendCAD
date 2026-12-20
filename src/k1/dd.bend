@@ -178,6 +178,13 @@ def small(+d: V.Dir, +p: V.Point) -> Bool:
 def mv_if(+q: P3, +d: V.Dir, +p: V.Point) -> P3:
   Bool.pick(P3, small(d, p), p3_mv(q, d), q)
 
+def st1(+g1: G.GVal, +q: P3) -> P3:
+  +p = p3_pt(q)
+  +n1 = grad(g1, p)
+  +n2 = S.dot(n1, n1)
+  +d = Bool.pick(V.Dir, F64.is_lt(1.0e-300f64, n2), S.dscale(F64.div(d_hi(res(g1, q)), n2), n1), S.dr(0.0f64, 0.0f64, 0.0f64))
+  mv_if(q, d, p)
+
 def st2(+g1: G.GVal, +g2: G.GVal, +q: P3) -> P3:
   +p = p3_pt(q)
   +n1 = grad(g1, p)
@@ -187,6 +194,11 @@ def st2(+g1: G.GVal, +g2: G.GVal, +q: P3) -> P3:
 def st3(+g1: G.GVal, +g2: G.GVal, +g3: G.GVal, +q: P3) -> P3:
   +p = p3_pt(q)
   mv_if(q, S.solve3(grad(g1, p), grad(g2, p), grad(g3, p), S.dr(d_hi(res(g1, q)), d_hi(res(g2, q)), d_hi(res(g3, q)))), p)
+
+def it1(n: Nat, +g1: G.GVal, +q: P3) -> P3:
+  match n:
+    case 0n: q
+    case 1n+m: it1(m, g1, st1(g1, q))
 
 def it2(n: Nat, +g1: G.GVal, +g2: G.GVal, +q: P3) -> P3:
   match n:
@@ -198,6 +210,15 @@ def it3(n: Nat, +g1: G.GVal, +g2: G.GVal, +g3: G.GVal, +q: P3) -> P3:
     case 0n: q
     case 1n+m: it3(m, g1, g2, g3, st3(g1, g2, g3, q))
 
+def nz_g(+g: G.GVal, +p: V.Point) -> Bool:
+  F64.is_lt(1.0e-12f64, S.dlen(grad(g, p)))
+
+def indep2(+g1: G.GVal, +g2: G.GVal, +p: V.Point) -> Bool:
+  +a = grad(g1, p)
+  +b = grad(g2, p)
+  +s = F64.mul(S.dlen(a), S.dlen(b))
+  F64.is_lt(F64.mul(1.0e-6f64, s), S.dlen(S.cross(a, b)))
+
 def indep(+g1: G.GVal, +g2: G.GVal, +g3: G.GVal, +p: V.Point) -> Bool:
   +a = grad(g1, p)
   +b = grad(g2, p)
@@ -205,25 +226,33 @@ def indep(+g1: G.GVal, +g2: G.GVal, +g3: G.GVal, +p: V.Point) -> Bool:
   +s = F64.mul(S.dlen(a), F64.mul(S.dlen(b), S.dlen(c)))
   F64.is_lt(F64.mul(1.0e-6f64, s), F64.abs(S.det3(a, b, c)))
 
-def two(ok: Bool, +g1: G.GVal, +g2: G.GVal, +p: V.Point) -> V.Point:
-  match ok:
-    case False{}: p
-    case True{}: p3_pt(it2(4n, g1, g2, p3_of(p)))
+def can_add(acc: List<&2, G.GVal>, +h: G.GVal, +p: V.Point) -> Bool:
+  match acc:
+    case []: nz_g(h, p)
+    case +g1 <> r1:
+      match r1:
+        case []: indep2(g1, h, p)
+        case +g2 <> r2:
+          match r2:
+            case []: indep(g1, g2, h, p)
+            case _: False{}
 
-def three(ok: Bool, +g1: G.GVal, +g2: G.GVal, +g3: G.GVal, +p: V.Point) -> V.Point:
-  match ok:
-    case False{}: two(Bool.and(an(g1), an(g2)), g1, g2, p)
-    case True{}: p3_pt(it3(4n, g1, g2, g3, p3_of(p)))
+def pick_indep(gs: List<&2, G.GVal>, +acc: List<&2, G.GVal>, +p: V.Point) -> List<&2, G.GVal>:
+  match gs:
+    case []: acc
+    case +h <> t:
+      pick_indep(t, Bool.pick(List<&2, G.GVal>, can_add(acc, h, p), h <> acc, acc), p)
 
-def ref_t(t: List<&2, G.GVal>, +g1: G.GVal, +g2: G.GVal, +p: V.Point) -> V.Point:
-  match t:
-    case []: two(Bool.and(an(g1), an(g2)), g1, g2, p)
-    case +g3 <> r: three(Bool.and(Bool.and(an(g1), an(g2)), Bool.and(an(g3), indep(g1, g2, g3, p))), g1, g2, g3, p)
-
-def ref_s(t: List<&2, G.GVal>, +g1: G.GVal, +p: V.Point) -> V.Point:
-  match t:
+def ref_picked(acc: List<&2, G.GVal>, +p: V.Point) -> V.Point:
+  match acc:
     case []: p
-    case +g2 <> r: ref_t(r, g1, g2, p)
+    case +g1 <> r1:
+      match r1:
+        case []: p3_pt(it1(4n, g1, p3_of(p)))
+        case +g2 <> r2:
+          match r2:
+            case []: p3_pt(it2(4n, g2, g1, p3_of(p)))
+            case +g3 <> r3: p3_pt(it3(4n, g3, g2, g1, p3_of(p)))
 
 def an_keep(ok: Bool, +h: G.GVal, +rest: List<&2, G.GVal>) -> List<&2, G.GVal>:
   match ok:
@@ -235,10 +264,5 @@ def an_only(gs: List<&2, G.GVal>) -> List<&2, G.GVal>:
     case []: []
     case +h <> t: an_keep(an(h), h, an_only(t))
 
-def refine_an(gs: List<&2, G.GVal>, +p: V.Point) -> V.Point:
-  match gs:
-    case []: p
-    case +g1 <> t: ref_s(t, g1, p)
-
 def refine(gs: List<&2, G.GVal>, +p: V.Point) -> V.Point:
-  refine_an(an_only(gs), p)
+  ref_picked(pick_indep(an_only(gs), [], p), p)

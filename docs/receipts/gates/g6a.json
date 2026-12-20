@@ -1,11 +1,11 @@
 {
  "gate": "G6a robustness",
- "binary": "/home/jesse/bc/bendcad-r103",
+ "binary": "/home/jesse/bc/bendcad-r174",
  "seeds": [
   1,
   150
  ],
- "seconds": 153.5,
+ "seconds": 39.7,
  "ready": true,
  "checks": [
   {
@@ -36,7 +36,7 @@
   {
    "check": "p95 operation time < 10.0 s",
    "status": "pass",
-   "evidence": "p95 7.0 s over 429 operations"
+   "evidence": "p95 1.61 s over 429 operations"
   }
  ],
  "summary": {
@@ -82,9 +82,9 @@
   "identity_violations": [],
   "occt_checked": 143,
   "occt_mismatch": [],
-  "seconds_median": 0.5,
-  "seconds_p95": 7.0,
-  "seconds_max": 48.03,
+  "seconds_median": 0.22,
+  "seconds_p95": 1.61,
+  "seconds_max": 6.04,
   "intent_mismatches": 38
  },
  "cases": [
@@ -106,35 +106,35 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 3.35,
+     "s": 0.51,
      "intent_mismatch": false,
      "v": [
-      6638.408191353473,
-      6638.41292168595
+      6638.409164963957,
+      6638.411888902062
      ]
     },
     "intersection": {
      "ok": true,
-     "s": 6.02,
+     "s": 0.54,
      "intent_mismatch": false,
      "v": [
-      48.409967185723815,
-      48.41219300088608
+      48.410479319379085,
+      48.411675974569356
      ]
     },
     "difference": {
      "ok": true,
-     "s": 4.63,
+     "s": 0.97,
      "intent_mismatch": false,
      "v": [
-      1450.2678571180002,
-      1450.2723557322045
+      1450.2688833447496,
+      1450.2712900718539
      ]
     }
    },
    "id_ui": true,
    "id_di": true,
-   "occt_v": 6638.410537135751,
+   "occt_v": 6638.410533538168,
    "occt_ok": true
   },
   {
@@ -155,7 +155,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.13,
+     "s": 0.07,
      "intent_mismatch": false,
      "v": [
       10305.760592601193,
@@ -164,7 +164,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.18,
+     "s": 0.1,
      "intent_mismatch": false,
      "v": [
       496.20238065084084,
@@ -173,7 +173,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 0.19,
+     "s": 0.05,
      "intent_mismatch": false,
      "v": [
       250.2269138976148,
@@ -204,7 +204,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.18,
+     "s": 0.06,
      "intent_mismatch": false,
      "v": [
       5850.523369167036,
@@ -213,7 +213,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.17,
+     "s": 0.1,
      "intent_mismatch": false,
      "v": [
       0.0,
@@ -222,7 +222,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 0.47,
+     "s": 0.16,
      "intent_mismatch": true,
      "v": [
       1193.3496270806963,
@@ -253,7 +253,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.14,
+     "s": 0.03,
      "intent_mismatch": false,
      "v": [
       6735.662354417448,
@@ -262,7 +262,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.13,
+     "s": 0.06,
      "intent_mismatch": false,
      "v": [
       0.0,
@@ -271,7 +271,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 0.42,
+     "s": 0.15,
      "intent_mismatch": true,
      "v": [
       6688.108511852261,
@@ -302,7 +302,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.99,
+     "s": 0.2,
      "intent_mismatch": false,
      "v": [
       26975.621452960724,
@@ -311,16 +311,16 @@
     },
     "intersection": {
      "ok": true,
-     "s": 1.6,
+     "s": 0.19,
      "intent_mismatch": false,
      "v": [
-      988.3929245672409,
-      988.3929245768188
+      988.3929245672398,
+      988.3929245768186
      ]
     },
     "difference": {
      "ok": true,
-     "s": 2.59,
+     "s": 0.22,
      "intent_mismatch": false,
      "v": [
       23020.161401673668,
@@ -351,35 +351,35 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 48.03,
+     "s": 0.62,
      "intent_mismatch": false,
      "v": [
-      9933.245996825679,
-      9933.253181527662
+      9933.246324424925,
+      9933.252854238994
      ]
     },
     "intersection": {
      "ok": true,
-     "s": 47.67,
+     "s": 0.85,
      "intent_mismatch": false,
      "v": [
-      802.6836009297099,
-      802.6878710188205
+      802.6837367397038,
+      802.6877352697202
      ]
     },
     "difference": {
      "ok": true,
-     "s": 33.8,
+     "s": 1.02,
      "intent_mismatch": false,
      "v": [
-      1873.8241867013357,
-      1873.8287117277082
+      1873.8243665830357,
+      1873.828531774632
      ]
     }
    },
    "id_ui": true,
    "id_di": true,
-   "occt_v": 9933.249589424227,
+   "occt_v": 9933.249589396404,
    "occt_ok": true
   },
   {
@@ -400,7 +400,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.26,
+     "s": 0.06,
      "intent_mismatch": false,
      "v": [
       3449.184619923818,
@@ -409,7 +409,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.38,
+     "s": 0.13,
      "intent_mismatch": false,
      "v": [
       636.9572030548622,
@@ -418,7 +418,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 0.55,
+     "s": 0.07,
      "intent_mismatch": false,
      "v": [
       37.40706579799805,
@@ -449,7 +449,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.65,
+     "s": 0.2,
      "intent_mismatch": true,
      "v": [
       930.460278574927,
@@ -458,7 +458,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.34,
+     "s": 0.09,
      "intent_mismatch": false,
      "v": [
       105.5003502018338,
@@ -467,7 +467,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 0.57,
+     "s": 0.09,
      "intent_mismatch": false,
      "v": [
       824.9599283730875,
@@ -498,7 +498,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.21,
+     "s": 0.04,
      "intent_mismatch": false,
      "v": [
       2871.066573938751,
@@ -507,7 +507,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.18,
+     "s": 0.08,
      "intent_mismatch": false,
      "v": [
       0.0,
@@ -516,7 +516,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 0.41,
+     "s": 0.19,
      "intent_mismatch": true,
      "v": [
       686.6016432841927,
@@ -547,7 +547,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.16,
+     "s": 0.06,
      "intent_mismatch": false,
      "v": [
       3291.6835180176668,
@@ -556,7 +556,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.15,
+     "s": 0.1,
      "intent_mismatch": false,
      "v": [
       0.0,
@@ -565,7 +565,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 0.57,
+     "s": 0.14,
      "intent_mismatch": true,
      "v": [
       276.5684152022392,
@@ -596,7 +596,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.25,
+     "s": 0.07,
      "intent_mismatch": false,
      "v": [
       12391.172504132166,
@@ -605,16 +605,16 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.31,
+     "s": 0.14,
      "intent_mismatch": false,
      "v": [
-      48.196154233284226,
-      48.196154233411654
+      48.19615423328412,
+      48.19615423341159
      ]
     },
     "difference": {
      "ok": true,
-     "s": 0.35,
+     "s": 0.06,
      "intent_mismatch": false,
      "v": [
       9453.415401232356,
@@ -624,7 +624,7 @@
    },
    "id_ui": true,
    "id_di": true,
-   "occt_v": 12391.172504460435,
+   "occt_v": 12391.172504457256,
    "occt_ok": true
   },
   {
@@ -645,7 +645,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.09,
+     "s": 0.06,
      "intent_mismatch": false,
      "v": [
       5145.482247260448,
@@ -654,7 +654,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.11,
+     "s": 0.1,
      "intent_mismatch": false,
      "v": [
       0.0,
@@ -663,7 +663,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 0.29,
+     "s": 0.08,
      "intent_mismatch": true,
      "v": [
       5078.879470024292,
@@ -694,35 +694,35 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.73,
+     "s": 0.15,
      "intent_mismatch": false,
      "v": [
-      5688.453142595585,
-      5688.459678963698
+      5688.448946657691,
+      5688.463851057875
      ]
     },
     "intersection": {
      "ok": true,
-     "s": 1.13,
+     "s": 0.27,
      "intent_mismatch": false,
      "v": [
-      589.8649387914468,
-      589.8687263389188
+      589.8610532238677,
+      589.8726357502148
      ]
     },
     "difference": {
      "ok": true,
-     "s": 1.81,
+     "s": 0.34,
      "intent_mismatch": false,
      "v": [
-      1860.5138717044579,
-      1860.5196734234723
+      1860.5102450450627,
+      1860.523276239151
      ]
     }
    },
    "id_ui": true,
    "id_di": true,
-   "occt_v": 5688.45626296139,
+   "occt_v": 5688.456265951906,
    "occt_ok": true
   },
   {
@@ -743,35 +743,35 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 1.3,
+     "s": 0.26,
      "intent_mismatch": false,
      "v": [
-      13637.196314584138,
-      13637.205397934345
+      13637.198266537875,
+      13637.203428842498
      ]
     },
     "intersection": {
      "ok": true,
-     "s": 2.43,
+     "s": 0.32,
      "intent_mismatch": false,
      "v": [
-      918.1168563456717,
-      918.1260794857669
+      918.1188006607164,
+      918.1241536357519
      ]
     },
     "difference": {
      "ok": true,
-     "s": 3.1,
+     "s": 0.45,
      "intent_mismatch": false,
      "v": [
-      2429.589505954235,
-      2429.598837097345
+      2429.5915108864765,
+      2429.5968147355024
      ]
     }
    },
    "id_ui": true,
    "id_di": true,
-   "occt_v": 13637.20085861195,
+   "occt_v": 13637.200848010774,
    "occt_ok": true
   },
   {
@@ -792,7 +792,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.11,
+     "s": 0.04,
      "intent_mismatch": false,
      "v": [
       6944.114798139898,
@@ -801,7 +801,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.14,
+     "s": 0.03,
      "intent_mismatch": false,
      "v": [
       0.0,
@@ -810,7 +810,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 0.43,
+     "s": 0.06,
      "intent_mismatch": true,
      "v": [
       3408.7073214934635,
@@ -841,7 +841,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.09,
+     "s": 0.06,
      "intent_mismatch": false,
      "v": [
       374.5570912933659,
@@ -850,7 +850,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.08,
+     "s": 0.07,
      "intent_mismatch": false,
      "v": [
       0.0,
@@ -859,7 +859,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 0.2,
+     "s": 0.12,
      "intent_mismatch": true,
      "v": [
       337.0743525148911,
@@ -869,7 +869,7 @@
    },
    "id_ui": true,
    "id_di": true,
-   "occt_v": 374.55709129344046,
+   "occt_v": 374.5570912934322,
    "occt_ok": true
   },
   {
@@ -890,35 +890,35 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 1.41,
+     "s": 0.68,
      "intent_mismatch": false,
      "v": [
-      11748.75448887479,
-      11748.76621234195
+      11748.756444614586,
+      11748.764253770778
      ]
     },
     "intersection": {
      "ok": true,
-     "s": 2.24,
+     "s": 0.86,
      "intent_mismatch": false,
      "v": [
-      296.5803533092459,
-      296.58972317235214
+      296.58212367607126,
+      296.5879269099241
      ]
     },
     "difference": {
      "ok": true,
-     "s": 3.42,
+     "s": 1.34,
      "intent_mismatch": false,
      "v": [
-      4583.750946297805,
-      4583.762141222896
+      4583.752905060305,
+      4583.76019361439
      ]
     }
    },
    "id_ui": true,
    "id_di": true,
-   "occt_v": 11748.760328588825,
+   "occt_v": 11748.760330561243,
    "occt_ok": true
   },
   {
@@ -939,7 +939,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.18,
+     "s": 0.07,
      "intent_mismatch": false,
      "v": [
       5267.574160059646,
@@ -948,7 +948,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.29,
+     "s": 0.05,
      "intent_mismatch": false,
      "v": [
       532.7288757827439,
@@ -957,7 +957,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 0.34,
+     "s": 0.07,
      "intent_mismatch": false,
      "v": [
       625.6480691808001,
@@ -988,7 +988,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.21,
+     "s": 0.08,
      "intent_mismatch": false,
      "v": [
       6965.671388384641,
@@ -997,7 +997,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.36,
+     "s": 0.1,
      "intent_mismatch": false,
      "v": [
       0.0,
@@ -1006,7 +1006,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 0.77,
+     "s": 0.18,
      "intent_mismatch": true,
      "v": [
       4423.59526886348,
@@ -1037,35 +1037,35 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 3.89,
+     "s": 1.49,
      "intent_mismatch": false,
      "v": [
-      26059.539815813067,
-      26059.598485906205
+      26059.548208120952,
+      26059.58811663042
      ]
     },
     "intersection": {
      "ok": true,
-     "s": 8.02,
+     "s": 2.19,
      "intent_mismatch": false,
      "v": [
-      4540.35170935262,
-      4540.403880000372
+      4540.36213232781,
+      4540.39541964828
      ]
     },
     "difference": {
      "ok": true,
-     "s": 18.53,
+     "s": 3.37,
      "intent_mismatch": false,
      "v": [
-      18516.289362009564,
-      18516.351768597866
+      18516.298230482877,
+      18516.34091982383
      ]
     }
    },
    "id_ui": true,
    "id_di": true,
-   "occt_v": 26059.566123029046,
+   "occt_v": 26059.566496692205,
    "occt_ok": true
   },
   {
@@ -1086,7 +1086,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.14,
+     "s": 0.08,
      "intent_mismatch": false,
      "v": [
       5437.265965971471,
@@ -1095,7 +1095,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.17,
+     "s": 0.14,
      "intent_mismatch": false,
      "v": [
       465.38305197577426,
@@ -1104,7 +1104,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 0.3,
+     "s": 0.07,
      "intent_mismatch": false,
      "v": [
       4971.644997673078,
@@ -1135,35 +1135,35 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 1.58,
+     "s": 0.3,
      "intent_mismatch": false,
      "v": [
-      9740.716203400565,
-      9740.752448740875
+      9740.72639738492,
+      9740.742794361116
      ]
     },
     "intersection": {
      "ok": true,
-     "s": 1.92,
+     "s": 0.41,
      "intent_mismatch": false,
      "v": [
-      4171.594892311131,
-      4171.631023626292
+      4171.604534086762,
+      4171.620660404691
      ]
     },
     "difference": {
      "ok": true,
-     "s": 2.69,
+     "s": 0.47,
      "intent_mismatch": false,
      "v": [
-      707.9723620024237,
-      708.0087145244621
+      707.9828334910458,
+      707.9989864324
      ]
     }
    },
    "id_ui": true,
    "id_di": true,
-   "occt_v": 9740.734254047467,
+   "occt_v": 9740.734701778832,
    "occt_ok": true
   },
   {
@@ -1184,7 +1184,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.2,
+     "s": 0.05,
      "intent_mismatch": false,
      "v": [
       2053.137120101353,
@@ -1193,7 +1193,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.17,
+     "s": 0.08,
      "intent_mismatch": false,
      "v": [
       0.0,
@@ -1202,7 +1202,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 0.48,
+     "s": 0.14,
      "intent_mismatch": true,
      "v": [
       2017.9617326668254,
@@ -1233,35 +1233,35 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 1.39,
+     "s": 0.44,
      "intent_mismatch": false,
      "v": [
-      8060.381129663875,
-      8060.388177047053
+      8060.379812289012,
+      8060.38913087011
      ]
     },
     "intersection": {
      "ok": true,
-     "s": 3.39,
+     "s": 0.71,
      "intent_mismatch": false,
      "v": [
-      1137.776374402865,
-      1137.7813692177363
+      1137.7756477353662,
+      1137.7824592451404
      ]
     },
     "difference": {
      "ok": true,
-     "s": 2.56,
+     "s": 0.99,
      "intent_mismatch": false,
      "v": [
-      2212.385213090509,
-      2212.3924749850585
+      2212.383908151274,
+      2212.393416724769
      ]
     }
    },
    "id_ui": true,
    "id_di": true,
-   "occt_v": 8060.384855045442,
+   "occt_v": 8060.384860395645,
    "occt_ok": true
   },
   {
@@ -1282,7 +1282,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.31,
+     "s": 0.08,
      "intent_mismatch": false,
      "v": [
       7044.073663515451,
@@ -1291,16 +1291,16 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.32,
+     "s": 0.1,
      "intent_mismatch": false,
      "v": [
-      2.755814148272123,
-      2.755814148280686
+      2.755814148272122,
+      2.755814148280687
      ]
     },
     "difference": {
      "ok": true,
-     "s": 0.56,
+     "s": 0.13,
      "intent_mismatch": false,
      "v": [
       455.4698699786545,
@@ -1310,7 +1310,7 @@
    },
    "id_ui": true,
    "id_di": true,
-   "occt_v": 7044.073663971581,
+   "occt_v": 7044.073663971382,
    "occt_ok": true
   },
   {
@@ -1331,35 +1331,35 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.91,
+     "s": 0.46,
      "intent_mismatch": false,
      "v": [
-      10695.500451390666,
-      10695.500860110866
+      10695.49989226161,
+      10695.501512850591
      ]
     },
     "intersection": {
      "ok": true,
-     "s": 1.41,
+     "s": 0.67,
      "intent_mismatch": false,
      "v": [
-      1173.744489916403,
-      1173.7448121878879
+      1173.744061450311,
+      1173.745158740947
      ]
     },
     "difference": {
      "ok": true,
-     "s": 2.4,
+     "s": 0.81,
      "intent_mismatch": false,
      "v": [
-      5835.1553018159875,
-      5835.155663869752
+      5835.15491892619,
+      5835.156126646822
      ]
     }
    },
    "id_ui": true,
    "id_di": true,
-   "occt_v": 10695.501133322508,
+   "occt_v": 10695.501033840717,
    "occt_ok": true
   },
   {
@@ -1380,35 +1380,35 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.8,
+     "s": 0.52,
      "intent_mismatch": false,
      "v": [
-      3646.3765358945616,
-      3646.379750516948
+      3646.375532141608,
+      3646.3808865727474
      ]
     },
     "intersection": {
      "ok": true,
-     "s": 1.58,
+     "s": 0.54,
      "intent_mismatch": false,
      "v": [
-      361.8374944446965,
-      361.8400710747354
+      361.83670872081586,
+      361.84071329123105
      ]
     },
     "difference": {
      "ok": true,
-     "s": 2.17,
+     "s": 0.75,
      "intent_mismatch": false,
      "v": [
-      2584.0149209848832,
-      2584.0187034277724
+      2584.0139572361236,
+      2584.0197983631692
      ]
     }
    },
    "id_ui": true,
    "id_di": true,
-   "occt_v": 3646.3781032177403,
+   "occt_v": 3646.378126571975,
    "occt_ok": true
   },
   {
@@ -1432,13 +1432,13 @@
     },
     "intersection": {
      "ok": false,
-     "s": 0.0,
+     "s": 0.01,
      "intent_mismatch": false,
      "why": "input-node-missing-or-failed"
     },
     "difference": {
      "ok": false,
-     "s": 0.01,
+     "s": 0.03,
      "intent_mismatch": false,
      "why": "input-node-missing-or-failed"
     }
@@ -1462,35 +1462,35 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.75,
+     "s": 0.34,
      "intent_mismatch": false,
      "v": [
-      9218.419912890507,
-      9218.42076998588
+      9218.419860585258,
+      9218.420822133055
      ]
     },
     "intersection": {
      "ok": true,
-     "s": 0.78,
+     "s": 0.39,
      "intent_mismatch": false,
      "v": [
-      277.3934656281824,
-      277.3940470799182
+      277.39343946840285,
+      277.3940733513227
      ]
     },
     "difference": {
      "ok": true,
-     "s": 1.43,
+     "s": 0.45,
      "intent_mismatch": false,
      "v": [
-      6718.979785773104,
-      6718.980616791202
+      6718.979697170394,
+      6718.980705310037
      ]
     }
    },
    "id_ui": true,
    "id_di": true,
-   "occt_v": 9218.420341307798,
+   "occt_v": 9218.420341275341,
    "occt_ok": true
   },
   {
@@ -1511,35 +1511,35 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 1.57,
+     "s": 0.64,
      "intent_mismatch": false,
      "v": [
-      16959.833361678197,
-      16959.84361983845
+      16959.83274915862,
+      16959.844231681218
      ]
     },
     "intersection": {
      "ok": true,
-     "s": 2.78,
+     "s": 0.77,
      "intent_mismatch": false,
      "v": [
-      1117.6718421623384,
-      1117.6803097662107
+      1117.6711953452345,
+      1117.6809561953178
      ]
     },
     "difference": {
      "ok": true,
-     "s": 3.17,
+     "s": 0.88,
      "intent_mismatch": false,
      "v": [
-      6422.191913476629,
-      6422.201336688447
+      6422.191259499668,
+      6422.201991455375
      ]
     }
    },
    "id_ui": true,
    "id_di": true,
-   "occt_v": 16959.83848927534,
+   "occt_v": 16959.83848944707,
    "occt_ok": true
   },
   {
@@ -1560,7 +1560,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.22,
+     "s": 0.13,
      "intent_mismatch": false,
      "v": [
       13146.87045451026,
@@ -1569,26 +1569,26 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.28,
+     "s": 0.11,
      "intent_mismatch": false,
      "v": [
-      177.04029175049905,
-      177.04029175085535
+      177.04029175049894,
+      177.0402917508553
      ]
     },
     "difference": {
      "ok": true,
-     "s": 0.23,
+     "s": 0.13,
      "intent_mismatch": false,
      "v": [
-      760.0457199768077,
-      760.04571997833
+      760.0457199768078,
+      760.0457199783301
      ]
     }
    },
    "id_ui": true,
    "id_di": true,
-   "occt_v": 13146.870364959796,
+   "occt_v": 13146.870454511221,
    "occt_ok": true
   },
   {
@@ -1609,35 +1609,35 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.44,
+     "s": 0.46,
      "intent_mismatch": false,
      "v": [
-      8183.414686001638,
-      8183.414687523114
+      8183.4146864518925,
+      8183.414687046784
      ]
     },
     "intersection": {
      "ok": true,
-     "s": 0.3,
+     "s": 0.23,
      "intent_mismatch": false,
      "v": [
-      0.04409481634880872,
-      0.0440949120872049
+      0.04409484837975439,
+      0.04409488095548876
      ]
     },
     "difference": {
      "ok": true,
-     "s": 0.72,
+     "s": 0.15,
      "intent_mismatch": false,
      "v": [
-      5503.6784079644995,
-      5503.678410367765
+      5503.678408680626,
+      5503.678409613278
      ]
     }
    },
    "id_ui": true,
    "id_di": true,
-   "occt_v": 8183.414686756499,
+   "occt_v": 8183.41468674707,
    "occt_ok": true
   },
   {
@@ -1658,7 +1658,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.26,
+     "s": 0.1,
      "intent_mismatch": false,
      "v": [
       12866.672335238907,
@@ -1667,7 +1667,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.16,
+     "s": 0.12,
      "intent_mismatch": false,
      "v": [
       0.0,
@@ -1676,7 +1676,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 0.44,
+     "s": 0.19,
      "intent_mismatch": true,
      "v": [
       3505.3539441443145,
@@ -1707,35 +1707,35 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 1.62,
+     "s": 0.65,
      "intent_mismatch": false,
      "v": [
-      26376.5280736701,
-      26376.79947966606
+      26376.643583201145,
+      26376.67126890826
      ]
     },
     "intersection": {
      "ok": true,
-     "s": 2.64,
+     "s": 0.91,
      "intent_mismatch": false,
      "v": [
-      786.1233191168275,
-      786.2461499999864
+      786.1792361059285,
+      786.1953844189032
      ]
     },
     "difference": {
      "ok": true,
-     "s": 3.21,
+     "s": 1.47,
      "intent_mismatch": false,
      "v": [
-      23815.462454321078,
-      23815.745936530995
+      23815.584357134216,
+      23815.613654197285
      ]
     }
    },
    "id_ui": true,
    "id_di": true,
-   "occt_v": 26376.6608527656,
+   "occt_v": 26376.65724170091,
    "occt_ok": true
   },
   {
@@ -1756,35 +1756,35 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 1.68,
+     "s": 0.55,
      "intent_mismatch": false,
      "v": [
-      19367.87725357998,
-      19367.9149526506
+      19367.89047932882,
+      19367.902592801245
      ]
     },
     "intersection": {
      "ok": true,
-     "s": 2.9,
+     "s": 0.52,
      "intent_mismatch": false,
      "v": [
-      83.97128330336146,
-      83.99878270105243
+      83.98186806619502,
+      83.98788391407349
      ]
     },
     "difference": {
      "ok": true,
-     "s": 3.47,
+     "s": 0.71,
      "intent_mismatch": false,
      "v": [
-      18371.77608656847,
-      18371.83563260312
+      18371.79863502636,
+      18371.813897690547
      ]
     }
    },
    "id_ui": true,
    "id_di": true,
-   "occt_v": 19367.896169269243,
+   "occt_v": 19367.896250886664,
    "occt_ok": true
   },
   {
@@ -1805,35 +1805,35 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.41,
+     "s": 0.06,
      "intent_mismatch": false,
      "v": [
-      8662.442595987422,
-      8662.443208961065
+      8662.439857187335,
+      8662.445946373464
      ]
     },
     "intersection": {
      "ok": true,
-     "s": 0.3,
+     "s": 0.23,
      "intent_mismatch": false,
      "v": [
-      82.5782068071871,
-      82.57849396323847
+      82.57643956053711,
+      82.58026259757527
      ]
     },
     "difference": {
      "ok": true,
-     "s": 0.64,
+     "s": 0.17,
      "intent_mismatch": false,
      "v": [
-      6029.880922964684,
-      6029.881624314458
+      6029.876832810739,
+      6029.885713080716
      ]
     }
    },
    "id_ui": true,
    "id_di": true,
-   "occt_v": 8662.442902488083,
+   "occt_v": 8662.442902650248,
    "occt_ok": true
   },
   {
@@ -1854,35 +1854,35 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 8.19,
+     "s": 2.11,
      "intent_mismatch": false,
      "v": [
-      15966.21774455052,
-      15966.228891779489
+      15966.22003648192,
+      15966.225847699048
      ]
     },
     "intersection": {
      "ok": true,
-     "s": 10.07,
+     "s": 2.79,
      "intent_mismatch": false,
      "v": [
-      1563.4431878725277,
-      1563.4526220021025
+      1563.445768659405,
+      1563.4507739166124
      ]
     },
     "difference": {
      "ok": true,
-     "s": 35.27,
+     "s": 4.04,
      "intent_mismatch": false,
      "v": [
-      14126.367857072126,
-      14126.379194361702
+      14126.370303207406,
+      14126.375993655654
      ]
     }
    },
    "id_ui": true,
    "id_di": true,
-   "occt_v": 15966.222961536274,
+   "occt_v": 15966.222971640103,
    "occt_ok": true
   },
   {
@@ -1903,7 +1903,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 1.09,
+     "s": 0.22,
      "intent_mismatch": false,
      "v": [
       3681.154598376983,
@@ -1912,7 +1912,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 1.48,
+     "s": 0.28,
      "intent_mismatch": false,
      "v": [
       0.0,
@@ -1921,7 +1921,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 3.92,
+     "s": 0.47,
      "intent_mismatch": true,
      "v": [
       3610.2298412385203,
@@ -1952,7 +1952,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.5,
+     "s": 0.12,
      "intent_mismatch": false,
      "v": [
       676.3001202718234,
@@ -1961,7 +1961,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.64,
+     "s": 0.09,
      "intent_mismatch": false,
      "v": [
       61.376880546272695,
@@ -1970,7 +1970,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 0.78,
+     "s": 0.09,
      "intent_mismatch": false,
      "v": [
       105.67057747588336,
@@ -2001,7 +2001,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.15,
+     "s": 0.12,
      "intent_mismatch": false,
      "v": [
       5576.793778763814,
@@ -2010,7 +2010,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.13,
+     "s": 0.07,
      "intent_mismatch": false,
      "v": [
       0.0,
@@ -2019,7 +2019,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 0.42,
+     "s": 0.12,
      "intent_mismatch": true,
      "v": [
       58.925421513765535,
@@ -2050,35 +2050,35 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.83,
+     "s": 0.23,
      "intent_mismatch": false,
      "v": [
-      13881.403402314185,
-      13881.404712948583
+      13881.39962007372,
+      13881.408567267335
      ]
     },
     "intersection": {
      "ok": true,
-     "s": 0.95,
+     "s": 0.49,
      "intent_mismatch": false,
      "v": [
-      2752.8948660185474,
-      2752.8959886086836
+      2752.891339958754,
+      2752.8994277672796
      ]
     },
     "difference": {
      "ok": true,
-     "s": 1.27,
+     "s": 0.48,
      "intent_mismatch": false,
      "v": [
-      11114.037113870076,
-      11114.039049769639
+      11114.031131477363,
+      11114.045104240637
      ]
     }
    },
    "id_ui": true,
    "id_di": true,
-   "occt_v": 13881.404057666039,
+   "occt_v": 13881.404063742084,
    "occt_ok": true
   },
   {
@@ -2096,19 +2096,19 @@
    "ops": {
     "union": {
      "ok": false,
-     "s": 0.01,
+     "s": 0.03,
      "intent_mismatch": false,
      "why": "input-node-missing-or-failed"
     },
     "intersection": {
      "ok": false,
-     "s": 0.01,
+     "s": 0.04,
      "intent_mismatch": false,
      "why": "input-node-missing-or-failed"
     },
     "difference": {
      "ok": false,
-     "s": 0.0,
+     "s": 0.06,
      "intent_mismatch": false,
      "why": "input-node-missing-or-failed"
     }
@@ -2132,7 +2132,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.15,
+     "s": 0.17,
      "intent_mismatch": false,
      "v": [
       8950.421751219765,
@@ -2141,7 +2141,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.29,
+     "s": 0.15,
      "intent_mismatch": false,
      "v": [
       0.0,
@@ -2150,7 +2150,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 0.46,
+     "s": 0.38,
      "intent_mismatch": true,
      "v": [
       8733.74234010429,
@@ -2181,35 +2181,35 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.68,
+     "s": 0.7,
      "intent_mismatch": false,
      "v": [
-      6531.318610340145,
-      6531.319223952668
+      6531.31870889103,
+      6531.319125199457
      ]
     },
     "intersection": {
      "ok": true,
-     "s": 1.35,
+     "s": 0.46,
      "intent_mismatch": false,
      "v": [
-      6.474831527225148,
-      6.4753546117640175
+      6.474919552463078,
+      6.475266471073949
      ]
     },
     "difference": {
      "ok": true,
-     "s": 1.8,
+     "s": 0.67,
      "intent_mismatch": false,
      "v": [
-      5754.7955032272175,
-      5754.797815830997
+      5754.795844956688,
+      5754.797471799074
      ]
     }
    },
    "id_ui": true,
    "id_di": true,
-   "occt_v": 6531.318921078897,
+   "occt_v": 6531.318921207351,
    "occt_ok": true
   },
   {
@@ -2230,7 +2230,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.06,
+     "s": 0.09,
      "intent_mismatch": false,
      "v": [
       405.81253732065846,
@@ -2239,7 +2239,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.05,
+     "s": 0.03,
      "intent_mismatch": false,
      "v": [
       0.0,
@@ -2248,7 +2248,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 0.23,
+     "s": 0.18,
      "intent_mismatch": true,
      "v": [
       356.1190543089812,
@@ -2279,7 +2279,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.06,
+     "s": 0.1,
      "intent_mismatch": false,
      "v": [
       7820.445302328832,
@@ -2288,7 +2288,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.06,
+     "s": 0.1,
      "intent_mismatch": false,
      "v": [
       0.0,
@@ -2297,7 +2297,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 0.14,
+     "s": 0.25,
      "intent_mismatch": true,
      "v": [
       5057.998916028569,
@@ -2307,7 +2307,7 @@
    },
    "id_ui": true,
    "id_di": true,
-   "occt_v": 7820.445312578529,
+   "occt_v": 7820.445302337952,
    "occt_ok": true
   },
   {
@@ -2328,7 +2328,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.14,
+     "s": 0.06,
      "intent_mismatch": false,
      "v": [
       4498.913129218737,
@@ -2337,11 +2337,11 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.15,
+     "s": 0.11,
      "intent_mismatch": false,
      "v": [
-      175.60509238637047,
-      175.6050923867237
+      175.60509238637042,
+      175.60509238672364
      ]
     },
     "difference": {
@@ -2377,35 +2377,35 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 1.48,
+     "s": 1.31,
      "intent_mismatch": false,
      "v": [
-      7388.029960384992,
-      7388.142806395944
+      7388.078884421993,
+      7388.08850962179
      ]
     },
     "intersection": {
      "ok": true,
-     "s": 4.36,
+     "s": 1.79,
      "intent_mismatch": false,
      "v": [
-      480.2816760510218,
-      480.3591368027089
+      480.31921583666315,
+      480.32647282776725
      ]
     },
     "difference": {
      "ok": true,
-     "s": 5.52,
+     "s": 1.87,
      "intent_mismatch": false,
      "v": [
-      4667.918596531045,
-      4668.037294470975
+      4667.970243745649,
+      4667.979564660736
      ]
     }
    },
    "id_ui": true,
    "id_di": true,
-   "occt_v": 7388.0854779793735,
+   "occt_v": 7388.083723892096,
    "occt_ok": true
   },
   {
@@ -2426,35 +2426,35 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.16,
+     "s": 0.17,
      "intent_mismatch": false,
      "v": [
-      9155.15690806077,
-      9155.157020188013
+      9155.156814909764,
+      9155.157113371542
      ]
     },
     "intersection": {
      "ok": true,
-     "s": 0.22,
+     "s": 0.08,
      "intent_mismatch": false,
      "v": [
-      851.5455267153374,
-      851.5456218360983
+      851.5454476269963,
+      851.5457008919166
      ]
     },
     "difference": {
      "ok": true,
-     "s": 0.33,
+     "s": 0.15,
      "intent_mismatch": false,
      "v": [
-      5608.010456054711,
-      5608.01059253089
+      5608.010342446719,
+      5608.010706171403
      ]
     }
    },
    "id_ui": true,
    "id_di": true,
-   "occt_v": 9155.15696412312,
+   "occt_v": 9155.156964128448,
    "occt_ok": true
   },
   {
@@ -2475,7 +2475,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.18,
+     "s": 0.1,
      "intent_mismatch": false,
      "v": [
       3809.1294174090413,
@@ -2484,7 +2484,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.48,
+     "s": 0.2,
      "intent_mismatch": false,
      "v": [
       639.346735303794,
@@ -2493,17 +2493,17 @@
     },
     "difference": {
      "ok": true,
-     "s": 0.29,
+     "s": 0.13,
      "intent_mismatch": false,
      "v": [
-      639.3467353037942,
-      639.346735318352
+      639.346735303794,
+      639.3467353183519
      ]
     }
    },
    "id_ui": true,
    "id_di": true,
-   "occt_v": 3809.129417419485,
+   "occt_v": 3809.12941741949,
    "occt_ok": true
   },
   {
@@ -2524,7 +2524,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.16,
+     "s": 0.13,
      "intent_mismatch": false,
      "v": [
       6968.6558383146,
@@ -2533,7 +2533,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.31,
+     "s": 0.09,
      "intent_mismatch": false,
      "v": [
       60.59989605258648,
@@ -2542,7 +2542,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 0.28,
+     "s": 0.07,
      "intent_mismatch": false,
      "v": [
       2692.141533200782,
@@ -2573,7 +2573,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.1,
+     "s": 0.04,
      "intent_mismatch": false,
      "v": [
       5360.047124089325,
@@ -2582,7 +2582,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.06,
+     "s": 0.05,
      "intent_mismatch": false,
      "v": [
       0.0,
@@ -2591,7 +2591,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 0.18,
+     "s": 0.13,
      "intent_mismatch": true,
      "v": [
       2050.086350686778,
@@ -2622,35 +2622,35 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 1.03,
+     "s": 0.54,
      "intent_mismatch": false,
      "v": [
-      9527.746288038521,
-      9527.749079054905
+      9527.745717950693,
+      9527.749649904941
      ]
     },
     "intersection": {
      "ok": true,
-     "s": 1.4,
+     "s": 0.61,
      "intent_mismatch": false,
      "v": [
-      489.0391631450741,
-      489.04129168626696
+      489.0388258648483,
+      489.0416285979241
      ]
     },
     "difference": {
      "ok": true,
-     "s": 3.42,
+     "s": 1.01,
      "intent_mismatch": false,
      "v": [
-      5608.6011643483525,
-      5608.603947334725
+      5608.600529795923,
+      5608.604582606401
      ]
     }
    },
    "id_ui": true,
    "id_di": true,
-   "occt_v": 9527.747683649162,
+   "occt_v": 9527.74768384413,
    "occt_ok": true
   },
   {
@@ -2671,7 +2671,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.18,
+     "s": 0.05,
      "intent_mismatch": false,
      "v": [
       5368.560521288986,
@@ -2680,7 +2680,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.18,
+     "s": 0.07,
      "intent_mismatch": false,
      "v": [
       0.0,
@@ -2689,7 +2689,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 0.37,
+     "s": 0.19,
      "intent_mismatch": true,
      "v": [
       2940.4725065901666,
@@ -2720,7 +2720,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.41,
+     "s": 0.23,
      "intent_mismatch": false,
      "v": [
       2541.1925475240278,
@@ -2729,7 +2729,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.66,
+     "s": 0.29,
      "intent_mismatch": false,
      "v": [
       0.014337999829976258,
@@ -2738,7 +2738,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 0.66,
+     "s": 0.28,
      "intent_mismatch": false,
      "v": [
       2159.8569564703566,
@@ -2748,7 +2748,7 @@
    },
    "id_ui": true,
    "id_di": true,
-   "occt_v": 2541.192547527924,
+   "occt_v": 2541.19254752657,
    "occt_ok": true
   },
   {
@@ -2769,35 +2769,35 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 2.56,
+     "s": 0.79,
      "intent_mismatch": false,
      "v": [
-      7013.59833670438,
-      7013.599522075879
+      7013.598365176148,
+      7013.599493605691
      ]
     },
     "intersection": {
      "ok": true,
-     "s": 2.29,
+     "s": 1.35,
      "intent_mismatch": false,
      "v": [
-      53.29614245257373,
-      53.296898090136196
+      53.29617565245648,
+      53.296865058190846
      ]
     },
     "difference": {
      "ok": true,
-     "s": 7.44,
+     "s": 1.16,
      "intent_mismatch": false,
      "v": [
-      5231.099010792277,
-      5231.100703198959
+      5231.099067715231,
+      5231.100646067724
      ]
     }
    },
    "id_ui": true,
    "id_di": true,
-   "occt_v": 7013.598929500294,
+   "occt_v": 7013.59892943148,
    "occt_ok": true
   },
   {
@@ -2818,35 +2818,35 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 1.16,
+     "s": 0.44,
      "intent_mismatch": false,
      "v": [
-      4501.075053330717,
-      4501.078311911976
+      4501.067928059265,
+      4501.0854389562755
      ]
     },
     "intersection": {
      "ok": true,
-     "s": 1.99,
+     "s": 0.34,
      "intent_mismatch": false,
      "v": [
-      1015.8027842696756,
-      1015.8052938933124
+      1015.7971087161282,
+      1015.8109676740114
      ]
     },
     "difference": {
      "ok": true,
-     "s": 1.81,
+     "s": 0.75,
      "intent_mismatch": false,
      "v": [
-      980.1136774153691,
-      980.1161870389345
+      980.10800363467,
+      980.1218625924819
      ]
     }
    },
    "id_ui": true,
    "id_di": true,
-   "occt_v": 4501.076683823278,
+   "occt_v": 4501.076684084132,
    "occt_ok": true
   },
   {
@@ -2867,35 +2867,35 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 1.21,
+     "s": 0.55,
      "intent_mismatch": false,
      "v": [
-      22826.700377961803,
-      22826.703285122065
+      22826.700376082157,
+      22826.70328728898
      ]
     },
     "intersection": {
      "ok": true,
-     "s": 1.06,
+     "s": 0.4,
      "intent_mismatch": false,
      "v": [
-      372.3678895694882,
-      372.369473966003
+      372.3678895723681,
+      372.3694739633115
      ]
     },
     "difference": {
      "ok": true,
-     "s": 1.8,
+     "s": 0.84,
      "intent_mismatch": false,
      "v": [
-      22224.274344955076,
-      22224.277271110113
+      22224.274343078338,
+      22224.277273274114
      ]
     }
    },
    "id_ui": true,
    "id_di": true,
-   "occt_v": 22826.701841139522,
+   "occt_v": 22826.70178918162,
    "occt_ok": true
   },
   {
@@ -2916,7 +2916,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.17,
+     "s": 0.11,
      "intent_mismatch": false,
      "v": [
       2518.3579564945344,
@@ -2925,7 +2925,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.19,
+     "s": 0.17,
      "intent_mismatch": false,
      "v": [
       4.39662116138034,
@@ -2934,7 +2934,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 0.18,
+     "s": 0.12,
      "intent_mismatch": false,
      "v": [
       426.47298731340965,
@@ -2965,35 +2965,35 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.32,
+     "s": 0.54,
      "intent_mismatch": false,
      "v": [
-      1607.5358943175518,
-      1607.5398642744883
+      1607.5361960422706,
+      1607.5396045351408
      ]
     },
     "intersection": {
      "ok": true,
-     "s": 0.52,
+     "s": 0.57,
      "intent_mismatch": false,
      "v": [
-      34.32637687126153,
-      34.32804577505189
+      34.32646172076559,
+      34.32791894017612
      ]
     },
     "difference": {
      "ok": true,
-     "s": 0.88,
+     "s": 0.48,
      "intent_mismatch": false,
      "v": [
-      744.3113095368858,
-      744.3157564177191
+      744.3116423436453,
+      744.3154655963316
      ]
     }
    },
    "id_ui": true,
    "id_di": true,
-   "occt_v": 1607.53787720903,
+   "occt_v": 1607.5378774127828,
    "occt_ok": true
   },
   {
@@ -3014,7 +3014,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.07,
+     "s": 0.18,
      "intent_mismatch": false,
      "v": [
       7415.8291541107355,
@@ -3023,7 +3023,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.06,
+     "s": 0.07,
      "intent_mismatch": false,
      "v": [
       0.0,
@@ -3032,7 +3032,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 0.27,
+     "s": 0.21,
      "intent_mismatch": true,
      "v": [
       468.4921931805104,
@@ -3063,35 +3063,35 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 2.42,
+     "s": 1.59,
      "intent_mismatch": false,
      "v": [
-      8921.762215376033,
-      8921.765451469486
+      8921.762401925907,
+      8921.765258247777
      ]
     },
     "intersection": {
      "ok": true,
-     "s": 2.7,
+     "s": 1.45,
      "intent_mismatch": false,
      "v": [
-      387.98615284317054,
-      387.9888428031842
+      387.98637003301275,
+      387.9886249843475
      ]
     },
     "difference": {
      "ok": true,
-     "s": 4.46,
+     "s": 1.5,
      "intent_mismatch": false,
      "v": [
-      3366.801306337886,
-      3366.8041420655513
+      3366.8015264980486,
+      3366.8039202011887
      ]
     }
    },
    "id_ui": true,
    "id_di": true,
-   "occt_v": 8921.763843748742,
+   "occt_v": 8921.763843953424,
    "occt_ok": true
   },
   {
@@ -3112,7 +3112,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.29,
+     "s": 0.16,
      "intent_mismatch": true,
      "v": [
       11733.146253492088,
@@ -3121,7 +3121,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.18,
+     "s": 0.12,
      "intent_mismatch": false,
      "v": [
       619.4266820957984,
@@ -3130,7 +3130,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 0.37,
+     "s": 0.15,
      "intent_mismatch": false,
      "v": [
       11113.719571394306,
@@ -3161,7 +3161,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.23,
+     "s": 0.13,
      "intent_mismatch": false,
      "v": [
       5218.183809150512,
@@ -3170,26 +3170,26 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.26,
+     "s": 0.19,
      "intent_mismatch": false,
      "v": [
-      35.9996938526202,
-      35.99969385295201
+      35.99969385262018,
+      35.99969385295199
      ]
     },
     "difference": {
      "ok": true,
-     "s": 0.44,
+     "s": 0.08,
      "intent_mismatch": false,
      "v": [
-      2987.242905309339,
-      2987.2429053200103
+      2987.2429053093397,
+      2987.242905320011
      ]
     }
    },
    "id_ui": true,
    "id_di": true,
-   "occt_v": 5218.183809158869,
+   "occt_v": 5218.183809158522,
    "occt_ok": true
   },
   {
@@ -3210,35 +3210,35 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.42,
+     "s": 0.33,
      "intent_mismatch": false,
      "v": [
-      2888.3346277327255,
-      2888.3371301583375
+      2888.333412617134,
+      2888.338323064848
      ]
     },
     "intersection": {
      "ok": true,
-     "s": 0.68,
+     "s": 0.24,
      "intent_mismatch": false,
      "v": [
-      249.5103451263193,
-      249.51212153202675
+      249.50954485360566,
+      249.5129136050521
      ]
     },
     "difference": {
      "ok": true,
-     "s": 0.69,
+     "s": 0.23,
      "intent_mismatch": false,
      "v": [
-      2494.679211706347,
-      2494.682408984002
+      2494.67775909128,
+      2494.6838393899875
      ]
     }
    },
    "id_ui": true,
    "id_di": true,
-   "occt_v": 2888.3358800386695,
+   "occt_v": 2888.3358664252273,
    "occt_ok": true
   },
   {
@@ -3259,7 +3259,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.17,
+     "s": 0.07,
      "intent_mismatch": false,
      "v": [
       12985.763069494009,
@@ -3268,7 +3268,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.19,
+     "s": 0.07,
      "intent_mismatch": false,
      "v": [
       523.6946889059811,
@@ -3277,7 +3277,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 0.27,
+     "s": 0.12,
      "intent_mismatch": false,
      "v": [
       7457.295129062436,
@@ -3308,7 +3308,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.06,
+     "s": 0.04,
      "intent_mismatch": false,
      "v": [
       15708.9621993559,
@@ -3317,7 +3317,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.09,
+     "s": 0.06,
      "intent_mismatch": false,
      "v": [
       5198.945808087768,
@@ -3326,7 +3326,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 0.11,
+     "s": 0.13,
      "intent_mismatch": false,
      "v": [
       7175.95591425166,
@@ -3354,19 +3354,19 @@
    "ops": {
     "union": {
      "ok": false,
-     "s": 0.01,
+     "s": 0.02,
      "intent_mismatch": false,
      "why": "input-node-missing-or-failed"
     },
     "intersection": {
      "ok": false,
-     "s": 0.01,
+     "s": 0.03,
      "intent_mismatch": false,
      "why": "input-node-missing-or-failed"
     },
     "difference": {
      "ok": false,
-     "s": 0.01,
+     "s": 0.03,
      "intent_mismatch": false,
      "why": "input-node-missing-or-failed"
     }
@@ -3390,7 +3390,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.16,
+     "s": 0.14,
      "intent_mismatch": false,
      "v": [
       17085.783167508474,
@@ -3399,7 +3399,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.24,
+     "s": 0.2,
      "intent_mismatch": false,
      "v": [
       0.0,
@@ -3408,7 +3408,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 0.69,
+     "s": 0.54,
      "intent_mismatch": true,
      "v": [
       5048.505114495246,
@@ -3439,35 +3439,35 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.16,
+     "s": 0.11,
      "intent_mismatch": false,
      "v": [
-      4217.625430839901,
-      4217.6254535775815
+      4217.624486757251,
+      4217.626397694881
      ]
     },
     "intersection": {
      "ok": true,
-     "s": 0.31,
+     "s": 0.14,
      "intent_mismatch": false,
      "v": [
-      716.7329854474483,
-      716.7330113077176
+      716.7320895401182,
+      716.7339071803991
      ]
     },
     "difference": {
      "ok": true,
-     "s": 0.25,
+     "s": 0.18,
      "intent_mismatch": false,
      "v": [
-      600.7966277762158,
-      600.7966547457376
+      600.7957032960571,
+      600.7975792605448
      ]
     }
    },
    "id_ui": true,
    "id_di": true,
-   "occt_v": 4217.625442207884,
+   "occt_v": 4217.625442240263,
    "occt_ok": true
   },
   {
@@ -3488,16 +3488,16 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 4.62,
+     "s": 1.19,
      "intent_mismatch": false,
      "v": [
       2267.0217373535656,
-      2267.0217373663722
+      2267.021737366373
      ]
     },
     "intersection": {
      "ok": true,
-     "s": 4.71,
+     "s": 1.93,
      "intent_mismatch": false,
      "v": [
       -1e-12,
@@ -3506,7 +3506,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 5.83,
+     "s": 2.39,
      "intent_mismatch": false,
      "v": [
       249.05482303003117,
@@ -3546,7 +3546,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.06,
+     "s": 0.17,
      "intent_mismatch": false,
      "v": [
       0.0,
@@ -3555,7 +3555,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 0.15,
+     "s": 0.22,
      "intent_mismatch": true,
      "v": [
       3225.020169393684,
@@ -3586,7 +3586,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.05,
+     "s": 0.11,
      "intent_mismatch": false,
      "v": [
       1630.9175548416506,
@@ -3595,7 +3595,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.05,
+     "s": 0.12,
      "intent_mismatch": false,
      "v": [
       0.0,
@@ -3604,7 +3604,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 0.18,
+     "s": 0.17,
      "intent_mismatch": true,
      "v": [
       623.4048170392432,
@@ -3635,7 +3635,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.11,
+     "s": 0.18,
      "intent_mismatch": false,
      "v": [
       2081.603337757744,
@@ -3644,7 +3644,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.12,
+     "s": 0.18,
      "intent_mismatch": false,
      "v": [
       0.0,
@@ -3684,7 +3684,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.18,
+     "s": 0.13,
      "intent_mismatch": false,
      "v": [
       9446.317173787837,
@@ -3693,7 +3693,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.52,
+     "s": 0.14,
      "intent_mismatch": false,
      "v": [
       0.0,
@@ -3702,7 +3702,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 0.79,
+     "s": 0.37,
      "intent_mismatch": true,
      "v": [
       2070.448855632806,
@@ -3733,7 +3733,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.31,
+     "s": 0.12,
      "intent_mismatch": false,
      "v": [
       1837.5170235044893,
@@ -3742,26 +3742,26 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.53,
+     "s": 0.18,
      "intent_mismatch": false,
      "v": [
-      144.27866566257725,
-      144.2786656640666
+      144.2786656625773,
+      144.27866566406666
      ]
     },
     "difference": {
      "ok": true,
-     "s": 0.46,
+     "s": 0.19,
      "intent_mismatch": false,
      "v": [
-      115.51892488005426,
-      115.51892488148611
+      115.51892488005427,
+      115.5189248814861
      ]
     }
    },
    "id_ui": true,
    "id_di": true,
-   "occt_v": 1837.5170235069272,
+   "occt_v": 1837.5170235069268,
    "occt_ok": true
   },
   {
@@ -3782,7 +3782,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.23,
+     "s": 0.11,
      "intent_mismatch": false,
      "v": [
       2382.179641852898,
@@ -3791,7 +3791,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.3,
+     "s": 0.09,
      "intent_mismatch": false,
      "v": [
       167.27694411020948,
@@ -3800,7 +3800,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 0.43,
+     "s": 0.21,
      "intent_mismatch": false,
      "v": [
       2212.4742222915784,
@@ -3831,7 +3831,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.46,
+     "s": 0.21,
      "intent_mismatch": false,
      "v": [
       11866.049339425697,
@@ -3840,7 +3840,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.66,
+     "s": 0.26,
      "intent_mismatch": false,
      "v": [
       102.75706542463354,
@@ -3849,7 +3849,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 0.73,
+     "s": 0.17,
      "intent_mismatch": false,
      "v": [
       6619.751889455825,
@@ -3859,7 +3859,7 @@
    },
    "id_ui": true,
    "id_di": true,
-   "occt_v": 11866.049339437306,
+   "occt_v": 11866.049339437568,
    "occt_ok": true
   },
   {
@@ -3880,7 +3880,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 1.28,
+     "s": 0.33,
      "intent_mismatch": false,
      "v": [
       6598.725603519202,
@@ -3889,7 +3889,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 2.59,
+     "s": 0.37,
      "intent_mismatch": false,
      "v": [
       2683.567659818108,
@@ -3898,7 +3898,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 3.21,
+     "s": 0.58,
      "intent_mismatch": false,
      "v": [
       379.2232739765546,
@@ -3908,7 +3908,7 @@
    },
    "id_ui": true,
    "id_di": true,
-   "occt_v": 6598.72560257217,
+   "occt_v": 6598.72560257234,
    "occt_ok": true
   },
   {
@@ -3929,35 +3929,35 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.3,
+     "s": 0.17,
      "intent_mismatch": false,
      "v": [
-      6924.111995463342,
-      6924.112726237395
+      6924.11090351601,
+      6924.113829684535
      ]
     },
     "intersection": {
      "ok": true,
-     "s": 0.41,
+     "s": 0.14,
      "intent_mismatch": false,
      "v": [
-      3.948230133214292,
-      3.948367303935981
+      3.9479917482896028,
+      3.9486011098899585
      ]
     },
     "difference": {
      "ok": true,
-     "s": 0.75,
+     "s": 0.24,
      "intent_mismatch": false,
      "v": [
-      5177.858021388949,
-      5177.859231003878
+      5177.856228283355,
+      5177.861028688443
      ]
     }
    },
    "id_ui": true,
    "id_di": true,
-   "occt_v": 6924.112362369358,
+   "occt_v": 6924.112362403848,
    "occt_ok": true
   },
   {
@@ -3978,35 +3978,35 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.7,
+     "s": 0.44,
      "intent_mismatch": false,
      "v": [
-      10322.343649630904,
-      10322.344105047752
+      10322.343574028435,
+      10322.344180721304
      ]
     },
     "intersection": {
      "ok": true,
-     "s": 1.24,
+     "s": 0.61,
      "intent_mismatch": false,
      "v": [
-      25.261705932841217,
-      25.26214282858448
+      25.261633263390866,
+      25.262215420307054
      ]
     },
     "difference": {
      "ok": true,
-     "s": 2.25,
+     "s": 0.51,
      "intent_mismatch": false,
      "v": [
-      2657.0943238796053,
-      2657.094740897517
+      2657.0942552533697,
+      2657.094809580696
      ]
     }
    },
    "id_ui": true,
    "id_di": true,
-   "occt_v": 10322.343877336956,
+   "occt_v": 10322.34387736848,
    "occt_ok": true
   },
   {
@@ -4027,7 +4027,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.78,
+     "s": 0.19,
      "intent_mismatch": true,
      "v": [
       7962.459626143254,
@@ -4036,7 +4036,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.62,
+     "s": 0.23,
      "intent_mismatch": false,
      "v": [
       2172.0852972425923,
@@ -4045,7 +4045,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 1.07,
+     "s": 0.28,
      "intent_mismatch": false,
      "v": [
       5790.374328896652,
@@ -4076,7 +4076,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.25,
+     "s": 0.13,
      "intent_mismatch": false,
      "v": [
       1712.2805023669223,
@@ -4085,16 +4085,16 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.52,
+     "s": 0.24,
      "intent_mismatch": false,
      "v": [
-      40.144583677029594,
-      40.14458367750009
+      40.14458367702959,
+      40.14458367750008
      ]
     },
     "difference": {
      "ok": true,
-     "s": 0.4,
+     "s": 0.31,
      "intent_mismatch": false,
      "v": [
       91.15725613086006,
@@ -4104,7 +4104,7 @@
    },
    "id_ui": true,
    "id_di": true,
-   "occt_v": 1712.2804859061844,
+   "occt_v": 1712.280485906233,
    "occt_ok": true
   },
   {
@@ -4125,35 +4125,35 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 1.04,
+     "s": 0.69,
      "intent_mismatch": false,
      "v": [
-      15223.589519348696,
-      15223.610017215613
+      15223.59385535964,
+      15223.607035767802
      ]
     },
     "intersection": {
      "ok": true,
-     "s": 2.17,
+     "s": 0.97,
      "intent_mismatch": false,
      "v": [
-      1191.1733912556388,
-      1191.1887470716724
+      1191.1755933289971,
+      1191.1852212099154
      ]
     },
     "difference": {
      "ok": true,
-     "s": 4.14,
+     "s": 1.08,
      "intent_mismatch": false,
      "v": [
-      13474.109070771374,
-      13474.134921708726
+      13474.114959675613,
+      13474.130436185622
      ]
     }
    },
    "id_ui": true,
    "id_di": true,
-   "occt_v": 15223.600521712047,
+   "occt_v": 15223.600632033782,
    "occt_ok": true
   },
   {
@@ -4174,7 +4174,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.79,
+     "s": 0.52,
      "intent_mismatch": false,
      "v": [
       20055.21126221517,
@@ -4183,7 +4183,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.96,
+     "s": 0.62,
      "intent_mismatch": false,
      "v": [
       -1e-12,
@@ -4192,7 +4192,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 1.83,
+     "s": 0.44,
      "intent_mismatch": false,
      "v": [
       3420.032389509041,
@@ -4202,7 +4202,7 @@
    },
    "id_ui": true,
    "id_di": true,
-   "occt_v": 20055.211207241373,
+   "occt_v": 20055.211207241402,
    "occt_ok": true
   },
   {
@@ -4223,7 +4223,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.18,
+     "s": 0.07,
      "intent_mismatch": false,
      "v": [
       5521.775524851815,
@@ -4232,7 +4232,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.18,
+     "s": 0.17,
      "intent_mismatch": false,
      "v": [
       185.81743911007916,
@@ -4241,7 +4241,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 0.29,
+     "s": 0.19,
      "intent_mismatch": false,
      "v": [
       3845.947259253399,
@@ -4272,35 +4272,35 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 4.57,
+     "s": 1.58,
      "intent_mismatch": false,
      "v": [
-      22415.04521436101,
-      22415.07106925903
+      22415.050276618218,
+      22415.064848306007
      ]
     },
     "intersection": {
      "ok": true,
-     "s": 8.79,
+     "s": 1.61,
      "intent_mismatch": false,
      "v": [
-      8067.851822156992,
-      8067.874561320183
+      8067.857292087717,
+      8067.870263619673
      ]
     },
     "difference": {
      "ok": true,
-     "s": 14.26,
+     "s": 2.07,
      "intent_mismatch": false,
      "v": [
-      6066.5086519198285,
-      6066.531403835208
+      6066.512952732654,
+      6066.525930466275
      ]
     }
    },
    "id_ui": true,
    "id_di": true,
-   "occt_v": 22415.05728651757,
+   "occt_v": 22415.057266326843,
    "occt_ok": true
   },
   {
@@ -4321,7 +4321,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 1.53,
+     "s": 0.45,
      "intent_mismatch": false,
      "v": [
       12796.691381491484,
@@ -4330,7 +4330,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 2.75,
+     "s": 0.33,
      "intent_mismatch": false,
      "v": [
       3755.399323242144,
@@ -4339,17 +4339,17 @@
     },
     "difference": {
      "ok": true,
-     "s": 2.56,
+     "s": 0.39,
      "intent_mismatch": false,
      "v": [
-      7090.425566174892,
-      7090.425566364051
+      7090.425566174893,
+      7090.42556636405
      ]
     }
    },
    "id_ui": true,
    "id_di": true,
-   "occt_v": 12796.69137802237,
+   "occt_v": 12796.691378022822,
    "occt_ok": true
   },
   {
@@ -4370,7 +4370,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.22,
+     "s": 0.25,
      "intent_mismatch": false,
      "v": [
       2193.4434730153716,
@@ -4379,7 +4379,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.16,
+     "s": 0.14,
      "intent_mismatch": false,
      "v": [
       285.28323476740906,
@@ -4388,7 +4388,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 0.14,
+     "s": 0.09,
      "intent_mismatch": false,
      "v": [
       1294.5238219562357,
@@ -4419,35 +4419,35 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 2.67,
+     "s": 0.89,
      "intent_mismatch": false,
      "v": [
-      20960.07669265817,
-      20960.091078402715
+      20960.074760222687,
+      20960.093156757957
      ]
     },
     "intersection": {
      "ok": true,
-     "s": 7.04,
+     "s": 1.42,
      "intent_mismatch": false,
      "v": [
-      3520.0935626485157,
-      3520.102248156179
+      3520.0920615410496,
+      3520.1035878263756
      ]
     },
     "difference": {
      "ok": true,
-     "s": 4.87,
+     "s": 1.51,
      "intent_mismatch": false,
      "v": [
-      532.9900833590428,
-      532.998768860732
+      532.9887436888456,
+      533.0002699681976
      ]
     }
    },
    "id_ui": true,
    "id_di": true,
-   "occt_v": 20960.08386470161,
+   "occt_v": 20960.083863198535,
    "occt_ok": true
   },
   {
@@ -4468,35 +4468,35 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 4.81,
+     "s": 1.0,
      "intent_mismatch": false,
      "v": [
-      14887.494486801901,
-      14887.497849623112
+      14887.494206961128,
+      14887.49812928521
      ]
     },
     "intersection": {
      "ok": true,
-     "s": 5.99,
+     "s": 1.49,
      "intent_mismatch": false,
      "v": [
-      1406.5486169091516,
-      1406.5527710188583
+      1406.548524758835,
+      1406.5528650626266
      ]
     },
     "difference": {
      "ok": true,
-     "s": 6.32,
+     "s": 1.44,
      "intent_mismatch": false,
      "v": [
-      7716.304006138266,
-      7716.310920727027
+      7716.303914858225,
+      7716.311010568863
      ]
     }
    },
    "id_ui": true,
    "id_di": true,
-   "occt_v": 14887.496169088587,
+   "occt_v": 14887.496168362966,
    "occt_ok": true
   },
   {
@@ -4517,35 +4517,35 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 1.21,
+     "s": 0.44,
      "intent_mismatch": false,
      "v": [
-      13167.238628448169,
-      13167.265224167713
+      13167.23928684984,
+      13167.26444649864
      ]
     },
     "intersection": {
      "ok": true,
-     "s": 2.17,
+     "s": 0.85,
      "intent_mismatch": false,
      "v": [
-      974.6388916524406,
-      974.6556410995806
+      974.6392419353067,
+      974.6551727602648
      ]
     },
     "difference": {
      "ok": true,
-     "s": 1.97,
+     "s": 0.62,
      "intent_mismatch": false,
      "v": [
-      2346.841705432847,
-      2346.861937356765
+      2346.8424819743514,
+      2346.861291531157
      ]
     }
    },
    "id_ui": true,
    "id_di": true,
-   "occt_v": 13167.251785594977,
+   "occt_v": 13167.25180858622,
    "occt_ok": true
   },
   {
@@ -4566,7 +4566,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.3,
+     "s": 0.29,
      "intent_mismatch": true,
      "v": [
       8914.902647125302,
@@ -4575,7 +4575,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.25,
+     "s": 0.23,
      "intent_mismatch": false,
      "v": [
       865.0809120729111,
@@ -4584,7 +4584,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 0.63,
+     "s": 0.36,
      "intent_mismatch": true,
      "v": [
       0.0,
@@ -4615,35 +4615,35 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 3.56,
+     "s": 2.74,
      "intent_mismatch": false,
      "v": [
-      14992.949117550314,
-      14992.986340169868
+      14992.964558662443,
+      14992.970936089016
      ]
     },
     "intersection": {
      "ok": true,
-     "s": 4.38,
+     "s": 2.38,
      "intent_mismatch": false,
      "v": [
-      698.4042700925137,
-      698.4422603029803
+      698.4200353224954,
+      698.4264631330942
      ]
     },
     "difference": {
      "ok": true,
-     "s": 10.03,
+     "s": 3.21,
      "intent_mismatch": false,
      "v": [
-      3321.679334551905,
-      3321.715618184257
+      3321.6943533927024,
+      3321.7006279081843
      ]
     }
    },
    "id_ui": true,
    "id_di": true,
-   "occt_v": 14992.967730524024,
+   "occt_v": 14992.967747992567,
    "occt_ok": true
   },
   {
@@ -4664,35 +4664,35 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.79,
+     "s": 0.35,
      "intent_mismatch": false,
      "v": [
-      6378.096355499022,
-      6378.096579008749
+      6378.096323628863,
+      6378.096610918425
      ]
     },
     "intersection": {
      "ok": true,
-     "s": 1.23,
+     "s": 0.31,
      "intent_mismatch": false,
      "v": [
-      31.530158847690938,
-      31.530320002190447
+      31.530137149096095,
+      31.53034167137314
      ]
     },
     "difference": {
      "ok": true,
-     "s": 1.05,
+     "s": 0.55,
      "intent_mismatch": false,
      "v": [
-      5355.034002828692,
-      5355.034526183346
+      5355.033892938503,
+      5355.03463627744
      ]
     }
    },
    "id_ui": true,
    "id_di": true,
-   "occt_v": 6378.096467255648,
+   "occt_v": 6378.096467275263,
    "occt_ok": true
   },
   {
@@ -4713,7 +4713,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.28,
+     "s": 0.25,
      "intent_mismatch": false,
      "v": [
       1561.2965735192308,
@@ -4722,20 +4722,20 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.43,
+     "s": 0.15,
      "intent_mismatch": false,
      "v": [
-      0.1443902052106631,
-      0.14439020521295187
+      0.14439020521066306,
+      0.14439020521295184
      ]
     },
     "difference": {
      "ok": true,
-     "s": 0.39,
+     "s": 0.16,
      "intent_mismatch": false,
      "v": [
-      1336.1159623299884,
-      1336.1159623326628
+      1336.1159623299886,
+      1336.115962332663
      ]
     }
    },
@@ -4762,7 +4762,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.19,
+     "s": 0.04,
      "intent_mismatch": false,
      "v": [
       15401.24214052295,
@@ -4771,16 +4771,16 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.49,
+     "s": 0.05,
      "intent_mismatch": false,
      "v": [
-      39.52063630424315,
-      39.52063630514491
+      39.520636304243155,
+      39.52063630514492
      ]
     },
     "difference": {
      "ok": true,
-     "s": 0.63,
+     "s": 0.13,
      "intent_mismatch": false,
      "v": [
       15322.200867913642,
@@ -4790,7 +4790,7 @@
    },
    "id_ui": true,
    "id_di": true,
-   "occt_v": 15401.242107245982,
+   "occt_v": 15401.242107246004,
    "occt_ok": true
   },
   {
@@ -4811,35 +4811,35 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 3.46,
+     "s": 1.09,
      "intent_mismatch": false,
      "v": [
-      6802.689425778734,
-      6802.701329139773
+      6802.692116705592,
+      6802.6985856022475
      ]
     },
     "intersection": {
      "ok": true,
-     "s": 5.26,
+     "s": 1.38,
      "intent_mismatch": false,
      "v": [
-      108.53839577188565,
-      108.54159671281421
+      108.53891746864625,
+      108.54109819199383
      ]
     },
     "difference": {
      "ok": true,
-     "s": 4.21,
+     "s": 1.61,
      "intent_mismatch": false,
      "v": [
-      142.11495505708058,
-      142.11859432735002
+      142.11563563084513,
+      142.11790523838073
      ]
     }
    },
    "id_ui": true,
    "id_di": true,
-   "occt_v": 6802.695278155999,
+   "occt_v": 6802.695308105296,
    "occt_ok": true
   },
   {
@@ -4869,16 +4869,16 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.37,
+     "s": 0.19,
      "intent_mismatch": false,
      "v": [
-      203.12284474158017,
-      203.1228447490864
+      203.12284474132164,
+      203.12284474934458
      ]
     },
     "difference": {
      "ok": true,
-     "s": 0.61,
+     "s": 0.19,
      "intent_mismatch": false,
      "v": [
       3730.5393789238465,
@@ -4888,7 +4888,7 @@
    },
    "id_ui": true,
    "id_di": true,
-   "occt_v": 4252.072255706929,
+   "occt_v": 4252.072255706518,
    "occt_ok": true
   },
   {
@@ -4909,7 +4909,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.32,
+     "s": 0.16,
      "intent_mismatch": false,
      "v": [
       5868.12633301745,
@@ -4918,7 +4918,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.58,
+     "s": 0.16,
      "intent_mismatch": false,
      "v": [
       1181.2469485211068,
@@ -4927,7 +4927,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 0.63,
+     "s": 0.15,
      "intent_mismatch": false,
      "v": [
       4362.925930914528,
@@ -4937,7 +4937,7 @@
    },
    "id_ui": true,
    "id_di": true,
-   "occt_v": 5868.12632413434,
+   "occt_v": 5868.12632413439,
    "occt_ok": true
   },
   {
@@ -4958,35 +4958,35 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 1.16,
+     "s": 0.75,
      "intent_mismatch": false,
      "v": [
-      14995.519050780595,
-      14995.525792960392
+      14995.51827420887,
+      14995.52656911386
      ]
     },
     "intersection": {
      "ok": true,
-     "s": 1.32,
+     "s": 0.93,
      "intent_mismatch": false,
      "v": [
-      1065.0106651497001,
-      1065.0158780982504
+      1065.009977719075,
+      1065.0165656935085
      ]
     },
     "difference": {
      "ok": true,
-     "s": 2.23,
+     "s": 0.88,
      "intent_mismatch": false,
      "v": [
-      10660.999897110476,
-      10661.006269628357
+      10660.999145191896,
+      10661.007021141495
      ]
     }
    },
    "id_ui": true,
    "id_di": true,
-   "occt_v": 14995.522421865351,
+   "occt_v": 14995.5224218121,
    "occt_ok": true
   },
   {
@@ -5007,7 +5007,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.5,
+     "s": 0.18,
      "intent_mismatch": false,
      "v": [
       10069.770649102336,
@@ -5016,7 +5016,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.73,
+     "s": 0.35,
      "intent_mismatch": false,
      "v": [
       329.55278544493416,
@@ -5025,7 +5025,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 1.33,
+     "s": 0.34,
      "intent_mismatch": false,
      "v": [
       922.2597054307649,
@@ -5056,35 +5056,35 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 1.41,
+     "s": 0.34,
      "intent_mismatch": false,
      "v": [
-      21897.05998254612,
-      21897.060214336216
+      21897.059394948086,
+      21897.060787828694
      ]
     },
     "intersection": {
      "ok": true,
-     "s": 1.75,
+     "s": 0.49,
      "intent_mismatch": false,
      "v": [
-      779.3760852886408,
-      779.3763440463918
+      779.3754267705209,
+      779.3770060438543
      ]
     },
     "difference": {
      "ok": true,
-     "s": 4.63,
+     "s": 0.46,
      "intent_mismatch": false,
      "v": [
-      19756.27280909038,
-      19756.27309565317
+      19756.272081352665,
+      19756.273827685032
      ]
     }
    },
    "id_ui": true,
    "id_di": true,
-   "occt_v": 21897.060098536083,
+   "occt_v": 21897.06009136677,
    "occt_ok": true
   },
   {
@@ -5105,7 +5105,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.11,
+     "s": 0.09,
      "intent_mismatch": false,
      "v": [
       7352.479091085982,
@@ -5123,7 +5123,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 0.24,
+     "s": 0.13,
      "intent_mismatch": false,
      "v": [
       1993.6570117291378,
@@ -5154,35 +5154,35 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 1.96,
+     "s": 0.91,
      "intent_mismatch": false,
      "v": [
-      7035.737944713642,
-      7035.7442856900825
+      7035.73880319491,
+      7035.743452504095
      ]
     },
     "intersection": {
      "ok": true,
-     "s": 2.15,
+     "s": 1.0,
      "intent_mismatch": false,
      "v": [
-      243.14632636061168,
-      243.15225145843425
+      243.1473803376822,
+      243.15122774598325
      ]
     },
     "difference": {
      "ok": true,
-     "s": 3.05,
+     "s": 1.27,
      "intent_mismatch": false,
      "v": [
-      5124.066221229644,
-      5124.0726283089925
+      5124.06713082444,
+      5124.071749458637
      ]
     }
    },
    "id_ui": true,
    "id_di": true,
-   "occt_v": 7035.741167789663,
+   "occt_v": 7035.7411422616515,
    "occt_ok": true
   },
   {
@@ -5203,7 +5203,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.39,
+     "s": 0.25,
      "intent_mismatch": false,
      "v": [
       13570.07755220589,
@@ -5212,7 +5212,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.55,
+     "s": 0.25,
      "intent_mismatch": false,
      "v": [
       0.03359022538687056,
@@ -5221,7 +5221,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 0.96,
+     "s": 0.35,
      "intent_mismatch": false,
      "v": [
       12921.557783386908,
@@ -5231,7 +5231,7 @@
    },
    "id_ui": true,
    "id_di": true,
-   "occt_v": 13570.077587752474,
+   "occt_v": 13570.077567453707,
    "occt_ok": true
   },
   {
@@ -5252,7 +5252,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 1.08,
+     "s": 0.11,
      "intent_mismatch": false,
      "v": [
       4345.932766448347,
@@ -5261,7 +5261,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 1.36,
+     "s": 0.18,
      "intent_mismatch": false,
      "v": [
       1421.2122959267454,
@@ -5270,7 +5270,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 1.76,
+     "s": 0.24,
      "intent_mismatch": false,
      "v": [
       1166.082342496177,
@@ -5298,19 +5298,19 @@
    "ops": {
     "union": {
      "ok": false,
-     "s": 0.01,
+     "s": 0.04,
      "intent_mismatch": false,
      "why": "input-node-missing-or-failed"
     },
     "intersection": {
      "ok": false,
-     "s": 0.01,
+     "s": 0.04,
      "intent_mismatch": false,
      "why": "input-node-missing-or-failed"
     },
     "difference": {
      "ok": false,
-     "s": 0.0,
+     "s": 0.03,
      "intent_mismatch": false,
      "why": "input-node-missing-or-failed"
     }
@@ -5334,35 +5334,35 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.8,
+     "s": 0.24,
      "intent_mismatch": false,
      "v": [
-      1439.3140806845818,
-      1439.3141560318968
+      1439.3138525691943,
+      1439.3143839696372
      ]
     },
     "intersection": {
      "ok": true,
-     "s": 1.24,
+     "s": 0.34,
      "intent_mismatch": false,
      "v": [
-      225.50951855732595,
-      225.50956497922706
+      225.509379177367,
+      225.50970462271482
      ]
     },
     "difference": {
      "ok": true,
-     "s": 1.49,
+     "s": 0.26,
      "intent_mismatch": false,
      "v": [
-      129.58218707578928,
-      129.58223310858537
+      129.58204735915982,
+      129.58237253797566
      ]
     }
    },
    "id_ui": true,
    "id_di": true,
-   "occt_v": 1439.3141183571447,
+   "occt_v": 1439.3141182450972,
    "occt_ok": true
   },
   {
@@ -5383,7 +5383,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.23,
+     "s": 0.11,
      "intent_mismatch": false,
      "v": [
       8125.683028989094,
@@ -5392,7 +5392,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.36,
+     "s": 0.22,
      "intent_mismatch": false,
      "v": [
       549.3270783798455,
@@ -5401,17 +5401,17 @@
     },
     "difference": {
      "ok": true,
-     "s": 0.38,
+     "s": 0.21,
      "intent_mismatch": false,
      "v": [
-      1113.1720563742988,
-      1113.1720563826234
+      1113.1720563742983,
+      1113.172056382623
      ]
     }
    },
    "id_ui": true,
    "id_di": true,
-   "occt_v": 8125.683037878836,
+   "occt_v": 8125.683037879122,
    "occt_ok": true
   },
   {
@@ -5432,7 +5432,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.28,
+     "s": 0.24,
      "intent_mismatch": false,
      "v": [
       3048.4429184917376,
@@ -5441,7 +5441,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.49,
+     "s": 0.2,
      "intent_mismatch": false,
      "v": [
       615.5038178375271,
@@ -5450,7 +5450,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 0.44,
+     "s": 0.34,
      "intent_mismatch": false,
      "v": [
       1945.2990253416292,
@@ -5481,7 +5481,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.2,
+     "s": 0.07,
      "intent_mismatch": false,
      "v": [
       9335.22255856539,
@@ -5490,7 +5490,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.3,
+     "s": 0.1,
      "intent_mismatch": false,
      "v": [
       2219.8264514013363,
@@ -5499,7 +5499,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 0.57,
+     "s": 0.24,
      "intent_mismatch": false,
      "v": [
       3497.693003213913,
@@ -5509,7 +5509,7 @@
    },
    "id_ui": true,
    "id_di": true,
-   "occt_v": 9335.222553907886,
+   "occt_v": 9335.22255390745,
    "occt_ok": true
   },
   {
@@ -5530,35 +5530,35 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 7.84,
+     "s": 0.57,
      "intent_mismatch": false,
      "v": [
-      9982.313842748536,
-      9982.31398066042
+      9982.312077222105,
+      9982.315746241162
      ]
     },
     "intersection": {
      "ok": true,
-     "s": 8.88,
+     "s": 0.44,
      "intent_mismatch": false,
      "v": [
-      582.3416460635104,
-      582.3417648184633
+      582.3401029220873,
+      582.3433082789351
      ]
     },
     "difference": {
      "ok": true,
-     "s": 8.17,
+     "s": 0.55,
      "intent_mismatch": false,
      "v": [
-      251.42467174482854,
-      251.42477171203538
+      251.42330325626287,
+      251.42613988239864
      ]
     }
    },
    "id_ui": true,
    "id_di": true,
-   "occt_v": 9982.313911704265,
+   "occt_v": 9982.313911580924,
    "occt_ok": true
   },
   {
@@ -5579,35 +5579,35 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 8.71,
+     "s": 1.47,
      "intent_mismatch": false,
      "v": [
-      4159.065751736893,
-      4159.066036864706
+      4159.06574579145,
+      4159.066042811496
      ]
     },
     "intersection": {
      "ok": true,
-     "s": 13.63,
+     "s": 1.68,
      "intent_mismatch": false,
      "v": [
-      23.95638372871487,
-      23.956506435086794
+      23.95638286899266,
+      23.956507301490316
      ]
     },
     "difference": {
      "ok": true,
-     "s": 7.0,
+     "s": 3.05,
      "intent_mismatch": false,
      "v": [
-      3680.5400830217573,
-      3680.54064789866
+      3680.540075386984,
+      3680.540654959222
      ]
     }
    },
    "id_ui": true,
    "id_di": true,
-   "occt_v": 4159.065920738085,
+   "occt_v": 4159.065921272497,
    "occt_ok": true
   },
   {
@@ -5628,35 +5628,35 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.38,
+     "s": 0.19,
      "intent_mismatch": false,
      "v": [
-      11265.905305252534,
-      11265.90723076387
+      11265.903500627337,
+      11265.90904258949
      ]
     },
     "intersection": {
      "ok": true,
-     "s": 0.46,
+     "s": 0.29,
      "intent_mismatch": false,
      "v": [
-      33.48301925920296,
-      33.48362603921122
+      33.482414947285015,
+      33.48422966447237
      ]
     },
     "difference": {
      "ok": true,
-     "s": 0.66,
+     "s": 0.27,
      "intent_mismatch": false,
      "v": [
-      1040.0605226954096,
-      1040.06165154397
+      1040.0598416467276,
+      1040.062335879861
      ]
     }
    },
    "id_ui": true,
    "id_di": true,
-   "occt_v": 11265.90641111548,
+   "occt_v": 11265.906272447422,
    "occt_ok": true
   },
   {
@@ -5677,7 +5677,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.45,
+     "s": 0.13,
      "intent_mismatch": false,
      "v": [
       3338.8195663357747,
@@ -5686,7 +5686,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.44,
+     "s": 0.08,
      "intent_mismatch": false,
      "v": [
       0.0,
@@ -5695,7 +5695,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 0.86,
+     "s": 0.34,
      "intent_mismatch": true,
      "v": [
       660.2905137775571,
@@ -5726,35 +5726,35 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.4,
+     "s": 0.16,
      "intent_mismatch": false,
      "v": [
-      7710.95666221916,
-      7710.958954411268
+      7710.957357180401,
+      7710.958250774547
      ]
     },
     "intersection": {
      "ok": true,
-     "s": 0.57,
+     "s": 0.28,
      "intent_mismatch": false,
      "v": [
-      102.72653013573873,
-      102.72775223493787
+      102.72689670255508,
+      102.72737074186466
      ]
     },
     "difference": {
      "ok": true,
-     "s": 0.66,
+     "s": 0.29,
      "intent_mismatch": false,
      "v": [
-      1716.982370569865,
-      1716.9852346672237
+      1716.9832372469332,
+      1716.9843589793632
      ]
     }
    },
    "id_ui": true,
    "id_di": true,
-   "occt_v": 7710.957698595501,
+   "occt_v": 7710.95778979286,
    "occt_ok": true
   },
   {
@@ -5772,19 +5772,19 @@
    "ops": {
     "union": {
      "ok": false,
-     "s": 0.0,
+     "s": 0.01,
      "intent_mismatch": false,
      "why": "input-node-missing-or-failed"
     },
     "intersection": {
      "ok": false,
-     "s": 0.0,
+     "s": 0.02,
      "intent_mismatch": false,
      "why": "input-node-missing-or-failed"
     },
     "difference": {
      "ok": false,
-     "s": 0.0,
+     "s": 0.02,
      "intent_mismatch": false,
      "why": "input-node-missing-or-failed"
     }
@@ -5808,35 +5808,35 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.3,
+     "s": 0.29,
      "intent_mismatch": false,
      "v": [
-      5763.300645642437,
-      5763.305175961836
+      5763.301240924123,
+      5763.304560602334
      ]
     },
     "intersection": {
      "ok": true,
-     "s": 0.38,
+     "s": 0.29,
      "intent_mismatch": false,
      "v": [
-      36.89083627465399,
-      36.892625596772376
+      36.891096248620485,
+      36.89240454631805
      ]
     },
     "difference": {
      "ok": true,
-     "s": 0.52,
+     "s": 0.26,
      "intent_mismatch": false,
      "v": [
-      2767.3358452104712,
-      2767.342135262691
+      2767.336712843114,
+      2767.3412397134493
      ]
     }
    },
    "id_ui": true,
    "id_di": true,
-   "occt_v": 5763.302849723224,
+   "occt_v": 5763.3028481269575,
    "occt_ok": true
   },
   {
@@ -5857,35 +5857,35 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.96,
+     "s": 0.72,
      "intent_mismatch": false,
      "v": [
-      34255.622723092434,
-      34255.75022985378
+      34255.66748619956,
+      34255.70562735809
      ]
     },
     "intersection": {
      "ok": true,
-     "s": 1.33,
+     "s": 0.82,
      "intent_mismatch": false,
      "v": [
-      5096.343832009482,
-      5096.46319852517
+      5096.385311787931,
+      5096.421647369568
      ]
     },
     "difference": {
      "ok": true,
-     "s": 3.24,
+     "s": 1.22,
      "intent_mismatch": false,
      "v": [
-      25283.542143098937,
-      25283.66964984234
+      25283.58690620607,
+      25283.625047346653
      ]
     }
    },
    "id_ui": true,
    "id_di": true,
-   "occt_v": 34255.686493981826,
+   "occt_v": 34255.686541140945,
    "occt_ok": true
   },
   {
@@ -5906,7 +5906,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.13,
+     "s": 0.1,
      "intent_mismatch": false,
      "v": [
       4935.794797562518,
@@ -5915,7 +5915,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.19,
+     "s": 0.09,
      "intent_mismatch": false,
      "v": [
       109.84600983032094,
@@ -5924,7 +5924,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 0.23,
+     "s": 0.12,
      "intent_mismatch": false,
      "v": [
       4202.636697401475,
@@ -5955,7 +5955,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.19,
+     "s": 0.22,
      "intent_mismatch": false,
      "v": [
       2306.6720346648117,
@@ -5964,7 +5964,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.29,
+     "s": 0.21,
      "intent_mismatch": false,
      "v": [
       0.0,
@@ -5973,7 +5973,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 1.0,
+     "s": 0.52,
      "intent_mismatch": true,
      "v": [
       908.3395430461952,
@@ -6004,7 +6004,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.11,
+     "s": 0.13,
      "intent_mismatch": false,
      "v": [
       9361.426704028374,
@@ -6013,7 +6013,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.22,
+     "s": 0.17,
      "intent_mismatch": false,
      "v": [
       0.0,
@@ -6022,7 +6022,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 0.54,
+     "s": 0.29,
      "intent_mismatch": true,
      "v": [
       6766.377577991465,
@@ -6053,35 +6053,35 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 3.88,
+     "s": 1.37,
      "intent_mismatch": false,
      "v": [
-      6727.826561075479,
-      6727.8337175830475
+      6727.829399065078,
+      6727.831309941228
      ]
     },
     "intersection": {
      "ok": true,
-     "s": 3.5,
+     "s": 1.66,
      "intent_mismatch": false,
      "v": [
-      182.02533859151322,
-      182.03144508840813
+      182.0272786676019,
+      182.02909212000353
      ]
     },
     "difference": {
      "ok": true,
-     "s": 4.65,
+     "s": 1.9,
      "intent_mismatch": false,
      "v": [
-      382.00230026619073,
-      382.02147529376845
+      382.00918581637995,
+      382.0149571468894
      ]
     }
    },
    "id_ui": true,
    "id_di": true,
-   "occt_v": 6727.830438038572,
+   "occt_v": 6727.8304439177855,
    "occt_ok": true
   },
   {
@@ -6102,7 +6102,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.21,
+     "s": 0.11,
      "intent_mismatch": false,
      "v": [
       2565.4082776826444,
@@ -6111,7 +6111,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.3,
+     "s": 0.08,
      "intent_mismatch": false,
      "v": [
       429.41368256855844,
@@ -6120,7 +6120,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 0.42,
+     "s": 0.1,
      "intent_mismatch": false,
      "v": [
       1976.2780491787776,
@@ -6151,7 +6151,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.12,
+     "s": 0.08,
      "intent_mismatch": false,
      "v": [
       6336.735244094476,
@@ -6160,7 +6160,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.12,
+     "s": 0.1,
      "intent_mismatch": false,
      "v": [
       0.0,
@@ -6169,7 +6169,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 0.47,
+     "s": 0.17,
      "intent_mismatch": true,
      "v": [
       553.4521494464482,
@@ -6200,7 +6200,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.4,
+     "s": 0.14,
      "intent_mismatch": false,
      "v": [
       3028.9296427722315,
@@ -6209,7 +6209,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.98,
+     "s": 0.19,
      "intent_mismatch": false,
      "v": [
       0.0,
@@ -6218,7 +6218,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 2.28,
+     "s": 0.64,
      "intent_mismatch": true,
      "v": [
       469.6679160800644,
@@ -6249,7 +6249,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.26,
+     "s": 0.08,
      "intent_mismatch": false,
      "v": [
       13364.633031420755,
@@ -6258,7 +6258,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.22,
+     "s": 0.15,
      "intent_mismatch": false,
      "v": [
       3066.9235279836175,
@@ -6267,7 +6267,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 0.31,
+     "s": 0.06,
      "intent_mismatch": false,
      "v": [
       1587.0713997147434,
@@ -6298,35 +6298,35 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.76,
+     "s": 0.26,
      "intent_mismatch": false,
      "v": [
-      6627.644037236487,
-      6627.645038897323
+      6627.644091437011,
+      6627.6449846744845
      ]
     },
     "intersection": {
      "ok": true,
-     "s": 1.13,
+     "s": 0.52,
      "intent_mismatch": false,
      "v": [
-      143.0829065101437,
-      143.0837034873354
+      143.0829453681647,
+      143.0836646376992
      ]
     },
     "difference": {
      "ok": true,
-     "s": 1.52,
+     "s": 0.55,
      "intent_mismatch": false,
      "v": [
-      4482.359335135027,
-      4482.3613086390715
+      4482.3594157069,
+      4482.361228039401
      ]
     }
    },
    "id_ui": true,
    "id_di": true,
-   "occt_v": 6627.644538082903,
+   "occt_v": 6627.644538079178,
    "occt_ok": true
   },
   {
@@ -6347,35 +6347,35 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 1.17,
+     "s": 0.47,
      "intent_mismatch": false,
      "v": [
-      14267.072177123155,
-      14267.103394374983
+      14267.081525935553,
+      14267.094283706965
      ]
     },
     "intersection": {
      "ok": true,
-     "s": 1.13,
+     "s": 0.58,
      "intent_mismatch": false,
      "v": [
-      302.7098011844213,
-      302.7351149077573
+      302.7177725019265,
+      302.7267873925063
      ]
     },
     "difference": {
      "ok": true,
-     "s": 1.5,
+     "s": 0.7,
      "intent_mismatch": false,
      "v": [
-      12338.353246262408,
-      12338.38458791916
+      12338.362510958039,
+      12338.375582114699
      ]
     }
    },
    "id_ui": true,
    "id_di": true,
-   "occt_v": 14267.087700814604,
+   "occt_v": 14267.087903945703,
    "occt_ok": true
   },
   {
@@ -6396,7 +6396,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.08,
+     "s": 0.06,
      "intent_mismatch": false,
      "v": [
       1549.0253995515147,
@@ -6405,7 +6405,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.1,
+     "s": 0.04,
      "intent_mismatch": false,
      "v": [
       0.0,
@@ -6414,7 +6414,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 0.26,
+     "s": 0.14,
      "intent_mismatch": true,
      "v": [
       118.19418826814956,
@@ -6445,7 +6445,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.17,
+     "s": 0.14,
      "intent_mismatch": false,
      "v": [
       353.8635232320941,
@@ -6454,26 +6454,26 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.25,
+     "s": 0.16,
      "intent_mismatch": false,
      "v": [
-      23.543691337292326,
-      23.54369133757464
+      23.54369133729233,
+      23.543691337574636
      ]
     },
     "difference": {
      "ok": true,
-     "s": 0.49,
+     "s": 0.2,
      "intent_mismatch": false,
      "v": [
-      69.32357626486551,
-      69.32357626555803
+      69.32357626486552,
+      69.32357626555802
      ]
     }
    },
    "id_ui": true,
    "id_di": true,
-   "occt_v": 353.8635227188243,
+   "occt_v": 353.8635227188329,
    "occt_ok": true
   },
   {
@@ -6494,7 +6494,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.14,
+     "s": 0.16,
      "intent_mismatch": false,
      "v": [
       3342.4511625415457,
@@ -6503,16 +6503,16 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.28,
+     "s": 0.14,
      "intent_mismatch": false,
      "v": [
-      172.69979960394417,
+      172.69979960394429,
       172.6997996055335
      ]
     },
     "difference": {
      "ok": true,
-     "s": 0.43,
+     "s": 0.24,
      "intent_mismatch": false,
      "v": [
       820.9136617165981,
@@ -6522,7 +6522,7 @@
    },
    "id_ui": true,
    "id_di": true,
-   "occt_v": 3342.4511625475748,
+   "occt_v": 3342.451162547539,
    "occt_ok": true
   },
   {
@@ -6543,35 +6543,35 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 2.33,
+     "s": 1.28,
      "intent_mismatch": false,
      "v": [
-      13631.85599858508,
-      13631.86513935816
+      13631.856217512406,
+      13631.86493754061
      ]
     },
     "intersection": {
      "ok": true,
-     "s": 2.5,
+     "s": 1.03,
      "intent_mismatch": false,
      "v": [
-      965.4964183992831,
-      965.5020855487289
+      965.4966210447446,
+      965.5018590400257
      ]
     },
     "difference": {
      "ok": true,
-     "s": 4.65,
+     "s": 1.23,
      "intent_mismatch": false,
      "v": [
-      5298.4699917571315,
-      5298.479342464899
+      5298.470205476045,
+      5298.479143341644
      ]
     }
    },
    "id_ui": true,
    "id_di": true,
-   "occt_v": 13631.86057130593,
+   "occt_v": 13631.8605796005,
    "occt_ok": true
   },
   {
@@ -6589,19 +6589,19 @@
    "ops": {
     "union": {
      "ok": false,
-     "s": 0.0,
+     "s": 0.05,
      "intent_mismatch": false,
      "why": "input-node-missing-or-failed"
     },
     "intersection": {
      "ok": false,
-     "s": 0.0,
+     "s": 0.04,
      "intent_mismatch": false,
      "why": "input-node-missing-or-failed"
     },
     "difference": {
      "ok": false,
-     "s": 0.01,
+     "s": 0.05,
      "intent_mismatch": false,
      "why": "input-node-missing-or-failed"
     }
@@ -6643,7 +6643,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 0.57,
+     "s": 0.28,
      "intent_mismatch": true,
      "v": [
       832.6311603936406,
@@ -6674,7 +6674,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.17,
+     "s": 0.07,
      "intent_mismatch": false,
      "v": [
       2042.8115956472363,
@@ -6683,7 +6683,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.27,
+     "s": 0.21,
      "intent_mismatch": false,
      "v": [
       38.644155420830586,
@@ -6692,7 +6692,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 0.36,
+     "s": 0.21,
      "intent_mismatch": false,
      "v": [
       1835.5201912528673,
@@ -6723,7 +6723,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.13,
+     "s": 0.1,
      "intent_mismatch": false,
      "v": [
       9988.661189964068,
@@ -6732,7 +6732,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.72,
+     "s": 0.2,
      "intent_mismatch": false,
      "v": [
       472.1464499723134,
@@ -6741,7 +6741,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 0.55,
+     "s": 0.2,
      "intent_mismatch": false,
      "v": [
       7143.76164204021,
@@ -6751,7 +6751,7 @@
    },
    "id_ui": true,
    "id_di": true,
-   "occt_v": 9988.66116750037,
+   "occt_v": 9988.661167500617,
    "occt_ok": true
   },
   {
@@ -6772,35 +6772,35 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.98,
+     "s": 0.43,
      "intent_mismatch": false,
      "v": [
-      19112.460681248762,
-      19112.460685393147
+      19112.460405196594,
+      19112.460961456134
      ]
     },
     "intersection": {
      "ok": true,
-     "s": 1.21,
+     "s": 0.38,
      "intent_mismatch": false,
      "v": [
-      1669.371494195744,
-      1669.3714994654085
+      1669.3712109740036,
+      1669.37178437474
      ]
     },
     "difference": {
      "ok": true,
-     "s": 1.25,
+     "s": 0.47,
      "intent_mismatch": false,
      "v": [
-      12354.4764115847,
-      12354.47641720678
+      12354.476063507358,
+      12354.476763582657
      ]
     }
    },
    "id_ui": true,
    "id_di": true,
-   "occt_v": 19112.46068332073,
+   "occt_v": 19112.46068314609,
    "occt_ok": true
   },
   {
@@ -6821,7 +6821,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.11,
+     "s": 0.04,
      "intent_mismatch": false,
      "v": [
       4460.4780271831305,
@@ -6830,7 +6830,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.17,
+     "s": 0.06,
      "intent_mismatch": false,
      "v": [
       0.0,
@@ -6839,7 +6839,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 0.29,
+     "s": 0.31,
      "intent_mismatch": true,
      "v": [
       1872.1401109816777,
@@ -6870,35 +6870,35 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.93,
+     "s": 0.96,
      "intent_mismatch": false,
      "v": [
-      10940.923161060256,
-      10940.933422988446
+      10940.924376860785,
+      10940.93220788653
      ]
     },
     "intersection": {
      "ok": true,
-     "s": 1.86,
+     "s": 0.82,
      "intent_mismatch": false,
      "v": [
-      1536.8261752609715,
-      1536.8349037356816
+      1536.8270463298845,
+      1536.8340414271565
      ]
     },
     "difference": {
      "ok": true,
-     "s": 2.28,
+     "s": 1.1,
      "intent_mismatch": false,
      "v": [
-      3020.171394662834,
-      3020.1816923663478
+      3020.172568615926,
+      3020.1805223861
      ]
     }
    },
    "id_ui": true,
    "id_di": true,
-   "occt_v": 10940.928295203823,
+   "occt_v": 10940.928292544553,
    "occt_ok": true
   },
   {
@@ -6916,13 +6916,13 @@
    "ops": {
     "union": {
      "ok": false,
-     "s": 0.01,
+     "s": 0.07,
      "intent_mismatch": false,
      "why": "input-node-missing-or-failed"
     },
     "intersection": {
      "ok": false,
-     "s": 0.01,
+     "s": 0.04,
      "intent_mismatch": false,
      "why": "input-node-missing-or-failed"
     },
@@ -6952,7 +6952,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.12,
+     "s": 0.03,
      "intent_mismatch": false,
      "v": [
       3181.7855782375677,
@@ -6961,7 +6961,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.07,
+     "s": 0.06,
      "intent_mismatch": false,
      "v": [
       0.0,
@@ -6970,7 +6970,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 0.31,
+     "s": 0.24,
      "intent_mismatch": true,
      "v": [
       117.5213268014924,
@@ -7001,7 +7001,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.17,
+     "s": 0.07,
      "intent_mismatch": false,
      "v": [
       3246.7334193198403,
@@ -7010,16 +7010,16 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.39,
+     "s": 0.14,
      "intent_mismatch": false,
      "v": [
-      3.2721713585891217,
-      3.2721713586063177
+      3.272171358589119,
+      3.272171358606315
      ]
     },
     "difference": {
      "ok": true,
-     "s": 0.32,
+     "s": 0.2,
      "intent_mismatch": false,
      "v": [
       116.70436727932515,
@@ -7029,7 +7029,7 @@
    },
    "id_ui": true,
    "id_di": true,
-   "occt_v": 3246.733422006267,
+   "occt_v": 3246.733422006282,
    "occt_ok": true
   },
   {
@@ -7050,7 +7050,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.14,
+     "s": 0.13,
      "intent_mismatch": false,
      "v": [
       10144.273381327934,
@@ -7059,7 +7059,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.13,
+     "s": 0.11,
      "intent_mismatch": false,
      "v": [
       498.0911625362627,
@@ -7068,7 +7068,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 0.19,
+     "s": 0.13,
      "intent_mismatch": false,
      "v": [
       181.1565003160244,
@@ -7099,7 +7099,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.2,
+     "s": 0.07,
      "intent_mismatch": false,
      "v": [
       10073.690833091367,
@@ -7117,7 +7117,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 0.48,
+     "s": 0.17,
      "intent_mismatch": true,
      "v": [
       2594.970796309244,
@@ -7148,35 +7148,35 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 4.0,
+     "s": 2.53,
      "intent_mismatch": false,
      "v": [
-      18158.306967612032,
-      18158.378409579298
+      18158.320980968652,
+      18158.364557122783
      ]
     },
     "intersection": {
      "ok": true,
-     "s": 23.09,
+     "s": 6.04,
      "intent_mismatch": false,
      "v": [
-      2044.3324430087391,
-      2044.380404046527
+      2044.3412123429243,
+      2044.371401546302
      ]
     },
     "difference": {
      "ok": true,
-     "s": 21.71,
+     "s": 5.76,
      "intent_mismatch": false,
      "v": [
-      5285.420129718354,
-      5285.489381985371
+      5285.433673903722,
+      5285.476030774672
      ]
     }
    },
    "id_ui": true,
    "id_di": true,
-   "occt_v": 18158.34281476659,
+   "occt_v": 18158.34281487127,
    "occt_ok": true
   },
   {
@@ -7197,35 +7197,35 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 3.39,
+     "s": 1.57,
      "intent_mismatch": false,
      "v": [
-      11608.617354514412,
-      11608.632431286649
+      11608.618486062265,
+      11608.631155088313
      ]
     },
     "intersection": {
      "ok": true,
-     "s": 7.72,
+     "s": 1.18,
      "intent_mismatch": false,
      "v": [
-      2029.0336068953436,
-      2029.049481580554
+      2029.0350774725468,
+      2029.0481531891207
      ]
     },
     "difference": {
      "ok": true,
-     "s": 6.72,
+     "s": 0.77,
      "intent_mismatch": false,
      "v": [
-      7572.298288355786,
-      7572.31594752838
+      7572.29934772209,
+      7572.314742731207
      ]
     }
    },
    "id_ui": true,
    "id_di": true,
-   "occt_v": 11608.626798151474,
+   "occt_v": 11608.62697518323,
    "occt_ok": true
   },
   {
@@ -7246,7 +7246,7 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.1,
+     "s": 0.07,
      "intent_mismatch": false,
      "v": [
       502.1144744948542,
@@ -7255,7 +7255,7 @@
     },
     "intersection": {
      "ok": true,
-     "s": 0.1,
+     "s": 0.09,
      "intent_mismatch": false,
      "v": [
       197.32256366449255,
@@ -7264,7 +7264,7 @@
     },
     "difference": {
      "ok": true,
-     "s": 0.1,
+     "s": 0.15,
      "intent_mismatch": false,
      "v": [
       276.06896187350804,
@@ -7295,35 +7295,35 @@
    "ops": {
     "union": {
      "ok": true,
-     "s": 0.28,
+     "s": 0.23,
      "intent_mismatch": false,
      "v": [
-      2692.1996589299583,
-      2692.2067003624375
+      2692.1994743986324,
+      2692.2067953618707
      ]
     },
     "intersection": {
      "ok": true,
-     "s": 0.95,
+     "s": 0.32,
      "intent_mismatch": false,
      "v": [
-      1249.7838297624278,
-      1249.789942635866
+      1249.7837966501143,
+      1249.7900652800731
      ]
     },
     "difference": {
      "ok": true,
-     "s": 2.3,
+     "s": 0.5,
      "intent_mismatch": false,
      "v": [
-      1201.5956567216754,
-      1201.6015053554456
+      1201.5957866380304,
+      1201.601285907197
      ]
     }
    },
    "id_ui": true,
    "id_di": true,
-   "occt_v": 2692.2031251716776,
+   "occt_v": 2692.2031313462858,
    "occt_ok": true
   }
  ]

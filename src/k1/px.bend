@@ -1020,11 +1020,46 @@ def line_spans(bs: List<&2, BP>, +p0: V.Point, +d: V.Dir, +ba: FB.KB, +fa: Nat, 
       line_spans(t, p0, d, ba, fa, bb, fb,
         Bool.pick(CR, keep, CR{ch_mask(mk_lnch(fa, fb, h, h2), sd) <> cr_chs(r), cr_g(r), cr_ok(r), cr_why(r)}, r))
 
+def on_face_p(+b: FB.KB, +f: Nat, +p: V.Point) -> Bool:
+  or_pf(FB.bnd_near(b, f, p), b, f, p)
+
+def vbp_line_b(ina: Bool, +bb: FB.KB, +fb: Nat, +p: V.Point) -> Bool:
+  match ina:
+    case False{}: False{}
+    case True{}: on_face_p(bb, fb, p)
+
+def vbp_line_in(on: Bool, +ba: FB.KB, +fa: Nat, +bb: FB.KB, +fb: Nat, +p: V.Point) -> Bool:
+  match on:
+    case False{}: False{}
+    case True{}: vbp_line_b(on_face_p(ba, fa, p), bb, fb, p)
+
+def vbp_line_hit(hit: Bool, +p0: V.Point, +d: V.Dir, +g: GV, +p: V.Point, +rest: List<&2, BP>) -> List<&2, BP>:
+  match hit:
+    case False{}: rest
+    case True{}:
+      +vi = vi_i(gv_add(g, p))
+      BP{line_s(p0, d, p), vi, gv_pt(g, vi)} <> rest
+
+def vbp_line(+p0: V.Point, +d: V.Dir, +g: GV, +ba: FB.KB, +fa: Nat, +bb: FB.KB, +fb: Nat, +p: V.Point, +rest: List<&2, BP>) -> List<&2, BP>:
+  vbp_line_hit(vbp_line_in(on_line(p0, d, p), ba, fa, bb, fb, p), p0, d, g, p, rest)
+
+def vbps_line(es: List<&2, Nat>, +b: FB.KB, +p0: V.Point, +d: V.Dir, +g: GV, +ba: FB.KB, +fa: Nat, +bb: FB.KB, +fb: Nat) -> List<&2, BP>:
+  match es:
+    case []: []
+    case +h <> +t:
+      +ed = FB.edge_at(b, h)
+      vbp_line(p0, d, g, ba, fa, bb, fb, FB.vpt(b, Ty.ed_v0(ed)),
+        vbp_line(p0, d, g, ba, fa, bb, fb, FB.vpt(b, Ty.ed_v1(ed)),
+          vbps_line(t, b, p0, d, g, ba, fa, bb, fb)))
+
 def do_line(+c: SS.IC, +hs: List<&2, HX>, +ba: FB.KB, +fa: Nat, +bb: FB.KB, +fb: Nat, +r: CR) -> CR:
   +ln = SS.ln_of(SS.ic_curve(c))
   +p0 = G.ln_p(ln)
   +d = G.ln_d(ln)
-  line_spans(dedup_bp(bp_sort(bps_line(hs, p0, d))), p0, d, ba, fa, bb, fb, r)
+  +hb = bps_line(hs, p0, d)
+  +vb = List.append(&2, BP, vbps_line(face_es(ba, fa), ba, p0, d, cr_g(r), ba, fa, bb, fb),
+    vbps_line(face_es(bb, fb), bb, p0, d, cr_g(r), ba, fa, bb, fb))
+  line_spans(dedup_bp(bp_sort(List.append(&2, BP, hb, vb))), p0, d, ba, fa, bb, fb, r)
 
 def circ_phi(+cc: G.Circle3, +p: V.Point) -> F64:
   +q = S.psub(p, G.cc_c(cc))
@@ -1417,10 +1452,50 @@ def dec_c(xs: List<&2, PP>, +s1: S.SF, +s2: S.SF, +cap: F64) -> List<&2, PP>:
 def dec_pp(+xs: List<&2, PP>, +s1: S.SF, +s2: S.SF) -> List<&2, PP>:
   dec_c(xs, s1, s2, segs_dev(segs_of(xs, s1, s2), s1, s2, 0.0f64))
 
+def dec_an_eps(+p: V.Point) -> F64:
+  F64.mul(1.0e-8f64, F64.add(1.0f64, SS.pt_mag(p)))
+
+def dec_an_dev(ang: Bool, +s1: S.SF, +s2: S.SF, +a: V.Point, +q: V.Point) -> Bool:
+  match ang:
+    case False{}: False{}
+    case True{}: F64.is_le(seg_dev(s1, s2, herm_kind(s1, s2, a, q)), dec_an_eps(a))
+
+def dec_an_fit(pre: Bool, +s1: S.SF, +s2: S.SF, +a: V.Point, +q: V.Point) -> Bool:
+  match pre:
+    case False{}: False{}
+    case True{}:
+      +ch = S.psub(q, a)
+      +l = S.dlen(ch)
+      +chu = S.dunit(ch)
+      +ta = tan_at(s1, s2, a, ch)
+      +tb = tan_at(s1, s2, q, ch)
+      +ang = Bool.and(F64.is_lt(F64.mul(1.0e-7f64, F64.add(1.0f64, SS.pt_mag(a))), l),
+        Bool.and(F64.is_le(0.85f64, S.dot(ta, tb)),
+          Bool.and(F64.is_le(0.90f64, S.dot(ta, chu)), F64.is_le(0.90f64, S.dot(tb, chu)))))
+      dec_an_dev(ang, s1, s2, a, q)
+
+def dec_go_an(xs: List<&2, PP>, +s1: S.SF, +s2: S.SF, +a: PP, +last: PP, +n: Nat, +out: List<&2, PP>) -> List<&2, PP>:
+  match xs:
+    case []: List.reverse(&2, PP, last <> out)
+    case +q <> t:
+      +fwd = F64.is_lt(0.0f64, S.dot(S.psub(pp_p(q), pp_p(last)), S.psub(pp_p(q), pp_p(a))))
+      +pre = Bool.and(Bool.not(pp_brk(last)), Bool.and(Nat.is_lt(n, 16n), fwd))
+      +ok = dec_an_fit(pre, s1, s2, pp_p(a), pp_p(q))
+      dec_go_an(t, s1, s2, Bool.pick(PP, ok, a, last), q, Bool.pick(Nat, ok, Nat.add(n, 1n), 1n),
+        Bool.pick(List<&2, PP>, ok, out, last <> out))
+
+def dec_pp_an(xs: List<&2, PP>, +s1: S.SF, +s2: S.SF) -> List<&2, PP>:
+  match xs:
+    case []: []
+    case +x0 <> t:
+      match t:
+        case []: [x0]
+        case +x1 <> t2: dec_go_an(t2, s1, s2, x0, x1, 1n, [x0])
+
 def dec_if(bp: Bool, +h: List<&2, PP>, +s1: S.SF, +s2: S.SF) -> List<&2, PP>:
   match bp:
     case True{}: dec_pp(h, s1, s2)
-    case False{}: h
+    case False{}: dec_pp_an(h, s1, s2)
 
 def mk_pch(+fa: Nat, +fb: Nat, +h0: List<&2, PP>, +closed: Bool, +ba: FB.KB, +bb: FB.KB) -> CH:
   +s1 = S.sf_of(FB.face_surf(ba, fa))
@@ -1860,8 +1935,14 @@ def pj_box(+a: FB.BB, +b: FB.BB) -> SS.BX:
   +z = bx_pad1(F64.max(az0, bz0), F64.min(az1, bz1))
   SS.BX{V.v2_x(x), V.v2_y(x), V.v2_x(y), V.v2_y(y), V.v2_x(z), V.v2_y(z)}
 
+def hxs_pts(hs: List<&2, HX>) -> List<&2, V.Point>:
+  match hs:
+    case []: []
+    case +h <> +t: hx_p(h) <> hxs_pts(t)
+
 def pj_mk(+hs: List<&2, HX>, +ba: FB.KB, +fa: Nat, +bb: FB.KB, +fb: Nat) -> PJ:
-  PJ{fa, fb, SS.ssi_b(FB.face_surf(ba, fa), FB.face_surf(bb, fb), pj_box(FB.face_bb(ba, fa), FB.face_bb(bb, fb))), pair_hits(hs, face_es(ba, fa), fa, face_es(bb, fb), fb)}
+  +ph = pair_hits(hs, face_es(ba, fa), fa, face_es(bb, fb), fb)
+  PJ{fa, fb, SS.ssi_bh(FB.face_surf(ba, fa), FB.face_surf(bb, fb), pj_box(FB.face_bb(ba, fa), FB.face_bb(bb, fb)), hxs_pts(ph)), ph}
 
 type PQ is Data:
   PQ{ fa: Nat, fb: Nat }
