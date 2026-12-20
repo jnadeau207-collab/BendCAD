@@ -1,6 +1,6 @@
 {
  "design": "/home/jesse/g6b/maglev.bcd",
- "binary": "/home/jesse/bc/bendcad-r136",
+ "binary": "/home/jesse/bc/bendcad-r175",
  "parts": [
   {
    "name": "r_rail",
@@ -58,269 +58,301 @@
    "grade": "IFM-II6913-ENVELOPE"
   },
   {
+   "name": "r_air_spring",
+   "node": 136,
+   "grade": "1.0338-FS200-10-CI"
+  },
+  {
    "name": "r_bolt_m12_0",
-   "node": 135,
-   "grade": "ISO898-1-8.8"
-  },
-  {
-   "name": "r_bolt_m12_1",
-   "node": 137,
-   "grade": "ISO898-1-8.8"
-  },
-  {
-   "name": "r_bolt_m12_2",
-   "node": 139,
-   "grade": "ISO898-1-8.8"
-  },
-  {
-   "name": "r_bolt_m12_3",
    "node": 141,
    "grade": "ISO898-1-8.8"
   },
   {
-   "name": "r_bolt_m12_4",
+   "name": "r_bolt_m12_1",
    "node": 143,
    "grade": "ISO898-1-8.8"
   },
   {
-   "name": "r_bolt_m12_5",
+   "name": "r_bolt_m12_2",
    "node": 145,
    "grade": "ISO898-1-8.8"
   },
   {
-   "name": "r_bolt_m12_6",
+   "name": "r_bolt_m12_3",
    "node": 147,
    "grade": "ISO898-1-8.8"
   },
   {
-   "name": "r_bolt_m12_7",
+   "name": "r_bolt_m12_4",
    "node": 149,
    "grade": "ISO898-1-8.8"
   },
   {
-   "name": "r_bolt_m12_8",
+   "name": "r_bolt_m12_5",
    "node": 151,
    "grade": "ISO898-1-8.8"
   },
   {
-   "name": "r_bolt_m12_9",
+   "name": "r_bolt_m12_6",
    "node": 153,
    "grade": "ISO898-1-8.8"
   },
   {
-   "name": "r_bolt_m10_0",
-   "node": 154,
-   "grade": "ISO898-1-8.8"
-  },
-  {
-   "name": "r_bolt_m10_1",
+   "name": "r_bolt_m12_7",
    "node": 155,
    "grade": "ISO898-1-8.8"
   },
   {
-   "name": "r_bolt_m10_2",
-   "node": 156,
-   "grade": "ISO898-1-8.8"
-  },
-  {
-   "name": "r_bolt_m10_3",
+   "name": "r_bolt_m12_8",
    "node": 157,
    "grade": "ISO898-1-8.8"
   },
   {
-   "name": "r_bolt_m10_4",
-   "node": 158,
-   "grade": "ISO898-1-8.8"
-  },
-  {
-   "name": "r_bolt_m10_5",
+   "name": "r_bolt_m12_9",
    "node": 159,
    "grade": "ISO898-1-8.8"
   },
   {
-   "name": "r_bolt_m10_6",
+   "name": "r_bolt_m10_0",
    "node": 160,
    "grade": "ISO898-1-8.8"
   },
   {
-   "name": "r_bolt_m10_7",
+   "name": "r_bolt_m10_1",
    "node": 161,
    "grade": "ISO898-1-8.8"
   },
   {
-   "name": "r_bolt_s10_0",
+   "name": "r_bolt_m10_2",
+   "node": 162,
+   "grade": "ISO898-1-8.8"
+  },
+  {
+   "name": "r_bolt_m10_3",
    "node": 163,
    "grade": "ISO898-1-8.8"
   },
   {
-   "name": "r_bolt_s10_1",
+   "name": "r_bolt_m10_4",
+   "node": 164,
+   "grade": "ISO898-1-8.8"
+  },
+  {
+   "name": "r_bolt_m10_5",
    "node": 165,
    "grade": "ISO898-1-8.8"
   },
   {
-   "name": "l_rail",
+   "name": "r_bolt_m10_6",
+   "node": 166,
+   "grade": "ISO898-1-8.8"
+  },
+  {
+   "name": "r_bolt_m10_7",
    "node": 167,
+   "grade": "ISO898-1-8.8"
+  },
+  {
+   "name": "r_bolt_s10_0",
+   "node": 169,
+   "grade": "ISO898-1-8.8"
+  },
+  {
+   "name": "r_bolt_s10_1",
+   "node": 171,
+   "grade": "ISO898-1-8.8"
+  },
+  {
+   "name": "r_bolt_a8_0",
+   "node": 173,
+   "grade": "ISO898-1-8.8"
+  },
+  {
+   "name": "r_bolt_a8_1",
+   "node": 175,
+   "grade": "ISO898-1-8.8"
+  },
+  {
+   "name": "l_rail",
+   "node": 177,
    "grade": "S235JR"
   },
   {
    "name": "l_core",
-   "node": 169,
+   "node": 179,
    "grade": "M-19"
   },
   {
    "name": "l_coil_0",
-   "node": 171,
+   "node": 181,
    "grade": "CU-ETP-WINDING"
   },
   {
    "name": "l_keeper_0",
-   "node": 173,
-   "grade": "S355J2"
-  },
-  {
-   "name": "l_coil_1",
-   "node": 175,
-   "grade": "CU-ETP-WINDING"
-  },
-  {
-   "name": "l_keeper_1",
-   "node": 177,
-   "grade": "S355J2"
-  },
-  {
-   "name": "l_frame",
-   "node": 179,
-   "grade": "S355MC"
-  },
-  {
-   "name": "l_skid_0",
-   "node": 181,
-   "grade": "S355J2"
-  },
-  {
-   "name": "l_skid_1",
    "node": 183,
    "grade": "S355J2"
   },
   {
+   "name": "l_coil_1",
+   "node": 185,
+   "grade": "CU-ETP-WINDING"
+  },
+  {
+   "name": "l_keeper_1",
+   "node": 187,
+   "grade": "S355J2"
+  },
+  {
+   "name": "l_frame",
+   "node": 189,
+   "grade": "S355MC"
+  },
+  {
+   "name": "l_skid_0",
+   "node": 191,
+   "grade": "S355J2"
+  },
+  {
+   "name": "l_skid_1",
+   "node": 193,
+   "grade": "S355J2"
+  },
+  {
    "name": "l_sbracket",
-   "node": 188,
+   "node": 198,
    "grade": "S355J2"
   },
   {
    "name": "l_sensor",
-   "node": 190,
+   "node": 200,
    "grade": "IFM-II6913-ENVELOPE"
   },
   {
+   "name": "l_air_spring",
+   "node": 201,
+   "grade": "1.0338-FS200-10-CI"
+  },
+  {
    "name": "l_bolt_m12_0",
-   "node": 192,
+   "node": 203,
    "grade": "ISO898-1-8.8"
   },
   {
    "name": "l_bolt_m12_1",
-   "node": 194,
+   "node": 205,
    "grade": "ISO898-1-8.8"
   },
   {
    "name": "l_bolt_m12_2",
-   "node": 196,
+   "node": 207,
    "grade": "ISO898-1-8.8"
   },
   {
    "name": "l_bolt_m12_3",
-   "node": 198,
+   "node": 209,
    "grade": "ISO898-1-8.8"
   },
   {
    "name": "l_bolt_m12_4",
-   "node": 200,
+   "node": 211,
    "grade": "ISO898-1-8.8"
   },
   {
    "name": "l_bolt_m12_5",
-   "node": 202,
+   "node": 213,
    "grade": "ISO898-1-8.8"
   },
   {
    "name": "l_bolt_m12_6",
-   "node": 204,
+   "node": 215,
    "grade": "ISO898-1-8.8"
   },
   {
    "name": "l_bolt_m12_7",
-   "node": 206,
+   "node": 217,
    "grade": "ISO898-1-8.8"
   },
   {
    "name": "l_bolt_m12_8",
-   "node": 208,
+   "node": 219,
    "grade": "ISO898-1-8.8"
   },
   {
    "name": "l_bolt_m12_9",
-   "node": 210,
+   "node": 221,
    "grade": "ISO898-1-8.8"
   },
   {
    "name": "l_bolt_m10_0",
-   "node": 212,
+   "node": 223,
    "grade": "ISO898-1-8.8"
   },
   {
    "name": "l_bolt_m10_1",
-   "node": 214,
+   "node": 225,
    "grade": "ISO898-1-8.8"
   },
   {
    "name": "l_bolt_m10_2",
-   "node": 216,
+   "node": 227,
    "grade": "ISO898-1-8.8"
   },
   {
    "name": "l_bolt_m10_3",
-   "node": 218,
+   "node": 229,
    "grade": "ISO898-1-8.8"
   },
   {
    "name": "l_bolt_m10_4",
-   "node": 220,
+   "node": 231,
    "grade": "ISO898-1-8.8"
   },
   {
    "name": "l_bolt_m10_5",
-   "node": 222,
+   "node": 233,
    "grade": "ISO898-1-8.8"
   },
   {
    "name": "l_bolt_m10_6",
-   "node": 224,
+   "node": 235,
    "grade": "ISO898-1-8.8"
   },
   {
    "name": "l_bolt_m10_7",
-   "node": 226,
+   "node": 237,
    "grade": "ISO898-1-8.8"
   },
   {
    "name": "l_bolt_s10_0",
-   "node": 228,
+   "node": 239,
    "grade": "ISO898-1-8.8"
   },
   {
    "name": "l_bolt_s10_1",
-   "node": 230,
+   "node": 241,
+   "grade": "ISO898-1-8.8"
+  },
+  {
+   "name": "l_bolt_a8_0",
+   "node": 243,
+   "grade": "ISO898-1-8.8"
+  },
+  {
+   "name": "l_bolt_a8_1",
+   "node": 245,
    "grade": "ISO898-1-8.8"
   }
  ],
  "extra": {
   "sheet": 115,
   "frame_holed": 117,
-  "m12": 132,
-  "m10": 133,
-  "core_gap_min": 231,
-  "sensor_gap_min": 232,
-  "core_gap_max": 233,
-  "sensor_gap_max": 234
+  "as_proto": 135,
+  "m12": 137,
+  "m10": 138,
+  "m8": 139,
+  "core_gap_min": 246,
+  "sensor_gap_min": 247,
+  "core_gap_max": 248,
+  "sensor_gap_max": 249
  }
 }

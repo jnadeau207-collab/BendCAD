@@ -1,0 +1,102 @@
+{
+ "source": "kernel load verb on a 20 mm slice of the C-frame section (curved T10, three levels, PCG): the magnet pull per unit length on the keeper footprint of the lower leg, the upper leg held over the air-spring seat footprint against the web; plus the longitudinal beam bending of the same section; the two stresses added, which bounds their von Mises combination",
+ "binary": "/home/jesse/bc/bendcad-r175",
+ "design": "/home/jesse/g6b/frame_slice.bcd",
+ "slice_mm": 20.0,
+ "h": 4.0,
+ "seat": {
+  "v": 161.0,
+  "label": "MEASURED",
+  "why": "Continental / ContiTech FS 200-10 CI (G3/4 metric; cross-ref Festo EB-250-85, P/N 36489, Phoenix SP 1B 12): bead-plate OD 161 mm seated on the upper leg at y = 906.5 mm, 2.5 mm inboard of the upper-bend tangent"
+ },
+ "force_per_magnet_N": 15960.923746110964,
+ "slice_force_N": 319.2184749222193,
+ "args": [
+  "load",
+  "1",
+  "4.0",
+  "0",
+  "319.2184749222193",
+  "0",
+  "57.5",
+  "13.95",
+  "-1",
+  "242.5",
+  "14.05",
+  "21.0",
+  "region",
+  "206.5",
+  "1000264.0",
+  "0",
+  "0",
+  "0",
+  "1",
+  "0",
+  "-1",
+  "1000000.003241125",
+  "-1",
+  "1000000.003241125",
+  "21.0",
+  "0",
+  "21.0"
+ ],
+ "seconds": 834.7461180686951,
+ "sheet_mm": [
+  14.0,
+  14.0
+ ],
+ "local_away_from_clamp_MPa": [
+  "110.49133531809233",
+  "103.88498195116084",
+  "120.20017914026471",
+  "120.20017914026471",
+  "32.63039437820774"
+ ],
+ "local_peak_MPa": [
+  "171.60414814433648",
+  "195.4208761394477",
+  "158.33239862096173",
+  "158.33239862096173",
+  "74.17695503697195"
+ ],
+ "displacement_mm": [
+  "5.797990535241137",
+  "5.792123705877092",
+  "5.79732764066352",
+  "5.79732764066352",
+  "0.01173365872809029"
+ ],
+ "levels": [
+  "level h=4 nodes=83303 tets=50842 held=1811 load_area_mm2=3702.9282032305464 vm_max=171.60414814433648 vm_away_from_clamp=110.49133531809233 u_max=5.797990535241137",
+  "level h=3.1748021039363987 nodes=164416 tets=104386 held=2537 load_area_mm2=3698.64445108581 vm_max=195.4208761394477 vm_away_from_clamp=103.88498195116084 u_max=5.792123705877092",
+  "level h=2.519842099789746 nodes=300405 tets=195598 held=3712 load_area_mm2=3715.7050368842774 vm_max=158.33239862096173 vm_away_from_clamp=120.20017914026471 u_max=5.79732764066352"
+ ],
+ "longitudinal": {
+  "line_load_N_per_mm": 15.960923746110964,
+  "moment_Nmm": 1995115.4682638706,
+  "stress_MPa": 1.918277152412216,
+  "section": {
+   "area_mm2": 11018.0,
+   "centroid_z_mm": -46.0,
+   "I_mm4": 137287378.66666666,
+   "c_mm": 132.0,
+   "note": "straight legs and web only; the bend corners are left out, which lowers I and is conservative"
+  },
+  "model": "the frame as a beam along the track, held at the air-spring seat (mid-length) and loaded by the magnet pull spread over the magnet length: M = w (L/2)^2 / 2, sigma = M c / I"
+ },
+ "combined_bound_MPa": 154.74885067088468,
+ "allowable_MPa": 236.66666666666666,
+ "yield_strength": {
+  "v": 355.0,
+  "label": "MEASURED",
+  "why": "EN 10149-2 S355MC: minimum yield strength ReH 355 MPa"
+ },
+ "design_factor": {
+  "v": 1.5,
+  "label": "PROJECTED",
+  "why": "design factor on yield for the static vehicle load case"
+ },
+ "ok": true,
+ "evidence": "C-opening stress in the 20 mm slice 152.8 MPa (estimate + bound, away from the held seat) + longitudinal bending 1.9 MPa = 154.7 MPa against 236.7 MPa (S355MC yield 355 / 1.5), sheet 14 mm, seat MEASURED 161 mm over the web",
+ "raw": "level h=4 nodes=83303 tets=50842 held=1811 load_area_mm2=3702.9282032305464 vm_max=171.60414814433648 vm_away_from_clamp=110.49133531809233 u_max=5.797990535241137\nlevel h=3.1748021039363987 nodes=164416 tets=104386 held=2537 load_area_mm2=3698.64445108581 vm_max=195.4208761394477 vm_away_from_clamp=103.88498195116084 u_max=5.792123705877092\nlevel h=2.519842099789746 nodes=300405 tets=195598 held=3712 load_area_mm2=3715.7050368842774 vm_max=158.33239862096173 vm_away_from_clamp=120.20017914026471 u_max=5.79732764066352\nmax_von_mises_mpa [171.60414814433648, 195.4208761394477, 158.33239862096173] est=158.33239862096173 bound=74.17695503697195 status=estimated-nonmonotone\nmax_von_mises_away_from_clamp_mpa [110.49133531809233, 103.88498195116084, 120.20017914026471] est=120.20017914026471 bound=32.63039437820774 status=estimated-nonmonotone\nmax_displacement_mm [5.797990535241137, 5.792123705877092, 5.79732764066352] est=5.79732764066352 bound=0.01173365872809029 status=estimated-nonmonotone\nwork_nmm [851.5271039145475, 850.32638605367, 851.6947093992748] est=851.6947093992748 bound=2.736646691209444 status=estimated-nonmonotone\nmethod=T10 isosurface-stuffing mesh, clamped nodes held, the force spread as a uniform traction F/A over the boundary triangles whose centroid lies in the box (quadratic triangles, 7-point rule), PCG; bound from three levels; away_from_clamp excludes tetrahedra with a held node\n\n"
+}

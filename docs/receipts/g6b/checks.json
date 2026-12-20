@@ -1,7 +1,7 @@
 {
- "binary": "/home/jesse/bc/bendcad-r136",
+ "binary": "/home/jesse/bc/bendcad-r175",
  "design": "/home/jesse/g6b/maglev.bcd",
- "seconds": 981.226512670517,
+ "seconds": 50.38347816467285,
  "clearances": {
   "core/rail": [
    7.9999999999999964,
@@ -24,7 +24,7 @@
    10.00000000000103
   ],
   "coil_1/frame": [
-   14.999999999999634,
+   14.999999999999657,
    15.000000000000007
   ],
   "coil_0/frame": [
@@ -60,24 +60,24 @@
    0.5000000000000382
   ],
   "sensor/coil_0": [
-   58.721915854205356,
-   58.72191587306439
+   58.12191585419733,
+   58.121915873064395
   ],
   "sensor/core": [
    109.12191587306381,
    109.1219158730644
   ],
   "sensor/frame": [
-   55.340785140798246,
-   55.340785140798246
+   55.475783004839116,
+   55.475783004839116
   ],
   "sbracket/coil_0": [
-   11.09186932984402,
-   11.091869381244312
+   10.491869329243944,
+   10.491869381244335
   ],
   "sbracket/coil_1": [
-   11.091869329843878,
-   11.091869381244312
+   10.49186932924393,
+   10.491869381244335
   ],
   "sbracket/core": [
    54.99999999999997,
@@ -86,6 +86,34 @@
   "sbracket/rail": [
    34.00367627183855,
    34.00367627184002
+  ],
+  "air_spring/frame": [
+   0.0,
+   5.444624757545262e-162
+  ],
+  "air_spring/rail": [
+   38.999999999996966,
+   39.00000000000003
+  ],
+  "air_spring/skid_0": [
+   94.11189354044143,
+   94.11191712168186
+  ],
+  "air_spring/skid_1": [
+   94.11189354044132,
+   94.11191712168228
+  ],
+  "air_spring/bolt_m10_3": [
+   106.4905752420111,
+   106.4905752420111
+  ],
+  "bolt_a8_0/rail": [
+   16.99999999999704,
+   17.000000000000014
+  ],
+  "bolt_a8_1/rail": [
+   16.99999999999704,
+   17.000000000000014
   ]
  },
  "gap": {
@@ -111,8 +139,8 @@
    "into": "r_keeper_0",
    "verdict": "pass",
    "lines": [
-    "fasten thread into M12x1.75 6H (tapped hole) node 111: engaged=15 required=12 (1 x d in steel, S355J2 by designation; Nord-Lock 2015) status=pass",
-    "fasten shank d=11.9315 clamp=[15, 25] through d=13.5 radial-clearance=0.78425 interference-samples=0/36 status=pass",
+    "fasten thread into M12x1.75 6H (tapped hole) node 111: engaged=16 required=12 (1 x d in steel, S355J2 by designation; Nord-Lock 2015) status=pass",
+    "fasten shank d=11.9315 clamp=[16, 30] through d=13.5 radial-clearance=0.78425 interference-samples=0/36 status=pass",
     "fasten head dk=18.27 k=12: no bore around the head (seated proud) seat-gap=0 interference-samples=0/36 status=pass",
     "fasten holes no counterbore (head seated on the face) clearance d=13.5 (ISO 273 medium) status=pass"
    ]
@@ -121,8 +149,8 @@
    "into": "r_keeper_1",
    "verdict": "pass",
    "lines": [
-    "fasten thread into M12x1.75 6H (tapped hole) node 114: engaged=15 required=12 (1 x d in steel, S355J2 by designation; Nord-Lock 2015) status=pass",
-    "fasten shank d=11.9315 clamp=[15, 25] through d=13.5 radial-clearance=0.78425 interference-samples=0/36 status=pass",
+    "fasten thread into M12x1.75 6H (tapped hole) node 114: engaged=16 required=12 (1 x d in steel, S355J2 by designation; Nord-Lock 2015) status=pass",
+    "fasten shank d=11.9315 clamp=[16, 30] through d=13.5 radial-clearance=0.78425 interference-samples=0/36 status=pass",
     "fasten head dk=18.27 k=12: no bore around the head (seated proud) seat-gap=0 interference-samples=0/36 status=pass",
     "fasten holes no counterbore (head seated on the face) clearance d=13.5 (ISO 273 medium) status=pass"
    ]
@@ -131,8 +159,8 @@
    "into": "r_keeper_0",
    "verdict": "pass",
    "lines": [
-    "fasten thread into M12x1.75 6H (tapped hole) node 111: engaged=15 required=12 (1 x d in steel, S355J2 by designation; Nord-Lock 2015) status=pass",
-    "fasten shank d=11.9315 clamp=[15, 25] through d=13.5 radial-clearance=0.78425 interference-samples=0/36 status=pass",
+    "fasten thread into M12x1.75 6H (tapped hole) node 111: engaged=16 required=12 (1 x d in steel, S355J2 by designation; Nord-Lock 2015) status=pass",
+    "fasten shank d=11.9315 clamp=[16, 30] through d=13.5 radial-clearance=0.78425 interference-samples=0/36 status=pass",
     "fasten head dk=18.27 k=12: no bore around the head (seated proud) seat-gap=0 interference-samples=0/36 status=pass",
     "fasten holes no counterbore (head seated on the face) clearance d=13.5 (ISO 273 medium) status=pass"
    ]
@@ -141,8 +169,8 @@
    "into": "r_keeper_1",
    "verdict": "pass",
    "lines": [
-    "fasten thread into M12x1.75 6H (tapped hole) node 114: engaged=15 required=12 (1 x d in steel, S355J2 by designation; Nord-Lock 2015) status=pass",
-    "fasten shank d=11.9315 clamp=[15, 25] through d=13.5 radial-clearance=0.78425 interference-samples=0/36 status=pass",
+    "fasten thread into M12x1.75 6H (tapped hole) node 114: engaged=16 required=12 (1 x d in steel, S355J2 by designation; Nord-Lock 2015) status=pass",
+    "fasten shank d=11.9315 clamp=[16, 30] through d=13.5 radial-clearance=0.78425 interference-samples=0/36 status=pass",
     "fasten head dk=18.27 k=12: no bore around the head (seated proud) seat-gap=0 interference-samples=0/36 status=pass",
     "fasten holes no counterbore (head seated on the face) clearance d=13.5 (ISO 273 medium) status=pass"
    ]
@@ -151,8 +179,8 @@
    "into": "r_keeper_0",
    "verdict": "pass",
    "lines": [
-    "fasten thread into M12x1.75 6H (tapped hole) node 111: engaged=15 required=12 (1 x d in steel, S355J2 by designation; Nord-Lock 2015) status=pass",
-    "fasten shank d=11.9315 clamp=[15, 25] through d=13.5 radial-clearance=0.78425 interference-samples=0/36 status=pass",
+    "fasten thread into M12x1.75 6H (tapped hole) node 111: engaged=16 required=12 (1 x d in steel, S355J2 by designation; Nord-Lock 2015) status=pass",
+    "fasten shank d=11.9315 clamp=[16, 30] through d=13.5 radial-clearance=0.78425 interference-samples=0/36 status=pass",
     "fasten head dk=18.27 k=12: no bore around the head (seated proud) seat-gap=0 interference-samples=0/36 status=pass",
     "fasten holes no counterbore (head seated on the face) clearance d=13.5 (ISO 273 medium) status=pass"
    ]
@@ -161,8 +189,8 @@
    "into": "r_keeper_1",
    "verdict": "pass",
    "lines": [
-    "fasten thread into M12x1.75 6H (tapped hole) node 114: engaged=15 required=12 (1 x d in steel, S355J2 by designation; Nord-Lock 2015) status=pass",
-    "fasten shank d=11.9315 clamp=[15, 25] through d=13.5 radial-clearance=0.78425 interference-samples=0/36 status=pass",
+    "fasten thread into M12x1.75 6H (tapped hole) node 114: engaged=16 required=12 (1 x d in steel, S355J2 by designation; Nord-Lock 2015) status=pass",
+    "fasten shank d=11.9315 clamp=[16, 30] through d=13.5 radial-clearance=0.78425 interference-samples=0/36 status=pass",
     "fasten head dk=18.27 k=12: no bore around the head (seated proud) seat-gap=0 interference-samples=0/36 status=pass",
     "fasten holes no counterbore (head seated on the face) clearance d=13.5 (ISO 273 medium) status=pass"
    ]
@@ -171,8 +199,8 @@
    "into": "r_keeper_0",
    "verdict": "pass",
    "lines": [
-    "fasten thread into M12x1.75 6H (tapped hole) node 111: engaged=15 required=12 (1 x d in steel, S355J2 by designation; Nord-Lock 2015) status=pass",
-    "fasten shank d=11.9315 clamp=[15, 25] through d=13.5 radial-clearance=0.78425 interference-samples=0/36 status=pass",
+    "fasten thread into M12x1.75 6H (tapped hole) node 111: engaged=16 required=12 (1 x d in steel, S355J2 by designation; Nord-Lock 2015) status=pass",
+    "fasten shank d=11.9315 clamp=[16, 30] through d=13.5 radial-clearance=0.78425 interference-samples=0/36 status=pass",
     "fasten head dk=18.27 k=12: no bore around the head (seated proud) seat-gap=0 interference-samples=0/36 status=pass",
     "fasten holes no counterbore (head seated on the face) clearance d=13.5 (ISO 273 medium) status=pass"
    ]
@@ -181,8 +209,8 @@
    "into": "r_keeper_1",
    "verdict": "pass",
    "lines": [
-    "fasten thread into M12x1.75 6H (tapped hole) node 114: engaged=15 required=12 (1 x d in steel, S355J2 by designation; Nord-Lock 2015) status=pass",
-    "fasten shank d=11.9315 clamp=[15, 25] through d=13.5 radial-clearance=0.78425 interference-samples=0/36 status=pass",
+    "fasten thread into M12x1.75 6H (tapped hole) node 114: engaged=16 required=12 (1 x d in steel, S355J2 by designation; Nord-Lock 2015) status=pass",
+    "fasten shank d=11.9315 clamp=[16, 30] through d=13.5 radial-clearance=0.78425 interference-samples=0/36 status=pass",
     "fasten head dk=18.27 k=12: no bore around the head (seated proud) seat-gap=0 interference-samples=0/36 status=pass",
     "fasten holes no counterbore (head seated on the face) clearance d=13.5 (ISO 273 medium) status=pass"
    ]
@@ -191,8 +219,8 @@
    "into": "r_keeper_0",
    "verdict": "pass",
    "lines": [
-    "fasten thread into M12x1.75 6H (tapped hole) node 111: engaged=15 required=12 (1 x d in steel, S355J2 by designation; Nord-Lock 2015) status=pass",
-    "fasten shank d=11.9315 clamp=[15, 25] through d=13.5 radial-clearance=0.78425 interference-samples=0/36 status=pass",
+    "fasten thread into M12x1.75 6H (tapped hole) node 111: engaged=16 required=12 (1 x d in steel, S355J2 by designation; Nord-Lock 2015) status=pass",
+    "fasten shank d=11.9315 clamp=[16, 30] through d=13.5 radial-clearance=0.78425 interference-samples=0/36 status=pass",
     "fasten head dk=18.27 k=12: no bore around the head (seated proud) seat-gap=0 interference-samples=0/36 status=pass",
     "fasten holes no counterbore (head seated on the face) clearance d=13.5 (ISO 273 medium) status=pass"
    ]
@@ -201,8 +229,8 @@
    "into": "r_keeper_1",
    "verdict": "pass",
    "lines": [
-    "fasten thread into M12x1.75 6H (tapped hole) node 114: engaged=15 required=12 (1 x d in steel, S355J2 by designation; Nord-Lock 2015) status=pass",
-    "fasten shank d=11.9315 clamp=[15, 25] through d=13.5 radial-clearance=0.78425 interference-samples=0/36 status=pass",
+    "fasten thread into M12x1.75 6H (tapped hole) node 114: engaged=16 required=12 (1 x d in steel, S355J2 by designation; Nord-Lock 2015) status=pass",
+    "fasten shank d=11.9315 clamp=[16, 30] through d=13.5 radial-clearance=0.78425 interference-samples=0/36 status=pass",
     "fasten head dk=18.27 k=12: no bore around the head (seated proud) seat-gap=0 interference-samples=0/36 status=pass",
     "fasten holes no counterbore (head seated on the face) clearance d=13.5 (ISO 273 medium) status=pass"
    ]
@@ -211,8 +239,8 @@
    "into": "r_skid_0",
    "verdict": "pass",
    "lines": [
-    "fasten thread into M10x1.5 6H (tapped hole) node 122: engaged=10 required=10 (1 x d in steel, S355J2 by designation; Nord-Lock 2015) status=pass",
-    "fasten shank d=9.937 clamp=[10, 20] through d=11 radial-clearance=0.5315 interference-samples=0/36 status=pass",
+    "fasten thread into M10x1.5 6H (tapped hole) node 122: engaged=11 required=10 (1 x d in steel, S355J2 by designation; Nord-Lock 2015) status=pass",
+    "fasten shank d=9.937 clamp=[11, 25] through d=11 radial-clearance=0.5315 interference-samples=0/36 status=pass",
     "fasten head dk=16.27 k=10: no bore around the head (seated proud) seat-gap=0 interference-samples=0/36 status=pass",
     "fasten holes no counterbore (head seated on the face) clearance d=11 (ISO 273 medium) status=pass"
    ]
@@ -221,8 +249,8 @@
    "into": "r_skid_0",
    "verdict": "pass",
    "lines": [
-    "fasten thread into M10x1.5 6H (tapped hole) node 122: engaged=10 required=10 (1 x d in steel, S355J2 by designation; Nord-Lock 2015) status=pass",
-    "fasten shank d=9.937 clamp=[10, 20] through d=11 radial-clearance=0.5315 interference-samples=0/36 status=pass",
+    "fasten thread into M10x1.5 6H (tapped hole) node 122: engaged=11 required=10 (1 x d in steel, S355J2 by designation; Nord-Lock 2015) status=pass",
+    "fasten shank d=9.937 clamp=[11, 25] through d=11 radial-clearance=0.5315 interference-samples=0/36 status=pass",
     "fasten head dk=16.27 k=10: no bore around the head (seated proud) seat-gap=0 interference-samples=0/36 status=pass",
     "fasten holes no counterbore (head seated on the face) clearance d=11 (ISO 273 medium) status=pass"
    ]
@@ -231,8 +259,8 @@
    "into": "r_skid_0",
    "verdict": "pass",
    "lines": [
-    "fasten thread into M10x1.5 6H (tapped hole) node 122: engaged=10 required=10 (1 x d in steel, S355J2 by designation; Nord-Lock 2015) status=pass",
-    "fasten shank d=9.937 clamp=[10, 20] through d=11 radial-clearance=0.5315 interference-samples=0/36 status=pass",
+    "fasten thread into M10x1.5 6H (tapped hole) node 122: engaged=11 required=10 (1 x d in steel, S355J2 by designation; Nord-Lock 2015) status=pass",
+    "fasten shank d=9.937 clamp=[11, 25] through d=11 radial-clearance=0.5315 interference-samples=0/36 status=pass",
     "fasten head dk=16.27 k=10: no bore around the head (seated proud) seat-gap=0 interference-samples=0/36 status=pass",
     "fasten holes no counterbore (head seated on the face) clearance d=11 (ISO 273 medium) status=pass"
    ]
@@ -241,8 +269,8 @@
    "into": "r_skid_0",
    "verdict": "pass",
    "lines": [
-    "fasten thread into M10x1.5 6H (tapped hole) node 122: engaged=10 required=10 (1 x d in steel, S355J2 by designation; Nord-Lock 2015) status=pass",
-    "fasten shank d=9.937 clamp=[10, 20] through d=11 radial-clearance=0.5315 interference-samples=0/36 status=pass",
+    "fasten thread into M10x1.5 6H (tapped hole) node 122: engaged=11 required=10 (1 x d in steel, S355J2 by designation; Nord-Lock 2015) status=pass",
+    "fasten shank d=9.937 clamp=[11, 25] through d=11 radial-clearance=0.5315 interference-samples=0/36 status=pass",
     "fasten head dk=16.27 k=10: no bore around the head (seated proud) seat-gap=0 interference-samples=0/36 status=pass",
     "fasten holes no counterbore (head seated on the face) clearance d=11 (ISO 273 medium) status=pass"
    ]
@@ -251,8 +279,8 @@
    "into": "r_skid_1",
    "verdict": "pass",
    "lines": [
-    "fasten thread into M10x1.5 6H (tapped hole) node 124: engaged=10 required=10 (1 x d in steel, S355J2 by designation; Nord-Lock 2015) status=pass",
-    "fasten shank d=9.937 clamp=[10, 20] through d=11 radial-clearance=0.5315 interference-samples=0/36 status=pass",
+    "fasten thread into M10x1.5 6H (tapped hole) node 124: engaged=11 required=10 (1 x d in steel, S355J2 by designation; Nord-Lock 2015) status=pass",
+    "fasten shank d=9.937 clamp=[11, 25] through d=11 radial-clearance=0.5315 interference-samples=0/36 status=pass",
     "fasten head dk=16.27 k=10: no bore around the head (seated proud) seat-gap=0 interference-samples=0/36 status=pass",
     "fasten holes no counterbore (head seated on the face) clearance d=11 (ISO 273 medium) status=pass"
    ]
@@ -261,8 +289,8 @@
    "into": "r_skid_1",
    "verdict": "pass",
    "lines": [
-    "fasten thread into M10x1.5 6H (tapped hole) node 124: engaged=10 required=10 (1 x d in steel, S355J2 by designation; Nord-Lock 2015) status=pass",
-    "fasten shank d=9.937 clamp=[10, 20] through d=11 radial-clearance=0.5315 interference-samples=0/36 status=pass",
+    "fasten thread into M10x1.5 6H (tapped hole) node 124: engaged=11 required=10 (1 x d in steel, S355J2 by designation; Nord-Lock 2015) status=pass",
+    "fasten shank d=9.937 clamp=[11, 25] through d=11 radial-clearance=0.5315 interference-samples=0/36 status=pass",
     "fasten head dk=16.27 k=10: no bore around the head (seated proud) seat-gap=0 interference-samples=0/36 status=pass",
     "fasten holes no counterbore (head seated on the face) clearance d=11 (ISO 273 medium) status=pass"
    ]
@@ -271,8 +299,8 @@
    "into": "r_skid_1",
    "verdict": "pass",
    "lines": [
-    "fasten thread into M10x1.5 6H (tapped hole) node 124: engaged=10 required=10 (1 x d in steel, S355J2 by designation; Nord-Lock 2015) status=pass",
-    "fasten shank d=9.937 clamp=[10, 20] through d=11 radial-clearance=0.5315 interference-samples=0/36 status=pass",
+    "fasten thread into M10x1.5 6H (tapped hole) node 124: engaged=11 required=10 (1 x d in steel, S355J2 by designation; Nord-Lock 2015) status=pass",
+    "fasten shank d=9.937 clamp=[11, 25] through d=11 radial-clearance=0.5315 interference-samples=0/36 status=pass",
     "fasten head dk=16.27 k=10: no bore around the head (seated proud) seat-gap=0 interference-samples=0/36 status=pass",
     "fasten holes no counterbore (head seated on the face) clearance d=11 (ISO 273 medium) status=pass"
    ]
@@ -281,8 +309,8 @@
    "into": "r_skid_1",
    "verdict": "pass",
    "lines": [
-    "fasten thread into M10x1.5 6H (tapped hole) node 124: engaged=10 required=10 (1 x d in steel, S355J2 by designation; Nord-Lock 2015) status=pass",
-    "fasten shank d=9.937 clamp=[10, 20] through d=11 radial-clearance=0.5315 interference-samples=0/36 status=pass",
+    "fasten thread into M10x1.5 6H (tapped hole) node 124: engaged=11 required=10 (1 x d in steel, S355J2 by designation; Nord-Lock 2015) status=pass",
+    "fasten shank d=9.937 clamp=[11, 25] through d=11 radial-clearance=0.5315 interference-samples=0/36 status=pass",
     "fasten head dk=16.27 k=10: no bore around the head (seated proud) seat-gap=0 interference-samples=0/36 status=pass",
     "fasten holes no counterbore (head seated on the face) clearance d=11 (ISO 273 medium) status=pass"
    ]
@@ -291,8 +319,8 @@
    "into": "l_keeper_0",
    "verdict": "pass",
    "lines": [
-    "fasten thread into M12x1.75 6H (tapped hole) node 173: engaged=15 required=12 (1 x d in steel, S355J2 by designation; Nord-Lock 2015) status=pass",
-    "fasten shank d=11.9315 clamp=[15, 25] through d=13.5 radial-clearance=0.78425 interference-samples=0/36 status=pass",
+    "fasten thread into M12x1.75 6H (tapped hole) node 183: engaged=16 required=12 (1 x d in steel, S355J2 by designation; Nord-Lock 2015) status=pass",
+    "fasten shank d=11.9315 clamp=[16, 30] through d=13.5 radial-clearance=0.78425 interference-samples=0/36 status=pass",
     "fasten head dk=18.27 k=12: no bore around the head (seated proud) seat-gap=0 interference-samples=0/36 status=pass",
     "fasten holes no counterbore (head seated on the face) clearance d=13.5 (ISO 273 medium) status=pass"
    ]
@@ -301,8 +329,8 @@
    "into": "l_keeper_1",
    "verdict": "pass",
    "lines": [
-    "fasten thread into M12x1.75 6H (tapped hole) node 177: engaged=15 required=12 (1 x d in steel, S355J2 by designation; Nord-Lock 2015) status=pass",
-    "fasten shank d=11.9315 clamp=[15, 25] through d=13.5 radial-clearance=0.78425 interference-samples=0/36 status=pass",
+    "fasten thread into M12x1.75 6H (tapped hole) node 187: engaged=16 required=12 (1 x d in steel, S355J2 by designation; Nord-Lock 2015) status=pass",
+    "fasten shank d=11.9315 clamp=[16, 30] through d=13.5 radial-clearance=0.78425 interference-samples=0/36 status=pass",
     "fasten head dk=18.27 k=12: no bore around the head (seated proud) seat-gap=0 interference-samples=0/36 status=pass",
     "fasten holes no counterbore (head seated on the face) clearance d=13.5 (ISO 273 medium) status=pass"
    ]
@@ -311,8 +339,8 @@
    "into": "l_keeper_0",
    "verdict": "pass",
    "lines": [
-    "fasten thread into M12x1.75 6H (tapped hole) node 173: engaged=15 required=12 (1 x d in steel, S355J2 by designation; Nord-Lock 2015) status=pass",
-    "fasten shank d=11.9315 clamp=[15, 25] through d=13.5 radial-clearance=0.78425 interference-samples=0/36 status=pass",
+    "fasten thread into M12x1.75 6H (tapped hole) node 183: engaged=16 required=12 (1 x d in steel, S355J2 by designation; Nord-Lock 2015) status=pass",
+    "fasten shank d=11.9315 clamp=[16, 30] through d=13.5 radial-clearance=0.78425 interference-samples=0/36 status=pass",
     "fasten head dk=18.27 k=12: no bore around the head (seated proud) seat-gap=0 interference-samples=0/36 status=pass",
     "fasten holes no counterbore (head seated on the face) clearance d=13.5 (ISO 273 medium) status=pass"
    ]
@@ -321,8 +349,8 @@
    "into": "l_keeper_1",
    "verdict": "pass",
    "lines": [
-    "fasten thread into M12x1.75 6H (tapped hole) node 177: engaged=15 required=12 (1 x d in steel, S355J2 by designation; Nord-Lock 2015) status=pass",
-    "fasten shank d=11.9315 clamp=[15, 25] through d=13.5 radial-clearance=0.78425 interference-samples=0/36 status=pass",
+    "fasten thread into M12x1.75 6H (tapped hole) node 187: engaged=16 required=12 (1 x d in steel, S355J2 by designation; Nord-Lock 2015) status=pass",
+    "fasten shank d=11.9315 clamp=[16, 30] through d=13.5 radial-clearance=0.78425 interference-samples=0/36 status=pass",
     "fasten head dk=18.27 k=12: no bore around the head (seated proud) seat-gap=0 interference-samples=0/36 status=pass",
     "fasten holes no counterbore (head seated on the face) clearance d=13.5 (ISO 273 medium) status=pass"
    ]
@@ -331,8 +359,8 @@
    "into": "l_keeper_0",
    "verdict": "pass",
    "lines": [
-    "fasten thread into M12x1.75 6H (tapped hole) node 173: engaged=15 required=12 (1 x d in steel, S355J2 by designation; Nord-Lock 2015) status=pass",
-    "fasten shank d=11.9315 clamp=[15, 25] through d=13.5 radial-clearance=0.78425 interference-samples=0/36 status=pass",
+    "fasten thread into M12x1.75 6H (tapped hole) node 183: engaged=16 required=12 (1 x d in steel, S355J2 by designation; Nord-Lock 2015) status=pass",
+    "fasten shank d=11.9315 clamp=[16, 30] through d=13.5 radial-clearance=0.78425 interference-samples=0/36 status=pass",
     "fasten head dk=18.27 k=12: no bore around the head (seated proud) seat-gap=0 interference-samples=0/36 status=pass",
     "fasten holes no counterbore (head seated on the face) clearance d=13.5 (ISO 273 medium) status=pass"
    ]
@@ -341,8 +369,8 @@
    "into": "l_keeper_1",
    "verdict": "pass",
    "lines": [
-    "fasten thread into M12x1.75 6H (tapped hole) node 177: engaged=15 required=12 (1 x d in steel, S355J2 by designation; Nord-Lock 2015) status=pass",
-    "fasten shank d=11.9315 clamp=[15, 25] through d=13.5 radial-clearance=0.78425 interference-samples=0/36 status=pass",
+    "fasten thread into M12x1.75 6H (tapped hole) node 187: engaged=16 required=12 (1 x d in steel, S355J2 by designation; Nord-Lock 2015) status=pass",
+    "fasten shank d=11.9315 clamp=[16, 30] through d=13.5 radial-clearance=0.78425 interference-samples=0/36 status=pass",
     "fasten head dk=18.27 k=12: no bore around the head (seated proud) seat-gap=0 interference-samples=0/36 status=pass",
     "fasten holes no counterbore (head seated on the face) clearance d=13.5 (ISO 273 medium) status=pass"
    ]
@@ -351,8 +379,8 @@
    "into": "l_keeper_0",
    "verdict": "pass",
    "lines": [
-    "fasten thread into M12x1.75 6H (tapped hole) node 173: engaged=15 required=12 (1 x d in steel, S355J2 by designation; Nord-Lock 2015) status=pass",
-    "fasten shank d=11.9315 clamp=[15, 25] through d=13.5 radial-clearance=0.78425 interference-samples=0/36 status=pass",
+    "fasten thread into M12x1.75 6H (tapped hole) node 183: engaged=16 required=12 (1 x d in steel, S355J2 by designation; Nord-Lock 2015) status=pass",
+    "fasten shank d=11.9315 clamp=[16, 30] through d=13.5 radial-clearance=0.78425 interference-samples=0/36 status=pass",
     "fasten head dk=18.27 k=12: no bore around the head (seated proud) seat-gap=0 interference-samples=0/36 status=pass",
     "fasten holes no counterbore (head seated on the face) clearance d=13.5 (ISO 273 medium) status=pass"
    ]
@@ -361,8 +389,8 @@
    "into": "l_keeper_1",
    "verdict": "pass",
    "lines": [
-    "fasten thread into M12x1.75 6H (tapped hole) node 177: engaged=15 required=12 (1 x d in steel, S355J2 by designation; Nord-Lock 2015) status=pass",
-    "fasten shank d=11.9315 clamp=[15, 25] through d=13.5 radial-clearance=0.78425 interference-samples=0/36 status=pass",
+    "fasten thread into M12x1.75 6H (tapped hole) node 187: engaged=16 required=12 (1 x d in steel, S355J2 by designation; Nord-Lock 2015) status=pass",
+    "fasten shank d=11.9315 clamp=[16, 30] through d=13.5 radial-clearance=0.78425 interference-samples=0/36 status=pass",
     "fasten head dk=18.27 k=12: no bore around the head (seated proud) seat-gap=0 interference-samples=0/36 status=pass",
     "fasten holes no counterbore (head seated on the face) clearance d=13.5 (ISO 273 medium) status=pass"
    ]
@@ -371,8 +399,8 @@
    "into": "l_keeper_0",
    "verdict": "pass",
    "lines": [
-    "fasten thread into M12x1.75 6H (tapped hole) node 173: engaged=15 required=12 (1 x d in steel, S355J2 by designation; Nord-Lock 2015) status=pass",
-    "fasten shank d=11.9315 clamp=[15, 25] through d=13.5 radial-clearance=0.78425 interference-samples=0/36 status=pass",
+    "fasten thread into M12x1.75 6H (tapped hole) node 183: engaged=16 required=12 (1 x d in steel, S355J2 by designation; Nord-Lock 2015) status=pass",
+    "fasten shank d=11.9315 clamp=[16, 30] through d=13.5 radial-clearance=0.78425 interference-samples=0/36 status=pass",
     "fasten head dk=18.27 k=12: no bore around the head (seated proud) seat-gap=0 interference-samples=0/36 status=pass",
     "fasten holes no counterbore (head seated on the face) clearance d=13.5 (ISO 273 medium) status=pass"
    ]
@@ -381,8 +409,8 @@
    "into": "l_keeper_1",
    "verdict": "pass",
    "lines": [
-    "fasten thread into M12x1.75 6H (tapped hole) node 177: engaged=15 required=12 (1 x d in steel, S355J2 by designation; Nord-Lock 2015) status=pass",
-    "fasten shank d=11.9315 clamp=[15, 25] through d=13.5 radial-clearance=0.78425 interference-samples=0/36 status=pass",
+    "fasten thread into M12x1.75 6H (tapped hole) node 187: engaged=16 required=12 (1 x d in steel, S355J2 by designation; Nord-Lock 2015) status=pass",
+    "fasten shank d=11.9315 clamp=[16, 30] through d=13.5 radial-clearance=0.78425 interference-samples=0/36 status=pass",
     "fasten head dk=18.27 k=12: no bore around the head (seated proud) seat-gap=0 interference-samples=0/36 status=pass",
     "fasten holes no counterbore (head seated on the face) clearance d=13.5 (ISO 273 medium) status=pass"
    ]
@@ -391,8 +419,8 @@
    "into": "l_skid_1",
    "verdict": "pass",
    "lines": [
-    "fasten thread into M10x1.5 6H (tapped hole) node 183: engaged=10 required=10 (1 x d in steel, S355J2 by designation; Nord-Lock 2015) status=pass",
-    "fasten shank d=9.937 clamp=[10, 20] through d=11 radial-clearance=0.5315 interference-samples=0/36 status=pass",
+    "fasten thread into M10x1.5 6H (tapped hole) node 193: engaged=11 required=10 (1 x d in steel, S355J2 by designation; Nord-Lock 2015) status=pass",
+    "fasten shank d=9.937 clamp=[11, 25] through d=11 radial-clearance=0.5315 interference-samples=0/36 status=pass",
     "fasten head dk=16.27 k=10: no bore around the head (seated proud) seat-gap=0 interference-samples=0/36 status=pass",
     "fasten holes no counterbore (head seated on the face) clearance d=11 (ISO 273 medium) status=pass"
    ]
@@ -401,8 +429,8 @@
    "into": "l_skid_1",
    "verdict": "pass",
    "lines": [
-    "fasten thread into M10x1.5 6H (tapped hole) node 183: engaged=10 required=10 (1 x d in steel, S355J2 by designation; Nord-Lock 2015) status=pass",
-    "fasten shank d=9.937 clamp=[10, 20] through d=11 radial-clearance=0.5315 interference-samples=0/36 status=pass",
+    "fasten thread into M10x1.5 6H (tapped hole) node 193: engaged=11 required=10 (1 x d in steel, S355J2 by designation; Nord-Lock 2015) status=pass",
+    "fasten shank d=9.937 clamp=[11, 25] through d=11 radial-clearance=0.5315 interference-samples=0/36 status=pass",
     "fasten head dk=16.27 k=10: no bore around the head (seated proud) seat-gap=0 interference-samples=0/36 status=pass",
     "fasten holes no counterbore (head seated on the face) clearance d=11 (ISO 273 medium) status=pass"
    ]
@@ -411,8 +439,8 @@
    "into": "l_skid_1",
    "verdict": "pass",
    "lines": [
-    "fasten thread into M10x1.5 6H (tapped hole) node 183: engaged=10 required=10 (1 x d in steel, S355J2 by designation; Nord-Lock 2015) status=pass",
-    "fasten shank d=9.937 clamp=[10, 20] through d=11 radial-clearance=0.5315 interference-samples=0/36 status=pass",
+    "fasten thread into M10x1.5 6H (tapped hole) node 193: engaged=11 required=10 (1 x d in steel, S355J2 by designation; Nord-Lock 2015) status=pass",
+    "fasten shank d=9.937 clamp=[11, 25] through d=11 radial-clearance=0.5315 interference-samples=0/36 status=pass",
     "fasten head dk=16.27 k=10: no bore around the head (seated proud) seat-gap=0 interference-samples=0/36 status=pass",
     "fasten holes no counterbore (head seated on the face) clearance d=11 (ISO 273 medium) status=pass"
    ]
@@ -421,8 +449,8 @@
    "into": "l_skid_1",
    "verdict": "pass",
    "lines": [
-    "fasten thread into M10x1.5 6H (tapped hole) node 183: engaged=10 required=10 (1 x d in steel, S355J2 by designation; Nord-Lock 2015) status=pass",
-    "fasten shank d=9.937 clamp=[10, 20] through d=11 radial-clearance=0.5315 interference-samples=0/36 status=pass",
+    "fasten thread into M10x1.5 6H (tapped hole) node 193: engaged=11 required=10 (1 x d in steel, S355J2 by designation; Nord-Lock 2015) status=pass",
+    "fasten shank d=9.937 clamp=[11, 25] through d=11 radial-clearance=0.5315 interference-samples=0/36 status=pass",
     "fasten head dk=16.27 k=10: no bore around the head (seated proud) seat-gap=0 interference-samples=0/36 status=pass",
     "fasten holes no counterbore (head seated on the face) clearance d=11 (ISO 273 medium) status=pass"
    ]
@@ -431,8 +459,8 @@
    "into": "l_skid_0",
    "verdict": "pass",
    "lines": [
-    "fasten thread into M10x1.5 6H (tapped hole) node 181: engaged=10 required=10 (1 x d in steel, S355J2 by designation; Nord-Lock 2015) status=pass",
-    "fasten shank d=9.937 clamp=[10, 20] through d=11 radial-clearance=0.5315 interference-samples=0/36 status=pass",
+    "fasten thread into M10x1.5 6H (tapped hole) node 191: engaged=11 required=10 (1 x d in steel, S355J2 by designation; Nord-Lock 2015) status=pass",
+    "fasten shank d=9.937 clamp=[11, 25] through d=11 radial-clearance=0.5315 interference-samples=0/36 status=pass",
     "fasten head dk=16.27 k=10: no bore around the head (seated proud) seat-gap=0 interference-samples=0/36 status=pass",
     "fasten holes no counterbore (head seated on the face) clearance d=11 (ISO 273 medium) status=pass"
    ]
@@ -441,8 +469,8 @@
    "into": "l_skid_0",
    "verdict": "pass",
    "lines": [
-    "fasten thread into M10x1.5 6H (tapped hole) node 181: engaged=10 required=10 (1 x d in steel, S355J2 by designation; Nord-Lock 2015) status=pass",
-    "fasten shank d=9.937 clamp=[10, 20] through d=11 radial-clearance=0.5315 interference-samples=0/36 status=pass",
+    "fasten thread into M10x1.5 6H (tapped hole) node 191: engaged=11 required=10 (1 x d in steel, S355J2 by designation; Nord-Lock 2015) status=pass",
+    "fasten shank d=9.937 clamp=[11, 25] through d=11 radial-clearance=0.5315 interference-samples=0/36 status=pass",
     "fasten head dk=16.27 k=10: no bore around the head (seated proud) seat-gap=0 interference-samples=0/36 status=pass",
     "fasten holes no counterbore (head seated on the face) clearance d=11 (ISO 273 medium) status=pass"
    ]
@@ -451,8 +479,8 @@
    "into": "l_skid_0",
    "verdict": "pass",
    "lines": [
-    "fasten thread into M10x1.5 6H (tapped hole) node 181: engaged=10 required=10 (1 x d in steel, S355J2 by designation; Nord-Lock 2015) status=pass",
-    "fasten shank d=9.937 clamp=[10, 20] through d=11 radial-clearance=0.5315 interference-samples=0/36 status=pass",
+    "fasten thread into M10x1.5 6H (tapped hole) node 191: engaged=11 required=10 (1 x d in steel, S355J2 by designation; Nord-Lock 2015) status=pass",
+    "fasten shank d=9.937 clamp=[11, 25] through d=11 radial-clearance=0.5315 interference-samples=0/36 status=pass",
     "fasten head dk=16.27 k=10: no bore around the head (seated proud) seat-gap=0 interference-samples=0/36 status=pass",
     "fasten holes no counterbore (head seated on the face) clearance d=11 (ISO 273 medium) status=pass"
    ]
@@ -461,8 +489,8 @@
    "into": "l_skid_0",
    "verdict": "pass",
    "lines": [
-    "fasten thread into M10x1.5 6H (tapped hole) node 181: engaged=10 required=10 (1 x d in steel, S355J2 by designation; Nord-Lock 2015) status=pass",
-    "fasten shank d=9.937 clamp=[10, 20] through d=11 radial-clearance=0.5315 interference-samples=0/36 status=pass",
+    "fasten thread into M10x1.5 6H (tapped hole) node 191: engaged=11 required=10 (1 x d in steel, S355J2 by designation; Nord-Lock 2015) status=pass",
+    "fasten shank d=9.937 clamp=[11, 25] through d=11 radial-clearance=0.5315 interference-samples=0/36 status=pass",
     "fasten head dk=16.27 k=10: no bore around the head (seated proud) seat-gap=0 interference-samples=0/36 status=pass",
     "fasten holes no counterbore (head seated on the face) clearance d=11 (ISO 273 medium) status=pass"
    ]
@@ -471,8 +499,8 @@
    "into": "r_sbracket",
    "verdict": "pass",
    "lines": [
-    "fasten thread into M10x1.5 6H (tapped hole) node 129: engaged=10 required=10 (1 x d in steel, S355J2 by designation; Nord-Lock 2015) status=pass",
-    "fasten shank d=9.937 clamp=[10, 20] through d=11 radial-clearance=0.5315 interference-samples=0/36 status=pass",
+    "fasten thread into M10x1.5 6H (tapped hole) node 129: engaged=11 required=10 (1 x d in steel, S355J2 by designation; Nord-Lock 2015) status=pass",
+    "fasten shank d=9.937 clamp=[11, 25] through d=11 radial-clearance=0.5315 interference-samples=0/36 status=pass",
     "fasten head dk=16.27 k=10: no bore around the head (seated proud) seat-gap=0 interference-samples=0/36 status=pass",
     "fasten holes no counterbore (head seated on the face) clearance d=11 (ISO 273 medium) status=pass"
    ]
@@ -481,8 +509,8 @@
    "into": "r_sbracket",
    "verdict": "pass",
    "lines": [
-    "fasten thread into M10x1.5 6H (tapped hole) node 129: engaged=10 required=10 (1 x d in steel, S355J2 by designation; Nord-Lock 2015) status=pass",
-    "fasten shank d=9.937 clamp=[10, 20] through d=11 radial-clearance=0.5315 interference-samples=0/36 status=pass",
+    "fasten thread into M10x1.5 6H (tapped hole) node 129: engaged=11 required=10 (1 x d in steel, S355J2 by designation; Nord-Lock 2015) status=pass",
+    "fasten shank d=9.937 clamp=[11, 25] through d=11 radial-clearance=0.5315 interference-samples=0/36 status=pass",
     "fasten head dk=16.27 k=10: no bore around the head (seated proud) seat-gap=0 interference-samples=0/36 status=pass",
     "fasten holes no counterbore (head seated on the face) clearance d=11 (ISO 273 medium) status=pass"
    ]
@@ -491,8 +519,8 @@
    "into": "l_sbracket",
    "verdict": "pass",
    "lines": [
-    "fasten thread into M10x1.5 6H (tapped hole) node 188: engaged=10 required=10 (1 x d in steel, S355J2 by designation; Nord-Lock 2015) status=pass",
-    "fasten shank d=9.937 clamp=[10, 20] through d=11 radial-clearance=0.5315 interference-samples=0/36 status=pass",
+    "fasten thread into M10x1.5 6H (tapped hole) node 198: engaged=11 required=10 (1 x d in steel, S355J2 by designation; Nord-Lock 2015) status=pass",
+    "fasten shank d=9.937 clamp=[11, 25] through d=11 radial-clearance=0.5315 interference-samples=0/36 status=pass",
     "fasten head dk=16.27 k=10: no bore around the head (seated proud) seat-gap=0 interference-samples=0/36 status=pass",
     "fasten holes no counterbore (head seated on the face) clearance d=11 (ISO 273 medium) status=pass"
    ]
@@ -501,10 +529,50 @@
    "into": "l_sbracket",
    "verdict": "pass",
    "lines": [
-    "fasten thread into M10x1.5 6H (tapped hole) node 188: engaged=10 required=10 (1 x d in steel, S355J2 by designation; Nord-Lock 2015) status=pass",
-    "fasten shank d=9.937 clamp=[10, 20] through d=11 radial-clearance=0.5315 interference-samples=0/36 status=pass",
+    "fasten thread into M10x1.5 6H (tapped hole) node 198: engaged=11 required=10 (1 x d in steel, S355J2 by designation; Nord-Lock 2015) status=pass",
+    "fasten shank d=9.937 clamp=[11, 25] through d=11 radial-clearance=0.5315 interference-samples=0/36 status=pass",
     "fasten head dk=16.27 k=10: no bore around the head (seated proud) seat-gap=0 interference-samples=0/36 status=pass",
     "fasten holes no counterbore (head seated on the face) clearance d=11 (ISO 273 medium) status=pass"
+   ]
+  },
+  "r_bolt_a8_0": {
+   "into": "r_air_spring",
+   "verdict": "pass",
+   "lines": [
+    "fasten thread into M8x1.25 6H (tapped hole) node 136: engaged=11 required=8 (1 x d in steel, 1.0338-FS200-10-CI by designation; Nord-Lock 2015) status=pass",
+    "fasten shank d=7.9425 clamp=[11, 25] through d=9 radial-clearance=0.52875 interference-samples=0/36 status=pass",
+    "fasten head dk=13.27 k=8: no bore around the head (seated proud) seat-gap=0 interference-samples=0/36 status=pass",
+    "fasten holes no counterbore (head seated on the face) clearance d=9 (ISO 273 medium) status=pass"
+   ]
+  },
+  "r_bolt_a8_1": {
+   "into": "r_air_spring",
+   "verdict": "pass",
+   "lines": [
+    "fasten thread into M8x1.25 6H (tapped hole) node 136: engaged=11 required=8 (1 x d in steel, 1.0338-FS200-10-CI by designation; Nord-Lock 2015) status=pass",
+    "fasten shank d=7.9425 clamp=[11, 25] through d=9 radial-clearance=0.52875 interference-samples=0/36 status=pass",
+    "fasten head dk=13.27 k=8: no bore around the head (seated proud) seat-gap=0 interference-samples=0/36 status=pass",
+    "fasten holes no counterbore (head seated on the face) clearance d=9 (ISO 273 medium) status=pass"
+   ]
+  },
+  "l_bolt_a8_0": {
+   "into": "l_air_spring",
+   "verdict": "pass",
+   "lines": [
+    "fasten thread into M8x1.25 6H (tapped hole) node 201: engaged=11 required=8 (1 x d in steel, 1.0338-FS200-10-CI by designation; Nord-Lock 2015) status=pass",
+    "fasten shank d=7.9425 clamp=[11, 25] through d=9 radial-clearance=0.52875 interference-samples=0/36 status=pass",
+    "fasten head dk=13.27 k=8: no bore around the head (seated proud) seat-gap=0 interference-samples=0/36 status=pass",
+    "fasten holes no counterbore (head seated on the face) clearance d=9 (ISO 273 medium) status=pass"
+   ]
+  },
+  "l_bolt_a8_1": {
+   "into": "l_air_spring",
+   "verdict": "pass",
+   "lines": [
+    "fasten thread into M8x1.25 6H (tapped hole) node 201: engaged=11 required=8 (1 x d in steel, 1.0338-FS200-10-CI by designation; Nord-Lock 2015) status=pass",
+    "fasten shank d=7.9425 clamp=[11, 25] through d=9 radial-clearance=0.52875 interference-samples=0/36 status=pass",
+    "fasten head dk=13.27 k=8: no bore around the head (seated proud) seat-gap=0 interference-samples=0/36 status=pass",
+    "fasten holes no counterbore (head seated on the face) clearance d=9 (ISO 273 medium) status=pass"
    ]
   }
  },
@@ -552,227 +620,364 @@
    "source": "ifm electronic, product page II6913, www.ifm.com/ca/en/product/II6913 (read 2026-12-01): M30 x 1.5 / L = 65, measuring range 1...15 mm, non-flush mountable, 2 lock nuts supplied, tightening torque 50 Nm, weight 113 g"
   }
  },
- "flat": "flat node 117 sheet 115 bends 2 thickness 10\nbend 0 up deg 90 r 10 allowance [20.89159114637211, 23.561944901923464] certified\nbend 1 up deg 90 r 10 allowance [20.89159114637211, 23.561944901923464] certified\nlegs [292.9, 216, 292.9]\ndeveloped [843.5831822927437, 848.9238898038473] certified\nblank 846.2535360482955 1180\nwrote /home/jesse/g6b/frame_flat.dxf flat pattern DXF R12 layers CUT BEND TEXT\nunfold k=0.41500000000000004 blank=846.2535360482955x1180 outline-segments=2756 area(K=0.5)=999349.4570083504 area*T=9993494.570083505 volume=[9993484.700370358, 9993484.700390344] rel=9.876137752802736e-7 mesh-chord=0.05 not-through:",
+ "air_spring": {
+  "ok": true,
+  "part": {
+   "part": "Continental / ContiTech FS 200-10 CI (G3/4 metric; cross-ref Festo EB-250-85, P/N 36489, Phoenix SP 1B 12)",
+   "type": "single-convolution industrial air spring / bellows actuator",
+   "plate_od_mm": 161.0,
+   "max_od_mm": 250.0,
+   "install_od_mm": 265.0,
+   "design_h_mm": 110.0,
+   "height_range_mm": [
+    90.0,
+    140.0
+   ],
+   "min_pneumatic_h_mm": 51.0,
+   "thread": "M8 x 1.25",
+   "bolts_per_plate": 2,
+   "bolt_spacing_mm": 89.0,
+   "max_thread_depth_mm": 15.0,
+   "torque_Nm": 25.0,
+   "port": "G3/4",
+   "max_pressure_bar": 8.0,
+   "mass_kg": 2.3,
+   "natural_freq_Hz": 2.6,
+   "spring_rate_6bar_N_mm": 315.0,
+   "force_kN_at_design_h": [
+    [
+     3.0,
+     5.46
+    ],
+    [
+     4.0,
+     7.47
+    ],
+    [
+     5.0,
+     9.63
+    ],
+    [
+     6.0,
+     11.9
+    ],
+    [
+     7.0,
+     13.9
+    ],
+    [
+     8.0,
+     15.7
+    ]
+   ],
+   "source": "Continental / ContiTech FS 200-10 CI (G3/4) datasheet (cross-ref Festo EB-250-85 P/N 36489, Phoenix Vibration Controls SP 1B 12): bead plate OD 161 mm, max OD 250 mm (install space 265 mm), design height H = 110 mm (range 90-140 mm vib-iso, 51 mm min pneumatic), 2 x M8 blind nuts at 89 mm spacing (max depth 15 mm, max 25 Nm), mass 2.3 kg, fn = 2.6 Hz, c = 315 N/mm at 6 bar; force at H = 110 mm: 5.46 / 7.47 / 9.63 / 11.9 / 13.9 / 15.7 kN at 3 / 4 / 5 / 6 / 7 / 8 bar"
+  },
+  "seat_xy_mm": [
+   500.0,
+   906.5
+  ],
+  "seat_z_mm": 86.0,
+  "bead_plate_y_span_mm": [
+   826.0,
+   987.0
+  ],
+  "upper_leg_flat_y_span_mm": [
+   700.0,
+   989.5
+  ],
+  "bend_tangent_margin_mm": 2.5,
+  "seated_on_frame_mm": [
+   0.0,
+   5.444624757545262e-162
+  ],
+  "clearances_mm": {
+   "air_spring/rail": [
+    38.999999999996966,
+    39.00000000000003
+   ],
+   "air_spring/skid_0": [
+    94.11189354044143,
+    94.11191712168186
+   ],
+   "air_spring/skid_1": [
+    94.11189354044132,
+    94.11191712168228
+   ],
+   "air_spring/bolt_m10_3": [
+    106.4905752420111,
+    106.4905752420111
+   ],
+   "bolt_a8_0/rail": [
+    16.99999999999704,
+    17.000000000000014
+   ],
+   "bolt_a8_1/rail": [
+    16.99999999999704,
+    17.000000000000014
+   ]
+  },
+  "car_load_per_spring_kN": 12.5,
+  "operating_pressure_bar": 6.3,
+  "max_force_at_design_h_kN": 15.7,
+  "load_margin_factor": 1.256,
+  "fasteners": {
+   "r_bolt_a8_0": "pass",
+   "r_bolt_a8_1": "pass",
+   "l_bolt_a8_0": "pass",
+   "l_bolt_a8_1": "pass"
+  }
+ },
+ "flat": "flat node 117 sheet 115 bends 2 thickness 14\nbend 0 up deg 90 r 14 allowance [29.24822760492095, 32.98672286269286] certified\nbend 1 up deg 90 r 14 allowance [29.24822760492095, 32.98672286269286] certified\nlegs [289.5, 208, 289.5]\ndeveloped [845.4964552098415, 852.9734457253862] certified\nblank 849.2349504676139 1180\nwrote /home/jesse/g6b/frame_flat.dxf flat pattern DXF R12 layers CUT BEND TEXT\nunfold k=0.41500000000000004 blank=849.2349504676138x1180 outline-segments=3008 area(K=0.5)=1004000.7512185049 area*T=14056010.517059067 volume=[14055995.96130769, 14055995.9613358] rel=0.0000010355536073181702 mesh-chord=0.05 not-through:",
  "masses": {
-  "bolt_m10_0": {
+  "air_spring": {
    "volume": [
-    3102.0475682600527,
-    3102.0475682672636
+    4035994.26211255,
+    4035994.2621758073
+   ],
+   "grade": "1.0338-FS200-10-CI",
+   "density": 569.8719697332011,
+   "kg": 2.300000000000001,
+   "raw": "ok material=same faces_created=0 faces_modified=0 solids=1 through_holes=0 | volume=[4035994.26211255, 4035994.2621758073] area=[148344.84285255897, 148344.84285293744] bbox=[374.9999999999997, 625.0000000000003]x[781.4999999999997, 1031.5000000000005]x[85.99999999999984, 196.00000000000028] vertice"
+  },
+  "bolt_a8_0": {
+   "volume": [
+    2013.2194643648752,
+    2013.2194643697333
    ],
    "grade": "ISO898-1-8.8",
    "density": 7850.0,
-   "kg": 0.024351073410869714,
-   "raw": "ok material=same faces_created=0 faces_modified=0 solids=1 through_holes=0 | volume=[3102.0475682600527, 3102.0475682672636] area=[1957.1372599304223, 1957.1372600159896] bbox=[121.86499999999992, 138.13500000000008]x[774.3649999999998, 790.6350000000002]x[61.99999999999996, 92.00000000000009] verti"
+   "kg": 0.01580377279528334,
+   "raw": "ok material=same faces_created=0 faces_modified=0 solids=1 through_holes=0 | volume=[2013.2194643648752, 2013.2194643697333] area=[1588.2253381980547, 1588.2253382970473] bbox=[448.8649999999999, 462.1350000000001]x[899.8649999999998, 913.1350000000002]x[63.99999999999991, 97.00000000000006] vertice"
+  },
+  "bolt_a8_1": {
+   "volume": [
+    2013.2194643648752,
+    2013.2194643697333
+   ],
+   "grade": "ISO898-1-8.8",
+   "density": 7850.0,
+   "kg": 0.01580377279528334,
+   "raw": "ok material=same faces_created=0 faces_modified=0 solids=1 through_holes=0 | volume=[2013.2194643648752, 2013.2194643697333] area=[1588.2253381980547, 1588.2253382970473] bbox=[537.8649999999998, 551.1350000000002]x[899.8649999999998, 913.1350000000002]x[63.99999999999991, 97.00000000000006] vertice"
+  },
+  "bolt_m10_0": {
+   "volume": [
+    3427.078928909242,
+    3427.0789289173545
+   ],
+   "grade": "ISO898-1-8.8",
+   "density": 7850.0,
+   "kg": 0.02690256959196939,
+   "raw": "ok material=same faces_created=0 faces_modified=0 solids=1 through_holes=0 | volume=[3427.078928909242, 3427.0789289173545] area=[2186.317294717977, 2186.3172948243905] bbox=[121.86499999999991, 138.1350000000001]x[774.3649999999998, 790.6350000000002]x[60.99999999999995, 96.0000000000001] vertices="
   },
   "bolt_m10_1": {
    "volume": [
-    3102.0475682600527,
-    3102.0475682672636
+    3427.078928909242,
+    3427.0789289173545
    ],
    "grade": "ISO898-1-8.8",
    "density": 7850.0,
-   "kg": 0.024351073410869714,
-   "raw": "ok material=same faces_created=0 faces_modified=0 solids=1 through_holes=0 | volume=[3102.0475682600527, 3102.0475682672636] area=[1957.1372599304223, 1957.1372600159896] bbox=[121.86499999999992, 138.13500000000008]x[909.3649999999998, 925.6350000000002]x[61.99999999999996, 92.00000000000009] verti"
+   "kg": 0.02690256959196939,
+   "raw": "ok material=same faces_created=0 faces_modified=0 solids=1 through_holes=0 | volume=[3427.078928909242, 3427.0789289173545] area=[2186.317294717977, 2186.3172948243905] bbox=[121.86499999999991, 138.1350000000001]x[909.3649999999998, 925.6350000000002]x[60.99999999999995, 96.0000000000001] vertices="
   },
   "bolt_m10_2": {
    "volume": [
-    3102.0475682600527,
-    3102.0475682672636
+    3427.078928909242,
+    3427.0789289173545
    ],
    "grade": "ISO898-1-8.8",
    "density": 7850.0,
-   "kg": 0.024351073410869714,
-   "raw": "ok material=same faces_created=0 faces_modified=0 solids=1 through_holes=0 | volume=[3102.0475682600527, 3102.0475682672636] area=[1957.1372599304223, 1957.1372600159896] bbox=[261.8649999999999, 278.1350000000001]x[774.3649999999998, 790.6350000000002]x[61.99999999999996, 92.00000000000009] vertice"
+   "kg": 0.02690256959196939,
+   "raw": "ok material=same faces_created=0 faces_modified=0 solids=1 through_holes=0 | volume=[3427.078928909242, 3427.0789289173545] area=[2186.317294717977, 2186.3172948243905] bbox=[261.8649999999999, 278.1350000000001]x[774.3649999999998, 790.6350000000002]x[60.99999999999995, 96.0000000000001] vertices=2"
   },
   "bolt_m10_3": {
    "volume": [
-    3102.0475682600527,
-    3102.0475682672636
+    3427.078928909242,
+    3427.0789289173545
    ],
    "grade": "ISO898-1-8.8",
    "density": 7850.0,
-   "kg": 0.024351073410869714,
-   "raw": "ok material=same faces_created=0 faces_modified=0 solids=1 through_holes=0 | volume=[3102.0475682600527, 3102.0475682672636] area=[1957.1372599304223, 1957.1372600159896] bbox=[261.8649999999999, 278.1350000000001]x[909.3649999999998, 925.6350000000002]x[61.99999999999996, 92.00000000000009] vertice"
+   "kg": 0.02690256959196939,
+   "raw": "ok material=same faces_created=0 faces_modified=0 solids=1 through_holes=0 | volume=[3427.078928909242, 3427.0789289173545] area=[2186.317294717977, 2186.3172948243905] bbox=[261.8649999999999, 278.1350000000001]x[909.3649999999998, 925.6350000000002]x[60.99999999999995, 96.0000000000001] vertices=2"
   },
   "bolt_m10_4": {
    "volume": [
-    3102.0475682600527,
-    3102.0475682672636
+    3427.078928909242,
+    3427.0789289173545
    ],
    "grade": "ISO898-1-8.8",
    "density": 7850.0,
-   "kg": 0.024351073410869714,
-   "raw": "ok material=same faces_created=0 faces_modified=0 solids=1 through_holes=0 | volume=[3102.0475682600527, 3102.0475682672636] area=[1957.1372599304223, 1957.1372600159896] bbox=[721.8649999999998, 738.1350000000002]x[774.3649999999998, 790.6350000000002]x[61.99999999999996, 92.00000000000009] vertice"
+   "kg": 0.02690256959196939,
+   "raw": "ok material=same faces_created=0 faces_modified=0 solids=1 through_holes=0 | volume=[3427.078928909242, 3427.0789289173545] area=[2186.317294717977, 2186.3172948243905] bbox=[721.8649999999998, 738.1350000000002]x[774.3649999999998, 790.6350000000002]x[60.99999999999995, 96.0000000000001] vertices=2"
   },
   "bolt_m10_5": {
    "volume": [
-    3102.0475682600527,
-    3102.0475682672636
+    3427.078928909242,
+    3427.0789289173545
    ],
    "grade": "ISO898-1-8.8",
    "density": 7850.0,
-   "kg": 0.024351073410869714,
-   "raw": "ok material=same faces_created=0 faces_modified=0 solids=1 through_holes=0 | volume=[3102.0475682600527, 3102.0475682672636] area=[1957.1372599304223, 1957.1372600159896] bbox=[721.8649999999998, 738.1350000000002]x[909.3649999999998, 925.6350000000002]x[61.99999999999996, 92.00000000000009] vertice"
+   "kg": 0.02690256959196939,
+   "raw": "ok material=same faces_created=0 faces_modified=0 solids=1 through_holes=0 | volume=[3427.078928909242, 3427.0789289173545] area=[2186.317294717977, 2186.3172948243905] bbox=[721.8649999999998, 738.1350000000002]x[909.3649999999998, 925.6350000000002]x[60.99999999999995, 96.0000000000001] vertices=2"
   },
   "bolt_m10_6": {
    "volume": [
-    3102.0475682600527,
-    3102.0475682672636
+    3427.078928909242,
+    3427.0789289173545
    ],
    "grade": "ISO898-1-8.8",
    "density": 7850.0,
-   "kg": 0.024351073410869714,
-   "raw": "ok material=same faces_created=0 faces_modified=0 solids=1 through_holes=0 | volume=[3102.0475682600527, 3102.0475682672636] area=[1957.1372599304223, 1957.1372600159896] bbox=[861.8649999999998, 878.1350000000002]x[774.3649999999998, 790.6350000000002]x[61.99999999999996, 92.00000000000009] vertice"
+   "kg": 0.02690256959196939,
+   "raw": "ok material=same faces_created=0 faces_modified=0 solids=1 through_holes=0 | volume=[3427.078928909242, 3427.0789289173545] area=[2186.317294717977, 2186.3172948243905] bbox=[861.8649999999998, 878.1350000000002]x[774.3649999999998, 790.6350000000002]x[60.99999999999995, 96.0000000000001] vertices=2"
   },
   "bolt_m10_7": {
    "volume": [
-    3102.0475682600527,
-    3102.0475682672636
+    3427.078928909242,
+    3427.0789289173545
    ],
    "grade": "ISO898-1-8.8",
    "density": 7850.0,
-   "kg": 0.024351073410869714,
-   "raw": "ok material=same faces_created=0 faces_modified=0 solids=1 through_holes=0 | volume=[3102.0475682600527, 3102.0475682672636] area=[1957.1372599304223, 1957.1372600159896] bbox=[861.8649999999998, 878.1350000000002]x[909.3649999999998, 925.6350000000002]x[61.99999999999996, 92.00000000000009] vertice"
+   "kg": 0.02690256959196939,
+   "raw": "ok material=same faces_created=0 faces_modified=0 solids=1 through_holes=0 | volume=[3427.078928909242, 3427.0789289173545] area=[2186.317294717977, 2186.3172948243905] bbox=[861.8649999999998, 878.1350000000002]x[909.3649999999998, 925.6350000000002]x[60.99999999999995, 96.0000000000001] vertices=2"
   },
   "bolt_m12_0": {
    "volume": [
-    4979.492499198375,
-    4979.492499210107
+    5450.129254016453,
+    5450.129254029481
    ],
    "grade": "ISO898-1-8.8",
    "density": 7850.0,
-   "kg": 0.0390890161187533,
-   "raw": "ok material=same faces_created=0 faces_modified=0 solids=1 through_holes=0 | volume=[4979.492499198375, 4979.492499210107] area=[2765.9307110250347, 2765.930711140331] bbox=[90.86499999999991, 109.13500000000009]x[768.3649999999998, 786.6350000000002]x[-186.0000000000001, -148.99999999999991] vertic"
+   "kg": 0.0427835146440803,
+   "raw": "ok material=same faces_created=0 faces_modified=0 solids=1 through_holes=0 | volume=[5450.129254016453, 5450.129254029481] area=[3042.003937035789, 3042.003937173561] bbox=[90.86499999999991, 109.13500000000009]x[768.3649999999998, 786.6350000000002]x[-190.00000000000014, -147.99999999999991] vertic"
   },
   "bolt_m12_1": {
    "volume": [
-    4979.492499198375,
-    4979.492499210107
+    5450.129254016453,
+    5450.129254029481
    ],
    "grade": "ISO898-1-8.8",
    "density": 7850.0,
-   "kg": 0.0390890161187533,
-   "raw": "ok material=same faces_created=0 faces_modified=0 solids=1 through_holes=0 | volume=[4979.492499198375, 4979.492499210107] area=[2765.9307110250347, 2765.930711140331] bbox=[90.86499999999991, 109.13500000000009]x[913.3649999999998, 931.6350000000002]x[-186.0000000000001, -148.99999999999991] vertic"
+   "kg": 0.0427835146440803,
+   "raw": "ok material=same faces_created=0 faces_modified=0 solids=1 through_holes=0 | volume=[5450.129254016453, 5450.129254029481] area=[3042.003937035789, 3042.003937173561] bbox=[90.86499999999991, 109.13500000000009]x[913.3649999999998, 931.6350000000002]x[-190.00000000000014, -147.99999999999991] vertic"
   },
   "bolt_m12_2": {
    "volume": [
-    4979.492499198375,
-    4979.492499210107
+    5450.129254016453,
+    5450.129254029481
    ],
    "grade": "ISO898-1-8.8",
    "density": 7850.0,
-   "kg": 0.0390890161187533,
-   "raw": "ok material=same faces_created=0 faces_modified=0 solids=1 through_holes=0 | volume=[4979.492499198375, 4979.492499210107] area=[2765.9307110250347, 2765.930711140331] bbox=[290.8649999999999, 309.1350000000001]x[768.3649999999998, 786.6350000000002]x[-186.0000000000001, -148.99999999999991] vertice"
+   "kg": 0.0427835146440803,
+   "raw": "ok material=same faces_created=0 faces_modified=0 solids=1 through_holes=0 | volume=[5450.129254016453, 5450.129254029481] area=[3042.003937035789, 3042.003937173561] bbox=[290.86499999999984, 309.13500000000016]x[768.3649999999998, 786.6350000000002]x[-190.00000000000014, -147.99999999999991] verti"
   },
   "bolt_m12_3": {
    "volume": [
-    4979.492499198375,
-    4979.492499210107
+    5450.129254016453,
+    5450.129254029481
    ],
    "grade": "ISO898-1-8.8",
    "density": 7850.0,
-   "kg": 0.0390890161187533,
-   "raw": "ok material=same faces_created=0 faces_modified=0 solids=1 through_holes=0 | volume=[4979.492499198375, 4979.492499210107] area=[2765.9307110250347, 2765.930711140331] bbox=[290.8649999999999, 309.1350000000001]x[913.3649999999998, 931.6350000000002]x[-186.0000000000001, -148.99999999999991] vertice"
+   "kg": 0.0427835146440803,
+   "raw": "ok material=same faces_created=0 faces_modified=0 solids=1 through_holes=0 | volume=[5450.129254016453, 5450.129254029481] area=[3042.003937035789, 3042.003937173561] bbox=[290.86499999999984, 309.13500000000016]x[913.3649999999998, 931.6350000000002]x[-190.00000000000014, -147.99999999999991] verti"
   },
   "bolt_m12_4": {
    "volume": [
-    4979.492499198375,
-    4979.492499210107
+    5450.129254016453,
+    5450.129254029481
    ],
    "grade": "ISO898-1-8.8",
    "density": 7850.0,
-   "kg": 0.0390890161187533,
-   "raw": "ok material=same faces_created=0 faces_modified=0 solids=1 through_holes=0 | volume=[4979.492499198375, 4979.492499210107] area=[2765.9307110250347, 2765.930711140331] bbox=[490.8649999999999, 509.1350000000001]x[768.3649999999998, 786.6350000000002]x[-186.0000000000001, -148.99999999999991] vertice"
+   "kg": 0.0427835146440803,
+   "raw": "ok material=same faces_created=0 faces_modified=0 solids=1 through_holes=0 | volume=[5450.129254016453, 5450.129254029481] area=[3042.003937035789, 3042.003937173561] bbox=[490.86499999999984, 509.13500000000016]x[768.3649999999998, 786.6350000000002]x[-190.00000000000014, -147.99999999999991] verti"
   },
   "bolt_m12_5": {
    "volume": [
-    4979.492499198375,
-    4979.492499210107
+    5450.129254016453,
+    5450.129254029481
    ],
    "grade": "ISO898-1-8.8",
    "density": 7850.0,
-   "kg": 0.0390890161187533,
-   "raw": "ok material=same faces_created=0 faces_modified=0 solids=1 through_holes=0 | volume=[4979.492499198375, 4979.492499210107] area=[2765.9307110250347, 2765.930711140331] bbox=[490.8649999999999, 509.1350000000001]x[913.3649999999998, 931.6350000000002]x[-186.0000000000001, -148.99999999999991] vertice"
+   "kg": 0.0427835146440803,
+   "raw": "ok material=same faces_created=0 faces_modified=0 solids=1 through_holes=0 | volume=[5450.129254016453, 5450.129254029481] area=[3042.003937035789, 3042.003937173561] bbox=[490.86499999999984, 509.13500000000016]x[913.3649999999998, 931.6350000000002]x[-190.00000000000014, -147.99999999999991] verti"
   },
   "bolt_m12_6": {
    "volume": [
-    4979.492499198375,
-    4979.492499210107
+    5450.129254016453,
+    5450.129254029481
    ],
    "grade": "ISO898-1-8.8",
    "density": 7850.0,
-   "kg": 0.0390890161187533,
-   "raw": "ok material=same faces_created=0 faces_modified=0 solids=1 through_holes=0 | volume=[4979.492499198375, 4979.492499210107] area=[2765.9307110250347, 2765.930711140331] bbox=[690.8649999999998, 709.1350000000002]x[768.3649999999998, 786.6350000000002]x[-186.0000000000001, -148.99999999999991] vertice"
+   "kg": 0.0427835146440803,
+   "raw": "ok material=same faces_created=0 faces_modified=0 solids=1 through_holes=0 | volume=[5450.129254016453, 5450.129254029481] area=[3042.003937035789, 3042.003937173561] bbox=[690.8649999999998, 709.1350000000002]x[768.3649999999998, 786.6350000000002]x[-190.00000000000014, -147.99999999999991] vertice"
   },
   "bolt_m12_7": {
    "volume": [
-    4979.492499198375,
-    4979.492499210107
+    5450.129254016453,
+    5450.129254029481
    ],
    "grade": "ISO898-1-8.8",
    "density": 7850.0,
-   "kg": 0.0390890161187533,
-   "raw": "ok material=same faces_created=0 faces_modified=0 solids=1 through_holes=0 | volume=[4979.492499198375, 4979.492499210107] area=[2765.9307110250347, 2765.930711140331] bbox=[690.8649999999998, 709.1350000000002]x[913.3649999999998, 931.6350000000002]x[-186.0000000000001, -148.99999999999991] vertice"
+   "kg": 0.0427835146440803,
+   "raw": "ok material=same faces_created=0 faces_modified=0 solids=1 through_holes=0 | volume=[5450.129254016453, 5450.129254029481] area=[3042.003937035789, 3042.003937173561] bbox=[690.8649999999998, 709.1350000000002]x[913.3649999999998, 931.6350000000002]x[-190.00000000000014, -147.99999999999991] vertice"
   },
   "bolt_m12_8": {
    "volume": [
-    4979.492499198375,
-    4979.492499210107
+    5450.129254016453,
+    5450.129254029481
    ],
    "grade": "ISO898-1-8.8",
    "density": 7850.0,
-   "kg": 0.0390890161187533,
-   "raw": "ok material=same faces_created=0 faces_modified=0 solids=1 through_holes=0 | volume=[4979.492499198375, 4979.492499210107] area=[2765.9307110250347, 2765.930711140331] bbox=[890.8649999999998, 909.1350000000002]x[768.3649999999998, 786.6350000000002]x[-186.0000000000001, -148.99999999999991] vertice"
+   "kg": 0.0427835146440803,
+   "raw": "ok material=same faces_created=0 faces_modified=0 solids=1 through_holes=0 | volume=[5450.129254016453, 5450.129254029481] area=[3042.003937035789, 3042.003937173561] bbox=[890.8649999999998, 909.1350000000002]x[768.3649999999998, 786.6350000000002]x[-190.00000000000014, -147.99999999999991] vertice"
   },
   "bolt_m12_9": {
    "volume": [
-    4979.492499198375,
-    4979.492499210107
+    5450.129254016453,
+    5450.129254029481
    ],
    "grade": "ISO898-1-8.8",
    "density": 7850.0,
-   "kg": 0.0390890161187533,
-   "raw": "ok material=same faces_created=0 faces_modified=0 solids=1 through_holes=0 | volume=[4979.492499198375, 4979.492499210107] area=[2765.9307110250347, 2765.930711140331] bbox=[890.8649999999998, 909.1350000000002]x[913.3649999999998, 931.6350000000002]x[-186.0000000000001, -148.99999999999991] vertice"
+   "kg": 0.0427835146440803,
+   "raw": "ok material=same faces_created=0 faces_modified=0 solids=1 through_holes=0 | volume=[5450.129254016453, 5450.129254029481] area=[3042.003937035789, 3042.003937173561] bbox=[890.8649999999998, 909.1350000000002]x[913.3649999999998, 931.6350000000002]x[-190.00000000000014, -147.99999999999991] vertice"
   },
   "bolt_s10_0": {
    "volume": [
-    3102.0475682600527,
-    3102.0475682672636
+    3427.078928909242,
+    3427.0789289173545
    ],
    "grade": "ISO898-1-8.8",
    "density": 7850.0,
-   "kg": 0.024351073410869714,
-   "raw": "ok material=same faces_created=0 faces_modified=0 solids=1 through_holes=0 | volume=[3102.0475682600527, 3102.0475682672636] area=[1957.1372599304223, 1957.1372600159896] bbox=[-78.13500000000008, -61.86499999999993]x[826.8649999999998, 843.1350000000002]x[-184.00000000000009, -153.99999999999994] v"
+   "kg": 0.02690256959196939,
+   "raw": "ok material=same faces_created=0 faces_modified=0 solids=1 through_holes=0 | volume=[3427.078928909242, 3427.0789289173545] area=[2186.317294717977, 2186.3172948243905] bbox=[-78.13500000000009, -61.864999999999924]x[826.8649999999998, 843.1350000000002]x[-188.0000000000001, -152.99999999999991] ver"
   },
   "bolt_s10_1": {
    "volume": [
-    3102.0475682600527,
-    3102.0475682672636
+    3427.078928909242,
+    3427.0789289173545
    ],
    "grade": "ISO898-1-8.8",
    "density": 7850.0,
-   "kg": 0.024351073410869714,
-   "raw": "ok material=same faces_created=0 faces_modified=0 solids=1 through_holes=0 | volume=[3102.0475682600527, 3102.0475682672636] area=[1957.1372599304223, 1957.1372600159896] bbox=[-78.13500000000008, -61.86499999999993]x[856.8649999999998, 873.1350000000002]x[-184.00000000000009, -153.99999999999994] v"
+   "kg": 0.02690256959196939,
+   "raw": "ok material=same faces_created=0 faces_modified=0 solids=1 through_holes=0 | volume=[3427.078928909242, 3427.0789289173545] area=[2186.317294717977, 2186.3172948243905] bbox=[-78.13500000000009, -61.864999999999924]x[856.8649999999998, 873.1350000000002]x[-188.0000000000001, -152.99999999999991] ver"
   },
   "coil_0": {
    "volume": [
-    10767158.16227748,
-    10767158.162588168
+    10909871.611981789,
+    10909871.612292754
    ],
    "grade": "CU-ETP-WINDING",
    "density": 5936.0,
-   "kg": 63.91385085220125,
-   "raw": "ok material=create faces_created=18 faces_modified=0 solids=1 through_holes=1 | volume=[10767158.16227748, 10767158.162588168] area=[660267.0542541605, 660267.0542623948] bbox=[-50.40000000000188, 1050.4000000000024]x[712.099999999998, 842.900000000002]x[-110.00000000000189, -9.999999999998131] vert"
+   "kg": 64.76099788964684,
+   "raw": "ok material=create faces_created=18 faces_modified=0 solids=1 through_holes=1 | volume=[10909871.611981789, 10909871.612292754] area=[663498.3143666761, 663498.3143749182] bbox=[-51.00000000000188, 1051.0000000000023]x[711.499999999998, 843.500000000002]x[-110.00000000000189, -9.99999999999813] vert"
   },
   "coil_1": {
    "volume": [
-    10767158.16225039,
-    10767158.162615253
+    10909871.611954704,
+    10909871.612319838
    ],
    "grade": "CU-ETP-WINDING",
    "density": 5936.0,
-   "kg": 63.91385085220123,
-   "raw": "ok material=create faces_created=18 faces_modified=0 solids=1 through_holes=1 | volume=[10767158.16225039, 10767158.162615253] area=[660267.0542536187, 660267.0542629363] bbox=[-50.40000000000188, 1050.4000000000024]x[857.099999999998, 987.900000000002]x[-110.00000000000189, -9.999999999998131] vert"
+   "kg": 64.76099788964684,
+   "raw": "ok material=create faces_created=18 faces_modified=0 solids=1 through_holes=1 | volume=[10909871.611954704, 10909871.612319838] area=[663498.3143661346, 663498.3143754599] bbox=[-51.00000000000188, 1051.0000000000023]x[856.499999999998, 988.500000000002]x[-110.00000000000189, -9.99999999999813] vert"
   },
   "core": {
    "volume": [
@@ -786,13 +991,13 @@
   },
   "frame": {
    "volume": [
-    9993484.700370358,
-    9993484.700390344
+    14055995.96130769,
+    14055995.9613358
    ],
    "grade": "S355MC",
    "density": 7850.0,
-   "kg": 78.44885489798575,
-   "raw": "ok material=same faces_created=0 faces_modified=0 solids=1 through_holes=20 | volume=[9993484.700370358, 9993484.700390344] area=[2046972.3198713963, 2046972.3198754904] bbox=[-90.00000000000212, 1090.0000000000032]x[699.9999999999978, 1012.9000000000025]x[-174.00000000000213, 82.00000000000234] ver"
+   "kg": 110.3395682963757,
+   "raw": "ok material=same faces_created=0 faces_modified=0 solids=1 through_holes=22 | volume=[14055995.96130769, 14055995.9613358] area=[2076490.0236747165, 2076490.0236788692] bbox=[-90.00000000000212, 1090.0000000000032]x[699.9999999999978, 1017.5000000000024]x[-178.00000000000213, 86.00000000000234] vert"
   },
   "keeper_0": {
    "volume": [

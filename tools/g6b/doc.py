@@ -43,10 +43,23 @@ def main():
             r = se['reading_mm']
             L += ['### Gap sensor (MEASURED geometry, catalog data cited)', '',
                   f"{se['part']['part']}, {se['part']['thread']} x {se['part']['length_mm']} mm, measuring range {se['range_mm'][0]}-{se['range_mm'][1]} mm, {se['part']['mounting']} mounting, held in a {2.0 * 15.5:.0f} mm bore of a steel bracket by its two supplied lock nuts ({se['part']['torque_Nm']} N m). "
-                  f"The bracket stands on the frame's lower leg beyond the magnet end on two ISO 4762 M10 x 20 screws. The sensor looks up at the {se['target']}.", '',
+                  f"The bracket stands on the frame's lower leg beyond the magnet end on two ISO 4762 M10 x 25 screws. The sensor looks up at the {se['target']}.", '',
                   '| State | Certified face-to-target mm | Pole gap mm |', '|---|---|---|',
                   f"| design gap | {r['nominal']} | {ck['gap']['nominal']} |", f"| band minimum | {r['at_min']} | {ck['gap']['at_min']} |", f"| band maximum | {r['at_max']} | {ck['gap']['at_max']} |", '',
                   f"Mid-range {se['rated_standoff_mm']} mm. Source: {se['part']['source']}.", '']
+        asp = ck.get('air_spring')
+        if asp:
+            p = asp['part']
+            L += ['### Air spring (MEASURED geometry, catalog data cited)', '',
+                  f"{p['part']}, bead-plate OD {p['plate_od_mm']:.0f} mm, max bellows OD {p['max_od_mm']:.0f} mm (install envelope {p['install_od_mm']:.0f} mm), "
+                  f"recommended design height H = {p['design_h_mm']:.0f} mm (mass {p['mass_kg']} kg, natural frequency {p['natural_freq_Hz']} Hz, spring rate {p['spring_rate_6bar_N_mm']:.0f} N/mm at 6 bar). "
+                  f"Seated flush on the frame upper leg at (x, y, z) = ({asp['seat_xy_mm'][0]:.1f}, {asp['seat_xy_mm'][1]:.1f}, {asp['seat_z_mm']:.1f}) mm "
+                  f"({asp['bend_tangent_margin_mm']:.1f} mm inboard of the upper-bend tangent, certified clearance {asp['seated_on_frame_mm']}) and held from below by two ISO 4762 M8 x 25 screws "
+                  f"at {p['bolt_spacing_mm']:.0f} mm spacing (11 mm thread engagement in steel blind nuts against 8 mm required and {p['max_thread_depth_mm']:.0f} mm max depth; fasten verdicts {asp['fasteners']}).",
+                  '',
+                  f"Car-share load {asp['car_load_per_spring_kN']:.2f} kN per air spring is carried at {asp['operating_pressure_bar']:.2f} bar against {p['max_pressure_bar']:.0f} bar max "
+                  f"({asp['max_force_at_design_h_kN']:.1f} kN at H = {p['design_h_mm']:.0f} mm, {asp['load_margin_factor']:.2f}x static margin). "
+                  f"Source: {p['source']}.", '']
     if fr:
         L += ['## Frame stress', '', fr['evidence'], '', 'Source: ' + fr['source'], '']
     if gr:

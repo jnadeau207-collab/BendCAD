@@ -1,0 +1,711 @@
+{
+ "source": "tools/g6b/grade.py: OCCT (OCP 7.x via build123d) reading the STEP AP242 exports, an independent code path from the kernel",
+ "binary": "/home/jesse/bc/bendcad-r175",
+ "export": "/home/jesse/g6b/export",
+ "export_seconds": 82.79667830467224,
+ "ok": true,
+ "checks": [
+  {
+   "check": "every exported STEP file declares AP242 schema",
+   "status": "pass",
+   "evidence": "32/32 AP242_MANAGED_MODEL_BASED_3D_ENGINEERING; missing: none"
+  },
+  {
+   "check": "every part read back from STEP with the kernel-certified volume (1e-6)",
+   "status": "pass",
+   "evidence": "32 parts read by OCCT, the screws by one copy of each kind and side (l_bolt_a8_0, l_bolt_m10_0, l_bolt_m12_0, l_bolt_s10_0, r_bolt_a8_0, r_bolt_m10_0, r_bolt_m12_0, r_bolt_s10_0); disagree or missing: none"
+  },
+  {
+   "check": "every screw copy carries the certified volume of the screw it was placed from",
+   "status": "pass",
+   "evidence": "44/44 copies identical to their kind (kernel measure)"
+  },
+  {
+   "check": "pole-to-rail air gap (r_core/r_rail) from the export equals 8.0 mm (0.005)",
+   "status": "pass",
+   "evidence": "8.000000 mm"
+  },
+  {
+   "check": "pole-to-rail air gap, left (l_core/l_rail) from the export equals 8.0 mm (0.005)",
+   "status": "pass",
+   "evidence": "8.000000 mm"
+  },
+  {
+   "check": "coil ground insulation (r_coil_0/r_core) from the export equals 2.0 mm (0.005)",
+   "status": "pass",
+   "evidence": "2.000000 mm"
+  },
+  {
+   "check": "gap-sensor standoff (r_sensor/r_rail) from the export equals 8.0 mm (0.005)",
+   "status": "pass",
+   "evidence": "8.000000 mm"
+  },
+  {
+   "check": "gap-sensor standoff, left (l_sensor/l_rail) from the export equals 8.0 mm (0.005)",
+   "status": "pass",
+   "evidence": "8.000000 mm"
+  },
+  {
+   "check": "landing skid to rail (r_skid_0/r_rail) from the export equals 10.0 mm (0.005)",
+   "status": "pass",
+   "evidence": "10.000000 mm"
+  },
+  {
+   "check": "frame to rail (r_frame/r_rail) from the export",
+   "status": "pass",
+   "evidence": "25.000000 mm"
+  },
+  {
+   "check": "air spring seated on frame upper leg (r_air_spring/r_frame) from the export equals 0.0 mm (0.005)",
+   "status": "pass",
+   "evidence": "0.000000 mm"
+  },
+  {
+   "check": "air spring seated on frame upper leg, left (l_air_spring/l_frame) from the export equals 0.0 mm (0.005)",
+   "status": "pass",
+   "evidence": "0.000000 mm"
+  },
+  {
+   "check": "air spring to rail (r_air_spring/r_rail) from the export",
+   "status": "pass",
+   "evidence": "39.000000 mm"
+  },
+  {
+   "check": "air-spring bolt head to rail (r_bolt_a8_0/r_rail) from the export",
+   "status": "pass",
+   "evidence": "17.000000 mm"
+  },
+  {
+   "check": "frame clearance holes counted from the export (ISO 273 medium: M12 13.5 mm, M10 11 mm, M8 9 mm)",
+   "status": "pass",
+   "evidence": "M12 10 vs 10, M10 10 vs 10, M8 2 vs 2 (distinct axes of cylinder faces)"
+  },
+  {
+   "check": "frame bends counted from the export (inner R and outer R + T cylinders)",
+   "status": "pass",
+   "evidence": "4 cylinder axes at r 14.0 and 28.0 vs 4"
+  },
+  {
+   "check": "sensor bore in the bracket from the export",
+   "status": "pass",
+   "evidence": "1 bore of r 15.5"
+  }
+ ],
+ "parts": [
+  {
+   "part": "l_air_spring",
+   "step_volume_mm3": 4035994.2717732955,
+   "kernel_volume_mm3": [
+    4035994.26211255,
+    4035994.2621758073
+   ],
+   "rel_diff": 2.3858104380991563e-09,
+   "bbox": [
+    364.70097486345077,
+    -1041.7990251365493,
+    85.9999999,
+    635.2990251365492,
+    -771.2009748634508,
+    196.0000001
+   ]
+  },
+  {
+   "part": "l_coil_0",
+   "step_volume_mm3": 10909871.612203352,
+   "kernel_volume_mm3": [
+    10909871.611981789,
+    10909871.612292754
+   ],
+   "rel_diff": 6.056932733145004e-12,
+   "bbox": [
+    -51.0000001,
+    -843.5000001,
+    -110.00000010000004,
+    1051.0000001,
+    -711.4999999,
+    -9.999999899999986
+   ]
+  },
+  {
+   "part": "l_coil_1",
+   "step_volume_mm3": 10909871.612203356,
+   "kernel_volume_mm3": [
+    10909871.611954704,
+    10909871.612319838
+   ],
+   "rel_diff": 6.057376822354854e-12,
+   "bbox": [
+    -51.0000001,
+    -988.5000001,
+    -110.00000010000004,
+    1051.0000001,
+    -856.4999999,
+    -9.999999899999986
+   ]
+  },
+  {
+   "part": "l_core",
+   "step_volume_mm3": 11840000.000000004,
+   "kernel_volume_mm3": [
+    11839999.99996466,
+    11840000.00003534
+   ],
+   "rel_diff": 2.220446049250313e-16,
+   "bbox": [
+    -1e-07,
+    -937.5000001,
+    -144.0000001,
+    1000.0000001,
+    -762.4999999,
+    -7.9999999
+   ]
+  },
+  {
+   "part": "l_frame",
+   "step_volume_mm3": 14055995.961385008,
+   "kernel_volume_mm3": [
+    14055995.96130769,
+    14055995.9613358
+   ],
+   "rel_diff": 4.500844141830385e-12,
+   "bbox": [
+    -90.00000010000022,
+    -1017.5000001,
+    -178.0000001,
+    1090.0000001000005,
+    -699.9999999,
+    86.0000001
+   ]
+  },
+  {
+   "part": "l_keeper_0",
+   "step_volume_mm3": 792645.843014731,
+   "kernel_volume_mm3": [
+    792645.8457424758,
+    792645.8457719478
+   ],
+   "rel_diff": 3.4599069165253127e-09,
+   "bbox": [
+    -1e-07,
+    -797.5000001,
+    -164.0000001,
+    1000.0000001,
+    -757.4999999,
+    -143.9999999
+   ]
+  },
+  {
+   "part": "l_keeper_1",
+   "step_volume_mm3": 792645.843014731,
+   "kernel_volume_mm3": [
+    792645.8457398379,
+    792645.8457745857
+   ],
+   "rel_diff": 3.4599069165253127e-09,
+   "bbox": [
+    -1e-07,
+    -942.5000001,
+    -164.0000001,
+    1000.0000001,
+    -902.4999999,
+    -143.9999999
+   ]
+  },
+  {
+   "part": "l_rail",
+   "step_volume_mm3": 10320000.0,
+   "kernel_volume_mm3": [
+    10319999.999977652,
+    10320000.000022348
+   ],
+   "rel_diff": 0.0,
+   "bbox": [
+    -300.0000001,
+    -962.5000001,
+    -1e-07,
+    1300.0000001,
+    -737.4999999,
+    47.0000001
+   ]
+  },
+  {
+   "part": "l_sbracket",
+   "step_volume_mm3": 290835.65552245814,
+   "kernel_volume_mm3": [
+    290835.6648513381,
+    290835.6648519198
+   ],
+   "rel_diff": 3.2077120959428385e-08,
+   "bbox": [
+    1054.9999999,
+    -880.0000001,
+    -164.0000001,
+    1135.0000001,
+    -819.9999999,
+    -19.9999999
+   ]
+  },
+  {
+   "part": "l_sensor",
+   "step_volume_mm3": 45945.79256409574,
+   "kernel_volume_mm3": [
+    45945.79255874979,
+    45945.79255875166
+   ],
+   "rel_diff": 1.1633316532311255e-10,
+   "bbox": [
+    1094.9999999,
+    -865.0000001,
+    -48.0000001,
+    1125.0000001,
+    -834.9999999,
+    17.0000001
+   ]
+  },
+  {
+   "part": "l_skid_0",
+   "step_volume_mm3": 582049.2581097756,
+   "kernel_volume_mm3": [
+    582049.2590971085,
+    582049.2591031232
+   ],
+   "rel_diff": 1.7014715192331664e-09,
+   "bbox": [
+    99.9999999,
+    -947.5000001,
+    56.9999999,
+    300.0000001,
+    -752.4999999,
+    72.0000001
+   ]
+  },
+  {
+   "part": "l_skid_1",
+   "step_volume_mm3": 582049.2581097756,
+   "kernel_volume_mm3": [
+    582049.2590955113,
+    582049.2591047204
+   ],
+   "rel_diff": 1.7014715192331664e-09,
+   "bbox": [
+    699.9999999,
+    -947.5000001,
+    56.9999999,
+    900.0000001,
+    -752.4999999,
+    72.0000001
+   ]
+  },
+  {
+   "part": "r_air_spring",
+   "step_volume_mm3": 4035994.271773295,
+   "kernel_volume_mm3": [
+    4035994.26211255,
+    4035994.2621758073
+   ],
+   "rel_diff": 2.3858102160545513e-09,
+   "bbox": [
+    364.70097486345077,
+    771.2009748634508,
+    85.9999999,
+    635.2990251365492,
+    1041.7990251365493,
+    196.0000001
+   ]
+  },
+  {
+   "part": "r_coil_0",
+   "step_volume_mm3": 10909871.612203352,
+   "kernel_volume_mm3": [
+    10909871.611981789,
+    10909871.612292754
+   ],
+   "rel_diff": 6.056932733145004e-12,
+   "bbox": [
+    -51.0000001,
+    711.4999999,
+    -110.00000010000004,
+    1051.0000001,
+    843.5000001,
+    -9.999999899999986
+   ]
+  },
+  {
+   "part": "r_coil_1",
+   "step_volume_mm3": 10909871.612203352,
+   "kernel_volume_mm3": [
+    10909871.611954704,
+    10909871.612319838
+   ],
+   "rel_diff": 6.056932733145004e-12,
+   "bbox": [
+    -51.0000001,
+    856.4999999,
+    -110.00000010000004,
+    1051.0000001,
+    988.5000001,
+    -9.999999899999986
+   ]
+  },
+  {
+   "part": "r_core",
+   "step_volume_mm3": 11840000.000000004,
+   "kernel_volume_mm3": [
+    11839999.99996466,
+    11840000.00003534
+   ],
+   "rel_diff": 2.220446049250313e-16,
+   "bbox": [
+    -1e-07,
+    762.4999999,
+    -144.0000001,
+    1000.0000001,
+    937.5000001,
+    -7.9999999
+   ]
+  },
+  {
+   "part": "r_frame",
+   "step_volume_mm3": 14055995.891066171,
+   "kernel_volume_mm3": [
+    14055995.96130769,
+    14055995.9613358
+   ],
+   "rel_diff": 4.998263691824434e-09,
+   "bbox": [
+    -90.00000010000004,
+    699.9999999,
+    -178.0000001,
+    1090.0000001000005,
+    1017.5000001,
+    86.0000001
+   ]
+  },
+  {
+   "part": "r_keeper_0",
+   "step_volume_mm3": 792645.843014731,
+   "kernel_volume_mm3": [
+    792645.8457424758,
+    792645.8457719478
+   ],
+   "rel_diff": 3.4599069165253127e-09,
+   "bbox": [
+    -1e-07,
+    757.4999999,
+    -164.0000001,
+    1000.0000001,
+    797.5000001,
+    -143.9999999
+   ]
+  },
+  {
+   "part": "r_keeper_1",
+   "step_volume_mm3": 792645.843014731,
+   "kernel_volume_mm3": [
+    792645.8457398379,
+    792645.8457745857
+   ],
+   "rel_diff": 3.4599069165253127e-09,
+   "bbox": [
+    -1e-07,
+    902.4999999,
+    -164.0000001,
+    1000.0000001,
+    942.5000001,
+    -143.9999999
+   ]
+  },
+  {
+   "part": "r_rail",
+   "step_volume_mm3": 10320000.0,
+   "kernel_volume_mm3": [
+    10319999.999977652,
+    10320000.000022348
+   ],
+   "rel_diff": 0.0,
+   "bbox": [
+    -300.0000001,
+    737.4999999,
+    -1e-07,
+    1300.0000001,
+    962.5000001,
+    47.0000001
+   ]
+  },
+  {
+   "part": "r_sbracket",
+   "step_volume_mm3": 290835.67101693153,
+   "kernel_volume_mm3": [
+    290835.66485133814,
+    290835.66485191986
+   ],
+   "rel_diff": 2.1198578004089086e-08,
+   "bbox": [
+    -135.0000001,
+    819.9999999,
+    -164.0000001,
+    -54.9999999,
+    880.0000001,
+    -19.9999999
+   ]
+  },
+  {
+   "part": "r_sensor",
+   "step_volume_mm3": 45945.82339979731,
+   "kernel_volume_mm3": [
+    45945.79255874979,
+    45945.79255875166
+   ],
+   "rel_diff": 6.712485489668296e-07,
+   "bbox": [
+    -125.0000001,
+    834.9999999,
+    -48.0000001,
+    -94.9999999,
+    865.0000001,
+    17.0000001
+   ]
+  },
+  {
+   "part": "r_skid_0",
+   "step_volume_mm3": 582049.2581097756,
+   "kernel_volume_mm3": [
+    582049.2590971084,
+    582049.2591031233
+   ],
+   "rel_diff": 1.7014715192331664e-09,
+   "bbox": [
+    99.9999999,
+    752.4999999,
+    56.9999999,
+    300.0000001,
+    947.5000001,
+    72.0000001
+   ]
+  },
+  {
+   "part": "r_skid_1",
+   "step_volume_mm3": 582049.2581097756,
+   "kernel_volume_mm3": [
+    582049.2590955116,
+    582049.2591047201
+   ],
+   "rel_diff": 1.7014715192331664e-09,
+   "bbox": [
+    699.9999999,
+    752.4999999,
+    56.9999999,
+    900.0000001,
+    947.5000001,
+    72.0000001
+   ]
+  },
+  {
+   "part": "l_bolt_a8_0",
+   "step_volume_mm3": 2013.218975342846,
+   "kernel_volume_mm3": [
+    2013.2194643648752,
+    2013.2194643697333
+   ],
+   "rel_diff": 2.4290668099169466e-07,
+   "bbox": [
+    537.8649990534814,
+    -913.1350009465186,
+    63.99999905348133,
+    551.1350009465186,
+    -899.8649990534814,
+    97.37402715132215
+   ]
+  },
+  {
+   "part": "l_bolt_m10_0",
+   "step_volume_mm3": 3427.0784471591483,
+   "kernel_volume_mm3": [
+    3427.078928909242,
+    3427.0789289173545
+   ],
+   "rel_diff": 1.4057282016199935e-07,
+   "bbox": [
+    861.8649990160363,
+    -790.6350009839637,
+    60.5494355244646,
+    878.1350009839637,
+    -774.3649990160363,
+    96.00000098396364
+   ]
+  },
+  {
+   "part": "l_bolt_m12_0",
+   "step_volume_mm3": 5450.128314688882,
+   "kernel_volume_mm3": [
+    5450.129254016453,
+    5450.129254029481
+   ],
+   "rel_diff": 1.7235079052824176e-07,
+   "bbox": [
+    890.8649990067443,
+    -786.6350009932557,
+    -190.00000099325578,
+    909.1350009932557,
+    -768.3649990067443,
+    -147.4728982234042
+   ]
+  },
+  {
+   "part": "l_bolt_s10_0",
+   "step_volume_mm3": 3427.0784471598026,
+   "kernel_volume_mm3": [
+    3427.078928909242,
+    3427.0789289173545
+   ],
+   "rel_diff": 1.405726292036391e-07,
+   "bbox": [
+    1061.8649990160363,
+    -843.1350009839638,
+    -188.00000098396373,
+    1078.1350009839637,
+    -826.8649990160362,
+    -152.5494355244645
+   ]
+  },
+  {
+   "part": "r_bolt_a8_0",
+   "step_volume_mm3": 2013.219066849752,
+   "kernel_volume_mm3": [
+    2013.2194643648752,
+    2013.2194643697333
+   ],
+   "rel_diff": 1.9745366031109768e-07,
+   "bbox": [
+    448.8649990534812,
+    899.8649990534813,
+    63.99999905348122,
+    462.1350009465188,
+    913.1350009465187,
+    97.37402715132227
+   ]
+  },
+  {
+   "part": "r_bolt_m10_0",
+   "step_volume_mm3": 3427.078565606395,
+   "kernel_volume_mm3": [
+    3427.078928909242,
+    3427.0789289173545
+   ],
+   "rel_diff": 1.06010661138356e-07,
+   "bbox": [
+    121.86499901603642,
+    774.3649990160364,
+    60.54943552446467,
+    138.13500098396355,
+    790.6350009839636,
+    96.00000098396357
+   ]
+  },
+  {
+   "part": "r_bolt_m12_0",
+   "step_volume_mm3": 5450.1285957334085,
+   "kernel_volume_mm3": [
+    5450.129254016453,
+    5450.129254029481
+   ],
+   "rel_diff": 1.2078421041117338e-07,
+   "bbox": [
+    90.86499900674416,
+    768.3649990067441,
+    -190.00000099325584,
+    109.13500099325584,
+    786.6350009932559,
+    -147.47289822340414
+   ]
+  },
+  {
+   "part": "r_bolt_s10_0",
+   "step_volume_mm3": 3427.0785656065113,
+   "kernel_volume_mm3": [
+    3427.078928909242,
+    3427.0789289173545
+   ],
+   "rel_diff": 1.0601062716553145e-07,
+   "bbox": [
+    -78.13500098396358,
+    826.8649990160364,
+    -188.00000098396356,
+    -61.864999016036435,
+    843.1350009839636,
+    -152.54943552446468
+   ]
+  }
+ ],
+ "step_lines": {
+  "l_air_spring": "wrote /home/jesse/g6b/export/l_air_spring.stp entities 415 products 1",
+  "l_bolt_a8_0": "wrote /home/jesse/g6b/export/l_bolt_a8_0.stp entities 46130 products 1 | helicoid faces and helix edges written as C1 cubic B-splines, deviation <= 0.000001 mm (cubic Hermite bound h^4/384 times the fourth-derivative bound)",
+  "l_bolt_a8_1": "wrote /home/jesse/g6b/export/l_bolt_a8_1.stp entities 46130 products 1 | helicoid faces and helix edges written as C1 cubic B-splines, deviation <= 0.000001 mm (cubic Hermite bound h^4/384 times the fourth-derivative bound)",
+  "l_bolt_m10_0": "wrote /home/jesse/g6b/export/l_bolt_m10_0.stp entities 40850 products 1 | helicoid faces and helix edges written as C1 cubic B-splines, deviation <= 0.000001 mm (cubic Hermite bound h^4/384 times the fourth-derivative bound)",
+  "l_bolt_m10_1": "wrote /home/jesse/g6b/export/l_bolt_m10_1.stp entities 40850 products 1 | helicoid faces and helix edges written as C1 cubic B-splines, deviation <= 0.000001 mm (cubic Hermite bound h^4/384 times the fourth-derivative bound)",
+  "l_bolt_m10_2": "wrote /home/jesse/g6b/export/l_bolt_m10_2.stp entities 40850 products 1 | helicoid faces and helix edges written as C1 cubic B-splines, deviation <= 0.000001 mm (cubic Hermite bound h^4/384 times the fourth-derivative bound)",
+  "l_bolt_m10_3": "wrote /home/jesse/g6b/export/l_bolt_m10_3.stp entities 40850 products 1 | helicoid faces and helix edges written as C1 cubic B-splines, deviation <= 0.000001 mm (cubic Hermite bound h^4/384 times the fourth-derivative bound)",
+  "l_bolt_m10_4": "wrote /home/jesse/g6b/export/l_bolt_m10_4.stp entities 40850 products 1 | helicoid faces and helix edges written as C1 cubic B-splines, deviation <= 0.000001 mm (cubic Hermite bound h^4/384 times the fourth-derivative bound)",
+  "l_bolt_m10_5": "wrote /home/jesse/g6b/export/l_bolt_m10_5.stp entities 40850 products 1 | helicoid faces and helix edges written as C1 cubic B-splines, deviation <= 0.000001 mm (cubic Hermite bound h^4/384 times the fourth-derivative bound)",
+  "l_bolt_m10_6": "wrote /home/jesse/g6b/export/l_bolt_m10_6.stp entities 40850 products 1 | helicoid faces and helix edges written as C1 cubic B-splines, deviation <= 0.000001 mm (cubic Hermite bound h^4/384 times the fourth-derivative bound)",
+  "l_bolt_m10_7": "wrote /home/jesse/g6b/export/l_bolt_m10_7.stp entities 40850 products 1 | helicoid faces and helix edges written as C1 cubic B-splines, deviation <= 0.000001 mm (cubic Hermite bound h^4/384 times the fourth-derivative bound)",
+  "l_bolt_m12_0": "wrote /home/jesse/g6b/export/l_bolt_m12_0.stp entities 43940 products 1 | helicoid faces and helix edges written as C1 cubic B-splines, deviation <= 0.000001 mm (cubic Hermite bound h^4/384 times the fourth-derivative bound)",
+  "l_bolt_m12_1": "wrote /home/jesse/g6b/export/l_bolt_m12_1.stp entities 43940 products 1 | helicoid faces and helix edges written as C1 cubic B-splines, deviation <= 0.000001 mm (cubic Hermite bound h^4/384 times the fourth-derivative bound)",
+  "l_bolt_m12_2": "wrote /home/jesse/g6b/export/l_bolt_m12_2.stp entities 43940 products 1 | helicoid faces and helix edges written as C1 cubic B-splines, deviation <= 0.000001 mm (cubic Hermite bound h^4/384 times the fourth-derivative bound)",
+  "l_bolt_m12_3": "wrote /home/jesse/g6b/export/l_bolt_m12_3.stp entities 43940 products 1 | helicoid faces and helix edges written as C1 cubic B-splines, deviation <= 0.000001 mm (cubic Hermite bound h^4/384 times the fourth-derivative bound)",
+  "l_bolt_m12_4": "wrote /home/jesse/g6b/export/l_bolt_m12_4.stp entities 43940 products 1 | helicoid faces and helix edges written as C1 cubic B-splines, deviation <= 0.000001 mm (cubic Hermite bound h^4/384 times the fourth-derivative bound)",
+  "l_bolt_m12_5": "wrote /home/jesse/g6b/export/l_bolt_m12_5.stp entities 43940 products 1 | helicoid faces and helix edges written as C1 cubic B-splines, deviation <= 0.000001 mm (cubic Hermite bound h^4/384 times the fourth-derivative bound)",
+  "l_bolt_m12_6": "wrote /home/jesse/g6b/export/l_bolt_m12_6.stp entities 43940 products 1 | helicoid faces and helix edges written as C1 cubic B-splines, deviation <= 0.000001 mm (cubic Hermite bound h^4/384 times the fourth-derivative bound)",
+  "l_bolt_m12_7": "wrote /home/jesse/g6b/export/l_bolt_m12_7.stp entities 43940 products 1 | helicoid faces and helix edges written as C1 cubic B-splines, deviation <= 0.000001 mm (cubic Hermite bound h^4/384 times the fourth-derivative bound)",
+  "l_bolt_m12_8": "wrote /home/jesse/g6b/export/l_bolt_m12_8.stp entities 43940 products 1 | helicoid faces and helix edges written as C1 cubic B-splines, deviation <= 0.000001 mm (cubic Hermite bound h^4/384 times the fourth-derivative bound)",
+  "l_bolt_m12_9": "wrote /home/jesse/g6b/export/l_bolt_m12_9.stp entities 43940 products 1 | helicoid faces and helix edges written as C1 cubic B-splines, deviation <= 0.000001 mm (cubic Hermite bound h^4/384 times the fourth-derivative bound)",
+  "l_bolt_s10_0": "wrote /home/jesse/g6b/export/l_bolt_s10_0.stp entities 40850 products 1 | helicoid faces and helix edges written as C1 cubic B-splines, deviation <= 0.000001 mm (cubic Hermite bound h^4/384 times the fourth-derivative bound)",
+  "l_bolt_s10_1": "wrote /home/jesse/g6b/export/l_bolt_s10_1.stp entities 40850 products 1 | helicoid faces and helix edges written as C1 cubic B-splines, deviation <= 0.000001 mm (cubic Hermite bound h^4/384 times the fourth-derivative bound)",
+  "l_coil_0": "wrote /home/jesse/g6b/export/l_coil_0.stp entities 544 products 1",
+  "l_coil_1": "wrote /home/jesse/g6b/export/l_coil_1.stp entities 544 products 1",
+  "l_core": "wrote /home/jesse/g6b/export/l_core.stp entities 284 products 1",
+  "l_frame": "wrote /home/jesse/g6b/export/l_frame.stp entities 1160 products 1",
+  "l_keeper_0": "wrote /home/jesse/g6b/export/l_keeper_0.stp entities 364 products 1",
+  "l_keeper_1": "wrote /home/jesse/g6b/export/l_keeper_1.stp entities 364 products 1",
+  "l_rail": "wrote /home/jesse/g6b/export/l_rail.stp entities 404 products 1",
+  "l_sbracket": "wrote /home/jesse/g6b/export/l_sbracket.stp entities 454 products 1",
+  "l_sensor": "wrote /home/jesse/g6b/export/l_sensor.stp entities 74 products 1",
+  "l_skid_0": "wrote /home/jesse/g6b/export/l_skid_0.stp entities 324 products 1",
+  "l_skid_1": "wrote /home/jesse/g6b/export/l_skid_1.stp entities 324 products 1",
+  "r_air_spring": "wrote /home/jesse/g6b/export/r_air_spring.stp entities 415 products 1",
+  "r_bolt_a8_0": "wrote /home/jesse/g6b/export/r_bolt_a8_0.stp entities 46130 products 1 | helicoid faces and helix edges written as C1 cubic B-splines, deviation <= 0.000001 mm (cubic Hermite bound h^4/384 times the fourth-derivative bound)",
+  "r_bolt_a8_1": "wrote /home/jesse/g6b/export/r_bolt_a8_1.stp entities 46130 products 1 | helicoid faces and helix edges written as C1 cubic B-splines, deviation <= 0.000001 mm (cubic Hermite bound h^4/384 times the fourth-derivative bound)",
+  "r_bolt_m10_0": "wrote /home/jesse/g6b/export/r_bolt_m10_0.stp entities 40850 products 1 | helicoid faces and helix edges written as C1 cubic B-splines, deviation <= 0.000001 mm (cubic Hermite bound h^4/384 times the fourth-derivative bound)",
+  "r_bolt_m10_1": "wrote /home/jesse/g6b/export/r_bolt_m10_1.stp entities 40850 products 1 | helicoid faces and helix edges written as C1 cubic B-splines, deviation <= 0.000001 mm (cubic Hermite bound h^4/384 times the fourth-derivative bound)",
+  "r_bolt_m10_2": "wrote /home/jesse/g6b/export/r_bolt_m10_2.stp entities 40850 products 1 | helicoid faces and helix edges written as C1 cubic B-splines, deviation <= 0.000001 mm (cubic Hermite bound h^4/384 times the fourth-derivative bound)",
+  "r_bolt_m10_3": "wrote /home/jesse/g6b/export/r_bolt_m10_3.stp entities 40850 products 1 | helicoid faces and helix edges written as C1 cubic B-splines, deviation <= 0.000001 mm (cubic Hermite bound h^4/384 times the fourth-derivative bound)",
+  "r_bolt_m10_4": "wrote /home/jesse/g6b/export/r_bolt_m10_4.stp entities 40850 products 1 | helicoid faces and helix edges written as C1 cubic B-splines, deviation <= 0.000001 mm (cubic Hermite bound h^4/384 times the fourth-derivative bound)",
+  "r_bolt_m10_5": "wrote /home/jesse/g6b/export/r_bolt_m10_5.stp entities 40850 products 1 | helicoid faces and helix edges written as C1 cubic B-splines, deviation <= 0.000001 mm (cubic Hermite bound h^4/384 times the fourth-derivative bound)",
+  "r_bolt_m10_6": "wrote /home/jesse/g6b/export/r_bolt_m10_6.stp entities 40850 products 1 | helicoid faces and helix edges written as C1 cubic B-splines, deviation <= 0.000001 mm (cubic Hermite bound h^4/384 times the fourth-derivative bound)",
+  "r_bolt_m10_7": "wrote /home/jesse/g6b/export/r_bolt_m10_7.stp entities 40850 products 1 | helicoid faces and helix edges written as C1 cubic B-splines, deviation <= 0.000001 mm (cubic Hermite bound h^4/384 times the fourth-derivative bound)",
+  "r_bolt_m12_0": "wrote /home/jesse/g6b/export/r_bolt_m12_0.stp entities 43940 products 1 | helicoid faces and helix edges written as C1 cubic B-splines, deviation <= 0.000001 mm (cubic Hermite bound h^4/384 times the fourth-derivative bound)",
+  "r_bolt_m12_1": "wrote /home/jesse/g6b/export/r_bolt_m12_1.stp entities 43940 products 1 | helicoid faces and helix edges written as C1 cubic B-splines, deviation <= 0.000001 mm (cubic Hermite bound h^4/384 times the fourth-derivative bound)",
+  "r_bolt_m12_2": "wrote /home/jesse/g6b/export/r_bolt_m12_2.stp entities 43940 products 1 | helicoid faces and helix edges written as C1 cubic B-splines, deviation <= 0.000001 mm (cubic Hermite bound h^4/384 times the fourth-derivative bound)",
+  "r_bolt_m12_3": "wrote /home/jesse/g6b/export/r_bolt_m12_3.stp entities 43940 products 1 | helicoid faces and helix edges written as C1 cubic B-splines, deviation <= 0.000001 mm (cubic Hermite bound h^4/384 times the fourth-derivative bound)",
+  "r_bolt_m12_4": "wrote /home/jesse/g6b/export/r_bolt_m12_4.stp entities 43940 products 1 | helicoid faces and helix edges written as C1 cubic B-splines, deviation <= 0.000001 mm (cubic Hermite bound h^4/384 times the fourth-derivative bound)",
+  "r_bolt_m12_5": "wrote /home/jesse/g6b/export/r_bolt_m12_5.stp entities 43940 products 1 | helicoid faces and helix edges written as C1 cubic B-splines, deviation <= 0.000001 mm (cubic Hermite bound h^4/384 times the fourth-derivative bound)",
+  "r_bolt_m12_6": "wrote /home/jesse/g6b/export/r_bolt_m12_6.stp entities 43940 products 1 | helicoid faces and helix edges written as C1 cubic B-splines, deviation <= 0.000001 mm (cubic Hermite bound h^4/384 times the fourth-derivative bound)",
+  "r_bolt_m12_7": "wrote /home/jesse/g6b/export/r_bolt_m12_7.stp entities 43940 products 1 | helicoid faces and helix edges written as C1 cubic B-splines, deviation <= 0.000001 mm (cubic Hermite bound h^4/384 times the fourth-derivative bound)",
+  "r_bolt_m12_8": "wrote /home/jesse/g6b/export/r_bolt_m12_8.stp entities 43940 products 1 | helicoid faces and helix edges written as C1 cubic B-splines, deviation <= 0.000001 mm (cubic Hermite bound h^4/384 times the fourth-derivative bound)",
+  "r_bolt_m12_9": "wrote /home/jesse/g6b/export/r_bolt_m12_9.stp entities 43940 products 1 | helicoid faces and helix edges written as C1 cubic B-splines, deviation <= 0.000001 mm (cubic Hermite bound h^4/384 times the fourth-derivative bound)",
+  "r_bolt_s10_0": "wrote /home/jesse/g6b/export/r_bolt_s10_0.stp entities 40850 products 1 | helicoid faces and helix edges written as C1 cubic B-splines, deviation <= 0.000001 mm (cubic Hermite bound h^4/384 times the fourth-derivative bound)",
+  "r_bolt_s10_1": "wrote /home/jesse/g6b/export/r_bolt_s10_1.stp entities 40850 products 1 | helicoid faces and helix edges written as C1 cubic B-splines, deviation <= 0.000001 mm (cubic Hermite bound h^4/384 times the fourth-derivative bound)",
+  "r_coil_0": "wrote /home/jesse/g6b/export/r_coil_0.stp entities 544 products 1",
+  "r_coil_1": "wrote /home/jesse/g6b/export/r_coil_1.stp entities 544 products 1",
+  "r_core": "wrote /home/jesse/g6b/export/r_core.stp entities 284 products 1",
+  "r_frame": "wrote /home/jesse/g6b/export/r_frame.stp entities 1160 products 1",
+  "r_keeper_0": "wrote /home/jesse/g6b/export/r_keeper_0.stp entities 364 products 1",
+  "r_keeper_1": "wrote /home/jesse/g6b/export/r_keeper_1.stp entities 364 products 1",
+  "r_rail": "wrote /home/jesse/g6b/export/r_rail.stp entities 404 products 1",
+  "r_sbracket": "wrote /home/jesse/g6b/export/r_sbracket.stp entities 454 products 1",
+  "r_sensor": "wrote /home/jesse/g6b/export/r_sensor.stp entities 74 products 1",
+  "r_skid_0": "wrote /home/jesse/g6b/export/r_skid_0.stp entities 324 products 1",
+  "r_skid_1": "wrote /home/jesse/g6b/export/r_skid_1.stp entities 324 products 1\nbatch done"
+ },
+ "evidence": "17/17 checks pass on 32 STEP AP242 parts read by OCCT: every exported STEP file declares AP242 schema: 32/32 AP242_MANAGED_MODEL_BASED_3D_ENGINEERING; missing: none; every part read back from STEP with the kernel-certified volume (1e-6): 32 parts read by OCCT, the screws by one copy of each kind and side (l_bolt_a8_0, l_bolt_m10_0, l_bolt_m12_0, l_bolt_s10_0, r_bolt_a8_0, r_bolt_m10_0, r_bolt_m12_0, r_bolt_s10_0); disagree or missing: none; every screw copy carries the certified volume of the screw it was placed from: 44/44 copies identical to their kind (kernel measure); pole-to-rail air gap (r_core/r_rail) from the export equals 8.0 mm (0.005): 8.000000 mm; pole-to-rail air gap, left (l_core/l_rail) from the export equals 8.0 mm (0.005): 8.000000 mm; coil ground insulation (r_coil_0/r_core) from the export equals 2.0 mm (0.005): 2.000000 mm; gap-sensor standoff (r_sensor/r_rail) from the export equals 8.0 mm (0.005): 8.000000 mm; gap-sensor standoff, left (l_sensor/l_rail) from the export equals 8.0 mm (0.005): 8.000000 mm; landing skid to rail (r_skid_0/r_rail) from the export equals 10.0 mm (0.005): 10.000000 mm; frame to rail (r_frame/r_rail) from the export: 25.000000 mm; air spring seated on frame upper leg (r_air_spring/r_frame) from the export equals 0.0 mm (0.005): 0.000000 mm; air spring seated on frame upper leg, left (l_air_spring/l_frame) from the export equals 0.0 mm (0.005): 0.000000 mm; air spring to rail (r_air_spring/r_rail) from the export: 39.000000 mm; air-spring bolt head to rail (r_bolt_a8_0/r_rail) from the export: 17.000000 mm; frame clearance holes counted from the export (ISO 273 medium: M12 13.5 mm, M10 11 mm, M8 9 mm): M12 10 vs 10, M10 10 vs 10, M8 2 vs 2 (distinct axes of cylinder faces); frame bends counted from the export (inner R and outer R + T cylinders): 4 cylinder axes at r 14.0 and 28.0 vs 4; sensor bore in the bracket from the export: 1 bore of r 15.5"
+}

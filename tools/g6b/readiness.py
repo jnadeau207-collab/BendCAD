@@ -96,16 +96,26 @@ if not ck:
 else:
     bad = {k: v['verdict'] for k, v in ck['fasten'].items() if v['verdict'] != 'pass'}
     chk('every fastener an ISO part with its clamp checked by fasten', 'pass' if not bad and ck['fasten'] else 'fail',
-        f"{len(ck['fasten'])} ISO 4762 screws per side checked (mirrored side identical by construction); not passing: {bad or 'none'}",
+        f"{len(ck['fasten'])} ISO 4762 screws checked across both sides ({len(ck['fasten']) // 2} per side: 10 M12 keeper, 8 M10 skid, 2 M10 sensor bracket, 2 M8 air spring); not passing: {bad or 'none'}",
         'kernel: fasten (head seat, clearance hole ISO 273, shank, thread engagement Nord-Lock 1 x d in steel)')
 
 parts = load('parts.json')
 names = {p['name'] for p in parts['parts']} if parts else set()
 have = any('air_spring' in n for n in names)
-chk('air spring on its seat, held by real fasteners', 'pass' if have and ck and ck.get('air_spring', {}).get('ok') else ('not-analyzed' if not have else 'fail'),
-    f"part present: {have}" + (f"; {ck.get('air_spring')}" if ck and ck.get('air_spring') else
-                               '; no catalog air spring with metric (ISO) mounting threads and a published force table has been read yet: the makers publish them only as PDF documents'),
-    'design: tools/g6b/maglev.py')
+asp = ck.get('air_spring') if ck else None
+if not have or not asp:
+    chk('air spring on its seat, held by real fasteners', 'not-analyzed' if not have else 'fail',
+        f"part present: {have}; no air_spring block in checks.json", 'design: tools/g6b/maglev.py')
+else:
+    p = asp['part']
+    chk('air spring on its seat, held by real fasteners', 'pass' if asp.get('ok') else 'fail',
+        f"{p['part']} (bead plate OD {p['plate_od_mm']:.0f} mm, max OD {p['max_od_mm']:.0f} mm, H = {p['design_h_mm']:.0f} mm, mass {p['mass_kg']} kg, "
+        f"{p['bolts_per_plate']} x {p['thread']} at {p['bolt_spacing_mm']:.0f} mm spacing) seated on frame upper leg at y = {asp['seat_xy_mm'][1]:.1f} mm "
+        f"({asp['bend_tangent_margin_mm']:.1f} mm inboard of bend tangent, certified contact {asp['seated_on_frame_mm']}); "
+        f"car load {asp['car_load_per_spring_kN']:.2f} kN/side carried at {asp['operating_pressure_bar']:.2f} bar vs {p['max_pressure_bar']:.0f} bar max "
+        f"({asp['max_force_at_design_h_kN']:.1f} kN max at H = {p['design_h_mm']:.0f} mm, {asp['load_margin_factor']:.2f}x margin); "
+        f"clearances to rail/skids/skid-bolts/M8-heads all positive; ISO 4762 M8 x 25 fasteners {asp['fasteners']}",
+        'kernel: clearance (certified) and fasten; catalog: ' + p['source'])
 se = ck.get('sensor') if ck else None
 if not se:
     chk('gap-sensor bracket at the rated standoff', 'not-analyzed', 'no sensor block in checks.json', 'none')

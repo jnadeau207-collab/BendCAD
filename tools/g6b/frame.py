@@ -11,7 +11,8 @@ REC = os.path.join(MG.ROOT, 'docs', 'receipts', 'g6b')
 NUM = r'(-?[0-9.]+(?:e[-+]?[0-9]+)?)'
 SLICE = 20.0
 H = float(os.environ.get('G6B_FRAME_H', '4.0'))
-SEAT = dict(v=80.0, label='PROJECTED', why='air-spring seat footprint along the upper leg, held against the web; the seat plate is sized when the catalog air spring is chosen')
+SEAT = dict(v=MG.AIR_SPRING['plate_od_mm'], label='MEASURED',
+            why=f"{MG.AIR_SPRING['part']}: bead-plate OD {MG.AIR_SPRING['plate_od_mm']:.0f} mm seated on the upper leg at y = {MG.AS_Y:.1f} mm, 2.5 mm inboard of the upper-bend tangent")
 YIELD = dict(v=355.0, label='MEASURED', why='EN 10149-2 S355MC: minimum yield strength ReH 355 MPa')
 SF = dict(v=1.5, label='PROJECTED', why='design factor on yield for the static vehicle load case')
 FAR = 1.0e6
@@ -50,7 +51,7 @@ def main():
     k0, k1 = (MG.HALF_GAUGE - MG.PITCH / 2.0 - MG.KEEP_W / 2.0) - MG.LEG0_Y, (MG.HALF_GAUGE + MG.PITCH / 2.0 + MG.KEEP_W / 2.0) - MG.LEG0_Y
     top = 2.0 * (MG.R_SH + MG.T_SH) + MG.L1
     half = SEAT['v'] / 2.0
-    xc = MG.L0 - half
+    xc = MG.AS_Y - MG.LEG0_Y
     r_in = FAR + half * half / (2.0 * FAR) + 1e-6
     args = ['load', '1', repr(H), '0', repr(fz), '0', repr(k0), repr(MG.T_SH - 0.05), '-1', repr(k1), repr(MG.T_SH + 0.05), repr(SLICE + 1.0),
             'region', repr(xc), repr(top + FAR), '0', '0', '0', '1', '0', '-1', repr(r_in), '-1', repr(r_in), repr(SLICE + 1.0), '0', repr(SLICE + 1.0)]
@@ -72,7 +73,7 @@ def main():
                levels=[ln for ln in o.splitlines() if ln.startswith('level')], longitudinal=lon, combined_bound_MPa=total, allowable_MPa=allow,
                yield_strength=YIELD, design_factor=SF, ok=ok,
                evidence=(f'C-opening stress in the {SLICE:.0f} mm slice {loc:.1f} MPa (estimate + bound, away from the held seat) + longitudinal bending {lon["stress_MPa"]:.1f} MPa = {total:.1f} MPa '
-                         f'against {allow:.1f} MPa (S355MC yield 355 / 1.5), sheet {MG.T_SH:.0f} mm, seat PROJECTED {SEAT["v"]:.0f} mm over the web') if va else 'load verb gave no result: ' + o[-400:],
+                         f'against {allow:.1f} MPa (S355MC yield 355 / 1.5), sheet {MG.T_SH:.0f} mm, seat {SEAT["label"]} {SEAT["v"]:.0f} mm over the web') if va else 'load verb gave no result: ' + o[-400:],
                raw=o[-2500:])
     json.dump(rep, open(os.path.join(REC, 'frame.json'), 'w', encoding='utf-8', newline='\n'), indent=1)
     print(rep['evidence'])

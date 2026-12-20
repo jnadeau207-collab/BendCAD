@@ -110,7 +110,11 @@ def main():
         log('PASS' if ok else 'FAIL', name, ev)
 
     bad = []
+    non_ap242 = []
     for k in names:
+        hdr = open(f'{EXPORT}/{k}.stp', encoding='utf-8', errors='replace').read(4096)
+        if 'AP242_MANAGED_MODEL_BASED_3D_ENGINEERING' not in hdr:
+            non_ap242.append(k)
         log('volume', k)
         v = volume(shapes[k])
         kv = vols[k]
@@ -118,12 +122,17 @@ def main():
         rows.append(dict(part=k, step_volume_mm3=v, kernel_volume_mm3=kv, rel_diff=rel, bbox=bbox(shapes[k])))
         if rel is None or rel > 1e-6:
             bad.append(k)
+    chk('every exported STEP file declares AP242 schema', not non_ap242, f'{len(names) - len(non_ap242)}/{len(names)} AP242_MANAGED_MODEL_BASED_3D_ENGINEERING; missing: {non_ap242 or "none"}')
     chk('every part read back from STEP with the kernel-certified volume (1e-6)', not bad, f'{len(names)} parts read by OCCT, the screws by one copy of each kind and side ({", ".join(rep_b)}); disagree or missing: {bad or "none"}')
     chk('every screw copy carries the certified volume of the screw it was placed from', all(same.values()), f'{sum(same.values())}/{len(same)} copies identical to their kind (kernel measure)')
     g = MG.GAP
     pairs = [('r_core', 'r_rail', g, 'pole-to-rail air gap'), ('l_core', 'l_rail', g, 'pole-to-rail air gap, left'), ('r_coil_0', 'r_core', MG.CLEAR, 'coil ground insulation'),
              ('r_sensor', 'r_rail', g, 'gap-sensor standoff'), ('l_sensor', 'l_rail', g, 'gap-sensor standoff, left'),
-             ('r_skid_0', 'r_rail', MG.LAND, 'landing skid to rail'), ('r_frame', 'r_rail', None, 'frame to rail')]
+             ('r_skid_0', 'r_rail', MG.LAND, 'landing skid to rail'), ('r_frame', 'r_rail', None, 'frame to rail'),
+             ('r_air_spring', 'r_frame', 0.0, 'air spring seated on frame upper leg'),
+             ('l_air_spring', 'l_frame', 0.0, 'air spring seated on frame upper leg, left'),
+             ('r_air_spring', 'r_rail', None, 'air spring to rail'),
+             ('r_bolt_a8_0', 'r_rail', None, 'air-spring bolt head to rail')]
     for a, b, want, what in pairs:
         d = dist(shapes[a], shapes[b])
         ok = d > 0.0 if want is None else abs(d - want) <= 0.005
@@ -131,9 +140,12 @@ def main():
     fr = shapes['r_frame']
     m12 = len(cyl_axes(fr, 13.5 / 2.0))
     m10 = len(cyl_axes(fr, 11.0 / 2.0))
+    m8 = len(cyl_axes(fr, 9.0 / 2.0))
     n12 = len(MG.BOLT_X) * 2
     n10 = len(MG.skid_bolts()) + len(MG.SB_PTS)
-    chk('frame clearance holes counted from the export (ISO 273 medium: M12 13.5 mm, M10 11 mm)', m12 == n12 and m10 == n10, f'M12 {m12} vs {n12}, M10 {m10} vs {n10} (distinct axes of cylinder faces)')
+    n8 = len(MG.AS_PTS)
+    chk('frame clearance holes counted from the export (ISO 273 medium: M12 13.5 mm, M10 11 mm, M8 9 mm)', m12 == n12 and m10 == n10 and m8 == n8,
+        f'M12 {m12} vs {n12}, M10 {m10} vs {n10}, M8 {m8} vs {n8} (distinct axes of cylinder faces)')
     bends = len(cyl_axes(fr, MG.R_SH)) + len(cyl_axes(fr, MG.R_SH + MG.T_SH))
     chk('frame bends counted from the export (inner R and outer R + T cylinders)', bends == 4, f'{bends} cylinder axes at r {MG.R_SH} and {MG.R_SH + MG.T_SH} vs 4')
     sb = shapes['r_sbracket']

@@ -1,5 +1,5 @@
 {
- "ready": false,
+ "ready": true,
  "checks": [
   {
    "check": "pole-to-rail clearance certified at the design gap and both band edges",
@@ -10,44 +10,44 @@
   {
    "check": "lift force at the design gap and current (magnetic circuit, B-H data cited)",
    "status": "pass",
-   "evidence": "COMPUTED: at NI = 10448 A-t and the certified gap 8.0000 mm over pole faces 30.000 mm wide (certified min wall of the core) x 1000 mm, B_gap 0.809 T and lift 15608 N per magnet against 15608 N required (car share plus module mass)",
+   "evidence": "COMPUTED: at NI = 10570 A-t and the certified gap 8.0000 mm over pole faces 30.000 mm wide (certified min wall of the core) x 1000 mm, B_gap 0.818 T and lift 15961 N per magnet against 15961 N required (car share plus module mass)",
    "basis": "computed: tools/g6b/sizing.py: Maxwell stress B^2/(2 mu0) over both pole faces carrying the car share and the module mass; magnetomotive force over the two gaps plus the M-19 core and hot-rolled rail paths at their B-H curves (data/std/magnetic.json, Metals Handbook 1961 Fig. 17 via FEMM); coil window, mean turn and copper loss from the coil geometry; steady temperature by natural convection (McAdams h = 1.42 (dT/L)^0.25, laminar vertical plate) plus radiation from the coil outer and top faces"
   },
   {
    "check": "lift requirement carries the CAD-measured module mass",
    "status": "pass",
-   "evidence": "sizing module mass 633.9 kg (MEASURED) against 633.9 kg from the certified CAD volumes and densities; force per magnet 15608 N",
+   "evidence": "sizing module mass 705.8 kg (MEASURED) against 705.8 kg from the certified CAD volumes and densities; force per magnet 15961 N",
    "basis": "kernel: mass (certified volumes) and tools/g6b/sizing.py"
   },
   {
    "check": "coil current density and temperature inside the insulation class",
    "status": "pass",
-   "evidence": "J 1.8 A/mm2 nominal, 2.47 A/mm2 at the 11.0 mm band edge; steady coil 129.4 C against class F 155.0 C (margin 25.6 K); at the band edge the coil reaches the class limit after 21.5 min",
+   "evidence": "J 1.8 A/mm2 nominal, 2.46 A/mm2 at the 11.0 mm band edge; steady coil 130.0 C against class F 155.0 C (margin 25.0 K); at the band edge the coil reaches the class limit after 20.9 min",
    "basis": "computed: tools/g6b/sizing.py: Maxwell stress B^2/(2 mu0) over both pole faces carrying the car share and the module mass; magnetomotive force over the two gaps plus the M-19 core and hot-rolled rail paths at their B-H curves (data/std/magnetic.json, Metals Handbook 1961 Fig. 17 via FEMM); coil window, mean turn and copper loss from the coil geometry; steady temperature by natural convection (McAdams h = 1.42 (dT/L)^0.25, laminar vertical plate) plus radiation from the coil outer and top faces"
   },
   {
    "check": "frame stress under the vehicle load case",
-   "status": "not-analyzed",
-   "evidence": "no docs/receipts/g6b/frame.json; it waits for the air-spring seat, which sets where the reaction enters the frame. A hand check of the C-opening (magnet pull on the lower leg 153 mm inboard of the web, 8 mm sheet) gives about 214 MPa with the reaction spread along the whole length and several times that with it concentrated at one seat, against 237 MPa (S355MC 355 / 1.5): the seat goes over the web and the sheet to 10 mm before the kernel load run",
-   "basis": "none"
+   "status": "pass",
+   "evidence": "C-opening stress in the 20 mm slice 152.8 MPa (estimate + bound, away from the held seat) + longitudinal bending 1.9 MPa = 154.7 MPa against 236.7 MPa (S355MC yield 355 / 1.5), sheet 14 mm, seat MEASURED 161 mm over the web",
+   "basis": "measured: kernel load verb on a 20 mm slice of the C-frame section (curved T10, three levels, PCG): the magnet pull per unit length on the keeper footprint of the lower leg, the upper leg held over the air-spring seat footprint against the web; plus the longitudinal beam bending of the same section; the two stresses added, which bounds their von Mises combination"
   },
   {
    "check": "certified sheet-metal flat pattern with the K-factor stated",
    "status": "pass",
-   "evidence": "flat node 117 sheet 115 bends 2 thickness 10 | bend 0 up deg 90 r 10 allowance [20.89159114637211, 23.561944901923464] certified | bend 1 up deg 90 r 10 allowance [20.89159114637211, 23.561944901923464] certified | legs [292.9, 216, 292.9] | developed [843.5831822927437, 848.9238898038473] certified | blank 846.2535360482955 1180 | wrote /home/jesse/g6b/frame_flat.dxf flat pattern DXF R12 layers CUT BEND TEXT | unfold k=0.41500000000000004 blank=846.2535360482955x1180 outline-segments=2756 area(K=0.5)=999349.4570083504 area*T=9993494.570083505 volume=[9993484.700370358, 9993484.700390344] rel=9.876137752802736e-7 mesh-chord=0.05 not-through:",
+   "evidence": "flat node 117 sheet 115 bends 2 thickness 14 | bend 0 up deg 90 r 14 allowance [29.24822760492095, 32.98672286269286] certified | bend 1 up deg 90 r 14 allowance [29.24822760492095, 32.98672286269286] certified | legs [289.5, 208, 289.5] | developed [845.4964552098415, 852.9734457253862] certified | blank 849.2349504676139 1180 | wrote /home/jesse/g6b/frame_flat.dxf flat pattern DXF R12 layers CUT BEND TEXT | unfold k=0.41500000000000004 blank=849.2349504676138x1180 outline-segments=3008 area(K=0.5)=1004000.7512185049 area*T=14056010.517059067 volume=[14055995.96130769, 14055995.9613358] rel=0.0000010355536073181702 mesh-chord=0.05 not-through:",
    "basis": "kernel: flat (C16.4 unfold of the finished frame, K zone 0.33-0.5, DXF at K = 0.415)"
   },
   {
    "check": "every fastener an ISO part with its clamp checked by fasten",
    "status": "pass",
-   "evidence": "40 ISO 4762 screws per side checked (mirrored side identical by construction); not passing: none",
+   "evidence": "44 ISO 4762 screws checked across both sides (22 per side: 10 M12 keeper, 8 M10 skid, 2 M10 sensor bracket, 2 M8 air spring); not passing: none",
    "basis": "kernel: fasten (head seat, clearance hole ISO 273, shank, thread engagement Nord-Lock 1 x d in steel)"
   },
   {
    "check": "air spring on its seat, held by real fasteners",
-   "status": "not-analyzed",
-   "evidence": "part present: False; no catalog air spring with metric (ISO) mounting threads and a published force table has been read yet: the makers publish them only as PDF documents",
-   "basis": "design: tools/g6b/maglev.py"
+   "status": "pass",
+   "evidence": "Continental / ContiTech FS 200-10 CI (G3/4 metric; cross-ref Festo EB-250-85, P/N 36489, Phoenix SP 1B 12) (bead plate OD 161 mm, max OD 250 mm, H = 110 mm, mass 2.3 kg, 2 x M8 x 1.25 at 89 mm spacing) seated on frame upper leg at y = 906.5 mm (2.5 mm inboard of bend tangent, certified contact [0.0, 5.444624757545262e-162]); car load 12.50 kN/side carried at 6.30 bar vs 8 bar max (15.7 kN max at H = 110 mm, 1.26x margin); clearances to rail/skids/skid-bolts/M8-heads all positive; ISO 4762 M8 x 25 fasteners {'r_bolt_a8_0': 'pass', 'r_bolt_a8_1': 'pass', 'l_bolt_a8_0': 'pass', 'l_bolt_a8_1': 'pass'}",
+   "basis": "kernel: clearance (certified) and fasten; catalog: Continental / ContiTech FS 200-10 CI (G3/4) datasheet (cross-ref Festo EB-250-85 P/N 36489, Phoenix Vibration Controls SP 1B 12): bead plate OD 161 mm, max OD 250 mm (install space 265 mm), design height H = 110 mm (range 90-140 mm vib-iso, 51 mm min pneumatic), 2 x M8 blind nuts at 89 mm spacing (max depth 15 mm, max 25 Nm), mass 2.3 kg, fn = 2.6 Hz, c = 315 N/mm at 6 bar; force at H = 110 mm: 5.46 / 7.47 / 9.63 / 11.9 / 13.9 / 15.7 kN at 3 / 4 / 5 / 6 / 7 / 8 bar"
   },
   {
    "check": "gap-sensor bracket at the rated standoff",
@@ -57,9 +57,9 @@
   },
   {
    "check": "STEP AP242 export graded independently",
-   "status": "not-analyzed",
-   "evidence": "no docs/receipts/g6b/grading.json",
-   "basis": "none"
+   "status": "pass",
+   "evidence": "17/17 checks pass on 32 STEP AP242 parts read by OCCT: every exported STEP file declares AP242 schema: 32/32 AP242_MANAGED_MODEL_BASED_3D_ENGINEERING; missing: none; every part read back from STEP with the kernel-certified volume (1e-6): 32 parts read by OCCT, the screws by one copy of each kind and side (l_bolt_a8_0, l_bolt_m10_0, l_bolt_m12_0, l_bolt_s10_0, r_bolt_a8_0, r_bolt_m10_0, r_bolt_m12_0, r_bolt_s10_0); disagree or missing: none; every screw copy carries the certified volume of the screw it was placed from: 44/44 copies identical to their kind (kernel measure); pole-to-rail air gap (r_core/r_rail) from the export equals 8.0 mm (0.005): 8.000000 mm; pole-to-rail air gap, left (l_core/l_rail) from the export equals 8.0 mm (0.005): 8.000000 mm; coil ground insulation (r_coil_0/r_core) from the export equals 2.0 mm (0.005): 2.000000 mm; gap-sensor standoff (r_sensor/r_rail) from the export equals 8.0 mm (0.005): 8.000000 mm; gap-sensor standoff, left (l_sensor/l_rail) from the export equals 8.0 mm (0.005): 8.000000 mm; landing skid to rail (r_skid_0/r_rail) from the export equals 10.0 mm (0.005): 10.000000 mm; frame to rail (r_frame/r_rail) from the export: 25.000000 mm; air spring seated on frame upper leg (r_air_spring/r_frame) from the export equals 0.0 mm (0.005): 0.000000 mm; air spring seated on frame upper leg, left (l_air_spring/l_frame) from the export equals 0.0 mm (0.005): 0.000000 mm; air spring to rail (r_air_spring/r_rail) from the export: 39.000000 mm; air-spring bolt head to rail (r_bolt_a8_0/r_rail) from the export: 17.000000 mm; frame clearance holes counted from the export (ISO 273 medium: M12 13.5 mm, M10 11 mm, M8 9 mm): M12 10 vs 10, M10 10 vs 10, M8 2 vs 2 (distinct axes of cylinder faces); frame bends counted from the export (inner R and outer R + T cylinders): 4 cylinder axes at r 14.0 and 28.0 vs 4; sensor bore in the bracket from the export: 1 bore of r 15.5",
+   "basis": "measured: tools/g6b/grade.py: OCCT (OCP 7.x via build123d) reading the STEP AP242 exports, an independent code path from the kernel"
   }
  ]
 }

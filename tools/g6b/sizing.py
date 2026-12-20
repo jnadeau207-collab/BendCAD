@@ -134,7 +134,7 @@ def cad_mass():
     if not ms or any(x.get('kg') is None for k, x in ck.get('masses', {}).items() if k != 'rail'):
         return None
     return dict(module_kg=2.0 * sum(ms.values()), per_side_kg=ms, binary=ck.get('binary'),
-                why='every CAD part of one side (frame, skids, keepers, core, coils, bracket, sensor, screws) from certified kernel volumes times the assigned densities, both sides; the rail is the track')
+                why='every CAD part of one side (frame, air spring, skids, keepers, core, coils, bracket, sensor, screws) from certified kernel volumes times the assigned densities, both sides; the rail is the track')
 
 
 def solve():
