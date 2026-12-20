@@ -1,0 +1,1533 @@
+{
+ "case": "impeller_blade",
+ "node": 1903,
+ "clamp": "inside the impeller hub revolve profile (jet.imp_hub_poly)",
+ "why": "one main impeller blade held where its root enters the hub",
+ "grade": "AL2618-T61",
+ "metal_K": [
+  288.15,
+  398.8
+ ],
+ "metal_why": "the impeller runs between the inlet and delivery total temperatures (288.15 K, cycle.json T2_K)",
+ "e_ratio": [
+  0.9448561999999999,
+  1.0
+ ],
+ "e_ratio_cold": [
+  0.9448561999999999,
+  1.0
+ ],
+ "n_passing": 6,
+ "passing_what": "diffuser vane passing",
+ "speeds_rpm": [
+  0.0,
+  140000.0
+ ],
+ "runs": [
+  {
+   "rpm": 0.0,
+   "binary": "/home/jesse/bc/bendcad",
+   "design": "/home/jesse/g5/g5x_imp.bcd",
+   "seconds": 1213.3,
+   "modes": [
+    {
+     "lo": 16711.96500124085,
+     "mid": 16563.54223387894,
+     "hi": 16486.235884938964,
+     "est": 16402.200837631433,
+     "bound": 84.03504730753048,
+     "status": "estimated"
+    },
+    {
+     "lo": 28031.127509018446,
+     "mid": 27653.631211083226,
+     "hi": 27435.854415048194,
+     "est": 27138.916769193766,
+     "bound": 296.9376458544284,
+     "status": "estimated"
+    },
+    {
+     "lo": 38229.03869787613,
+     "mid": 38185.76013793819,
+     "hi": 38121.22061904956,
+     "est": 38121.22061904956,
+     "bound": 129.07903777725005,
+     "status": "estimated-nonmonotone"
+    },
+    {
+     "lo": 43341.86138733534,
+     "mid": 42979.04010337197,
+     "hi": 42644.085225155985,
+     "est": 38617.91940177186,
+     "bound": 4026.1658233841226,
+     "status": "estimated"
+    },
+    {
+     "lo": 54332.40148080293,
+     "mid": 53942.32213326037,
+     "hi": 53708.70516742847,
+     "est": 53359.88722072589,
+     "bound": 348.8179467025766,
+     "status": "estimated"
+    },
+    {
+     "lo": 66639.7509071282,
+     "mid": 66517.80673867757,
+     "hi": 66291.61021530403,
+     "est": 66291.61021530403,
+     "bound": 452.3930467470782,
+     "status": "estimated-nonmonotone"
+    },
+    {
+     "lo": 66898.93128326455,
+     "mid": 66717.46660146178,
+     "hi": 66704.85988454285,
+     "est": 66703.91868338847,
+     "bound": 12.606716918933671,
+     "status": "estimated"
+    },
+    {
+     "lo": 77673.83925266832,
+     "mid": 76811.49269704065,
+     "hi": 76824.32086744292,
+     "est": 76824.32086744292,
+     "bound": 1724.6931112553284,
+     "status": "estimated-nonmonotone"
+    }
+   ],
+   "method": "method=T10 isosurface-stuffing mesh, block LOBPCG; bound from three levels h, h/2^(1/3), h/2^(2/3)",
+   "raw": "binary /home/jesse/bc/bendcad\ndesign /home/jesse/g5/g5x_imp.bcd\nrpm 0.0\nseconds 1213.3\nlevel h=0.7 nodes=41121 tets=25287 curved=12203 held=4334 rigid=0 iters=68 residual=9.460168474428942e-7\nlevel h=0.5555903681888698 nodes=77818 tets=49613 curved=19593 held=8307 rigid=0 iters=69 residual=6.784133254331064e-7\nlevel h=0.44097236746320556 nodes=149529 tets=98083 curved=31690 held=15354 rigid=0 iters=74 residual=9.418848156897383e-7\nmode 1 hz=[16711.96500124085, 16563.54223387894, 16486.235884938964] est=16402.200837631433 bound=84.03504730753048 status=estimated\nmode 2 hz=[28031.127509018446, 27653.631211083226, 27435.854415048194] est=27138.916769193766 bound=296.9376458544284 status=estimated\nmode 3 hz=[38229.03869787613, 38185.76013793819, 38121.22061904956] est=38121.22061904956 bound=129.07903777725005 status=estimated-nonmonotone\nmode 4 hz=[43341.86138733534, 42979.04010337197, 42644.085225155985] est=38617.91940177186 bound=4026.1658233841226 status=estimated\nmode 5 hz=[54332.40148080293, 53942.32213326037, 53708.70516742847] est=53359.88722072589 bound=348.8179467025766 status=estimated\nmode 6 hz=[66639.7509071282, 66517.80673867757, 66291.61021530403] est=66291.61021530403 bound=452.3930467470782 status=estimated-nonmonotone\nmode 7 hz=[66898.93128326455, 66717.46660146178, 66704.85988454285] est=66703.91868338847 bound=12.606716918933671 status=estimated\nmode 8 hz=[77673.83925266832, 76811.49269704065, 76824.32086744292] est=76824.32086744292 bound=1724.6931112553284 status=estimated-nonmonotone\nmethod=T10 isosurface-stuffing mesh, block LOBPCG; bound from three levels h, h/2^(1/3), h/2^(2/3)\n\n",
+   "raw_full": "binary /home/jesse/bc/bendcad\ndesign /home/jesse/g5/g5x_imp.bcd\nrpm 0.0\nseconds 1213.3\nlevel h=0.7 nodes=41121 tets=25287 curved=12203 held=4334 rigid=0 iters=68 residual=9.460168474428942e-7\nlevel h=0.5555903681888698 nodes=77818 tets=49613 curved=19593 held=8307 rigid=0 iters=69 residual=6.784133254331064e-7\nlevel h=0.44097236746320556 nodes=149529 tets=98083 curved=31690 held=15354 rigid=0 iters=74 residual=9.418848156897383e-7\nmode 1 hz=[16711.96500124085, 16563.54223387894, 16486.235884938964] est=16402.200837631433 bound=84.03504730753048 status=estimated\nmode 2 hz=[28031.127509018446, 27653.631211083226, 27435.854415048194] est=27138.916769193766 bound=296.9376458544284 status=estimated\nmode 3 hz=[38229.03869787613, 38185.76013793819, 38121.22061904956] est=38121.22061904956 bound=129.07903777725005 status=estimated-nonmonotone\nmode 4 hz=[43341.86138733534, 42979.04010337197, 42644.085225155985] est=38617.91940177186 bound=4026.1658233841226 status=estimated\nmode 5 hz=[54332.40148080293, 53942.32213326037, 53708.70516742847] est=53359.88722072589 bound=348.8179467025766 status=estimated\nmode 6 hz=[66639.7509071282, 66517.80673867757, 66291.61021530403] est=66291.61021530403 bound=452.3930467470782 status=estimated-nonmonotone\nmode 7 hz=[66898.93128326455, 66717.46660146178, 66704.85988454285] est=66703.91868338847 bound=12.606716918933671 status=estimated\nmode 8 hz=[77673.83925266832, 76811.49269704065, 76824.32086744292] est=76824.32086744292 bound=1724.6931112553284 status=estimated-nonmonotone\nmethod=T10 isosurface-stuffing mesh, block LOBPCG; bound from three levels h, h/2^(1/3), h/2^(2/3)\n\n"
+  },
+  {
+   "rpm": 140000.0,
+   "binary": "/home/jesse/bc/bendcad",
+   "design": "/home/jesse/g5/g5x_imp.bcd",
+   "seconds": 785.4,
+   "modes": [
+    {
+     "lo": 17068.864625041624,
+     "mid": 16924.843776494552,
+     "hi": 16850.48962671675,
+     "est": 16771.1326356888,
+     "bound": 79.35699102795115,
+     "status": "estimated"
+    },
+    {
+     "lo": 28264.003145343744,
+     "mid": 27889.126211695886,
+     "hi": 27673.293492565306,
+     "est": 27380.395302029498,
+     "bound": 292.8981905358087,
+     "status": "estimated"
+    },
+    {
+     "lo": 38667.761656600225,
+     "mid": 38624.172022204984,
+     "hi": 38561.944276890084,
+     "est": 38561.944276890084,
+     "bound": 124.4554906297999,
+     "status": "estimated-nonmonotone"
+    },
+    {
+     "lo": 43751.433654929715,
+     "mid": 43405.62777875524,
+     "hi": 43077.17324304196,
+     "est": 36859.648881053996,
+     "bound": 6217.524361987962,
+     "status": "estimated"
+    },
+    {
+     "lo": 54509.69610755491,
+     "mid": 54120.28875638256,
+     "hi": 53886.236186826165,
+     "est": 53533.620034647676,
+     "bound": 352.61615217848885,
+     "status": "estimated"
+    },
+    {
+     "lo": 66973.60141189759,
+     "mid": 66743.24785826793,
+     "hi": 66555.11705979737,
+     "est": 65716.8677035009,
+     "bound": 838.2493562964664,
+     "status": "estimated"
+    },
+    {
+     "lo": 67085.75827583444,
+     "mid": 67018.05794870846,
+     "hi": 66969.27053581392,
+     "est": 66843.41940426348,
+     "bound": 125.85113155044382,
+     "status": "estimated"
+    },
+    {
+     "lo": 78270.31131471829,
+     "mid": 77494.99655757741,
+     "hi": 77500.90326909235,
+     "est": 77500.90326909235,
+     "bound": 1550.6295142817544,
+     "status": "estimated-nonmonotone"
+    }
+   ],
+   "method": "method=T10 isosurface-stuffing mesh, block LOBPCG; bound from three levels h, h/2^(1/3), h/2^(2/3); prestressed at rpm=140000 (stress stiffening from the linear centrifugal state and spin softening)",
+   "raw": "binary /home/jesse/bc/bendcad\ndesign /home/jesse/g5/g5x_imp.bcd\nrpm 140000.0\nseconds 785.4\nlevel h=0.7 nodes=41121 tets=25287 curved=12203 held=4334 rigid=0 iters=69 residual=8.400152842560222e-7\nlevel h=0.5555903681888698 nodes=77818 tets=49613 curved=19593 held=8307 rigid=0 iters=70 residual=8.021532054360635e-7\nlevel h=0.44097236746320556 nodes=149529 tets=98083 curved=31690 held=15354 rigid=0 iters=78 residual=7.869569546711468e-7\nmode 1 hz=[17068.864625041624, 16924.843776494552, 16850.48962671675] est=16771.1326356888 bound=79.35699102795115 status=estimated\nmode 2 hz=[28264.003145343744, 27889.126211695886, 27673.293492565306] est=27380.395302029498 bound=292.8981905358087 status=estimated\nmode 3 hz=[38667.761656600225, 38624.172022204984, 38561.944276890084] est=38561.944276890084 bound=124.4554906297999 status=estimated-nonmonotone\nmode 4 hz=[43751.433654929715, 43405.62777875524, 43077.17324304196] est=36859.648881053996 bound=6217.524361987962 status=estimated\nmode 5 hz=[54509.69610755491, 54120.28875638256, 53886.236186826165] est=53533.620034647676 bound=352.61615217848885 status=estimated\nmode 6 hz=[66973.60141189759, 66743.24785826793, 66555.11705979737] est=65716.8677035009 bound=838.2493562964664 status=estimated\nmode 7 hz=[67085.75827583444, 67018.05794870846, 66969.27053581392] est=66843.41940426348 bound=125.85113155044382 status=estimated\nmode 8 hz=[78270.31131471829, 77494.99655757741, 77500.90326909235] est=77500.90326909235 bound=1550.6295142817544 status=estimated-nonmonotone\nmethod=T10 isosurface-stuffing mesh, block LOBPCG; bound from three levels h, h/2^(1/3), h/2^(2/3); prestressed at rpm=140000 (stress stiffening from the linear centrifugal state and spin softening)\n\n",
+   "raw_full": "binary /home/jesse/bc/bendcad\ndesign /home/jesse/g5/g5x_imp.bcd\nrpm 140000.0\nseconds 785.4\nlevel h=0.7 nodes=41121 tets=25287 curved=12203 held=4334 rigid=0 iters=69 residual=8.400152842560222e-7\nlevel h=0.5555903681888698 nodes=77818 tets=49613 curved=19593 held=8307 rigid=0 iters=70 residual=8.021532054360635e-7\nlevel h=0.44097236746320556 nodes=149529 tets=98083 curved=31690 held=15354 rigid=0 iters=78 residual=7.869569546711468e-7\nmode 1 hz=[17068.864625041624, 16924.843776494552, 16850.48962671675] est=16771.1326356888 bound=79.35699102795115 status=estimated\nmode 2 hz=[28264.003145343744, 27889.126211695886, 27673.293492565306] est=27380.395302029498 bound=292.8981905358087 status=estimated\nmode 3 hz=[38667.761656600225, 38624.172022204984, 38561.944276890084] est=38561.944276890084 bound=124.4554906297999 status=estimated-nonmonotone\nmode 4 hz=[43751.433654929715, 43405.62777875524, 43077.17324304196] est=36859.648881053996 bound=6217.524361987962 status=estimated\nmode 5 hz=[54509.69610755491, 54120.28875638256, 53886.236186826165] est=53533.620034647676 bound=352.61615217848885 status=estimated\nmode 6 hz=[66973.60141189759, 66743.24785826793, 66555.11705979737] est=65716.8677035009 bound=838.2493562964664 status=estimated\nmode 7 hz=[67085.75827583444, 67018.05794870846, 66969.27053581392] est=66843.41940426348 bound=125.85113155044382 status=estimated\nmode 8 hz=[78270.31131471829, 77494.99655757741, 77500.90326909235] est=77500.90326909235 bound=1550.6295142817544 status=estimated-nonmonotone\nmethod=T10 isosurface-stuffing mesh, block LOBPCG; bound from three levels h, h/2^(1/3), h/2^(2/3); prestressed at rpm=140000 (stress stiffening from the linear centrifugal state and spin softening)\n\n"
+  }
+ ],
+ "fits": [
+  {
+   "mode": 1,
+   "f0_rt_hz": 16402.200837631433,
+   "southwell": 2.247924042710562,
+   "fit_residual": 0.0,
+   "rel_bound": 0.005123400703320835,
+   "f_design_hz": [
+    16216.133075307367,
+    16667.286201503313
+   ]
+  },
+  {
+   "mode": 2,
+   "f0_rt_hz": 27138.916769193766,
+   "southwell": 2.4181059471745194,
+   "fit_residual": 0.0,
+   "rel_bound": 0.010941396385853234,
+   "f_design_hz": [
+    26558.165288299027,
+    27312.098040235367
+   ]
+  },
+  {
+   "mode": 3,
+   "f0_rt_hz": 38121.22061904956,
+   "southwell": 6.207444170398702,
+   "fit_residual": 0.0,
+   "rel_bound": 0.003386015339517957,
+   "f_design_hz": [
+    37380.451683417225,
+    38437.41214685238
+   ]
+  },
+  {
+   "mode": 4,
+   "f0_rt_hz": 38617.91940177186,
+   "southwell": -24.37530305274414,
+   "fit_residual": 0.0,
+   "rel_bound": 0.16868105233589986,
+   "f_design_hz": [
+    36249.81225281381,
+    37366.927182053
+   ]
+  },
+  {
+   "mode": 5,
+   "f0_rt_hz": 53359.88722072589,
+   "southwell": 3.410983433653111,
+   "fit_residual": 0.0,
+   "rel_bound": 0.006586816881620764,
+   "f_design_hz": [
+    51995.86217493899,
+    53484.38452352665
+   ]
+  },
+  {
+   "mode": 6,
+   "f0_rt_hz": 66291.61021530403,
+   "southwell": -13.93546852255609,
+   "fit_residual": 0.0,
+   "rel_bound": 0.012755467288527065,
+   "f_design_hz": [
+    64014.83955851038,
+    65880.44771500964
+   ]
+  },
+  {
+   "mode": 7,
+   "f0_rt_hz": 66703.91868338849,
+   "southwell": 3.4218275389282646,
+   "fit_residual": 0.0,
+   "rel_bound": 0.0018827751882246864,
+   "f_design_hz": [
+    64941.50716133288,
+    66803.86875148813
+   ]
+  },
+  {
+   "mode": 8,
+   "f0_rt_hz": 76824.32086744292,
+   "southwell": 19.178032184335745,
+   "fit_residual": 0.0,
+   "rel_bound": 0.022449832185711248,
+   "f_design_hz": [
+    75175.17884524442,
+    77309.5396042687
+   ]
+  }
+ ],
+ "campbell": [
+  {
+   "mode": 1,
+   "eo": 1,
+   "kind": "low",
+   "crossing_rpm": [
+    Infinity,
+    Infinity
+   ],
+   "crossing_frac": [
+    Infinity,
+    Infinity
+   ],
+   "verdict": "pass",
+   "where": "clear"
+  },
+  {
+   "mode": 1,
+   "eo": 2,
+   "kind": "low",
+   "crossing_rpm": [
+    719000.1568400817,
+    747302.2584754544
+   ],
+   "crossing_frac": [
+    6.068228793613437,
+    6.307093314614844
+   ],
+   "verdict": "pass",
+   "where": "clear"
+  },
+  {
+   "mode": 1,
+   "eo": 6,
+   "kind": "passing",
+   "crossing_rpm": [
+    163815.5805612615,
+    170263.87569220905
+   ],
+   "crossing_frac": [
+    1.382573304536076,
+    1.43699572685557
+   ],
+   "verdict": "pass",
+   "where": "clear"
+  },
+  {
+   "mode": 1,
+   "eo": 12,
+   "kind": "passing",
+   "crossing_rpm": [
+    79935.6914955316,
+    83082.21106646337
+   ],
+   "crossing_frac": [
+    0.6746425020300424,
+    0.7011985472246794
+   ],
+   "verdict": "pass",
+   "where": "transient"
+  },
+  {
+   "mode": 2,
+   "eo": 1,
+   "kind": "low",
+   "crossing_rpm": [
+    Infinity,
+    Infinity
+   ],
+   "crossing_frac": [
+    Infinity,
+    Infinity
+   ],
+   "verdict": "pass",
+   "where": "clear"
+  },
+  {
+   "mode": 2,
+   "eo": 2,
+   "kind": "low",
+   "crossing_rpm": [
+    1244686.4065671933,
+    1308823.3770758167
+   ],
+   "crossing_frac": [
+    10.504923843890362,
+    11.046228052899218
+   ],
+   "verdict": "pass",
+   "where": "clear"
+  },
+  {
+   "mode": 2,
+   "eo": 6,
+   "kind": "passing",
+   "crossing_rpm": [
+    270144.4500495822,
+    284064.62025027047
+   ],
+   "crossing_frac": [
+    2.2799693638875667,
+    2.3974530345380085
+   ],
+   "verdict": "pass",
+   "where": "clear"
+  },
+  {
+   "mode": 2,
+   "eo": 12,
+   "kind": "passing",
+   "crossing_rpm": [
+    131566.3372416824,
+    138345.76878932005
+   ],
+   "crossing_frac": [
+    1.1103956352791249,
+    1.1676127879185731
+   ],
+   "verdict": "pass",
+   "where": "clear"
+  },
+  {
+   "mode": 3,
+   "eo": 1,
+   "kind": "low",
+   "crossing_rpm": [
+    Infinity,
+    Infinity
+   ],
+   "crossing_frac": [
+    Infinity,
+    Infinity
+   ],
+   "verdict": "pass",
+   "where": "clear"
+  },
+  {
+   "mode": 3,
+   "eo": 2,
+   "kind": "low",
+   "crossing_rpm": [
+    Infinity,
+    Infinity
+   ],
+   "crossing_frac": [
+    Infinity,
+    Infinity
+   ],
+   "verdict": "pass",
+   "where": "clear"
+  },
+  {
+   "mode": 3,
+   "eo": 6,
+   "kind": "passing",
+   "crossing_rpm": [
+    405951.36221080757,
+    420467.2856374889
+   ],
+   "crossing_frac": [
+    3.4261546698412264,
+    3.5486663879064944
+   ],
+   "verdict": "pass",
+   "where": "clear"
+  },
+  {
+   "mode": 3,
+   "eo": 12,
+   "kind": "passing",
+   "crossing_rpm": [
+    188762.18948511124,
+    195511.9081545998
+   ],
+   "crossing_frac": [
+    1.5931180855553504,
+    1.6500844669800636
+   ],
+   "verdict": "pass",
+   "where": "clear"
+  },
+  {
+   "mode": 4,
+   "eo": 1,
+   "kind": "low",
+   "crossing_rpm": [
+    371693.56394463714,
+    537564.4077931864
+   ],
+   "crossing_frac": [
+    3.1370251670630886,
+    4.5369445149062875
+   ],
+   "verdict": "pass",
+   "where": "clear"
+  },
+  {
+   "mode": 4,
+   "eo": 2,
+   "kind": "low",
+   "crossing_rpm": [
+    351496.0150086896,
+    508353.56185493455
+   ],
+   "crossing_frac": [
+    2.966561576968499,
+    4.290410359493396
+   ],
+   "verdict": "pass",
+   "where": "clear"
+  },
+  {
+   "mode": 4,
+   "eo": 6,
+   "kind": "passing",
+   "crossing_rpm": [
+    240968.90164804948,
+    348502.9537135123
+   ],
+   "crossing_frac": [
+    2.0337331131783456,
+    2.941300691334945
+   ],
+   "verdict": "pass",
+   "where": "clear"
+  },
+  {
+   "mode": 4,
+   "eo": 12,
+   "kind": "passing",
+   "crossing_rpm": [
+    144295.06055342243,
+    208687.7371528446
+   ],
+   "crossing_frac": [
+    1.217823713800976,
+    1.7612860350830022
+   ],
+   "verdict": "pass",
+   "where": "clear"
+  },
+  {
+   "mode": 5,
+   "eo": 1,
+   "kind": "low",
+   "crossing_rpm": [
+    Infinity,
+    Infinity
+   ],
+   "crossing_frac": [
+    Infinity,
+    Infinity
+   ],
+   "verdict": "pass",
+   "where": "clear"
+  },
+  {
+   "mode": 5,
+   "eo": 2,
+   "kind": "low",
+   "crossing_rpm": [
+    4028238.5021321806,
+    4199075.049115225
+   ],
+   "crossing_frac": [
+    33.997590450620166,
+    35.43941941761241
+   ],
+   "verdict": "pass",
+   "where": "clear"
+  },
+  {
+   "mode": 5,
+   "eo": 6,
+   "kind": "passing",
+   "crossing_rpm": [
+    541555.9147756496,
+    564523.1602427551
+   ],
+   "crossing_frac": [
+    4.57063209810146,
+    4.7644714163931186
+   ],
+   "verdict": "pass",
+   "where": "clear"
+  },
+  {
+   "mode": 5,
+   "eo": 12,
+   "kind": "passing",
+   "crossing_rpm": [
+    260737.34232883056,
+    271795.1451896631
+   ],
+   "crossing_frac": [
+    2.200575108694956,
+    2.2939009266045196
+   ],
+   "verdict": "pass",
+   "where": "clear"
+  },
+  {
+   "mode": 6,
+   "eo": 1,
+   "kind": "low",
+   "crossing_rpm": [
+    987661.1909115985,
+    1042329.4041913304
+   ],
+   "crossing_frac": [
+    8.335678400077633,
+    8.79706804340876
+   ],
+   "verdict": "pass",
+   "where": "clear"
+  },
+  {
+   "mode": 6,
+   "eo": 2,
+   "kind": "low",
+   "crossing_rpm": [
+    901282.734112184,
+    951169.7978008038
+   ],
+   "crossing_frac": [
+    7.606660146449235,
+    8.02769776851952
+   ],
+   "verdict": "pass",
+   "where": "clear"
+  },
+  {
+   "mode": 6,
+   "eo": 6,
+   "kind": "passing",
+   "crossing_rpm": [
+    540148.0964181368,
+    570045.9314341843
+   ],
+   "crossing_frac": [
+    4.55875037066098,
+    4.81108258726081
+   ],
+   "verdict": "pass",
+   "where": "clear"
+  },
+  {
+   "mode": 6,
+   "eo": 12,
+   "kind": "passing",
+   "crossing_rpm": [
+    303722.92791323335,
+    320534.350649992
+   ],
+   "crossing_frac": [
+    2.5633655276845646,
+    2.7052508368076564
+   ],
+   "verdict": "pass",
+   "where": "clear"
+  },
+  {
+   "mode": 7,
+   "eo": 1,
+   "kind": "low",
+   "crossing_rpm": [
+    Infinity,
+    Infinity
+   ],
+   "crossing_frac": [
+    Infinity,
+    Infinity
+   ],
+   "verdict": "pass",
+   "where": "clear"
+  },
+  {
+   "mode": 7,
+   "eo": 2,
+   "kind": "low",
+   "crossing_rpm": [
+    5106676.028568564,
+    5273401.129100317
+   ],
+   "crossing_frac": [
+    43.0994043901268,
+    44.506533506914884
+   ],
+   "verdict": "pass",
+   "where": "clear"
+  },
+  {
+   "mode": 7,
+   "eo": 6,
+   "kind": "passing",
+   "crossing_rpm": [
+    680304.9778140233,
+    702515.8866681901
+   ],
+   "crossing_frac": [
+    5.741648615144602,
+    5.929104591835239
+   ],
+   "verdict": "pass",
+   "where": "clear"
+  },
+  {
+   "mode": 7,
+   "eo": 12,
+   "kind": "passing",
+   "crossing_rpm": [
+    327497.55435556505,
+    338189.8446767782
+   ],
+   "crossing_frac": [
+    2.764018992586171,
+    2.8542599520346554
+   ],
+   "verdict": "pass",
+   "where": "clear"
+  },
+  {
+   "mode": 8,
+   "eo": 1,
+   "kind": "low",
+   "crossing_rpm": [
+    Infinity,
+    Infinity
+   ],
+   "crossing_frac": [
+    Infinity,
+    Infinity
+   ],
+   "verdict": "pass",
+   "where": "clear"
+  },
+  {
+   "mode": 8,
+   "eo": 2,
+   "kind": "low",
+   "crossing_rpm": [
+    Infinity,
+    Infinity
+   ],
+   "crossing_frac": [
+    Infinity,
+    Infinity
+   ],
+   "verdict": "pass",
+   "where": "clear"
+  },
+  {
+   "mode": 8,
+   "eo": 6,
+   "kind": "passing",
+   "crossing_rpm": [
+    1067907.150485743,
+    1149088.793618992
+   ],
+   "crossing_frac": [
+    9.012939507500828,
+    9.698097611692452
+   ],
+   "verdict": "pass",
+   "where": "clear"
+  },
+  {
+   "mode": 8,
+   "eo": 12,
+   "kind": "passing",
+   "crossing_rpm": [
+    392036.38950180996,
+    421838.7541112304
+   ],
+   "crossing_frac": [
+    3.308714865062623,
+    3.5602413290281585
+   ],
+   "verdict": "pass",
+   "where": "clear"
+  }
+ ],
+ "coverage": {
+  "top_mode_design_hz_lo": 73487.50869563785,
+  "needed_hz": 13033.460000000001,
+  "ok": true
+ },
+ "forced": null,
+ "ok": true,
+ "criterion": "1x and 2x: no crossing of any computed mode below 115% of design speed, over the whole metal temperature range. Vane passing: the crossing speed band of every computed mode, over the metal temperature band and the three-level frequency bound, stays more than 10% away from each steady dwell speed: at design (100%) for N and 2N with the running metal temperature band, at idle (50%) for N with the band from room temperature to the hottest running state. Coverage: the highest computed mode lies above N-passing at 110% speed. Every other crossing between 50% and 110% is transient and listed.",
+ "basis": "Frequencies from the kernel modes verb at room-temperature modulus at three shaft speeds (prestressed: centrifugal stiffening and spin softening from the kernel spin solution). With uniform metal temperature the stiffness scales by s = E(T)/E(RT) while the prestress and mass do not, so the running frequency is f_T(n) = sqrt(s) f_RT(n / sqrt(s)); each mode is fitted to the Southwell form f^2 = f0^2 + S n^2 over the three speeds and the fit residual is reported. E(T) is MIL-HDBK-5J dynamic modulus at temperature (data/std/materials.json e_temp).",
+ "source": "bendcad modes (curved T10 tetrahedra at three element sizes, LOBPCG, prestressed at speed, extrapolated estimate and bound)",
+ "binary": "/home/jesse/bc/bendcad",
+ "design": "/home/jesse/g5/g5x_imp.bcd",
+ "count_study": [
+  {
+   "n": 6,
+   "ok": true,
+   "coverage": true,
+   "failing": []
+  },
+  {
+   "n": 7,
+   "ok": false,
+   "coverage": true,
+   "failing": [
+    [
+     2,
+     14,
+     "inside design"
+    ],
+    [
+     4,
+     14,
+     "inside design"
+    ]
+   ]
+  },
+  {
+   "n": 8,
+   "ok": false,
+   "coverage": true,
+   "failing": [
+    [
+     1,
+     8,
+     "inside design"
+    ],
+    [
+     4,
+     16,
+     "inside design"
+    ]
+   ]
+  },
+  {
+   "n": 9,
+   "ok": false,
+   "coverage": true,
+   "failing": [
+    [
+     1,
+     9,
+     "inside design"
+    ],
+    [
+     3,
+     18,
+     "inside design"
+    ],
+    [
+     4,
+     18,
+     "inside design"
+    ]
+   ]
+  },
+  {
+   "n": 10,
+   "ok": false,
+   "coverage": true,
+   "failing": [
+    [
+     3,
+     20,
+     "inside design"
+    ],
+    [
+     4,
+     20,
+     "inside design"
+    ]
+   ]
+  },
+  {
+   "n": 11,
+   "ok": false,
+   "coverage": true,
+   "failing": [
+    [
+     4,
+     22,
+     "inside design"
+    ]
+   ]
+  },
+  {
+   "n": 12,
+   "ok": false,
+   "coverage": true,
+   "failing": [
+    [
+     4,
+     24,
+     "inside design"
+    ],
+    [
+     5,
+     24,
+     "inside design"
+    ]
+   ]
+  },
+  {
+   "n": 13,
+   "ok": false,
+   "coverage": true,
+   "failing": [
+    [
+     2,
+     13,
+     "inside design"
+    ],
+    [
+     5,
+     26,
+     "inside design"
+    ]
+   ]
+  },
+  {
+   "n": 14,
+   "ok": false,
+   "coverage": true,
+   "failing": [
+    [
+     2,
+     14,
+     "inside design"
+    ],
+    [
+     4,
+     14,
+     "inside design"
+    ],
+    [
+     5,
+     28,
+     "inside design"
+    ]
+   ]
+  },
+  {
+   "n": 15,
+   "ok": false,
+   "coverage": true,
+   "failing": [
+    [
+     1,
+     15,
+     "inside idle"
+    ],
+    [
+     2,
+     15,
+     "inside design"
+    ],
+    [
+     4,
+     15,
+     "inside design"
+    ],
+    [
+     5,
+     30,
+     "inside design"
+    ],
+    [
+     6,
+     30,
+     "inside design"
+    ],
+    [
+     7,
+     30,
+     "inside design"
+    ]
+   ]
+  },
+  {
+   "n": 16,
+   "ok": false,
+   "coverage": true,
+   "failing": [
+    [
+     1,
+     16,
+     "inside idle"
+    ],
+    [
+     4,
+     16,
+     "inside design"
+    ],
+    [
+     6,
+     32,
+     "inside design"
+    ],
+    [
+     7,
+     32,
+     "inside design"
+    ]
+   ]
+  },
+  {
+   "n": 17,
+   "ok": false,
+   "coverage": true,
+   "failing": [
+    [
+     1,
+     17,
+     "inside idle"
+    ],
+    [
+     4,
+     17,
+     "inside design"
+    ],
+    [
+     6,
+     34,
+     "inside design"
+    ],
+    [
+     7,
+     34,
+     "inside design"
+    ],
+    [
+     8,
+     34,
+     "inside design"
+    ]
+   ]
+  },
+  {
+   "n": 18,
+   "ok": false,
+   "coverage": true,
+   "failing": [
+    [
+     1,
+     18,
+     "inside idle"
+    ],
+    [
+     3,
+     18,
+     "inside design"
+    ],
+    [
+     4,
+     18,
+     "inside design"
+    ],
+    [
+     6,
+     36,
+     "inside design"
+    ],
+    [
+     7,
+     36,
+     "inside design"
+    ],
+    [
+     8,
+     36,
+     "inside design"
+    ]
+   ]
+  },
+  {
+   "n": 19,
+   "ok": false,
+   "coverage": true,
+   "failing": [
+    [
+     3,
+     19,
+     "inside design"
+    ],
+    [
+     4,
+     19,
+     "inside design"
+    ],
+    [
+     8,
+     38,
+     "inside design"
+    ]
+   ]
+  },
+  {
+   "n": 20,
+   "ok": false,
+   "coverage": true,
+   "failing": [
+    [
+     3,
+     20,
+     "inside design"
+    ],
+    [
+     4,
+     20,
+     "inside design"
+    ],
+    [
+     8,
+     40,
+     "inside design"
+    ]
+   ]
+  },
+  {
+   "n": 21,
+   "ok": false,
+   "coverage": true,
+   "failing": [
+    [
+     3,
+     21,
+     "inside design"
+    ],
+    [
+     4,
+     21,
+     "inside design"
+    ],
+    [
+     8,
+     42,
+     "inside design"
+    ]
+   ]
+  },
+  {
+   "n": 22,
+   "ok": false,
+   "coverage": true,
+   "failing": [
+    [
+     4,
+     22,
+     "inside design"
+    ],
+    [
+     8,
+     44,
+     "inside design"
+    ]
+   ]
+  },
+  {
+   "n": 23,
+   "ok": false,
+   "coverage": true,
+   "failing": [
+    [
+     4,
+     23,
+     "inside design"
+    ]
+   ]
+  },
+  {
+   "n": 24,
+   "ok": false,
+   "coverage": true,
+   "failing": [
+    [
+     4,
+     24,
+     "inside design"
+    ],
+    [
+     5,
+     24,
+     "inside design"
+    ]
+   ]
+  },
+  {
+   "n": 25,
+   "ok": false,
+   "coverage": true,
+   "failing": [
+    [
+     2,
+     25,
+     "inside idle"
+    ],
+    [
+     5,
+     25,
+     "inside design"
+    ]
+   ]
+  },
+  {
+   "n": 26,
+   "ok": false,
+   "coverage": true,
+   "failing": [
+    [
+     2,
+     26,
+     "inside idle"
+    ],
+    [
+     5,
+     26,
+     "inside design"
+    ]
+   ]
+  },
+  {
+   "n": 27,
+   "ok": false,
+   "coverage": true,
+   "failing": [
+    [
+     2,
+     27,
+     "inside idle"
+    ],
+    [
+     5,
+     27,
+     "inside design"
+    ]
+   ]
+  },
+  {
+   "n": 28,
+   "ok": false,
+   "coverage": true,
+   "failing": [
+    [
+     2,
+     28,
+     "inside idle"
+    ],
+    [
+     5,
+     28,
+     "inside design"
+    ]
+   ]
+  },
+  {
+   "n": 29,
+   "ok": false,
+   "coverage": true,
+   "failing": [
+    [
+     2,
+     29,
+     "inside idle"
+    ],
+    [
+     4,
+     29,
+     "inside idle"
+    ],
+    [
+     5,
+     29,
+     "inside design"
+    ]
+   ]
+  },
+  {
+   "n": 30,
+   "ok": false,
+   "coverage": true,
+   "failing": [
+    [
+     2,
+     30,
+     "inside idle"
+    ],
+    [
+     4,
+     30,
+     "inside idle"
+    ],
+    [
+     5,
+     30,
+     "inside design"
+    ],
+    [
+     6,
+     30,
+     "inside design"
+    ],
+    [
+     7,
+     30,
+     "inside design"
+    ]
+   ]
+  },
+  {
+   "n": 31,
+   "ok": false,
+   "coverage": true,
+   "failing": [
+    [
+     4,
+     31,
+     "inside idle"
+    ],
+    [
+     6,
+     31,
+     "inside design"
+    ],
+    [
+     7,
+     31,
+     "inside design"
+    ]
+   ]
+  },
+  {
+   "n": 32,
+   "ok": false,
+   "coverage": true,
+   "failing": [
+    [
+     4,
+     32,
+     "inside idle"
+    ],
+    [
+     6,
+     32,
+     "inside design"
+    ],
+    [
+     7,
+     32,
+     "inside design"
+    ]
+   ]
+  },
+  {
+   "n": 33,
+   "ok": false,
+   "coverage": true,
+   "failing": [
+    [
+     4,
+     33,
+     "inside idle"
+    ],
+    [
+     6,
+     33,
+     "inside design"
+    ],
+    [
+     7,
+     33,
+     "inside design"
+    ]
+   ]
+  },
+  {
+   "n": 34,
+   "ok": false,
+   "coverage": false,
+   "failing": [
+    [
+     4,
+     34,
+     "inside idle"
+    ],
+    [
+     6,
+     34,
+     "inside design"
+    ],
+    [
+     7,
+     34,
+     "inside design"
+    ],
+    [
+     8,
+     34,
+     "inside design"
+    ]
+   ]
+  },
+  {
+   "n": 35,
+   "ok": false,
+   "coverage": false,
+   "failing": [
+    [
+     3,
+     35,
+     "inside idle"
+    ],
+    [
+     4,
+     35,
+     "inside idle"
+    ],
+    [
+     6,
+     35,
+     "inside design"
+    ],
+    [
+     7,
+     35,
+     "inside design"
+    ],
+    [
+     8,
+     35,
+     "inside design"
+    ]
+   ]
+  },
+  {
+   "n": 36,
+   "ok": false,
+   "coverage": false,
+   "failing": [
+    [
+     3,
+     36,
+     "inside idle"
+    ],
+    [
+     4,
+     36,
+     "inside idle"
+    ],
+    [
+     6,
+     36,
+     "inside design"
+    ],
+    [
+     7,
+     36,
+     "inside design"
+    ],
+    [
+     8,
+     36,
+     "inside design"
+    ]
+   ]
+  },
+  {
+   "n": 37,
+   "ok": false,
+   "coverage": false,
+   "failing": [
+    [
+     3,
+     37,
+     "inside idle"
+    ],
+    [
+     4,
+     37,
+     "inside idle"
+    ],
+    [
+     6,
+     37,
+     "inside design"
+    ],
+    [
+     7,
+     37,
+     "inside design"
+    ],
+    [
+     8,
+     37,
+     "inside design"
+    ]
+   ]
+  },
+  {
+   "n": 38,
+   "ok": false,
+   "coverage": false,
+   "failing": [
+    [
+     3,
+     38,
+     "inside idle"
+    ],
+    [
+     4,
+     38,
+     "inside idle"
+    ],
+    [
+     8,
+     38,
+     "inside design"
+    ]
+   ]
+  },
+  {
+   "n": 39,
+   "ok": false,
+   "coverage": false,
+   "failing": [
+    [
+     3,
+     39,
+     "inside idle"
+    ],
+    [
+     4,
+     39,
+     "inside idle"
+    ],
+    [
+     8,
+     39,
+     "inside design"
+    ]
+   ]
+  },
+  {
+   "n": 40,
+   "ok": false,
+   "coverage": false,
+   "failing": [
+    [
+     3,
+     40,
+     "inside idle"
+    ],
+    [
+     4,
+     40,
+     "inside idle"
+    ],
+    [
+     8,
+     40,
+     "inside design"
+    ]
+   ]
+  }
+ ]
+}

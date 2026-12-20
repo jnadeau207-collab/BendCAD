@@ -3250,10 +3250,18 @@ def fx_rows(rs: List<&2, List<&2, Bool>>, +prev: List<&2, Bool>) -> List<&2, Lis
       +f = fx_go(bl_tl(prev), bl_tl(r), bl_hd(prev), bl_hd(r))
       f <> fx_rows(t, f)
 
-def rows_cat(rs: List<&2, List<&2, Bool>>) -> List<&2, Bool>:
+def rows_rev(rs: List<&2, List<&2, Bool>>, +acc: List<&2, List<&2, Bool>>) -> List<&2, List<&2, Bool>>:
   match rs:
-    case []: []
-    case +r <> t: List.append(&2, Bool, r, rows_cat(t))
+    case []: acc
+    case +r <> t: rows_rev(t, r <> acc)
+
+def rows_cat_go(rs: List<&2, List<&2, Bool>>, +acc: List<&2, Bool>) -> List<&2, Bool>:
+  match rs:
+    case []: acc
+    case +r <> t: rows_cat_go(t, List.append(&2, Bool, r, acc))
+
+def rows_cat(+rs: List<&2, List<&2, Bool>>) -> List<&2, Bool>:
+  rows_cat_go(rows_rev(rs, []), [])
 
 def fx_all(+rs: List<&2, List<&2, Bool>>, +nu: Nat) -> List<&2, Bool>:
   rows_cat(fx_rows(rs, EA.rep_b(nu, False{})))
@@ -3326,15 +3334,23 @@ def lp_one(seen: Bool, +a: Nat, +f: Nat, +nx: B.Tb<&2, Nat>, +vis: B.Tb<&2, Bool
     case True{}: LV{[], vis}
     case False{}: follow(f, False{}, a, a, nx, vis, [])
 
-def loops(es: List<&2, ED>, +f: Nat, +nx: B.Tb<&2, Nat>, +vis: B.Tb<&2, Bool>) -> List<&2, List<&2, Nat>>:
+def lps_nrev(ls: List<&2, List<&2, Nat>>, +acc: List<&2, List<&2, Nat>>) -> List<&2, List<&2, Nat>>:
+  match ls:
+    case []: acc
+    case +h <> t: lps_nrev(t, h <> acc)
+
+def loops_go(es: List<&2, ED>, +f: Nat, +nx: B.Tb<&2, Nat>, +vis: B.Tb<&2, Bool>, +acc: List<&2, List<&2, Nat>>) -> List<&2, List<&2, Nat>>:
   match es:
-    case []: []
+    case []: lps_nrev(acc, [])
     case +e <> r:
       ED{+a, b} = e
       +lv = lp_one(B.tb_get(Bool, vis, U32.from_nat(a)), a, f, nx, vis)
       +ns = lv_ns(lv)
-      +rest = loops(r, f, nx, lv_vis(lv))
-      Bool.pick(List<&2, List<&2, Nat>>, Nat.is_eq(List.length(&2, Nat, ns), 0n), rest, n_rev(ns, []) <> rest)
+      +nacc = Bool.pick(List<&2, List<&2, Nat>>, Nat.is_eq(List.length(&2, Nat, ns), 0n), acc, n_rev(ns, []) <> acc)
+      loops_go(r, f, nx, lv_vis(lv), nacc)
+
+def loops(es: List<&2, ED>, +f: Nat, +nx: B.Tb<&2, Nat>, +vis: B.Tb<&2, Bool>) -> List<&2, List<&2, Nat>>:
+  loops_go(es, f, nx, vis, [])
 
 def cg_es(+c: CG) -> List<&2, ED>:
   CG{+es, ts} = c
@@ -3379,12 +3395,10 @@ def vs_pick(on: Bool, +g: GD, +gs: GS, +k: Nat, +rest: List<&2, VX>) -> List<&2,
     case False{}: rest
     case True{}: nd_vx(g, gs, k) <> rest
 
-def vs_go(n: Nat, +k: Nat, +used: B.Tb<&2, Bool>, +g: GD, +gs: GS) -> List<&2, VX>:
+def vs_go(n: Nat, +used: B.Tb<&2, Bool>, +g: GD, +gs: GS, +acc: List<&2, VX>) -> List<&2, VX>:
   match n:
-    case 0n: []
-    case 1n+m:
-      +rest = vs_go(m, Nat.add(k, 1n), used, g, gs)
-      vs_pick(B.tb_get(Bool, used, U32.from_nat(k)), g, gs, k, rest)
+    case 0n: acc
+    case 1n+(+m): vs_go(m, used, g, gs, vs_pick(B.tb_get(Bool, used, U32.from_nat(m)), g, gs, m, acc))
 
 def tri_map(ts: List<&2, Tri>, +cm: B.Tb<&2, Nat>) -> List<&2, Tri>:
   match ts:
@@ -3482,7 +3496,7 @@ def dx_full(+no: List<&2, QP>, +nh: List<&2, List<&2, QP>>, +gd: GD, +gs: GS, +n
   +os = {no <> lps_sel(ls, False{}) : List<&2, List<&2, QP>>}
   +hs = List.append(&2, List<&2, QP>, nh, lps_sel(ls, True{}))
   +c = clip_all(os, 0n, assign(hs, os), w)
-  DR{of_ea(cq_ets(c)), tri_map(cg_ts(cg), cm), vs_go(nn, 0n, used, gd, gs), cq_ok(c)}
+  DR{of_ea(cq_ets(c)), tri_map(cg_ts(cg), cm), vs_go(nn, used, gd, gs, []), cq_ok(c)}
 
 def dx_grid(on: Bool, +no: List<&2, QP>, +nh: List<&2, List<&2, QP>>, +gd: GD, +gs: GS, +nb: Nat, +w: EA.Wq) -> DR:
   match on:

@@ -1,0 +1,1245 @@
+{
+ "case": "ngv_vane",
+ "node": 2604,
+ "clamp": "inside the NGV hub and shroud ring revolve profiles (jet.ngv_ring_region, two loops joined by a doubled bridge edge)",
+ "why": "one nozzle guide vane held where it enters the hub and shroud rings (stationary)",
+ "grade": "IN718-AMS5383",
+ "metal_K": [
+  874.9,
+  973.0
+ ],
+ "metal_why": "an uncooled nozzle vane runs between the turbine exit and inlet total temperatures (cycle.json T5_K, TIT_K)",
+ "e_ratio": [
+  0.7836915499999999,
+  0.8287882499999999
+ ],
+ "e_ratio_cold": [
+  0.7836915499999999,
+  1.0009333333333332
+ ],
+ "n_passing": 23,
+ "passing_what": "turbine blade passing",
+ "speeds_rpm": [
+  0.0
+ ],
+ "runs": [
+  {
+   "rpm": 0.0,
+   "binary": "/home/jesse/bc/bendcad",
+   "design": "/home/jesse/g5/g5x_ngv.bcd",
+   "seconds": 182.7,
+   "modes": [
+    {
+     "lo": 38008.91629681692,
+     "mid": 37944.75134868337,
+     "hi": 38027.76560786207,
+     "est": 38027.76560786207,
+     "bound": 166.02851835740148,
+     "status": "estimated-nonmonotone"
+    },
+    {
+     "lo": 57051.353504480445,
+     "mid": 56879.28457842581,
+     "hi": 57141.44192509693,
+     "est": 57141.44192509693,
+     "bound": 524.3146933422395,
+     "status": "estimated-nonmonotone"
+    },
+    {
+     "lo": 72680.79890967779,
+     "mid": 72068.4300349051,
+     "hi": 72555.62061478975,
+     "est": 72555.62061478975,
+     "bound": 1224.7377495453693,
+     "status": "estimated-nonmonotone"
+    },
+    {
+     "lo": 88757.20950978884,
+     "mid": 88620.25974188806,
+     "hi": 88843.75611693408,
+     "est": 88843.75611693408,
+     "bound": 446.9927500920312,
+     "status": "estimated-nonmonotone"
+    },
+    {
+     "lo": 107349.87117844734,
+     "mid": 106128.44960555156,
+     "hi": 106927.5053155008,
+     "est": 106927.5053155008,
+     "bound": 2442.8431457915576,
+     "status": "estimated-nonmonotone"
+    },
+    {
+     "lo": 119669.40606761923,
+     "mid": 119336.89663100151,
+     "hi": 119724.67973468441,
+     "est": 119724.67973468441,
+     "bound": 775.5662073658023,
+     "status": "estimated-nonmonotone"
+    },
+    {
+     "lo": 132545.68913750342,
+     "mid": 132201.62038183236,
+     "hi": 132671.8171168528,
+     "est": 132671.8171168528,
+     "bound": 940.3934700408718,
+     "status": "estimated-nonmonotone"
+    },
+    {
+     "lo": 149503.78295642423,
+     "mid": 148882.08445455824,
+     "hi": 149077.31175263424,
+     "est": 149077.31175263424,
+     "bound": 1243.3970037319814,
+     "status": "estimated-nonmonotone"
+    }
+   ],
+   "method": "method=T10 isosurface-stuffing mesh, block LOBPCG; bound from three levels h, h/2^(1/3), h/2^(2/3)",
+   "raw": "819725732113 status=estimated-nonmonotone\nforced mode 5 stress_per_pressure=[256.202762859094, 351.39278979088056, 520.0237810001548] est=520.0237810001548 bound=337.26198241854854 status=estimated-nonmonotone away_from_clamp=[173.32842394808372, 169.8713229636791, 241.39966954974196] est=241.39966954974196 bound=143.05669317212573 status=estimated-nonmonotone\nforced mode 6 stress_per_pressure=[18.734016163059252, 14.607310176839304, 18.83322101584174] est=18.83322101584174 bound=8.451821678004872 status=estimated-nonmonotone away_from_clamp=[9.631892088509447, 10.534556967082173, 11.11820638534775] est=12.18601245065184 bound=1.0678060653040884 status=estimated\nforced mode 7 stress_per_pressure=[55.8433716254619, 50.04743007337738, 63.747363612725586] est=63.747363612725586 bound=27.399867078696417 status=estimated-nonmonotone away_from_clamp=[36.62569702909245, 45.407531663114085, 41.37841302469434] est=41.37841302469434 bound=17.56366926804327 status=estimated-nonmonotone\nforced mode 8 stress_per_pressure=[85.0201972389899, 115.19839576635586, 174.58903101498723] est=174.58903101498723 bound=118.78127049726274 status=estimated-nonmonotone away_from_clamp=[78.62849857530813, 70.90952657369924, 85.92805667232922] est=85.92805667232922 bound=30.03706019725996 status=estimated-nonmonotone\nforced basis: resonant von Mises stress per unit pressure amplitude and unit amplification Q, s = B vm / (m w^2) in MPa per MPa: B is the integral of |phi . n| over the whole boundary (quadratic triangles, 7-point rule), which bounds |integral p phi . n| for any pressure field with |p| <= 1; vm is the peak von Mises of the mode shape over every tetrahedron (away_from_clamp: over those with no held node); m = phi' M phi; w the mode's circular frequency. The resonant stress is Q p_max s\n\n",
+   "raw_full": "binary /home/jesse/bc/bendcad\ndesign /home/jesse/g5/g5x_ngv.bcd\nrpm 0.0\nseconds 182.7\nlevel h=0.5 nodes=26499 tets=15864 curved=7255 held=2347 rigid=0 iters=45 residual=8.424277316640594e-7\nlevel h=0.39685026299204984 nodes=46856 tets=29363 curved=10840 held=4249 rigid=0 iters=34 residual=8.722536525348744e-7\nlevel h=0.31498026247371824 nodes=90451 tets=58101 curved=17999 held=7995 rigid=0 iters=41 residual=8.886146078027999e-7\nmode 1 hz=[38008.91629681692, 37944.75134868337, 38027.76560786207] est=38027.76560786207 bound=166.02851835740148 status=estimated-nonmonotone\nmode 2 hz=[57051.353504480445, 56879.28457842581, 57141.44192509693] est=57141.44192509693 bound=524.3146933422395 status=estimated-nonmonotone\nmode 3 hz=[72680.79890967779, 72068.4300349051, 72555.62061478975] est=72555.62061478975 bound=1224.7377495453693 status=estimated-nonmonotone\nmode 4 hz=[88757.20950978884, 88620.25974188806, 88843.75611693408] est=88843.75611693408 bound=446.9927500920312 status=estimated-nonmonotone\nmode 5 hz=[107349.87117844734, 106128.44960555156, 106927.5053155008] est=106927.5053155008 bound=2442.8431457915576 status=estimated-nonmonotone\nmode 6 hz=[119669.40606761923, 119336.89663100151, 119724.67973468441] est=119724.67973468441 bound=775.5662073658023 status=estimated-nonmonotone\nmode 7 hz=[132545.68913750342, 132201.62038183236, 132671.8171168528] est=132671.8171168528 bound=940.3934700408718 status=estimated-nonmonotone\nmode 8 hz=[149503.78295642423, 148882.08445455824, 149077.31175263424] est=149077.31175263424 bound=1243.3970037319814 status=estimated-nonmonotone\nmethod=T10 isosurface-stuffing mesh, block LOBPCG; bound from three levels h, h/2^(1/3), h/2^(2/3)\nforced mode 1 stress_per_pressure=[390.2050929165298, 380.3176913159291, 531.7265484509172] est=531.7265484509172 bound=302.81771426997625 status=estimated-nonmonotone away_from_clamp=[237.4339110294666, 276.7015630804313, 386.1775261927232] est=386.1775261927232 bound=218.95192622458376 status=estimated-nonmonotone\nforced mode 2 stress_per_pressure=[133.06055361426755, 144.1980552345589, 221.67999292169424] est=221.67999292169424 bound=154.96387537427069 status=estimated-nonmonotone away_from_clamp=[93.6798027575244, 117.48883127780384, 137.19511370182897] est=231.84819675027384 bound=94.65308304844487 status=estimated\nforced mode 3 stress_per_pressure=[344.03583436483, 479.3722422997237, 701.3186709742018] est=701.3186709742018 bound=443.8928573489562 status=estimated-nonmonotone away_from_clamp=[224.2967769633157, 260.99473566761765, 406.788393161811] est=406.788393161811 bound=291.58731498838665 status=estimated-nonmonotone\nforced mode 4 stress_per_pressure=[94.6703156903147, 102.67151742164745, 107.5424111358722] est=115.12173094900469 bound=7.579319813132486 status=estimated away_from_clamp=[88.79866678244635, 78.79111822389166, 93.89402808675771] est=93.89402808675771 bound=30.205819725732113 status=estimated-nonmonotone\nforced mode 5 stress_per_pressure=[256.202762859094, 351.39278979088056, 520.0237810001548] est=520.0237810001548 bound=337.26198241854854 status=estimated-nonmonotone away_from_clamp=[173.32842394808372, 169.8713229636791, 241.39966954974196] est=241.39966954974196 bound=143.05669317212573 status=estimated-nonmonotone\nforced mode 6 stress_per_pressure=[18.734016163059252, 14.607310176839304, 18.83322101584174] est=18.83322101584174 bound=8.451821678004872 status=estimated-nonmonotone away_from_clamp=[9.631892088509447, 10.534556967082173, 11.11820638534775] est=12.18601245065184 bound=1.0678060653040884 status=estimated\nforced mode 7 stress_per_pressure=[55.8433716254619, 50.04743007337738, 63.747363612725586] est=63.747363612725586 bound=27.399867078696417 status=estimated-nonmonotone away_from_clamp=[36.62569702909245, 45.407531663114085, 41.37841302469434] est=41.37841302469434 bound=17.56366926804327 status=estimated-nonmonotone\nforced mode 8 stress_per_pressure=[85.0201972389899, 115.19839576635586, 174.58903101498723] est=174.58903101498723 bound=118.78127049726274 status=estimated-nonmonotone away_from_clamp=[78.62849857530813, 70.90952657369924, 85.92805667232922] est=85.92805667232922 bound=30.03706019725996 status=estimated-nonmonotone\nforced basis: resonant von Mises stress per unit pressure amplitude and unit amplification Q, s = B vm / (m w^2) in MPa per MPa: B is the integral of |phi . n| over the whole boundary (quadratic triangles, 7-point rule), which bounds |integral p phi . n| for any pressure field with |p| <= 1; vm is the peak von Mises of the mode shape over every tetrahedron (away_from_clamp: over those with no held node); m = phi' M phi; w the mode's circular frequency. The resonant stress is Q p_max s\n\n"
+  }
+ ],
+ "fits": [
+  {
+   "mode": 1,
+   "f0_rt_hz": 38027.76560786207,
+   "southwell": 0.0,
+   "fit_residual": 0.0,
+   "rel_bound": 0.004365981427083263,
+   "f_design_hz": [
+    33664.59471703837,
+    34619.644271174926
+   ]
+  },
+  {
+   "mode": 2,
+   "f0_rt_hz": 57141.44192509693,
+   "southwell": 0.0,
+   "fit_residual": 0.0,
+   "rel_bound": 0.009175734382578762,
+   "f_design_hz": [
+    50585.23563524512,
+    52020.31623388014
+   ]
+  },
+  {
+   "mode": 3,
+   "f0_rt_hz": 72555.62061478975,
+   "southwell": 0.0,
+   "fit_residual": 0.0,
+   "rel_bound": 0.01687998447491356,
+   "f_design_hz": [
+    64230.84615665939,
+    66053.04664650171
+   ]
+  },
+  {
+   "mode": 4,
+   "f0_rt_hz": 88843.75611693408,
+   "southwell": 0.0,
+   "fit_residual": 0.0,
+   "rel_bound": 0.005031223010244072,
+   "f_design_hz": [
+    78650.13878695076,
+    80881.40818474445
+   ]
+  },
+  {
+   "mode": 5,
+   "f0_rt_hz": 106927.5053155008,
+   "southwell": 0.0,
+   "fit_residual": 0.0,
+   "rel_bound": 0.022845788261717067,
+   "f_design_hz": [
+    94659.02276956511,
+    97344.45707379332
+   ]
+  },
+  {
+   "mode": 6,
+   "f0_rt_hz": 119724.67973468441,
+   "southwell": 0.0,
+   "fit_residual": 0.0,
+   "rel_bound": 0.006477914236935057,
+   "f_design_hz": [
+    105987.89480447634,
+    108994.72416118487
+   ]
+  },
+  {
+   "mode": 7,
+   "f0_rt_hz": 132671.8171168528,
+   "southwell": 0.0,
+   "fit_residual": 0.0,
+   "rel_bound": 0.0070881178118831776,
+   "f_design_hz": [
+    117449.52358411739,
+    120781.51424300951
+   ]
+  },
+  {
+   "mode": 8,
+   "f0_rt_hz": 149077.31175263424,
+   "southwell": 0.0,
+   "fit_residual": 0.0,
+   "rel_bound": 0.008340618630118344,
+   "f_design_hz": [
+    131972.70997748116,
+    135716.71696409708
+   ]
+  }
+ ],
+ "campbell": [
+  {
+   "mode": 1,
+   "eo": 1,
+   "kind": "low",
+   "crossing_rpm": [
+    2011056.94330521,
+    2292696.8243922954
+   ],
+   "crossing_frac": [
+    16.97294991226989,
+    19.349938595212056
+   ],
+   "verdict": "pass",
+   "where": "clear"
+  },
+  {
+   "mode": 1,
+   "eo": 2,
+   "kind": "low",
+   "crossing_rpm": [
+    1005528.471652605,
+    1146348.4121961477
+   ],
+   "crossing_frac": [
+    8.486474956134945,
+    9.674969297606028
+   ],
+   "verdict": "pass",
+   "where": "clear"
+  },
+  {
+   "mode": 1,
+   "eo": 23,
+   "kind": "passing",
+   "crossing_rpm": [
+    87437.25840457434,
+    99682.47062575196
+   ],
+   "crossing_frac": [
+    0.7379543440117342,
+    0.8413016780526978
+   ],
+   "verdict": "pass",
+   "where": "transient"
+  },
+  {
+   "mode": 1,
+   "eo": 46,
+   "kind": "passing",
+   "crossing_rpm": [
+    43718.62920228717,
+    49841.23531287598
+   ],
+   "crossing_frac": [
+    0.3689771720058671,
+    0.4206508390263489
+   ],
+   "verdict": "pass",
+   "where": "clear"
+  },
+  {
+   "mode": 2,
+   "eo": 1,
+   "kind": "low",
+   "crossing_rpm": [
+    3007264.736962557,
+    3461559.6617177697
+   ],
+   "crossing_frac": [
+    25.38076006416418,
+    29.214925490925253
+   ],
+   "verdict": "pass",
+   "where": "clear"
+  },
+  {
+   "mode": 2,
+   "eo": 2,
+   "kind": "low",
+   "crossing_rpm": [
+    1503632.3684812784,
+    1730779.8308588848
+   ],
+   "crossing_frac": [
+    12.69038003208209,
+    14.607462745462627
+   ],
+   "verdict": "pass",
+   "where": "clear"
+  },
+  {
+   "mode": 2,
+   "eo": 23,
+   "kind": "passing",
+   "crossing_rpm": [
+    130750.64073750247,
+    150502.59398772914
+   ],
+   "crossing_frac": [
+    1.103511307137573,
+    1.270214151779359
+   ],
+   "verdict": "pass",
+   "where": "clear"
+  },
+  {
+   "mode": 2,
+   "eo": 46,
+   "kind": "passing",
+   "crossing_rpm": [
+    65375.320368751236,
+    75251.29699386457
+   ],
+   "crossing_frac": [
+    0.5517556535687865,
+    0.6351070758896795
+   ],
+   "verdict": "pass",
+   "where": "transient"
+  },
+  {
+   "mode": 3,
+   "eo": 1,
+   "kind": "low",
+   "crossing_rpm": [
+    3788797.828243465,
+    4428886.870087449
+   ],
+   "crossing_frac": [
+    31.976755298039137,
+    37.3789888264221
+   ],
+   "verdict": "pass",
+   "where": "clear"
+  },
+  {
+   "mode": 3,
+   "eo": 2,
+   "kind": "low",
+   "crossing_rpm": [
+    1894398.9141217326,
+    2214443.4350437247
+   ],
+   "crossing_frac": [
+    15.988377649019569,
+    18.68949441321105
+   ],
+   "verdict": "pass",
+   "where": "clear"
+  },
+  {
+   "mode": 3,
+   "eo": 23,
+   "kind": "passing",
+   "crossing_rpm": [
+    164730.34035841154,
+    192560.29869945435
+   ],
+   "crossing_frac": [
+    1.3902937086103975,
+    1.6251734272357439
+   ],
+   "verdict": "pass",
+   "where": "clear"
+  },
+  {
+   "mode": 3,
+   "eo": 46,
+   "kind": "passing",
+   "crossing_rpm": [
+    82365.17017920577,
+    96280.14934972717
+   ],
+   "crossing_frac": [
+    0.6951468543051987,
+    0.8125867136178719
+   ],
+   "verdict": "pass",
+   "where": "transient"
+  },
+  {
+   "mode": 4,
+   "eo": 1,
+   "kind": "low",
+   "crossing_rpm": [
+    4695265.943935618,
+    5359944.489895696
+   ],
+   "crossing_frac": [
+    39.62717910922487,
+    45.2369435198732
+   ],
+   "verdict": "pass",
+   "where": "clear"
+  },
+  {
+   "mode": 4,
+   "eo": 2,
+   "kind": "low",
+   "crossing_rpm": [
+    2347632.971967809,
+    2679972.244947848
+   ],
+   "crossing_frac": [
+    19.813589554612435,
+    22.6184717599366
+   ],
+   "verdict": "pass",
+   "where": "clear"
+  },
+  {
+   "mode": 4,
+   "eo": 23,
+   "kind": "passing",
+   "crossing_rpm": [
+    204141.99756241817,
+    233041.06477807372
+   ],
+   "crossing_frac": [
+    1.722920830835864,
+    1.9668236312988345
+   ],
+   "verdict": "pass",
+   "where": "clear"
+  },
+  {
+   "mode": 4,
+   "eo": 46,
+   "kind": "passing",
+   "crossing_rpm": [
+    102070.99878120908,
+    116520.53238903686
+   ],
+   "crossing_frac": [
+    0.861460415417932,
+    0.9834118156494173
+   ],
+   "verdict": "pass",
+   "where": "transient"
+  },
+  {
+   "mode": 5,
+   "eo": 1,
+   "kind": "low",
+   "crossing_rpm": [
+    5549787.766698635,
+    6565282.563214778
+   ],
+   "crossing_frac": [
+    46.83918578311898,
+    55.40977468405362
+   ],
+   "verdict": "pass",
+   "where": "clear"
+  },
+  {
+   "mode": 5,
+   "eo": 2,
+   "kind": "low",
+   "crossing_rpm": [
+    2774893.8833493176,
+    3282641.281607389
+   ],
+   "crossing_frac": [
+    23.41959289155949,
+    27.70488734202681
+   ],
+   "verdict": "pass",
+   "where": "clear"
+  },
+  {
+   "mode": 5,
+   "eo": 23,
+   "kind": "passing",
+   "crossing_rpm": [
+    241295.120291245,
+    285447.0679658599
+   ],
+   "crossing_frac": [
+    2.036486338396477,
+    2.409120638437114
+   ],
+   "verdict": "pass",
+   "where": "clear"
+  },
+  {
+   "mode": 5,
+   "eo": 46,
+   "kind": "passing",
+   "crossing_rpm": [
+    120647.5601456225,
+    142723.53398292995
+   ],
+   "crossing_frac": [
+    1.0182431691982385,
+    1.204560319218557
+   ],
+   "verdict": "pass",
+   "where": "inside design (resonant stress bound 9.14 MPa <= 25.7 MPa allowable amplitude)",
+   "forced": {
+    "harmonic": 2,
+    "excitation_MPa": 2.377106861957464e-05,
+    "Q": 1000.0,
+    "stress_per_pressure_bound": 384.45636272186766,
+    "resonant_stress_MPa": 9.138938579493592,
+    "allowable_MPa": 25.695196695978087
+   }
+  },
+  {
+   "mode": 6,
+   "eo": 1,
+   "kind": "low",
+   "crossing_rpm": [
+    6318078.858706778,
+    7233387.976508294
+   ],
+   "crossing_frac": [
+    53.32342098397091,
+    61.048461223336886
+   ],
+   "verdict": "pass",
+   "where": "clear"
+  },
+  {
+   "mode": 6,
+   "eo": 2,
+   "kind": "low",
+   "crossing_rpm": [
+    3159039.429353389,
+    3616693.988254147
+   ],
+   "crossing_frac": [
+    26.661710491985456,
+    30.524230611668443
+   ],
+   "verdict": "pass",
+   "where": "clear"
+  },
+  {
+   "mode": 6,
+   "eo": 23,
+   "kind": "passing",
+   "crossing_rpm": [
+    274699.08081333817,
+    314495.1294134041
+   ],
+   "crossing_frac": [
+    2.3184096079987353,
+    2.654280922753778
+   ],
+   "verdict": "pass",
+   "where": "clear"
+  },
+  {
+   "mode": 6,
+   "eo": 46,
+   "kind": "passing",
+   "crossing_rpm": [
+    137349.54040666908,
+    157247.56470670205
+   ],
+   "crossing_frac": [
+    1.1592048039993677,
+    1.327140461376889
+   ],
+   "verdict": "pass",
+   "where": "clear"
+  },
+  {
+   "mode": 7,
+   "eo": 1,
+   "kind": "low",
+   "crossing_rpm": [
+    6997021.651440216,
+    8020472.904584073
+   ],
+   "crossing_frac": [
+    59.05357300812093,
+    67.69131293641504
+   ],
+   "verdict": "pass",
+   "where": "clear"
+  },
+  {
+   "mode": 7,
+   "eo": 2,
+   "kind": "low",
+   "crossing_rpm": [
+    3498510.825720108,
+    4010236.4522920367
+   ],
+   "crossing_frac": [
+    29.526786504060464,
+    33.84565646820752
+   ],
+   "verdict": "pass",
+   "where": "clear"
+  },
+  {
+   "mode": 7,
+   "eo": 23,
+   "kind": "passing",
+   "crossing_rpm": [
+    304218.3326713138,
+    348716.21324278583
+   ],
+   "crossing_frac": [
+    2.567546652526997,
+    2.9431005624528286
+   ],
+   "verdict": "pass",
+   "where": "clear"
+  },
+  {
+   "mode": 7,
+   "eo": 46,
+   "kind": "passing",
+   "crossing_rpm": [
+    152109.1663356569,
+    174358.10662139292
+   ],
+   "crossing_frac": [
+    1.2837733262634985,
+    1.4715502812264143
+   ],
+   "verdict": "pass",
+   "where": "clear"
+  },
+  {
+   "mode": 8,
+   "eo": 1,
+   "kind": "low",
+   "crossing_rpm": [
+    7852318.556038546,
+    9023450.523589896
+   ],
+   "crossing_frac": [
+    66.27212122983767,
+    76.15625916639853
+   ],
+   "verdict": "pass",
+   "where": "clear"
+  },
+  {
+   "mode": 8,
+   "eo": 2,
+   "kind": "low",
+   "crossing_rpm": [
+    3926159.278019273,
+    4511725.261794948
+   ],
+   "crossing_frac": [
+    33.13606061491883,
+    38.078129583199264
+   ],
+   "verdict": "pass",
+   "where": "clear"
+  },
+  {
+   "mode": 8,
+   "eo": 23,
+   "kind": "passing",
+   "crossing_rpm": [
+    341405.15461037157,
+    392323.9358082564
+   ],
+   "crossing_frac": [
+    2.881396575210333,
+    3.311141702886893
+   ],
+   "verdict": "pass",
+   "where": "clear"
+  },
+  {
+   "mode": 8,
+   "eo": 46,
+   "kind": "passing",
+   "crossing_rpm": [
+    170702.57730518578,
+    196161.9679041282
+   ],
+   "crossing_frac": [
+    1.4406982876051666,
+    1.6555708514434464
+   ],
+   "verdict": "pass",
+   "where": "clear"
+  }
+ ],
+ "coverage": {
+  "top_mode_design_hz_lo": 130871.97593397577,
+  "needed_hz": 49961.59666666667,
+  "ok": true
+ },
+ "forced": {
+  "rotor_field": {
+   "q_Pa": 41563.53896621271,
+   "decay_per_mm_first_harmonic": 0.7354127199613444,
+   "gap_mm": 5.0764075430662885,
+   "stations": [
+    {
+     "r_mm": 20.5,
+     "rho": 0.5986407421728612,
+     "a": 577.8200062851018,
+     "cx": 208.41462163313412,
+     "vt": 563.2666297903381,
+     "U": 254.36041055471418,
+     "W": 372.63884230301306,
+     "Mx": 0.36069125223452436,
+     "Me": 0.5346063062468742,
+     "lam_per_mm": 0.9857041029115328
+    },
+    {
+     "r_mm": 26.89,
+     "rho": 0.5986407421728612,
+     "a": 577.8200062851018,
+     "cx": 208.41462163313412,
+     "vt": 429.4148720975058,
+     "U": 333.64641169835437,
+     "W": 229.36488946154398,
+     "Mx": 0.36069125223452436,
+     "Me": 0.16574099089241012,
+     "lam_per_mm": 0.9024728715466558
+    },
+    {
+     "r_mm": 33.28,
+     "rho": 0.5986407421728612,
+     "a": 577.8200062851018,
+     "cx": 208.41462163313412,
+     "vt": 346.9641199129186,
+     "U": 412.93241284199456,
+     "W": 218.60574142153456,
+     "Mx": 0.36069125223452436,
+     "Me": 0.11416754735301878,
+     "lam_per_mm": 0.7354127199613444
+    }
+   ],
+   "model": "rotor potential field seen at the vane trailing edge: harmonic m (circumferential order m N, frequency m N Omega) decays upstream as exp(-lambda_m g) with lambda_m = (m N / r) sqrt(1 - Mx^2 - Me^2) / (1 - Mx^2), the cut-off rate of a spinning mode in uniform axial flow (Tyler and Sofrin 1962) with the frequency convected by the swirl, Me = |Omega r - V_theta| / a; amplitude at the rotor leading edge bounded by its relative dynamic head 0.5 rho W^2; the slowest decay and largest head over hub, mean and tip radii; free-vortex swirl from the 1-D NGV exit state (cycle TIT, PR, mass flow; exit angle and annulus from tools/g5/jet.py); g the smallest certified axial gap between vane and rotor blade",
+   "gap_source": {
+    "nodes": [
+     2604,
+     2702
+    ],
+    "design": "/home/jesse/g5/g5.bcd",
+    "binary": "/home/jesse/bc/bendcad",
+    "clearance_mm": [
+     5.0764075430662885,
+     5.076850260542448
+    ],
+    "why": "certified minimum distance between the vane and the turbine blade in the assembled design; it is no larger than their axial gap, so the decay it gives is the slowest"
+   }
+  },
+  "Q": 1000.0,
+  "allowable_MPa": 25.695196695978087,
+  "basis": {
+   "zeta": {
+    "v": 0.0005,
+    "label": "PROJECTED",
+    "why": "structural damping ratio of an integral cast nozzle ring with no friction joints, taken at the low end so the amplification Q = 1/(2 zeta) is 1000"
+   },
+   "allowable": {
+    "v": {
+     "seq_limit_ksi": 20.0,
+     "tys_ksi": 100.1,
+     "temp_F": 1400
+    },
+    "label": "MEASURED",
+    "why": "MIL-HDBK-5J Figure 6.3.5.1.8(e): notched (Kt 3.0) Inconel 718 sheet at 1400 F, Log Nf = 10.29 - 4.02 Log(Seq - 20), Seq = Smax (1-R)^0.62 ksi; the infinite-life limit Seq = 20 ksi with the mean stress as high as the 1400 F yield (TYS 100.1 ksi) gives the alternating amplitude below; 1400 F is above the hottest vane metal (TIT 973 K = 1292 F), and the notched curve covers the root fillet"
+   },
+   "gamma": {
+    "v": 1.33,
+    "label": "PROJECTED",
+    "why": "hot-gas specific heat ratio at the turbine inlet"
+   }
+  },
+  "lines": [
+   {
+    "mode": 1,
+    "s_est": 531.7265484509172,
+    "s_bound": 302.81771426997625,
+    "away_est": 386.1775261927232,
+    "away_bound": 218.95192622458376
+   },
+   {
+    "mode": 2,
+    "s_est": 221.67999292169424,
+    "s_bound": 154.96387537427069,
+    "away_est": 231.84819675027384,
+    "away_bound": 94.65308304844487
+   },
+   {
+    "mode": 3,
+    "s_est": 701.3186709742018,
+    "s_bound": 443.8928573489562,
+    "away_est": 406.788393161811,
+    "away_bound": 291.58731498838665
+   },
+   {
+    "mode": 4,
+    "s_est": 115.12173094900469,
+    "s_bound": 7.579319813132486,
+    "away_est": 93.89402808675771,
+    "away_bound": 30.205819725732113
+   },
+   {
+    "mode": 5,
+    "s_est": 520.0237810001548,
+    "s_bound": 337.26198241854854,
+    "away_est": 241.39966954974196,
+    "away_bound": 143.05669317212573
+   },
+   {
+    "mode": 6,
+    "s_est": 18.83322101584174,
+    "s_bound": 8.451821678004872,
+    "away_est": 12.18601245065184,
+    "away_bound": 1.0678060653040884
+   },
+   {
+    "mode": 7,
+    "s_est": 63.747363612725586,
+    "s_bound": 27.399867078696417,
+    "away_est": 41.37841302469434,
+    "away_bound": 17.56366926804327
+   },
+   {
+    "mode": 8,
+    "s_est": 174.58903101498723,
+    "s_bound": 118.78127049726274,
+    "away_est": 85.92805667232922,
+    "away_bound": 30.03706019725996
+   }
+  ]
+ },
+ "ok": true,
+ "criterion": "1x and 2x: no crossing of any computed mode below 115% of design speed, over the whole metal temperature range. Vane passing: the crossing speed band of every computed mode, over the metal temperature band and the three-level frequency bound, stays more than 10% away from each steady dwell speed: at design (100%) for N and 2N with the running metal temperature band, at idle (50%) for N with the band from room temperature to the hottest running state. Coverage: the highest computed mode lies above N-passing at 110% speed. Every other crossing between 50% and 110% is transient and listed.",
+ "basis": "Frequencies from the kernel modes verb at room-temperature modulus at three shaft speeds (prestressed: centrifugal stiffening and spin softening from the kernel spin solution). With uniform metal temperature the stiffness scales by s = E(T)/E(RT) while the prestress and mass do not, so the running frequency is f_T(n) = sqrt(s) f_RT(n / sqrt(s)); each mode is fitted to the Southwell form f^2 = f0^2 + S n^2 over the three speeds and the fit residual is reported. E(T) is MIL-HDBK-5J dynamic modulus at temperature (data/std/materials.json e_temp).",
+ "source": "bendcad modes (curved T10 tetrahedra at three element sizes, LOBPCG, prestressed at speed, extrapolated estimate and bound)",
+ "binary": "/home/jesse/bc/bendcad",
+ "design": "/home/jesse/g5/g5x_ngv.bcd",
+ "count_study": [
+  {
+   "n": 8,
+   "ok": false,
+   "coverage": true,
+   "failing": [
+    [
+     1,
+     16,
+     "inside design"
+    ]
+   ]
+  },
+  {
+   "n": 9,
+   "ok": false,
+   "coverage": true,
+   "failing": [
+    [
+     1,
+     18,
+     "inside design"
+    ]
+   ]
+  },
+  {
+   "n": 10,
+   "ok": true,
+   "coverage": true,
+   "failing": []
+  },
+  {
+   "n": 11,
+   "ok": true,
+   "coverage": true,
+   "failing": []
+  },
+  {
+   "n": 12,
+   "ok": false,
+   "coverage": true,
+   "failing": [
+    [
+     2,
+     24,
+     "inside design"
+    ]
+   ]
+  },
+  {
+   "n": 13,
+   "ok": false,
+   "coverage": true,
+   "failing": [
+    [
+     2,
+     26,
+     "inside design"
+    ]
+   ]
+  },
+  {
+   "n": 14,
+   "ok": false,
+   "coverage": true,
+   "failing": [
+    [
+     2,
+     28,
+     "inside design"
+    ]
+   ]
+  },
+  {
+   "n": 15,
+   "ok": false,
+   "coverage": true,
+   "failing": [
+    [
+     3,
+     30,
+     "inside design"
+    ]
+   ]
+  },
+  {
+   "n": 16,
+   "ok": false,
+   "coverage": true,
+   "failing": [
+    [
+     1,
+     16,
+     "inside design"
+    ],
+    [
+     3,
+     32,
+     "inside design"
+    ]
+   ]
+  },
+  {
+   "n": 17,
+   "ok": false,
+   "coverage": true,
+   "failing": [
+    [
+     1,
+     17,
+     "inside design"
+    ],
+    [
+     3,
+     34,
+     "inside design"
+    ]
+   ]
+  },
+  {
+   "n": 18,
+   "ok": false,
+   "coverage": true,
+   "failing": [
+    [
+     1,
+     18,
+     "inside design"
+    ],
+    [
+     3,
+     36,
+     "inside design"
+    ]
+   ]
+  },
+  {
+   "n": 19,
+   "ok": false,
+   "coverage": true,
+   "failing": [
+    [
+     1,
+     19,
+     "inside design"
+    ]
+   ]
+  },
+  {
+   "n": 20,
+   "ok": true,
+   "coverage": true,
+   "failing": []
+  },
+  {
+   "n": 21,
+   "ok": true,
+   "coverage": true,
+   "failing": []
+  },
+  {
+   "n": 22,
+   "ok": true,
+   "coverage": true,
+   "failing": []
+  },
+  {
+   "n": 23,
+   "ok": true,
+   "coverage": true,
+   "failing": []
+  },
+  {
+   "n": 24,
+   "ok": false,
+   "coverage": true,
+   "failing": [
+    [
+     2,
+     24,
+     "inside design"
+    ]
+   ]
+  },
+  {
+   "n": 25,
+   "ok": false,
+   "coverage": true,
+   "failing": [
+    [
+     2,
+     25,
+     "inside design"
+    ]
+   ]
+  },
+  {
+   "n": 26,
+   "ok": false,
+   "coverage": true,
+   "failing": [
+    [
+     2,
+     26,
+     "inside design"
+    ]
+   ]
+  },
+  {
+   "n": 27,
+   "ok": false,
+   "coverage": true,
+   "failing": [
+    [
+     2,
+     27,
+     "inside design"
+    ]
+   ]
+  },
+  {
+   "n": 28,
+   "ok": false,
+   "coverage": true,
+   "failing": [
+    [
+     2,
+     28,
+     "inside design"
+    ]
+   ]
+  },
+  {
+   "n": 29,
+   "ok": false,
+   "coverage": true,
+   "failing": [
+    [
+     2,
+     29,
+     "inside design"
+    ]
+   ]
+  },
+  {
+   "n": 30,
+   "ok": false,
+   "coverage": true,
+   "failing": [
+    [
+     3,
+     30,
+     "inside design"
+    ]
+   ]
+  },
+  {
+   "n": 31,
+   "ok": false,
+   "coverage": true,
+   "failing": [
+    [
+     1,
+     31,
+     "inside idle"
+    ],
+    [
+     3,
+     31,
+     "inside design"
+    ]
+   ]
+  },
+  {
+   "n": 32,
+   "ok": false,
+   "coverage": true,
+   "failing": [
+    [
+     1,
+     32,
+     "inside idle"
+    ],
+    [
+     3,
+     32,
+     "inside design"
+    ]
+   ]
+  },
+  {
+   "n": 33,
+   "ok": false,
+   "coverage": true,
+   "failing": [
+    [
+     1,
+     33,
+     "inside idle"
+    ],
+    [
+     3,
+     33,
+     "inside design"
+    ]
+   ]
+  },
+  {
+   "n": 34,
+   "ok": false,
+   "coverage": true,
+   "failing": [
+    [
+     1,
+     34,
+     "inside idle"
+    ],
+    [
+     3,
+     34,
+     "inside design"
+    ]
+   ]
+  },
+  {
+   "n": 35,
+   "ok": false,
+   "coverage": true,
+   "failing": [
+    [
+     1,
+     35,
+     "inside idle"
+    ],
+    [
+     3,
+     35,
+     "inside design"
+    ]
+   ]
+  },
+  {
+   "n": 36,
+   "ok": false,
+   "coverage": true,
+   "failing": [
+    [
+     1,
+     36,
+     "inside idle"
+    ],
+    [
+     3,
+     36,
+     "inside design"
+    ]
+   ]
+  },
+  {
+   "n": 37,
+   "ok": false,
+   "coverage": true,
+   "failing": [
+    [
+     1,
+     37,
+     "inside idle"
+    ],
+    [
+     3,
+     37,
+     "inside design"
+    ]
+   ]
+  },
+  {
+   "n": 38,
+   "ok": false,
+   "coverage": true,
+   "failing": [
+    [
+     1,
+     38,
+     "inside idle"
+    ]
+   ]
+  },
+  {
+   "n": 39,
+   "ok": false,
+   "coverage": true,
+   "failing": [
+    [
+     1,
+     39,
+     "inside idle"
+    ]
+   ]
+  },
+  {
+   "n": 40,
+   "ok": false,
+   "coverage": true,
+   "failing": [
+    [
+     1,
+     40,
+     "inside idle"
+    ]
+   ]
+  }
+ ]
+}

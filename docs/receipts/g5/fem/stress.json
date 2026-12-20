@@ -52,9 +52,9 @@
    "ok": true
   },
   {
-   "item": "impeller hub (variable-thickness rotating disc on the hub profile of jet.py; 12 blades smeared as dead mass over r 9-33)",
+   "item": "impeller hub (variable-thickness rotating disc on the hub profile of jet.py; 12 blades smeared as dead mass over r 10-35.6)",
    "state": "design",
-   "stress_MPa": 148.5,
+   "stress_MPa": 171.6,
    "at_r_mm": 4.0,
    "T_K": 398.8,
    "Fty_T_MPa": 273.7,
@@ -62,9 +62,9 @@
    "ok": true
   },
   {
-   "item": "impeller hub (variable-thickness rotating disc on the hub profile of jet.py; 12 blades smeared as dead mass over r 9-33)",
+   "item": "impeller hub (variable-thickness rotating disc on the hub profile of jet.py; 12 blades smeared as dead mass over r 10-35.6)",
    "state": "overspeed 120%",
-   "stress_MPa": 213.9,
+   "stress_MPa": 247.1,
    "at_r_mm": 4.0,
    "T_K": 398.8,
    "Fty_T_MPa": 273.7,
@@ -82,10 +82,10 @@
   },
   {
    "name": "impeller",
-   "item": "impeller hub (variable-thickness rotating disc on the hub profile of jet.py; 12 blades smeared as dead mass over r 9-33)",
-   "max_von_mises_MPa": 148.5,
+   "item": "impeller hub (variable-thickness rotating disc on the hub profile of jet.py; 12 blades smeared as dead mass over r 10-35.6)",
+   "max_von_mises_MPa": 171.6,
    "allowable_MPa": 182.5,
-   "utilisation": 0.814
+   "utilisation": 0.94
   }
  ]
 }

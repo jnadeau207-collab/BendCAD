@@ -31,8 +31,8 @@ Z_ROTOR, Z_STATOR = jet.Z_REAR_BRG + jet.B_W / 2.0, jet.Z_REAR_BRG
 
 PAIRS = [
     dict(rotor='turbine', stator='ngv', rn=[2702], sn=2602, what='turbine blade tip to shroud', dirn='radial', r=32.98, z=170.61),
-    dict(rotor='impeller', stator='front_cover', rn=[1903, 1905], sn=2301, what='compressor blade tip to shroud contour', dirn='normal', r=23.34, z=12.0, arc=(33.0, 10.5)),
-    dict(rotor='impeller', stator='diffuser', rn=[1901], sn=2401, what='impeller rim to diffuser step (radial)', dirn='radial', r=34.0, z=26.96),
+    dict(rotor='impeller', stator='front_cover', rn=[1903, 1905], sn=2301, what='compressor blade tip to shroud contour', dirn='normal', r=25.0, z=9.2, arc=(35.6, 8.0)),
+    dict(rotor='impeller', stator='diffuser', rn=[1901], sn=2401, what='impeller rim to diffuser step (radial)', dirn='radial', r=35.8, z=26.96),
     dict(rotor='impeller', stator='diffuser', rn=[1901], sn=2401, what='impeller back face to diffuser disc (axial)', dirn='axial', r=20.0, z=27.5, sign=1.0, key='impeller/diffuser'),
     dict(rotor='impeller', stator='tunnel', rn=[1901], sn=1501, what='impeller hub to tunnel front face (axial)', dirn='axial', r=10.5, z=28.01, sign=1.0),
     dict(rotor='turbine', stator='exhaust', rn=[2701], sn=2801, what='turbine disc rim to exhaust cone (axial)', dirn='axial', r=21.5, z=171.5, sign=1.0),
@@ -132,9 +132,9 @@ def growth(part, r, z):
     if part == 'impeller':
         bl = json.load(open(os.path.join(REC, 'clear', 'blades.json')))['impeller']
         pull = 6 * si(m)[0] * (bl['volume_mm3'] + bl['splitter_mm3']) * 1e-9 * OMEGA ** 2 * bl['centroid_r_mm'] * 1e-3
-        u, info = disc_u(m, 4.0e-3, 33.0e-3, 26.0e-3, 0.0, min(r, 33.0) * 1e-3)
+        u, info = disc_u(m, 4.0e-3, 35.8e-3, 26.0e-3, 0.0, min(r, 35.8) * 1e-3)
         cf = u * 1e3
-        info.update(note='hub as a rotating annular disc a=4 b=33 t=26 mm; blades as distributed mass in the disc (pull not applied as rim load)', blade_pull_N=pull)
+        info.update(note='hub as a rotating annular disc a=4 b=35.8 t=26 mm; blades as distributed mass in the disc (pull not applied as rim load)', blade_pull_N=pull)
     return dict(dr_thermal=dr, dr_spin=cf, dz=dz, T_K=t, T_basis=why, alpha_mean_per_K=a, **info)
 
 

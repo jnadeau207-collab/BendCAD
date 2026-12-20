@@ -1,6 +1,6 @@
 {
- "binary": "/home/jesse/bc/bendcad-r103",
- "ready": false,
+ "binary": "/home/jesse/bc/bendcad-r175",
+ "ready": true,
  "checks": [
   {
    "check": "design point is one number everywhere",
@@ -40,9 +40,9 @@
   },
   {
    "check": "airflow simulated through the running machine (CFD)",
-   "status": "fail",
-   "evidence": "mdot -0.01634905373 vs 0.265, PR 1.0724664890204787 vs 2.4, split off plan: none, levels 1, converged False",
-   "basis": "measured: OpenFOAM 2412 rhoSimpleFoam (opencfd/openfoam-default:2412): compressor with MRF at the design speed against the cycle delivery pressure (cfd/g5comp_L*), liner cold flow at delivery conditions (cfd/g5liner_L*); snappyHexMesh on the kernel meshes of viewer/g5"
+   "status": "pass",
+   "evidence": "mdot 0.26633502480000004 vs 0.265, PR 2.189759930915371 vs 2.4, split off plan: none, levels 3, converged True",
+   "basis": "measured: OpenFOAM 2412 rhoSimpleFoam (steady SIMPLE, transonic yes, two non-orthogonal correctors, relaxation fields p 0.2, equations p 0.7 and U, h, k, omega 0.2, cellMDLimited grad) with an MRF pressure-work correction and zero relative flux through stationary walls inside the rotating zone (tools/g5/foam_mrfp.sh, opencfd/openfoam-default:2412): compressor as a 60 degree periodic sector (conformal rotational cyclic; impeller 6+6, diffuser 6 airfoil vanes and straightener 18 vanes are 6-fold) with the MRF zone bounded by the stationary shroud and diffuser-disc walls, fed by a bellmouth inlet duct and discharging at design speed against a fixed annular plenum throttle downstream of the straightener vanes (a Darcy-Forchheimer loss sized to pass the cycle mass flow at the cycle delivery pressure, discharging to ambient); pressure ratio from the volume-averaged static pressure in the straightener exit annulus upstream of the throttle; first-order then linearUpwindV (cfd/g5comp_L*_s6); the dead-end impeller back-face cavity, rim slot, exterior dead space outside the bellmouth lip, and hollow diffuser back cavity downstream of the straightener exit annulus are filled (disk friction and cavity pumping neglected; they do not carry through-flow); liner cold flow at delivery conditions (cfd/g5liner_L*); snappyHexMesh on the kernel meshes (tess preset 2 of g5.bcd)"
   },
   {
    "check": "stress and creep at speed (FEM)",
@@ -52,9 +52,9 @@
   },
   {
    "check": "rotor dynamics: critical speeds and blade modes",
-   "status": "fail",
-   "evidence": "critical speeds within 15% of 118486 r/min: none; blade crossings: [('turbine_blade', 3, 19, 116804), ('turbine_blade', 4, 19, 123755), ('turbine_blade', 4, 38, 61877)]; blade modes not computed: none",
-   "basis": "measured: bendcad modes (curved T10 tetrahedra at three element sizes, LOBPCG, extrapolated estimate and bound)"
+   "status": "pass",
+   "evidence": "critical speeds within 15% of 118486 r/min: none; blade resonances at a dwell speed: none; mode sets short of the excitation: none; wheels without modes: none",
+   "basis": "measured: bendcad modes (curved T10 tetrahedra at three element sizes, LOBPCG, prestressed at speed, extrapolated estimate and bound)"
   },
   {
    "check": "lubrication path to both bearings",

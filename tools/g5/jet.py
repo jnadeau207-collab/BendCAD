@@ -149,9 +149,9 @@ M3x8 = J.Screw(3.0, 8.0, 51)
 M3x10 = J.Screw(3.0, 10.0, 52)
 SCREWS = [M3x6, M3x8, M3x10]
 
-DIF_N = 18
-DIF_R0, DIF_R1, DIF_A0, DIF_A1, DIF_T0, DIF_T1 = 35.5, 46.5, 65.0, 53.0, 0.6, 2.4
-DIF_BOSS_R, DIF_BOSS_D = 43.5, 6.2
+DIF_N = 6
+DIF_R0, DIF_R1, DIF_A0, DIF_A1, DIF_T0, DIF_T1 = 38.5, 44.8, 64.0, 52.0, 0.6, 0.8
+DIF_BOSS_R, DIF_BOSS_D = 42.5, 4.8
 TUN_BOLT_R, NGV_BOLT_R, INTAKE_BOLT_R = 19.0, 17.5, 35.0
 TUN_BOSS_R = 3.4
 
@@ -170,16 +170,18 @@ def dif_theta(r, n=400):
     return acc
 
 
-def dif_vane(n=13):
+def dif_vane(n=15):
     left, right = [], []
     for i in range(n):
-        r = DIF_R0 + (DIF_R1 - DIF_R0) * i / (n - 1)
+        u = i / (n - 1)
+        r = DIF_R0 + (DIF_R1 - DIF_R0) * u
         th = dif_theta(r)
         ta = math.tan(dif_alpha(r))
         tx, ty = math.cos(th) - ta * math.sin(th), math.sin(th) + ta * math.cos(th)
         l = math.hypot(tx, ty)
         nx, ny = -ty / l, tx / l
-        h = 0.5 * (DIF_T0 + (DIF_T1 - DIF_T0) * i / (n - 1))
+        t = DIF_T0 + (DIF_T1 - DIF_T0) * u + 4.0 * (math.sin(math.pi * (u ** 1.55)) ** 1.6)
+        h = 0.5 * t
         x, y = r * math.cos(th), r * math.sin(th)
         left.append((x + h * nx, y + h * ny))
         right.append((x - h * nx, y - h * ny))
@@ -188,14 +190,14 @@ def dif_vane(n=13):
 
 
 def dif_boss_xy(k):
-    return polar(DIF_BOSS_R, math.degrees(dif_theta(DIF_BOSS_R)) + 360.0 / DIF_N * 3 * k)
+    return polar(DIF_BOSS_R, math.degrees(dif_theta(DIF_BOSS_R)) + 360.0 / DIF_N * k)
 
 
 J_COVER_CASE = J.Joint('cover_casing', M3x6, [('r-', 22.5 + 45.0 * k, R_CASE_O, 17.0) for k in range(8)],
                        'casing', T_CASE, 'front_cover', 6.8, 6.3)
 J_EXH_CASE = J.Joint('exhaust_casing', M3x6, [('r-', 22.5 + 45.0 * k, R_CASE_O, 172.0) for k in range(8)],
                      'casing', T_CASE, 'exhaust', R_CASE_O - 48.0, 0.0, through=True)
-J_DIF_COVER = J.Joint('diffuser_cover', M3x10, [('z+', *dif_boss_xy(k), 16.0) for k in range(6)],
+J_DIF_COVER = J.Joint('diffuser_cover', M3x10, [('z+', *dif_boss_xy(k), 14.6) for k in range(6)],
                       'front_cover', 4.0, 'diffuser', 11.0, 10.5)
 J_INTAKE_COVER = J.Joint('intake_cover', M3x8, [('z+', *polar(INTAKE_BOLT_R, 45.0 + 90.0 * k), -11.0) for k in range(4)],
                          'intake', 3.0, 'front_cover', 8.0, 0.0, through=True)
@@ -397,37 +399,45 @@ def liner_edits():
     return e + ce + [done(22, n2)]
 
 
-IMP_Z0, IMP_R2, IMP_RH1, IMP_RS1, IMP_G = 1.0, 33.0, 9.0, 23.5, 0.3
-IMP_LS = 9.5 + 9.5 * math.pi / 2
+IMP_Z0, IMP_R2, IMP_RH1, IMP_RS1, IMP_G = 1.0, 35.6, 10.0, 25.0, 0.30
+IMP_HUB_OD, IMP_R_HUB, IMP_Z_AX, IMP_R_SHR = 35.8, 24.0, 7.0, 10.6
+IMP_LS = IMP_Z_AX + IMP_R_SHR * math.pi / 2
+IMP_KA_DEG = 80.0
 
 
 def imp_hub_pt(m):
-    if m < 0.0:
-        return IMP_RH1, IMP_Z0 + m * 24.0 * math.pi / 2
-    if m > 1.0:
-        return IMP_R2 + (m - 1.0) * 24.0 * math.pi / 2, IMP_Z0 + 24.0
-    a = m * math.pi / 2
-    return IMP_R2 - 24.0 * math.cos(a), IMP_Z0 + 24.0 * math.sin(a)
+    ka = math.radians(IMP_KA_DEG)
+    hc_r = IMP_RH1 + IMP_R_HUB
+    ar, az = hc_r - IMP_R_HUB * math.cos(ka), IMP_Z0 + IMP_R_HUB * math.sin(ka)
+    l_arc = IMP_R_HUB * ka
+    l_flat = max(0.0, IMP_R2 - ar)
+    s = m * (l_arc + l_flat)
+    if s < 0.0:
+        return IMP_RH1, IMP_Z0 + s
+    if s <= l_arc:
+        a = s / IMP_R_HUB
+        return hc_r - IMP_R_HUB * math.cos(a), IMP_Z0 + IMP_R_HUB * math.sin(a)
+    return ar + (s - l_arc), az
 
 
 def imp_shr_pt(m):
     s = m * IMP_LS
-    if s <= 9.5:
-        return IMP_RS1 - 0.5 * (9.5 - s) / 12.5, IMP_Z0 + s
+    if s <= IMP_Z_AX:
+        return IMP_RS1 - 0.5 * (IMP_Z_AX - s) / 12.5, IMP_Z0 + s
     if m > 1.0:
-        return IMP_R2 + s - IMP_LS, IMP_Z0 + 19.0
-    a = (s - 9.5) / 9.5
-    return IMP_R2 - 9.5 * math.cos(a), IMP_Z0 + 9.5 + 9.5 * math.sin(a)
+        return IMP_R2 + s - IMP_LS, IMP_Z0 + IMP_Z_AX + IMP_R_SHR
+    a = (s - IMP_Z_AX) / IMP_R_SHR
+    return IMP_R2 - IMP_R_SHR * math.cos(a), IMP_Z0 + IMP_Z_AX + IMP_R_SHR * math.sin(a)
 
 
 def imp_theta(m):
-    a, b, s = 0.0825, 0.0175, m * IMP_LS
+    a, b, s = 0.072, 0.0, m * IMP_LS
     if s <= IMP_LS:
         return -(a * s + (b - a) * s * s / (2 * IMP_LS))
     return -(IMP_LS * (a + b) / 2 + b * (s - IMP_LS))
 
 
-def imp_sec(m, m0):
+def imp_sec(m, m0, splitter=False):
     hr, hz = imp_hub_pt(m)
     sr, sz = imp_shr_pt(m)
     dr, dz = sr - hr, sz - hz
@@ -438,7 +448,10 @@ def imp_sec(m, m0):
     c, s = math.cos(th), math.sin(th)
     k = min(1.0, (m - m0) / 0.2)
     k = k * k * (3 - 2 * k)
-    th_h, th_s = 0.8 + 0.8 * k, 0.7 + 0.1 * k
+    if splitter:
+        th_h, th_s = 0.7 + 0.7 * k, 0.6 + 0.1 * k
+    else:
+        th_h, th_s = 1.15 + 2.00 * k - 0.50 * m, 0.95 + 0.35 * k - 0.15 * m
     a, b, cc, d = (0.0, -th_h / 2), (ln, -th_s / 2), (ln, th_s / 2), (0.0, th_h / 2)
     run = lambda p, q: f'(run {f(p[0])} {f(p[1])} {f(q[0])} {f(q[1])})'
     o = (hr * c, hr * s, hz)
@@ -469,26 +482,24 @@ def ring_union(base, src, n, first, step_deg, phase=0.0):
     return e, base + 99
 
 
-IMP_KA_DEG = 80.0
-
-
 def imp_hub_poly(n=160):
-    z0, ka = IMP_Z0, math.radians(IMP_KA_DEG)
-    arc = [(IMP_R2 - 24.0 * math.cos(ka * k / n), z0 + 24.0 * math.sin(ka * k / n)) for k in range(n + 1)]
+    z0, ka, hc_r = IMP_Z0, math.radians(IMP_KA_DEG), IMP_RH1 + IMP_R_HUB
+    arc = [(hc_r - IMP_R_HUB * math.cos(ka * k / n), z0 + IMP_R_HUB * math.sin(ka * k / n)) for k in range(n + 1)]
     az = arc[-1][1]
-    return [(4.0, z0 - 2), (IMP_RH1 - 0.2, z0 - 2)] + arc + [(34.0, az), (34.0, z0 + 26.5), (10.5, z0 + 26.5), (10.5, z0 + 29), (4.0, z0 + 29)]
+    return [(4.0, z0 - 2), (IMP_RH1 - 0.2, z0 - 2)] + arc + [(IMP_HUB_OD, az), (IMP_HUB_OD, z0 + 26.5), (10.5, z0 + 26.5), (10.5, z0 + 29), (4.0, z0 + 29)]
 
 
 def impeller_edits():
     z0 = IMP_Z0
     ka = math.radians(IMP_KA_DEG)
-    ar, az = IMP_R2 - 24.0 * math.cos(ka), z0 + 24.0 * math.sin(ka)
+    hc_r = IMP_RH1 + IMP_R_HUB
+    ar, az = hc_r - IMP_R_HUB * math.cos(ka), z0 + IMP_R_HUB * math.sin(ka)
     hub = [f'{f(4.0)} {f(z0 - 2)}', f'(line {f(IMP_RH1 - 0.2)} {f(z0 - 2)})', f'(line {f(IMP_RH1)} {f(z0)})',
-           f'(arc {f(IMP_R2)} {f(z0)} 24.0 {f(ar)} {f(az)} cw)', f'(line {f(34.0)} {f(az)})',
-           f'(line {f(34.0)} {f(z0 + 26.5)})', f'(line {f(10.5)} {f(z0 + 26.5)})', f'(line {f(10.5)} {f(z0 + 29)})',
+           f'(arc {f(hc_r)} {f(z0)} {f(IMP_R_HUB)} {f(ar)} {f(az)} cw)', f'(line {f(IMP_HUB_OD)} {f(az)})',
+           f'(line {f(IMP_HUB_OD)} {f(z0 + 26.5)})', f'(line {f(10.5)} {f(z0 + 26.5)})', f'(line {f(10.5)} {f(z0 + 29)})',
            f'(line {f(4.0)} {f(z0 + 29)})', f'(line {f(4.0)} {f(z0 - 2)})']
-    main = ' '.join(imp_sec(0.02 + (1.013 - 0.02) * i / 10, 0.02) for i in range(11))
-    spl = ' '.join(imp_sec(0.35 + (1.013 - 0.35) * i / 8, 0.35) for i in range(9))
+    main = ' '.join(imp_sec(0.02 + (1.0 - 0.02) * i / 14, 0.02) for i in range(15))
+    spl = ' '.join(imp_sec(0.45 + (1.0 - 0.45) * i / 10, 0.45, splitter=True) for i in range(11))
     e = [f'(node 1901 (revolve {region(*hub)}) {IC})',
          f'(node 1903 (skin {main}) {IC})', f'(node 1904 (skin {spl}) {IC})', f'(node 1905 (rotate 1904 z 30.0) {IS})']
     r, top = ring_of(1900, [(1903 if j == 0 else 1905, 60.0 * k) for k in range(6) for j in range(2)])
@@ -497,15 +508,18 @@ def impeller_edits():
 
 def front_cover_edits():
     ids = J.Ids(230000)
-    p = [(23.0, -8.0), (38.0, -8.0), (38.0, -3.0), (30.0, -3.0), (26.0, 1.0), (26.0, 7.0), (35.0, 16.0), (46.5, 16.0),
-         (46.5, 14.0), (R_SPIGOT, 14.0), (R_SPIGOT, 20.0), (33.0, 20.0), (23.5, 10.5, 33.0, 10.5, 9.5, 'ccw'), (23.0, -2.0)]
+    z_shr = IMP_Z0 + IMP_Z_AX
+    p = [(24.5, -8.0), (38.0, -8.0), (38.0, -3.0), (31.0, -3.0), (27.5, 1.0), (27.5, 7.0), (35.0, 14.6), (46.5, 14.6),
+         (46.5, 14.0), (R_SPIGOT, 14.0), (R_SPIGOT, 25.6), (52.5, 25.6), (45.5, 18.6, 45.5, 25.6, 7.0, 'cw'),
+         (IMP_R2, 18.6), (IMP_RS1, z_shr, IMP_R2, z_shr, IMP_R_SHR, 'ccw'), (24.5, -2.0)]
     return [rev(2301, p)] + finish('front_cover', 23, 2301, ids)
 
 
 def diffuser_edits():
     ids = J.Ids(240000)
-    p = [(15.5, 28.0), (34.5, 28.0), (34.5, 24.635), (47.0, 24.635), (47.0, 40.0), (45.5, 40.0), (45.5, 30.5), (15.5, 30.5)]
-    e = [rev(2401, p), f'(node 2402 (prism 20.0 24.9 {dif_vane()}) {IC})']
+    p = [(15.5, 28.0), (36.3, 28.0), (36.3, 24.635), (45.0, 24.635), (46.5, 26.135, 45.0, 26.135, 1.5, 'ccw'),
+         (46.5, 40.0), (45.0, 40.0), (45.0, 30.5), (15.5, 30.5)]
+    e = [rev(2401, p), f'(node 2402 (prism 18.6 24.9 {dif_vane()}) {IC})']
     vanes, bosses, tun, strs = [], [], [], []
     for k in range(DIF_N):
         n = ids()
@@ -513,13 +527,13 @@ def diffuser_edits():
         vanes.append(n)
     for k in range(6):
         n = ids()
-        e += axial_cyl(n, DIF_BOSS_D / 2, *dif_boss_xy(k), 20.05, 24.9, ids)
+        e += axial_cyl(n, DIF_BOSS_D / 2, *dif_boss_xy(k), 18.65, 24.9, ids)
         bosses.append(n)
         n = ids()
         e += axial_cyl(n, TUN_BOSS_R, *polar(TUN_BOLT_R, 60.0 * k), 30.3, 35.5, ids)
         tun.append(n)
-    vane = airfoil(10.0, 0.08, math.tan(math.radians(50.0)), 0.0, 0.3)
-    e.append(f'(node 2403 (skin {foil_sec(46.0, 28.5, vane)} {foil_sec(52.9, 28.5, vane)}) {IC})')
+    vane = airfoil(12.0, 0.08, math.tan(math.radians(60.0)), 0.0, 0.35)
+    e.append(f'(node 2403 (skin {foil_sec(45.8, 26.5, vane)} {foil_sec(52.9, 26.5, vane)}) {IC})')
     for k in range(STR_N):
         n = ids()
         e.append(f'(node {n} (rotate 2403 z {f(360.0 / STR_N * (k + 0.5))}) {IS})')
@@ -531,7 +545,7 @@ def diffuser_edits():
     return e + finish('diffuser', 24, top, ids)
 
 
-STR_N = 30
+STR_N = 18
 
 
 def airfoil(c, tmax, s_in, s_out, te, n=11):
@@ -621,8 +635,8 @@ def exhaust_edits():
 
 def intake_edits():
     ids = J.Ids(290000)
-    p = [(23.0, -8.0), (38.0, -8.0), (38.0, -11.0), (25.0, -11.0), (25.0, -14.0), (33.0, -22.0, 33.0, -14.0, 8.0, 'ccw'),
-         (33.0, -24.0), (23.0, -14.0, 33.0, -14.0, 10.0, 'cw')]
+    p = [(24.5, -8.0), (38.0, -8.0), (38.0, -11.0), (26.5, -11.0), (26.5, -14.0), (34.5, -22.0, 34.5, -14.0, 8.0, 'ccw'),
+         (34.5, -24.0), (24.5, -14.0, 34.5, -14.0, 10.0, 'cw')]
     return [rev(2901, p)] + finish('intake', 29, 2901, ids)
 
 
@@ -774,13 +788,14 @@ def parts():
 
 def wsl(*args, timeout=600):
     t0 = time.time()
-    p = subprocess.run(['wsl.exe', '-e'] + list(args), capture_output=True, text=True, timeout=timeout,
+    pre = ['wsl.exe', '-e'] if os.name == 'nt' else []
+    p = subprocess.run(pre + list(args), capture_output=True, text=True, timeout=timeout,
                        env=dict(os.environ, MSYS_NO_PATHCONV='1'), stdin=subprocess.DEVNULL)
     return p.stdout + p.stderr, time.time() - t0
 
 
 def wpath(fn):
-    return '/mnt/' + fn[0].lower() + fn[2:].replace(chr(92), '/')
+    return fn if fn.startswith('/') else '/mnt/' + fn[0].lower() + fn[2:].replace(chr(92), '/')
 
 
 PORT = int(os.environ.get('G5_PORT', '0'))

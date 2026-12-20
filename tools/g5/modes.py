@@ -28,7 +28,7 @@ CASES = {
                           why='one turbine blade cantilevered where it enters the disc rim (r <= 21.5)'),
     'impeller_blade': dict(node=1903, clamp='inside the impeller hub revolve profile (jet.imp_hub_poly)',
                            args=lambda rpm: ['region', repr(rpm), '0', '0', '0', '0', '0', '1'] + [repr(round(x, 6)) for p in jet.imp_hub_poly() for x in p],
-                           grade='AL2618-T61', k=8, h=0.7, speeds=(0.0, 140000.0),
+                           grade='AL2618-T61', k=8, h=0.70, speeds=(0.0, 140000.0),
                            metal_K=(T1, T2), metal_why='the impeller runs between the inlet and delivery total temperatures (288.15 K, cycle.json T2_K)',
                            low=[1, 2], passing=lambda n: [n, 2 * n], n_default=lambda: jet.DIF_N, passing_what='diffuser vane passing',
                            why='one main impeller blade held where its root enters the hub'),
@@ -240,7 +240,7 @@ def campbell(name, n_pass=None):
                 ok=cover and all(r['verdict'] == 'pass' for r in rows), criterion=CRITERION, basis=BASIS)
 
 
-def study(name, lo=8, hi=40):
+def study(name, lo=6, hi=40):
     out = []
     for n in range(lo, hi + 1):
         r = campbell(name, n)

@@ -78,10 +78,11 @@ def disc_ode(m, omega, prof, a, b, rim_force, smear=None, n=4000):
 
 
 def imp_thk(r):
-    z0 = jet.IMP_Z0
-    if r <= 8.8:
+    z0, hc_r = jet.IMP_Z0, jet.IMP_RH1 + jet.IMP_R_HUB
+    ar = hc_r - jet.IMP_R_HUB * math.cos(math.radians(jet.IMP_KA_DEG))
+    if r <= jet.IMP_RH1 - 0.2:
         return 31.0
-    zarc = z0 + math.sqrt(max(0.0, 24.0 ** 2 - (jet.IMP_R2 - min(r, 28.83)) ** 2))
+    zarc = z0 + math.sqrt(max(0.0, jet.IMP_R_HUB ** 2 - (hc_r - min(r, ar)) ** 2))
     top = 30.0 if r <= 10.5 else z0 + 26.5
     return max(top - zarc, 2.86)
 
@@ -145,12 +146,12 @@ def run():
     bl = json.load(open(os.path.join(REC, 'clear', 'blades.json')))['impeller']
     mblades = 6 * (bl['volume_mm3'] + bl['splitter_mm3']) * 1e-9 * mi['rho'] * jet.LBIN3
     def smear(r):
-        return mblades / (24.0e-3) / (2.0 * math.pi * r * 1e-3) if 9.0 <= r <= 33.0 else 0.0
+        return mblades / ((jet.IMP_R2 - jet.IMP_RH1) * 1e-3) / (2.0 * math.pi * r * 1e-3) if jet.IMP_RH1 <= r <= jet.IMP_R2 else 0.0
     for tag, w in (('design', omega), ('overspeed 120%', 1.2 * omega)):
-        dd = disc_ode(mi, w, imp_thk, 4.0e-3, 34.0e-3, 0.0, smear)
+        dd = disc_ode(mi, w, imp_thk, 4.0e-3, jet.IMP_HUB_OD * 1e-3, 0.0, smear)
         hoop = dd['max_vm_MPa']
         lim = fty_i * kyi / (SF_DESIGN if tag == 'design' else 1.0)
-        rows.append(dict(item='impeller hub (variable-thickness rotating disc on the hub profile of jet.py; 12 blades smeared as dead mass over r 9-33)', state=tag, stress_MPa=round(hoop, 1), at_r_mm=round(dd['at_r_mm'], 2),
+        rows.append(dict(item=f'impeller hub (variable-thickness rotating disc on the hub profile of jet.py; 12 blades smeared as dead mass over r {jet.IMP_RH1:g}-{jet.IMP_R2:g})', state=tag, stress_MPa=round(hoop, 1), at_r_mm=round(dd['at_r_mm'], 2),
                          T_K=round(t_imp, 1), Fty_T_MPa=round(fty_i * kyi, 1), allowable_MPa=round(lim, 1), ok=hoop < lim))
     ok = all(r['ok'] for r in rows)
     rep = dict(source='tools/g5/stress.py: closed-form rotating-disc (Lame, Timoshenko) and 1-D blade pull integrated over the design sections; strengths from MIL-HDBK-5J (data/std/materials.json), rupture from the IN718 Larson-type equation of Figure 6.3.5.1.7(e)',

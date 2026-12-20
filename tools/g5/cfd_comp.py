@@ -18,43 +18,46 @@ AMB = """massAmb { type surfaceFieldValue; libs (fieldFunctionObjects); writeCon
 CYC = jet.CYC
 OMEGA = CYC['shaft_rpm'] * 2.0 * math.pi / 60.0
 P0, T0 = 101325.0, 288.15
-P_OUT = float(os.environ.get('G5_POUT', '239000'))
+P_OUT = float(os.environ.get('G5_POUT', '212000'))
 ROT = ['impeller', 'shaft', 'nut_front']
 STA = ['intake', 'front_cover', 'diffuser', 'tunnel', 'casing']
-PLUG = ['cavity_plug']
-LVL = {'cavity_plug': (3, 4), 'impeller': (3, 4), 'front_cover': (3, 4), 'diffuser': (3, 3), 'shaft': (2, 2), 'nut_front': (2, 2), 'intake': (2, 2), 'tunnel': (2, 2), 'casing': (2, 2)}
-BOX = (-0.060, 0.060, -0.060, 0.060, -0.040, 0.045)
+PLUG = ['cavity_plug', 'exit_plug', 'inlet_plug']
+LVL = {'cavity_plug': (3, 4), 'exit_plug': (2, 3), 'inlet_plug': (2, 3), 'impeller': (4, 4) if LEVEL >= 3 else (3, 4), 'front_cover': (3, 4), 'diffuser': (3, 4) if LEVEL >= 3 else (3, 3), 'shaft': (2, 2), 'nut_front': (2, 2), 'intake': (2, 2), 'tunnel': (2, 2), 'casing': (2, 2)}
+BOX = (-0.060, 0.060, -0.060, 0.060, -0.040, 0.056)
 CELL = 0.004 * 2.0 ** ((2 - LEVEL) / 2.0)
-MRF = (0.03425, -0.0095, 0.0281)
+MRF = (0.03705, -0.0095, 0.0281)
 GAP_Z = (0.0240, 0.0286)
 Z_ZONE0 = -0.0005
 ZONE_OFF = 0.3
 TIP_Z = (0.0005, 0.0258)
 TIP_CELL, TIP_BAND = 2.0e-4, 6.0e-4
 TIP_LVL = math.ceil(math.log2(CELL / TIP_CELL))
-GAP_R = 0.0352
-RAMP = int(os.environ.get('G5_CFD_RAMP', '2000'))
+GAP_R = 0.0373
+RAMP = int(os.environ.get('G5_CFD_RAMP', '1000'))
 U_AX0 = float(os.environ.get('G5_CFD_UAX0', '0.0'))
-SETTLE = int(os.environ.get('G5_CFD_SETTLE', '800'))
-THROTTLE = int(os.environ.get('G5_CFD_THROTTLE', '3000'))
+SETTLE = int(os.environ.get('G5_CFD_SETTLE', '600'))
+THROTTLE = int(os.environ.get('G5_CFD_THROTTLE', '1200'))
 ORDER = int(os.environ.get('G5_CFD_ORDER', '2'))
 APP = 'rhoSimpleFoam'
-UDIV = 'linearUpwind grad(U)' if ORDER == 2 else 'upwind'
+UDIV = 'linearUpwindV grad(U)' if ORDER == 2 else 'upwind'
 R_OUT = jet.R_CASE_I * 1e-3
 
 
 def throttle_f():
+    if os.environ.get('G5_THROTTLE_F'):
+        return float(os.environ['G5_THROTTLE_F'])
     m_sec = CYC['inputs']['mdot_kg_s'] / max(SECTOR, 1)
-    rho = P_OUT / (287.05 * CYC['T2_K'])
-    area = math.pi * (SEC_R[1] ** 2 - R_EXIT_IN ** 2) / max(SECTOR, 1)
-    u = m_sec / (rho * area)
-    return 2.0 * (P_OUT - P0) / (rho * u * u * (THR_Z[1] - THR_Z[0]))
+    r_o = min(R_OUT, SEC_R[1]) if SECTOR > 1 else R_OUT
+    area = math.pi * (r_o ** 2 - R_EXIT_IN ** 2) / max(SECTOR, 1)
+    g = m_sec / area
+    return (P_OUT ** 2 - P0 ** 2) / (g * g * 287.05 * CYC['T2_K'] * (THR_Z[1] - THR_Z[0]))
 
 
 T_MIN = 200.0
-R_EXIT_IN = 0.047
-THR_Z = (0.030, 0.035)
-DLV_Z = (0.026, 0.029)
+R_EXIT_IN = 0.0465
+THR_R_IN = 0.014
+THR_Z = (0.0410, 0.0460)
+DLV_Z = (0.0390, 0.0405)
 U_MAX = 2.0 * OMEGA * MRF[0]
 
 
@@ -85,10 +88,10 @@ def stl_verts(p):
 
 
 def shroud(s):
-    if s <= 9.5:
-        return jet.IMP_RS1 - 0.5 * (9.5 - s) / 12.5, jet.IMP_Z0 + s
-    a = (s - 9.5) / 9.5
-    return jet.IMP_R2 - 9.5 * math.cos(a), jet.IMP_Z0 + 9.5 + 9.5 * math.sin(a)
+    if s <= jet.IMP_Z_AX:
+        return jet.IMP_RS1 - 0.5 * (jet.IMP_Z_AX - s) / 12.5, jet.IMP_Z0 + s
+    a = (s - jet.IMP_Z_AX) / jet.IMP_R_SHR
+    return jet.IMP_R2 - jet.IMP_R_SHR * math.cos(a), jet.IMP_Z0 + jet.IMP_Z_AX + jet.IMP_R_SHR * math.sin(a)
 
 
 def shroud_off(off, z0, z1, n=400):
@@ -133,8 +136,14 @@ def zone_stls():
     revolve_stl(os.path.join(ts, 'wheel.stl'), prof, 'wheel')
     revolve_stl(os.path.join(ts, 'tipband.stl'), shroud_off(0.0, TIP_Z[0] * 1e3, TIP_Z[1] * 1e3), 'tipband')
     z0 = jet.IMP_Z0
-    plug = [(10.4, z0 + 26.45), (33.95, z0 + 26.45), (33.95, z0 + 23.70), (34.6, z0 + 23.70), (34.6, z0 + 27.05), (10.4, z0 + 27.05), (10.4, z0 + 26.45)]
+    plug = [(10.4, z0 + 26.45), (jet.IMP_HUB_OD - 0.05, z0 + 26.45), (jet.IMP_HUB_OD - 0.05, z0 + 23.70),
+            (jet.IMP_HUB_OD + 0.6, z0 + 23.70), (jet.IMP_HUB_OD + 0.6, z0 + 27.05), (10.4, z0 + 27.05), (10.4, z0 + 26.45)]
     revolve_stl(os.path.join(ts, 'cavity_plug.stl'), [(r * 1e-3, z * 1e-3) for r, z in plug], 'cavity_plug')
+    r_ex = R_EXIT_IN * 1e3
+    eplug = [(0.0, 30.0), (r_ex - 1.3, 30.0), (r_ex - 1.3, 39.8), (r_ex, 39.8), (r_ex, 57.0), (0.0, 57.0), (0.0, 30.0)]
+    revolve_stl(os.path.join(ts, 'exit_plug.stl'), [(r * 1e-3, z * 1e-3) for r, z in eplug], 'exit_plug')
+    iplug = [(34.5, -41.0), (54.0, -41.0), (54.0, 14.2), (36.0, 14.2), (36.0, -22.5), (34.5, -22.5), (34.5, -41.0)]
+    revolve_stl(os.path.join(ts, 'inlet_plug.stl'), [(r * 1e-3, z * 1e-3) for r, z in iplug], 'inlet_plug')
     return prof
 
 
@@ -167,9 +176,9 @@ def block_sector():
 
 def location():
     if SECTOR <= 1:
-        return '(0.0 0.0 -0.035)'
-    t = math.pi / SECTOR
-    return f'({0.02 * math.cos(t)!r} {0.02 * math.sin(t)!r} -0.035)'
+        return '(0.00013 0.00017 -0.0347)'
+    t = math.pi / SECTOR + 0.017
+    return f'({0.0203 * math.cos(t)!r} {0.0203 * math.sin(t)!r} -0.0347)'
 
 
 def mesh_dicts():
@@ -202,7 +211,7 @@ geometry
 {geo}
     wheel.stl {{ type triSurfaceMesh; name wheel; }}
     tipband.stl {{ type triSurfaceMesh; name tipband; }}
-    passage {{ type searchableCylinder; point1 (0 0 -0.012); point2 (0 0 0.042); radius 0.054; }}
+    passage {{ type searchableCylinder; point1 (0 0 -0.012); point2 (0 0 0.058); radius 0.054; }}
     gaps {{ type searchableCylinder; point1 (0 0 {GAP_Z[0]}); point2 (0 0 {GAP_Z[1]}); radius {GAP_R}; }}
 }}
 castellatedMeshControls
@@ -222,7 +231,7 @@ castellatedMeshControls
     {{
         wheel {{ mode inside; levels ((1e15 3)); }}
         passage {{ mode inside; levels ((1e15 2)); }}
-        gaps {{ mode inside; levels ((1e15 5)); }}
+        gaps {{ mode inside; levels ((1e15 {TIP_LVL})); }}
         tipband {{ mode distance; levels (({TIP_BAND} {TIP_LVL})); }}
     }}
     locationInMesh {location()};
@@ -230,10 +239,10 @@ castellatedMeshControls
 }}
 snapControls
 {{
-    nSmoothPatch 3;
-    tolerance 2.0;
+    nSmoothPatch 5;
+    tolerance 1.0;
     nSolveIter 60;
-    nRelaxIter 5;
+    nRelaxIter 20;
     nFeatureSnapIter 10;
     implicitFeatureSnap true;
     explicitFeatureSnap false;
@@ -263,6 +272,7 @@ meshQualityControls
     #includeEtc "caseDicts/meshQualityDict"
     maxBoundarySkewness 4;
     minVol {(CELL / 2 ** TIP_LVL) ** 3 * 1e-3!r};
+    minTetQuality 1e-12;
     maxInternalSkewness 4;
     nSmoothScale 4;
     errorReduction 0.75;
@@ -272,10 +282,10 @@ mergeTolerance 1e-6;
     w('system/topoSetDict', 'dictionary', 'topoSetDict', f'''actions
 (
     {{ name outFaces; type faceSet; action new; source patchToFace; patch outlet; }}
-    {{ name outFaces; type faceSet; action subset; source cylinderToFace; p1 (0 0 0.04); p2 (0 0 0.05); radius {R_OUT + 1e-4!r}; }}
-    {{ name thrSet; type cellSet; action new; source cylinderAnnulusToCell; p1 (0 0 {THR_Z[0]!r}); p2 (0 0 {THR_Z[1]!r}); outerRadius {R_OUT + 1e-3!r}; innerRadius {R_EXIT_IN - 1e-3!r}; }}
+    {{ name outFaces; type faceSet; action subset; source cylinderToFace; p1 (0 0 0.054); p2 (0 0 0.058); radius {R_OUT + 1e-4!r}; }}
+    {{ name thrSet; type cellSet; action new; source cylinderAnnulusToCell; p1 (0 0 {THR_Z[0]!r}); p2 (0 0 {THR_Z[1]!r}); outerRadius {R_OUT + 1e-3!r}; innerRadius {THR_R_IN!r}; }}
     {{ name throttle; type cellZoneSet; action new; source setToCellZone; set thrSet; }}
-    {{ name dlvSet; type cellSet; action new; source cylinderAnnulusToCell; p1 (0 0 {DLV_Z[0]!r}); p2 (0 0 {DLV_Z[1]!r}); outerRadius {R_OUT + 1e-3!r}; innerRadius {R_EXIT_IN - 1e-3!r}; }}
+    {{ name dlvSet; type cellSet; action new; source cylinderAnnulusToCell; p1 (0 0 {DLV_Z[0]!r}); p2 (0 0 {DLV_Z[1]!r}); outerRadius {R_OUT + 1e-3!r}; innerRadius {R_EXIT_IN!r}; }}
     {{ name delivery; type cellZoneSet; action new; source setToCellZone; set dlvSet; }}
 )
 ;
@@ -294,7 +304,7 @@ def physics():
 {{
     cellZone wheel;
     active yes;
-    nonRotatingPatches (front_cover diffuser tunnel intake casing cavity_plug{' axis outer' if SECTOR > 1 else ''});
+    nonRotatingPatches (front_cover diffuser tunnel intake casing {' '.join(PLUG)}{' axis outer' if SECTOR > 1 else ''});
     origin (0 0 0);
     axis (0 0 1);
     omega table ((0 0) ({RAMP} {OMEGA}) (1e9 {OMEGA}));
@@ -396,7 +406,7 @@ functions
 ''')
     w('system/decomposeParDict', 'dictionary', 'decomposeParDict', f'numberOfSubdomains {procs};\nmethod scotch;\n')
     sch = '''ddtSchemes { default steadyState; }
-gradSchemes { default cellLimited Gauss linear 1; }
+gradSchemes { default cellMDLimited Gauss linear 1; }
 divSchemes
 {
     default none;
@@ -425,13 +435,13 @@ SIMPLE
     nNonOrthogonalCorrectors 2;
     pMinFactor 0.3;
     pMaxFactor 4.0;
-    transonic no;
+    transonic yes;
     consistent no;
 }}
 relaxationFactors
 {{
-    fields {{ p 0.2; rho 0.03; }}
-    equations {{ U 0.2; h 0.2; k 0.2; omega 0.2; }}
+    fields {{ p 0.2; }}
+    equations {{ p 0.7; U 0.2; h 0.2; k 0.2; omega 0.2; }}
 }}
 ''')
     w('system/flowReport', 'dictionary', 'flowReport', '''massIn { type surfaceFieldValue; libs (fieldFunctionObjects); writeControl timeStep; writeInterval 10;
@@ -468,7 +478,13 @@ cd "$(dirname "$0")"
 . $WM_PROJECT_DIR/bin/tools/RunFunctions
 rm -rf processor* postProcessing log.{APP} log.reconstructPar log.mapFields log.decomposePar 0 [1-9]*
 cp -r 0.orig 0
-runApplication mapFields "$1" -consistent -sourceTime latestTime
+cat > system/mapFieldsDict << 'EOF'
+FoamFile {{ version 2.0; format ascii; class dictionary; object mapFieldsDict; }}
+patchMap ();
+cuttingPatches ();
+EOF
+runApplication mapFields "$1" -mapMethod mapNearest -sourceTime latestTime
+rm -f 0/rho 0/phi
 mv 0 {RAMP}
 foamDictionary -entry startFrom -set latestTime system/controlDict > /dev/null
 runApplication decomposePar -force -latestTime

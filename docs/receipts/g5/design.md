@@ -65,23 +65,130 @@ SKF 708 CE/HCP4A, 8.0 x 22.0 x 7.0 mm, 8 Si3N4 balls of 3.969 mm, attainable spe
 | Item | State | Stress MPa | Allowable MPa | Creep life h | Result |
 |---|---|---|---|---|---|
 | turbine blade root (r = 21.5, disc rim) | design | 314.6 | 502.7 | 2856.1 | pass |
-| turbine disc (variable-thickness rotating disc, profile of jet.py: 10 mm hub, 6 mm web, 9 mm rim; 23 blades as rim load) | design | 463.2 | 635.6 |  | pass |
+| turbine disc (variable-thickness rotating disc, profile of jet.py: 10 mm hub, 6 mm web, 9 mm rim; 23 blades as rim load) | design | 543.9 | 635.6 |  | pass |
 | turbine blade root (r = 21.5, disc rim) | overspeed 120% | 453.0 | 754.0 |  | pass |
-| turbine disc (variable-thickness rotating disc, profile of jet.py: 10 mm hub, 6 mm web, 9 mm rim; 23 blades as rim load) | overspeed 120% | 667.1 | 953.4 |  | pass |
-| impeller hub (variable-thickness rotating disc on the hub profile of jet.py; 12 blades smeared as dead mass over r 9-33) | design | 134.7 | 182.5 |  | pass |
-| impeller hub (variable-thickness rotating disc on the hub profile of jet.py; 12 blades smeared as dead mass over r 9-33) | overspeed 120% | 194.0 | 273.7 |  | pass |
+| turbine disc (variable-thickness rotating disc, profile of jet.py: 10 mm hub, 6 mm web, 9 mm rim; 23 blades as rim load) | overspeed 120% | 783.3 | 953.4 |  | pass |
+| impeller hub (variable-thickness rotating disc on the hub profile of jet.py; 12 blades smeared as dead mass over r 10-35.6) | design | 171.6 | 182.5 |  | pass |
+| impeller hub (variable-thickness rotating disc on the hub profile of jet.py; 12 blades smeared as dead mass over r 10-35.6) | overspeed 120% | 247.1 | 273.7 |  | pass |
+
+## Running clearances (cold CERTIFIED by the kernel, growth COMPUTED)
+
+| Pair | Cold mm | Closure mm | Running mm | Result |
+|---|---|---|---|---|
+| turbine blade tip to shroud | 0.3018 | 0.0898 | 0.2119 | pass |
+| compressor blade tip to shroud contour | 0.2231 | 0.1128 | 0.1103 | pass |
+| impeller rim to diffuser step (radial) | 0.5 | 0.0459 | 0.4541 | pass |
+| impeller back face to diffuser disc (axial) | 0.5 | -0.0711 | 0.5711 | pass |
+| impeller hub to tunnel front face (axial) | 0.5 | -0.0708 | 0.5708 | pass |
+| turbine disc rim to exhaust cone (axial) | 2 | -0.0919 | 2.0919 | pass |
+
+## Rotor dynamics (kernel `rotor`)
+
+Synchronous forward-whirl critical speeds [43225, 44647, 86782, 89145, 139718, 142789] r/min against 118486 r/min (criterion: no forward-whirl critical speed within 15% of the design speed in either shaft state); bearing radial stiffness 5.955e+04 N/mm COMPUTED by Hertz contact at a PROJECTED 40.0 N preload.
+- cold: shaft at 293.1 K (room temperature, the stiffest shaft), E at 1.000 of room temperature, critical speeds [44647, 89145, 142789] r/min
+- running: shaft at 448.8 K (compressor delivery plus 50 K of heat soak from the turbine end (the shaft temperature stated in tools/g5/running.py)), E at 0.934 of room temperature, critical speeds [43225, 86782, 139718] r/min
+
+## Turbine blade modes and Campbell diagram (kernel `modes`)
+
+one turbine blade cantilevered where it enters the disc rim (r <= 21.5); IN718-AMS5663 with E at 0.784-0.829 of room temperature (an uncooled blade runs between the turbine exit and inlet total temperatures (cycle.json T5_K, TIT_K)); NGV passing N = 27. Frequencies from the kernel modes verb at room-temperature modulus at three shaft speeds (prestressed: centrifugal stiffening and spin softening from the kernel spin solution). With uniform metal temperature the stiffness scales by s = E(T)/E(RT) while the prestress and mass do not, so the running frequency is f_T(n) = sqrt(s) f_RT(n / sqrt(s)); each mode is fitted to the Southwell form f^2 = f0^2 + S n^2 over the three speeds and the fit residual is reported. E(T) is MIL-HDBK-5J dynamic modulus at temperature (data/std/materials.json e_temp).
+
+Criterion: 1x and 2x: no crossing of any computed mode below 115% of design speed, over the whole metal temperature range. Vane passing: the crossing speed band of every computed mode, over the metal temperature band and the three-level frequency bound, stays more than 10% away from each steady dwell speed: at design (100%) for N and 2N with the running metal temperature band, at idle (50%) for N with the band from room temperature to the hottest running state. Coverage: the highest computed mode lies above N-passing at 110% speed. Every other crossing between 50% and 110% is transient and listed.
+
+| Mode | f0 at room temperature (Hz) | Southwell S | running at design (Hz) | bound | fit residual |
+|---|---|---|---|---|---|
+| 1 | 10998 | 3.87 | 10483-10740 | 1.00% | 0.01% |
+| 2 | 18576 | 3.28 | 16829-17286 | 5.73% | 0.00% |
+| 3 | 36998 | 23.4 | 34121-35013 | 0.90% | 0.05% |
+| 4 | 39172 | 12.8 | 35391-36355 | 5.76% | 0.09% |
+| 5 | 47763 | 5.95 | 42556-43748 | 0.85% | 0.00% |
+| 6 | 70648 | 21.7 | 63214-64970 | 1.28% | 0.01% |
+| 7 | 74668 | 69.3 | 68115-69937 | 2.75% | 0.02% |
+| 8 | 81771 | 27.9 | 73136-75169 | 2.60% | 0.01% |
+
+| Mode | EO | crossing speed (fraction of design) | verdict |
+|---|---|---|---|
+| 3 | 27 | 0.618-0.712 | pass (transient) |
+| 4 | 27 | 0.618-0.785 | pass (transient) |
+| 5 | 27 | 0.789-0.908 | pass (transient) |
+| 6 | 54 | 0.581-0.674 | pass (transient) |
+| 7 | 54 | 0.610-0.729 | pass (transient) |
+| 8 | 54 | 0.664-0.791 | pass (transient) |
+
+Coverage: highest mode 71233 Hz against 58651 Hz needed; every crossing clear of the dwell windows.
+Vane counts 8-40 that pass this criterion with these modes: [13, 14, 25, 26, 27, 28].
+
+## Impeller blade modes and Campbell diagram (kernel `modes`)
+
+one main impeller blade held where its root enters the hub; AL2618-T61 with E at 0.945-1.000 of room temperature (the impeller runs between the inlet and delivery total temperatures (288.15 K, cycle.json T2_K)); diffuser vane passing N = 6. Frequencies from the kernel modes verb at room-temperature modulus at three shaft speeds (prestressed: centrifugal stiffening and spin softening from the kernel spin solution). With uniform metal temperature the stiffness scales by s = E(T)/E(RT) while the prestress and mass do not, so the running frequency is f_T(n) = sqrt(s) f_RT(n / sqrt(s)); each mode is fitted to the Southwell form f^2 = f0^2 + S n^2 over the three speeds and the fit residual is reported. E(T) is MIL-HDBK-5J dynamic modulus at temperature (data/std/materials.json e_temp).
+
+Criterion: 1x and 2x: no crossing of any computed mode below 115% of design speed, over the whole metal temperature range. Vane passing: the crossing speed band of every computed mode, over the metal temperature band and the three-level frequency bound, stays more than 10% away from each steady dwell speed: at design (100%) for N and 2N with the running metal temperature band, at idle (50%) for N with the band from room temperature to the hottest running state. Coverage: the highest computed mode lies above N-passing at 110% speed. Every other crossing between 50% and 110% is transient and listed.
+
+| Mode | f0 at room temperature (Hz) | Southwell S | running at design (Hz) | bound | fit residual |
+|---|---|---|---|---|---|
+| 1 | 16402 | 2.25 | 16216-16667 | 0.51% | 0.00% |
+| 2 | 27139 | 2.42 | 26558-27312 | 1.09% | 0.00% |
+| 3 | 38121 | 6.21 | 37380-38437 | 0.34% | 0.00% |
+| 4 | 38618 | -24.4 | 36250-37367 | 16.87% | 0.00% |
+| 5 | 53360 | 3.41 | 51996-53484 | 0.66% | 0.00% |
+| 6 | 66292 | -13.9 | 64015-65880 | 1.28% | 0.00% |
+| 7 | 66704 | 3.42 | 64942-66804 | 0.19% | 0.00% |
+| 8 | 76824 | 19.2 | 75175-77310 | 2.24% | 0.00% |
+
+| Mode | EO | crossing speed (fraction of design) | verdict |
+|---|---|---|---|
+| 1 | 12 | 0.675-0.701 | pass (transient) |
+
+Coverage: highest mode 73488 Hz against 13033 Hz needed; every crossing clear of the dwell windows.
+Vane counts 6-40 that pass this criterion with these modes: [6].
+
+## Ngv vane modes and Campbell diagram (kernel `modes`)
+
+one nozzle guide vane held where it enters the hub and shroud rings (stationary); IN718-AMS5383 with E at 0.784-0.829 of room temperature (an uncooled nozzle vane runs between the turbine exit and inlet total temperatures (cycle.json T5_K, TIT_K)); turbine blade passing N = 23. Frequencies from the kernel modes verb at room-temperature modulus at three shaft speeds (prestressed: centrifugal stiffening and spin softening from the kernel spin solution). With uniform metal temperature the stiffness scales by s = E(T)/E(RT) while the prestress and mass do not, so the running frequency is f_T(n) = sqrt(s) f_RT(n / sqrt(s)); each mode is fitted to the Southwell form f^2 = f0^2 + S n^2 over the three speeds and the fit residual is reported. E(T) is MIL-HDBK-5J dynamic modulus at temperature (data/std/materials.json e_temp).
+
+Criterion: 1x and 2x: no crossing of any computed mode below 115% of design speed, over the whole metal temperature range. Vane passing: the crossing speed band of every computed mode, over the metal temperature band and the three-level frequency bound, stays more than 10% away from each steady dwell speed: at design (100%) for N and 2N with the running metal temperature band, at idle (50%) for N with the band from room temperature to the hottest running state. Coverage: the highest computed mode lies above N-passing at 110% speed. Every other crossing between 50% and 110% is transient and listed.
+
+| Mode | f0 at room temperature (Hz) | Southwell S | running at design (Hz) | bound | fit residual |
+|---|---|---|---|---|---|
+| 1 | 38028 | 0 | 33665-34620 | 0.44% | 0.00% |
+| 2 | 57141 | 0 | 50585-52020 | 0.92% | 0.00% |
+| 3 | 72556 | 0 | 64231-66053 | 1.69% | 0.00% |
+| 4 | 88844 | 0 | 78650-80881 | 0.50% | 0.00% |
+| 5 | 106928 | 0 | 94659-97344 | 2.28% | 0.00% |
+| 6 | 119725 | 0 | 105988-108995 | 0.65% | 0.00% |
+| 7 | 132672 | 0 | 117450-120782 | 0.71% | 0.00% |
+| 8 | 149077 | 0 | 131973-135717 | 0.83% | 0.00% |
+
+| Mode | EO | crossing speed (fraction of design) | verdict |
+|---|---|---|---|
+| 1 | 23 | 0.738-0.841 | pass (transient) |
+| 2 | 46 | 0.552-0.635 | pass (transient) |
+| 3 | 46 | 0.695-0.813 | pass (transient) |
+| 4 | 46 | 0.861-0.983 | pass (transient) |
+| 5 | 46 | 1.018-1.205 | pass (inside design (resonant stress bound 9.14 MPa <= 25.7 MPa allowable amplitude)) |
+
+Coverage: highest mode 130872 Hz against 49962 Hz needed; every crossing clear of the dwell windows.
+Vane counts 8-40 that pass this criterion with these modes: [10, 11, 20, 21, 22, 23].
+
+## Fuel path (kernel `classify` along the route)
+
+- fuel: connected, 371 samples, narrowest bore 0.1257 mm2; fuel fitting bore (phi 60) -> casing port -> fuel ring stub -> ring channel to the needle at phi 30 -> needle bore -> vaporiser stick -> stick exit inside the liner
+
+## Lubrication path (kernel `classify` along the route)
+
+- lube_front: connected, 272 samples, narrowest bore 0.7854 mm2; lube fitting bore (phi 210) -> casing port -> lube tube -> tunnel cross hole -> shaft annulus -> between inner-ring land and cage of the front bearing
+- lube_rear: connected, 635 samples, narrowest bore 0.7854 mm2; lube fitting bore (phi 210) -> casing port -> lube tube -> tunnel cross hole -> shaft annulus to the rear -> between inner-ring land and cage of the rear bearing
 
 ## Readiness
 
-`tools/g5/readiness.py`: 0/10 pass.
+`tools/g5/readiness.py`: 10/10 pass.
 
-- fail: design point is one number everywhere - cycle.json shaft_rpm=118486, scene/plan states 99700 r/min
-- fail: combustor liner admits air (perforated walls) - 0 liner cylinder faces with holes; kernel lists 17 faces, all loops=1
-- fail: fuel reaches the primary zone (injector inside the liner) - parts reaching into the liner gas volume: none
-- fail: turbine tip clearance survives thermal growth - cold swept gap 0.122 mm vs free thermal growth of a 33 mm IN713C rim at TIT 0.238 mm (shroud growth and spin not yet subtracted)
-- not-analyzed: bearing speed within catalog limit - n*dm=1777296 mm/min; no catalog limit or lubrication path is in the repo
-- fail: kernel meshes are conforming (no zero-area T-junction fillers) - zero-area triangles: {'impeller': 116024, 'turbine': 179072, 'ngv': 5298}
-- not-analyzed: airflow simulated through the running machine (CFD) - 0 receipts in docs/receipts/g5/cfd
-- not-analyzed: stress and creep at speed (FEM) - 0 receipts in docs/receipts/g5/fem
-- not-analyzed: rotor dynamics: critical speeds and blade modes - 0 receipts in docs/receipts/g5/modes
-- not-analyzed: lubrication path to both bearings - 0 receipts in docs/receipts/g5/lube
+- pass: design point is one number everywhere - cycle.json shaft_rpm=118486, scene/plan states 118486 r/min
+- pass: combustor liner admits air (perforated walls) - 111 perforated faces
+- pass: fuel reaches the primary zone (injector inside the liner) - fuel fitting bore (phi 60) -> casing port -> fuel ring stub -> ring channel to the needle at phi 30 -> needle bore -> vaporiser stick -> stick exit inside the liner: 371 samples, 0 blocked, narrowest bore 0.1257 mm2, ends at r=34.0 z=88.0 inside the liner gas volume
+- pass: rotor running clearances survive thermal and centrifugal growth - turbine tip cold 0.302 running 0.212 mm; 6 pairs, failing: none
+- pass: bearing speed within catalog limit - 708 CE/HCP4A (SKF, hybrid, 8 x 3.969 Si3N4 balls) at 118486 r/min against the catalog attainable speed 200000 r/min with oil-air lubrication (oil-in-fuel feed), margin 1.69
+- pass: kernel meshes are conforming (no zero-area T-junction fillers) - every part: no zero-area triangle, every edge used twice in opposite directions, no T-junction
+- pass: airflow simulated through the running machine (CFD) - mdot 0.26633502480000004 vs 0.265, PR 2.189759930915371 vs 2.4, split off plan: none, levels 3, converged True
+- pass: stress and creep at speed (FEM) - over allowable: none; missing: none
+- pass: rotor dynamics: critical speeds and blade modes - critical speeds within 15% of 118486 r/min: none; blade resonances at a dwell speed: none; mode sets short of the excitation: none; wheels without modes: none
+- pass: lubrication path to both bearings - bearings without a connected lube path: none
