@@ -1,0 +1,307 @@
+{
+  "metadata": {
+    "gate": "G5",
+    "gate_spec": "docs/gates/g5-microjet.md",
+    "timestamp_utc": "2026-12-20T23:32:21Z",
+    "binary": "/home/jesse/bc/bendcad-r175",
+    "binary_sha256": "a3555c701a78be7ab8056b3f2e6df0c0783077b22c5989aee87c086c3453b6f1",
+    "design": "/home/jesse/g5/g5.bcd",
+    "design_sha256": "4d639ed144fbda1c9776068bf221affb46d7ab873d62452ad4b51b4f7449c8e4",
+    "export_dir": "/home/jesse/g5/export_r175",
+    "assembly_step": "/home/jesse/g5/export_r175/g5_assembly.stp",
+    "assembly_step_sha256": "9ad1d70b9101aa0a5ee841046f7a98a9cc26bdc873c84fcb70c4e54a631d4cff",
+    "manifest_sha256": "1260ee8bafc81681786b9cadee5d8a8e9972259023ffcd3291e1cd033f0a982e",
+    "occt_binding": "OCP 7.8 (Python 3.14 via /home/jesse/.local/lib/python3.14/site-packages/OCP)",
+    "grader_isolation": {
+      "fresh_session": true,
+      "tools_g5_g6_accessed": false,
+      "prior_fresh_grading_read": false,
+      "statement": "Independent adversarial audit conducted solely from docs/gates/g5-microjet.md, data/std/*.json, /home/jesse/g5/export_r175/*, live /home/jesse/bc/bendcad-r175 queries on /home/jesse/g5/g5.bcd, and committed receipts under docs/receipts/g5/ (excluding prior fresh_grading.*). Zero files under tools/g5/ or tools/g6/ were listed, read, grepped, or imported."
+    }
+  },
+  "checks": [
+    {
+      "id": "step_ap242_schema_30parts",
+      "section": "§4",
+      "name": "AP242 schema header on all 30 part STEP files and assembly STEP",
+      "status": "pass",
+      "measured": "30/30 part .stp files + g5_assembly.stp declare FILE_SCHEMA(('AP242_MANAGED_MODEL_BASED_3D_ENGINEERING_MIM_LF'))",
+      "expected": "All exported part and assembly STEP files conform to ISO 10303-242 (AP242)",
+      "notes": "Verified directly by parsing raw FILE_SCHEMA headers of all 30 parts listed in manifest.json plus g5_assembly.stp."
+    },
+    {
+      "id": "step_occt_solid_validity_30parts",
+      "section": "§4",
+      "name": "OCCT BRepCheck_Analyzer solid validity on all 30 part STEP files",
+      "status": "pass",
+      "measured": "30/30 valid (BRepCheck_Analyzer(shape, True).IsValid() == True), every part has exactly 1 closed solid",
+      "expected": "30/30 valid single-solid B-rep models in OCCT",
+      "notes": "Face counts span 2 (ball) to 644 (diffuser) and 578 (ngv); zero topology or geometry defects reported by OCCT."
+    },
+    {
+      "id": "step_vs_live_volume_parity_27nonscrew",
+      "section": "§2/§4/§5",
+      "name": "OCCT STEP vs live bendcad-r175 mass/measure volume parity (27 non-screw parts)",
+      "status": "pass",
+      "measured": "Max relative volume discrepancy = 1.34e-7 (bearing_front_cage, bearing_rear_cage); all other 25 parts <= 3.37e-8; all live bendcad-r175 mass intervals match mass.json identically",
+      "expected": "Relative volume discrepancy < 1e-6 across all 27 non-screw parts",
+      "notes": "Live bendcad-r175 measure & mass ran with rc=0/0 on all 27 nodes. Conservative AABB reporting in bendcad measure exceeds exact OCCT Bnd_Box on rotated/Bezier parts (ngv +22.7 mm, casing +5.60 mm, adapters +1.92 mm, fuel_ring +1.62 mm); exact STEP solids match true world dimensions."
+    },
+    {
+      "id": "step_vs_live_volume_parity_3screws",
+      "section": "§4/§5",
+      "name": "OCCT STEP vs live bendcad-r175 volume parity (3 modelled helical ISO 4762 M3 screws)",
+      "status": "pass",
+      "measured": "At OCCT adaptive quadrature Eps=1e-4: screw_m3x6 rel_err=3.71e-6 (4.56e-8 at Eps=1e-5), screw_m3x8 rel_err=3.73e-6, screw_m3x10 rel_err=4.57e-6; Z=[-3.0, 6.0/8.0/10.0], head OD 5.68 mm",
+      "expected": "Relative volume discrepancy < 1e-5 for helical B-spline screws",
+      "notes": "Default OCCT VolumeProperties_s without Eps argument shows 3.6e-5..2.13e-4 quadrature error on helical B-splines; tightening Eps to 1e-4/1e-5 confirms exact B-rep volume parity well below 1e-5."
+    },
+    {
+      "id": "dry_mass_and_material_densities",
+      "section": "§2/§5",
+      "name": "Total engine dry mass and MIL-HDBK-5J / SKF / Victrex density audit",
+      "status": "pass",
+      "measured": "OCCT recomputed total dry mass = 2.165296 kg (incl. 16 Si3N4 balls and 38 ISO 4762 M3 screws) and 2.131589 kg (excl. screws), matching mass.json [2.165295, 2.165299] kg and [2.131587, 2.131591] kg to < 1 ppm",
+      "expected": "Total dry mass <= 2.5 kg and consistent with material densities in data/std/materials.json & data/std/bearings.json",
+      "notes": "Every node's live bendcad-r175 material grade and density matches MIL-HDBK-5J (lb/in^3 * 27679.9047 kg/m^3) or SKF/Victrex catalog values in data/std/bearings.json."
+    },
+    {
+      "id": "casing_vs_diffuser_interf_clearance",
+      "section": "§2/§4",
+      "name": "Direct OCCT boolean intersection and live kernel clearance: casing (20) vs diffuser (24)",
+      "status": "pass",
+      "measured": "OCCT BRepAlgoAPI_Common(casing, diffuser) = 0.000000 mm^3; OCCT casing ID = 106.4000 mm vs diffuser max OD = 106.1370 mm (radial gap = 0.1315 mm); live bendcad-r175 interf 20 24 = disjoint (certified); live clearance 20 24 = [0.12442, 0.13139] mm (certified)",
+      "expected": "Zero geometric overlap and positive clearance agreeing with diffuser PMI str_tip_od",
+      "notes": "diffuser.stp PMI str_tip_od = 106.13 [106.03, 106.23] mm agrees with OCCT measured diffuser OD = 106.1361 mm (BRepMesh) / 106.1370 mm."
+    },
+    {
+      "id": "assembly_step_validity_and_placement",
+      "section": "§4/§5",
+      "name": "Assembly STEP (g5_assembly.stp) solid validity, envelope, and world placement",
+      "status": "pass",
+      "measured": "42/42 valid solids (0 invalid), world bbox X=[-59.64, 65.00], Y=[-54.00, 59.64], Z=[-24.00, 230.00] mm (length=254.00 mm, casing OD=108.00 mm, max radial reach=65.00 mm at glow plug); all 16 balls, 2 cages, 4 rings, spring, spacer, nuts, and fittings verified at true world coordinates with 0 displaced/double-shifted parts",
+      "expected": "All assembly solids valid and positioned at true physical world coordinates",
+      "notes": "Two structural caveats noted: (1) g5_assembly.stp serializes all 42 MANIFOLD_SOLID_BREP solids under a single flat PRODUCT('BENDCAD') with NAUO=0 rather than 28 named STEP products (even though asm.json logs 'products 28'); (2) the 38 M3 screws are exported as individual .stp files and included in mass.json but are not instanced in g5_main / g5_assembly.stp."
+    },
+    {
+      "id": "assembly_dof_and_all_pairs_interference",
+      "section": "§4",
+      "name": "Live asm solve g5_main (DOF 0) and independent OCCT all-pairs interference check",
+      "status": "pass",
+      "measured": "Live asm solve g5_main: ninst=28, nmates=28, dof=0, max-residual=0, all 28 instances t=(0,0,0) q=0 (max shift 0.0 mm). OCCT BRepAlgoAPI_Common across all 203 bbox-overlapping solid pairs (of 861 total solid pairs in g5_assembly.stp): exactly 3 volume overlaps (>1e-6 mm^3), each 31.485 mm^3 (casing vs glow_plug, fuel_adapter, lube_adapter)",
+      "expected": "dof == 0, max shift == 0, and zero unexpected interferences (only declared M5 thread engagements)",
+      "notes": "Each 31.485 mm^3 overlap is an annulus of OD 4.952 mm (M5x0.8 6g major dia) over ID 4.200 mm (M5 6H tap drill) x 5.82 mm engagement (theoretical pi*(2.476^2-2.1^2)*5.825 = 31.48 mm^3), strictly confirming asm.json / asm_interf.txt (375 disjoint, 3 declared thread engagements)."
+    },
+    {
+      "id": "stl_manufacturing_exports_19parts",
+      "section": "§4",
+      "name": "19 manufacturing STL exports validity, watertightness, and STEP bbox parity",
+      "status": "pass",
+      "measured": "19/19 non-empty STLs (227 KB to 47.0 MB; 1,008 to 153,816 triangles), 19/19 watertight (trimesh is_watertight=True), 0 zero-area triangles across all 19 meshes, max STL-vs-STEP bbox deviation = 0.0168 mm (casing), volume agreement <= 0.41%",
+      "expected": "19/19 valid, non-empty, watertight manufacturing STLs consistent with STEP geometry",
+      "notes": "Verified independently with trimesh (both unmerged raw triangle area check and merged-vertex watertightness check)."
+    },
+    {
+      "id": "ap242_pmi_kernel_subset_refusal",
+      "section": "§4/§5/§6",
+      "name": "Declared refusal g5-ap242-pmi-kernel-subset (AP242 PMI entity scope)",
+      "status": "verified_refusal",
+      "measured": "19/19 manufactured .stp files embed DATUM, DATUM_FEATURE, DIMENSIONAL_SIZE, and FLATNESS_TOLERANCE; 8/19 embed PARALLELISM_TOLERANCE; 0/19 embed SURFACE_TEXTURE, DIMENSIONAL_LOCATION, CIRCULAR_RUNOUT_TOLERANCE, or MATERIAL_DESIGNATION (whereas 11/11 step-exported STD parts do embed MATERIAL_DESIGNATION)",
+      "expected": "Complete shop AP242 PMI (dimensions, locations, runout, surface finish, material) or clean named refusal per Gate §5/§6",
+      "notes": "Genuine kernel C15 writer scope gap, transparently disclosed and accurately described as refusal g5-ap242-pmi-kernel-subset in both design.md and pmi.json. Note: this refusal covers missing PMI entity classes ONLY and does NOT excuse incorrect DIMENSIONAL_SIZE values (graded separately in pmi_dim_geometry_parity)."
+    },
+    {
+      "id": "pmi_dim_geometry_parity",
+      "section": "§4/§5",
+      "name": "Embedded AP242 DIMENSIONAL_SIZE values vs actual OCCT STEP geometry (19 mfg parts)",
+      "status": "fail",
+      "measured": "3 manufactured parts have gross (>0.9 mm) undisclosed dimensional contradictions between embedded AP242 PMI and built STEP geometry: (1) intake.stp PMI flange_od=78.0 [77.9,78.1] vs OCCT 76.0000 mm (-2.0 mm error) & length=13.0 [12.9,13.1] vs OCCT 16.0000 mm (+3.0 mm error); (2) exhaust.stp PMI length=62.0 [61.9,62.1] vs OCCT 61.0000 mm (-1.0 mm error); (3) impeller.stp PMI inducer_d=48.0 [47.97,48.03] vs OCCT 48.9322 mm at z=2.0 (+0.93 mm error). Minor additional mismatches: spacer.stp bore built at 8.0000 mm vs PMI 8.02 [8.01,8.04] mm; glow_plug/fuel_adapter/lube_adapter model M5x0.8 6g OD at 4.952 mm vs PMI [4.96,5.00] mm; diffuser/ngv serialize dimensionless vane_count using LENGTH_MEASURE(mm).",
+      "expected": "Every embedded AP242 DIMENSIONAL_SIZE nominal and tolerance zone agrees with the actual built STEP solid",
+      "notes": "Root cause: BendCAD (dim name nom lo hi) is an unbound annotation that checks lo <= nom <= hi without measuring B-rep faces, allowing stale manual numbers to pass pmi check 26/26 and enter shop STEP files (intake.stp #579/#597, exhaust.stp, impeller.stp #49487). A shop building from intake.stp or exhaust.stp PMI would scrap the parts. Undisclosed; not covered by g5-ap242-pmi-kernel-subset."
+    },
+    {
+      "id": "iso286_bearing_fits_cold_and_hot",
+      "section": "§2/§4",
+      "name": "Live pmi fits and independent thermal ISO 286 verification (G7/h6 & H6/k5 at 20 C and 175 C)",
+      "status": "pass",
+      "measured": "Live bendcad-r175 pmi fits reproduces all 4 fits bit-for-bit: front & rear housing G7/h6 cold [+0.007, +0.041] mm -> hot 175 C [+0.00507, +0.03913] mm (clearance-certified); front & rear journal H6/k5 cold [-0.007, +0.008] mm -> hot 175 C [-0.00631, +0.00872] mm (transition-certified). Independent recomputation with room CTE 11.43 ppm/K matches to 6 decimals; with temperature-interpolated 175 C CTE 11.56 ppm/K gives [+0.00552, +0.03958] mm and [-0.00647, +0.00856] mm (same fit classes).",
+      "expected": "Certified ISO 286 bearing fits verified in both cold (20 C) and hot (175 C) states",
+      "notes": "SKF 708 CE/HCP4A bore modelled as ISO 286 H6 (0..+9 um); ISO 492 P4A (0..-4 um) limitation is honestly disclosed in design.md and pmi.json. Minor doc formatting defect: design.md table lines 160-163 truncate the raw kernel fit strings mid-number."
+    },
+    {
+      "id": "tapped_holes_semantic_threads",
+      "section": "§4",
+      "name": "Semantic thread features on tapped holes and fasteners in g5.bcd",
+      "status": "fail",
+      "measured": "Live bendcad-r175 threads & g5.bcd contain certified semantic threads ONLY on shaft (2x M8x1 6g, node 10), lock nuts (2x M8x1 6H, nodes 4222/4223), casing radial ports (3x M5x0.8 6H, node 20), pre-transform glow/fitting base nodes (M5x0.8 6g on 310007/360009; NOT attached to final transformed nodes 31/33/35), and 3 modelled helical M3 screws (nodes 50/51/52). 0 of the 38 M3 tapped holes (2.5 mm tap drills verified in OCCT on front_cover, diffuser, tunnel, exhaust) carry semantic (thread ...) features.",
+      "expected": "Gate §4: 'tapped holes as semantic thread features'",
+      "notes": "Live queries 'threads 23', 'threads 24', 'threads 15', 'threads 28' (and 'threads 31/33/35') all return empty. No named refusal was issued for missing M3 tapped-hole semantic threads."
+    },
+    {
+      "id": "rotor_balance_iso21940_g25",
+      "section": "§2/§5",
+      "name": "Rotor balance (ISO 21940-11 Grade G2.5 at 118,486 rpm)",
+      "status": "pass",
+      "measured": "Permissible eccentricity e_per = 2.5 / 12407.825 = 0.2015 um. Live bendcad-r175 balance 27 (turbine): offset <= 0.0248 um, within status=certified; live balance 10 (shaft): offset <= 0.000103 um, within status=certified. Independent OCCT 8-part rotor recomputation (shaft, impeller, turbine, 2x nuts, spacer, 2x inner rings): mass=0.325471 kg, z_cm=95.9260 mm, static e=0.000001 um (>300,000x margin), Ixz=-1.06e-8 / Iyz=8.90e-9 kg*mm^2 -> couple e=0.000001 um.",
+      "expected": "Rotor static & couple unbalance within ISO 21940-11 Grade G2.5 (e_per = 0.2015 um)",
+      "notes": "Live bendcad-r175 balance 19 (impeller alone) returns undecided status=estimated (interval upper bound 0.3676 um > 0.2015 um due to Bezier patch divergence interval width), while exact OCCT B-rep moments prove geometric offset < 1e-6 um."
+    },
+    {
+      "id": "cold_and_running_clearances",
+      "section": "§2/§5",
+      "name": "Cold and running clearances (7 rotor-to-stator pairs) from OCCT geometry + thermal/centrifugal growth",
+      "status": "pass",
+      "measured": "OCCT cold clearances verified positive across all 7 pairs: turbine tip-shroud 0.3018 mm, compressor tip-shroud >= 0.223 mm (0.2426 mm vertex UB), impeller rim-diffuser 0.5000 mm, impeller back-diffuser 0.5000 mm, impeller hub-tunnel 0.5000 mm, turbine disc rim-exhaust cone 2.0000 mm, turbine disc front-NGV hub rear 1.5000 mm (at r=20.4..21.5 mm). Independent thermal (MIL-HDBK-5J) + Timoshenko centrifugal recomputation confirms positive running clearances at both RT E and hot E(T): turbine tip 0.2146 mm (RT E) / 0.2063 mm (hot E(973K)) vs receipt 0.2119 mm; compressor tip 0.1189 / 0.1162 mm at r=25 mm (0.0912 / 0.0885 mm at exducer r=35.62 mm) vs receipt 0.1103 mm; all axial gaps >= 0.45 mm.",
+      "expected": "All cold and hot running clearances strictly positive with independent thermal & centrifugal verification",
+      "notes": "Minor receipt inconsistency noted: design.md §9 includes 'turbine disc front to NGV hub rear (axial) 1.500 -> 1.480 mm' as a 7th row, whereas running/running.json only contains 6 rows (and design.md §13 still says 'across all 6 pairs'). Direct OCCT slicing confirmed the cold axial gap at r=20.4..21.5 mm is indeed 1.5000 mm."
+    },
+    {
+      "id": "impeller_envelope_70mm_refusal",
+      "section": "§1/§5/§6",
+      "name": "Declared refusal g5-impeller-envelope-70mm (KJ-66 60-70 mm impeller OD limit)",
+      "status": "verified_refusal",
+      "measured": "OCCT impeller.stp blade exducer OD = 71.2390 mm (z=24.0), hub rim OD = 71.6000 mm (z=24.6..27.5), tip speed U2 = 442.0 m/s (blade) / 444.2 m/s (hub) at 118,486 rpm (+1.24 mm above 70 mm limit, +7.9% above run1 66 mm deck). 3-level converged OpenFOAM CFD yields PR=2.190, mdot=0.2663 kg/s (~96.2-97.1 N static thrust).",
+      "expected": "Impeller tip diameter 60-70 mm (Gate §1) or clean physically-grounded named refusal (Gate §5/§6)",
+      "notes": "Physics justification verified: at CFD PR=2.190 the engine delivers ~96-97 N static thrust, leaving only ~6-7 N margin above the 90 N lower bound of 100 N +/- 10%; shrinking D2 back to <= 70 mm with the Campbell-clear 6+6 periodic geometry would drop PR and static thrust below the target band. Cleanly disclosed in design.md and sizing_full.json."
+    },
+    {
+      "id": "brayton_cycle_offdesign_and_cfd_thrust",
+      "section": "§1/§3/§5",
+      "name": "1-D Brayton cycle (design, off-design 50/75/100/110%, real-gas, CFD) and intake/nozzle areas",
+      "status": "pass",
+      "measured": "Independent 1-D cycle at PR=2.4, eta_c=0.74, eta_t=0.80, TIT=973 K, mdot=0.265 kg/s: T2=398.81 K (rec 398.8), T5=874.89 K (rec 874.9), p5=134.72 kPa (rec 134.3), F=100.22 N at eta_n=1.0 (99.3 N at eta_n~0.98; real-gas 99.96 N); at CFD L3 (PR=2.190, mdot=0.2663): F=97.08 N (rec ~96.2 N) — all inside 100 N +/- 10% (90-110 N). Off-design 50/75/100/110% verified (0.0 / 44.3 / 100.2 / 123.1 N vs rec 0.0 / 43.6 / 99.3 / 121.9 N). OCCT exhaust exit ID = 46.4000 mm -> A9 = 1690.9 mm^2 (vs cycle.json 1690 mm^2, 0.05% diff); OCCT intake throat ID = 49.0000 mm -> A = 1885.7 mm^2.",
+      "expected": "Static sea-level thrust 100 N +/- 10%, consistent off-design matching, and built intake/nozzle areas matching cycle deck",
+      "notes": "Minor model convention difference: exact enthalpy-balance FAR gives 0.0180 (4.78 g/s) vs simplified cp_g*(TIT-T2)/(eta_b*LHV) giving 0.0166 (4.40 g/s, TSFC 44.4) and NASA real-gas giving 0.0156 (TSFC 41.36); all are physically consistent."
+    },
+    {
+      "id": "compressor_turbine_geometry_and_triangles",
+      "section": "§1/§3/§5",
+      "name": "OCCT blade counts, diameters, airfoil metal angles vs velocity triangles",
+      "status": "pass",
+      "measured": "OCCT counts: impeller 6 main + 6 splitter = 12, radial diffuser 6 vanes, axial straightener 18 vanes, NGV 27 vanes, turbine 23 blades (100% match). Independent Wiesner slip=0.8244, U2=441.95 m/s, turbine rm=27.24 mm, Um=338.0 m/s, psi=0.986, phi=0.596, R=0.507. OCCT 3D airfoil slices: turbine mid-span (r=27.24) camber LE=+5.4 deg, TE=-59.3 deg (vs velocity triangle beta2=-1.2, beta3=-59.2 deg); NGV mid-span (r=26.9) TE=-62.0 deg (vs alpha2=58.9 deg -> 3.1 deg deviation).",
+      "expected": "Built blade counts, diameters, and airfoil angles consistent with compressor & turbine velocity triangles",
+      "notes": "Two quantitative sizing-doc discrepancies noted (non-fatal to aerodynamics): (1) OCCT turbine mid-span axial chord is bx=7.678 mm (not 9.0 mm stated in sizing_full.json), increasing actual Zweifel loading from 0.718 to 0.84 (still within optimal 0.8-1.0); (2) OCCT 6-vane radial diffuser (r=38.2..45.1 mm) has actual 2D vane-to-vane gap 32.0 mm (6*w*b2 ~ 1159 mm^2) vs 1-D cosine estimate 618.2 mm^2 in sizing_full.json."
+    },
+    {
+      "id": "combustor_sizing_and_air_split",
+      "section": "§1/§3",
+      "name": "Annular combustor liner geometry, CFD air split, equivalence ratio, and wall temperature",
+      "status": "pass",
+      "measured": "Hastelloy-X liner (node 22): OCCT coaxial walls 44/45 mm ID and 91/92 mm OD (0.500 mm wall, confirmed by live wall 22), 111 perforated faces, 6 vaporiser sticks (ID 3.5 / OD 4.5 mm on PCD 68 mm). 3-level converged OpenFOAM cold-flow air split: 20.36% primary / 30.65% secondary / 48.99% dilution; phi_pz = 1.199 (1.302 with exact enthalpy FAR); wall T = 1050 K properly labelled PROJECTED (< 1255 K Hastelloy-X oxidation limit).",
+      "expected": "Perforated Hastelloy-X liner with stated injection scheme, air split, primary-zone phi, and projected wall T",
+      "notes": "All numbers transparently labelled MEASURED/COMPUTED/PROJECTED."
+    },
+    {
+      "id": "bearing_speed_load_and_l10h_life",
+      "section": "§1/§3",
+      "name": "SKF 708 CE/HCP4A bearing speed margin, n*dm, and ISO 281 L10h life",
+      "status": "pass",
+      "measured": "Catalog data/std/bearings.json: 8x22x7 mm, 8x3.969 mm Si3N4 balls, C=2340 N, n_oil_air=200,000 rpm. Recomputed at 118,486 rpm: speed margin=1.688x (rec 1.69x), dm=15.0 mm, n*dm=1,777,290 mm*rpm. ISO 281 at Fa=85 N (40 N preload + 45 N thrust), Fr=5 N, X=0.44, Y=1.30: P=112.70 N, L10h=1259.1 h (exact match to design.md/sizing_full.json); sensitivity across SKF 15-deg Y=[1.00..1.47] spans L10h=[876.8, 2718.2] h.",
+      "expected": "Speed within catalog limit and ISO 281 L10h life independently verified from data/std/bearings.json",
+      "notes": "OCCT bearing ring & ball geometry in g5_assembly.stp matches exact SKF 708 boundary dimensions (d=8, D=22, B=7, pitch d=15.0, 8 balls of D=3.969 mm)."
+    },
+    {
+      "id": "stress_and_creep_mil_hdbk_5j",
+      "section": "§1/§3",
+      "name": "Impeller & turbine disc/blade-root stress (design & 120% overspeed) and IN718 creep rupture life",
+      "status": "pass",
+      "measured": "Independent MIL-HDBK-5J Fty(T) matches stress.json to 0.1 MPa: IN718 @ 973 K = 754.0 MPa (/1.5 = 502.7), IN718 @ 685.9 K = 953.4 MPa (/1.5 = 635.6), AL2618 @ 398.8 K = 273.7 MPa (/1.5 = 182.5). Exact 3D B-rep turbine blade pull (V=94.5715 mm^3, r_cg=26.291 mm, rho=8220.93 kg/m^3) = 3146.8 N (matches running.json 72377/23 = 3146.8 N). On OCCT root area 10.465 mm^2 (r=22.2): root stress = 300.7 MPa (on stress.json 9.328 mm^2: 337.4 MPa, 120% overspeed 485.9 MPa < 754.0 MPa); MIL-HDBK-5J Fig 6.3.5.1.7(e) rupture life at 973 K (1291.7 F, inside valid 1000-1300 F fit) = 1830.5 h at 337.4 MPa (2856.1 h at 314.6 MPa), >> 25 h required.",
+      "expected": "Positive design (SF >= 1.5) and 120% overspeed (SF >= 1.0) margins and adequate IN718 creep life",
+      "notes": "Discrepancy noted between receipts: stress.json 1-D blade section integral gives pull=2934.3 N (314.6 MPa, 2856 h), 7.2% below the exact 3D B-rep pull 3146.8 N used in running.json and blades.json; margins remain large under both values."
+    },
+    {
+      "id": "rotor_critical_speeds_independent_fe",
+      "section": "§2/§5",
+      "name": "Rotor synchronous forward-whirl critical speeds (independent Timoshenko FE vs live bendcad rotor)",
+      "status": "pass",
+      "measured": "Independent Python/SciPy Timoshenko beam FE solver (with OCCT impeller/turbine mass, Jd, Jp and independently recomputed Hertz contact bearing stiffness k_rad=59,781 N/mm vs rec 59,548 N/mm): Cold [44652.3, 89184.6, 142901.0] vs live bendcad-r175 rotor [44647.2, 89145.2, 142789.0] rpm (diffs +0.011%, +0.044%, +0.078%); Running [43229.9, 86818.6, 139824.7] vs live [43225.3, 86782.3, 139717.7] rpm (diffs +0.011%, +0.042%, +0.077%). Closest critical speed to 118,486 rpm is 139,718 rpm (+17.9% margin > 15%).",
+      "expected": "Independent recomputation matches kernel critical speeds within error bound and clears design speed by > 15%",
+      "notes": "Live bendcad-r175 rotor reproduces modes/rotor.json bit-for-bit; independent SciPy FE solver agrees to < 0.08% across all 6 cold/hot modes."
+    },
+    {
+      "id": "blade_modes_campbell_and_forced_response",
+      "section": "§2/§5",
+      "name": "Blade modal geometry parity, analytic sanity, Campbell diagram, and NGV forced response",
+      "status": "pass",
+      "measured": "g5.bcd blade nodes 2702 (turbine), 1903 (impeller main), 2604 (NGV vane) are byte-identical to g5v.bcd, g5x_imp.bcd, g5x_ngv.bcd used for kernel T10 FEM modes. Analytic beam sanity checks match order/physics (turbine f1=9.1-11.6 kHz vs FEM 11.00 kHz; NGV f1=37.5 kHz vs FEM 38.03 kHz; impeller 3D shell stiffening 2.7x flat plate -> 16.40 kHz). Independent Southwell & running-temperature Campbell verification confirms all dwell windows clear (turbine M5 EO27 running max 0.83 < 0.90; NGV M4 EO46 running max 0.895 < 0.90). NGV M5 EO46 forced-response check independently reproduced: p2=2.377e-5 MPa, s_away_bound=384.46, resonant stress=9.139 MPa (20.38 MPa incl. clamp singularity) <= 25.14-25.70 MPa MIL-HDBK-5J notched IN718 infinite-life allowable.",
+      "expected": "Blade natural frequencies, Campbell crossings, and forced response verified within stated bounds",
+      "notes": "Turbine 105,000 rpm point used g5w.bcd (minor text diff from g5v.bcd), but Southwell 3-speed fit residual is 0.008%."
+    },
+    {
+      "id": "blade_root_blends_and_5axis_corner_radius",
+      "section": "§2/§4",
+      "name": "Impeller & turbine blade root blends and 5-axis minimum internal corner radius (>= tool radius)",
+      "status": "fail",
+      "measured": "OCCT dihedral-angle inspection of blade-to-hub edges: impeller.stp has 3,708 sharp edges (48.3-132.8 deg, typically 80-90 deg) and 0 smooth edges (<=15 deg); turbine.stp has 4,022 sharp edges (79.5-95.2 deg) and 0 smooth edges. g5.bcd uses zero fillet/blend operators (node 1999 = (union 1901 1960), node 2799 = (union 2701 2771)). Impeller 5-axis passage widths DO clear the 2.0 mm tool (inducer hub 8.33 mm, splitter LE 5.06 mm circ arc, exducer 16.19 mm).",
+      "expected": "Gate §2: 'every internal corner radius at least the tool radius' (R >= 1.0 mm); Gate §4: 'impeller and turbine blades with their true surfaces and root blends'",
+      "notes": "design.md §11 and sizing_full.json explicitly claim 'root fillet radius set >= 1.0 mm = tool radius', which is directly contradicted by the exported STEP geometry (0 mm sharp blade-to-hub corners on both wheels). No named refusal was issued."
+    },
+    {
+      "id": "min_wall_thicknesses_live_parity",
+      "section": "§2",
+      "name": "Kernel-certified minimum wall thicknesses live verification",
+      "status": "pass",
+      "measured": "Live bendcad-r175 wall reproduces walls.json bit-for-bit on tested parts: casing [0.8000, 0.8000] mm, liner [0.5000, 0.5000] mm, exhaust [0.2175, 0.7820] mm, tunnel [1.0000, 1.0000] mm (all status=certified)",
+      "expected": "Minimum wall thicknesses certified by kernel and matching walls.json / design.md",
+      "notes": "All 8 thin-walled parts in walls.json report certified branch-and-bound + witness intervals."
+    },
+    {
+      "id": "fuel_lube_paths_and_readiness",
+      "section": "§1/§2",
+      "name": "Fuel & lubrication path connectivity receipts and readiness checks",
+      "status": "pass",
+      "measured": "fuel/paths.json: connected, 371 samples, 0 blocked, narrowest bore 0.1257 mm^2 (needle ID 0.4 mm verified in OCCT fuel_ring.stp); lube/paths.json: front 272 samples + rear 635 samples, 0 blocked, narrowest bore 0.7854 mm^2 (tube ID 1.0 mm verified in OCCT lube_tube.stp); review/readiness.json: 10/10 pass",
+      "expected": "Connected fuel path to primary zone and oil-in-fuel lube paths to both bearings",
+      "notes": "Provenance caveat: fuel/paths.json and lube/paths.json were executed on older g5p.bcd with bendcad-r1j (not re-run on g5.bcd with bendcad-r175), though key fluid bore dimensions match the current exported STEP files."
+    },
+    {
+      "id": "risk_register_coverage",
+      "section": "§3.7",
+      "name": "Risk register completeness (surge, transient rub, bearing failure, blade creep, burn-through)",
+      "status": "pass",
+      "measured": "All 5 Gate §3.7 risks present in design.md §13 and sizing_full.json with cited evidence, model mitigation, and residual exposure",
+      "expected": "5 named risks each with evidence, mitigation in model, and residual exposure",
+      "notes": "Risk register properly flags unmodelled transient surge, hot-restart soak pinch, shutdown mist starvation, combustor hot streaks, and unmodelled reacting-flow radiation."
+    },
+    {
+      "id": "seals_starter_torque_and_joints",
+      "section": "§1/§4",
+      "name": "Seals, starter interface, explicit torque path, and joint holding/locating/sealing specification",
+      "status": "fail",
+      "measured": "Zero seal part nodes exist in g5.bcd, manifest.json, or export_r175 (no O-rings, gaskets, crush washers, or shaft/casing seals). Zero starter interface exists in g5.bcd or design.md (front nut is a plain 13 mm hex nut; no starter spinner/cone/mount). design.md has 0 occurrences of 'torque', 'starter', 'seal', 'O-ring', 'gasket', or 'located', and omits a joint schedule naming how every joint is held, located, and sealed.",
+      "expected": "Gate §1: explicit torque path from turbine to compressor, starter interface, and every joint naming how it is held, located, and sealed; Gate §4: seals modelled as versioned design nodes with named material",
+      "notes": "asm.json mate 'why' strings briefly note bolts/spigots for locating/holding, but neither sealing nor the rotor torque transmission path nor a starter interface is modelled or documented, and no named refusal was issued."
+    }
+  ],
+  "refusals": [
+    {
+      "code": "g5-impeller-envelope-70mm",
+      "declared_in": [
+        "docs/receipts/g5/design.md",
+        "docs/receipts/g5/sizing_full.json"
+      ],
+      "status": "verified_refusal",
+      "target": "KJ-66 class impeller tip diameter 60-70 mm (Gate §1) / run1 deck 66.0 mm",
+      "independent_measurement": "OCCT impeller.stp blade exducer OD = 71.2390 mm, hub rim OD = 71.6000 mm (+1.24 mm over 70 mm limit), U2 = 442.0 / 444.2 m/s at 118,486 rpm; 3-level OpenFOAM CFD PR=2.190, mdot=0.2663 kg/s yields ~96.2-97.1 N static thrust.",
+      "assessment": "Valid, physically justified, and transparently disclosed refusal per Gate §5/§6."
+    },
+    {
+      "code": "g5-ap242-pmi-kernel-subset",
+      "declared_in": [
+        "docs/receipts/g5/design.md",
+        "docs/receipts/g5/pmi.json"
+      ],
+      "status": "verified_refusal",
+      "target": "Complete shop AP242 semantic PMI (every size, location, runout, surface finish, and material in one STEP file, Gate §4 & §5)",
+      "independent_measurement": "19/19 manufactured .stp files embed DATUM, DATUM_FEATURE, DIMENSIONAL_SIZE, FLATNESS_TOLERANCE (8/19 PARALLELISM_TOLERANCE); 0/19 embed SURFACE_TEXTURE, DIMENSIONAL_LOCATION, CIRCULAR_RUNOUT_TOLERANCE, or combined MATERIAL_DESIGNATION (11/11 step-exported STD parts do embed MATERIAL_DESIGNATION).",
+      "assessment": "Valid, accurately scoped kernel limitation refusal per Gate §5/§6 for missing PMI entity classes; does NOT cover the undisclosed incorrect DIMENSIONAL_SIZE numbers on intake.stp, exhaust.stp, and impeller.stp."
+    }
+  ],
+  "counts": {
+    "pass": 22,
+    "verified_refusal": 2,
+    "fail": 4,
+    "total": 28
+  },
+  "overall_verdict": "FAIL"
+}

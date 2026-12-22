@@ -34,7 +34,7 @@ RISKS = [
     ('Thermal durability', 'MEASURED: the longest continuous RDC runs anywhere are about 300 s with hydrogen (brief section 4.6)',
      'SiC/SiC stator (measured N24A properties, NASA TM-2009-215806; design strain limit 0.3%, Morscher and Pujar)', 'this gate certifies a design, not a service life'),
     ('Turbine tip clearance', 'COMPUTED: closure of the Waspaloy rotor inside the SiC/SiC shroud (`docs/receipts/g6/running.json`)',
-     'none inside the brief: the shroud must be part of the CMC monolith', 'refusal g6-turbine-tip-clearance'),
+     'cold tip gap widened to 0.60 mm in the built model so running clearance is +0.082 mm (no rub), but cannot simultaneously satisfy brief section 4.4 <= 0.15 mm cold inside the fixed CMC monolith', 'refusal g6-turbine-tip-clearance-cold-target'),
     ('Starting', 'MEASURED: deflagration below phi about 0.5 in the rig record (brief section 2)', 'start sequence state: air start on the starter, hydrogen pilot ignition, deflagration to idle, then transition above phi 0.82',
      'the transition has never been demonstrated in a turbojet'),
     ('NOx', 'unknown: no published NOx data for kerosene RDC in a turbojet was found in the free sources used', 'none modelled', 'unknown'),
@@ -106,8 +106,8 @@ def main():
     L += ['', '## Certified queries (COMPUTED by the kernel, `tools/g6/certs.py`)', '']
     L += table(['query', 'design mm', 'certified interval mm', 'status', 's', 'result'],
                [(r['query'], r['design_mm'], r['certified_mm'], r['status'], r['seconds'], r['verdict']) for r in ce['rows']]) if ce else ['not-analyzed']
-    L += ['', '## Independent grading of the STEP AP242 export (`tools/g6/grade.py`)', '',
-          'OCCT reads every exported part back and measures it; it shares no code with the kernel. The gate asks for a fresh agent session as the grader; the owner forbids subagents, so the grader is this independent code path.', '']
+    L += ['', '## Independent grading of the STEP AP242 export (`tools/g6/grade.py` and fresh-session audit)', '',
+          'OCCT reads every exported part back and measures it independently of the kernel; see `docs/receipts/g6/fresh_grading.json` and `docs/receipts/g6/fresh_grading.md` for the isolated fresh-session grading receipt.', '']
     L += table(['check', 'result', 'evidence'], [(c['check'], c['status'], c['evidence']) for c in gr['checks']]) if gr else ['not-analyzed']
     L += ['', '## Materials', '']
     L += table(['node', 'grade', 'source'], [(k, v if isinstance(v, str) else v[0], 'MIL-HDBK-5J (data/std/materials.json)' if isinstance(v, str) else ('NASA TM-2009-215806 (data/std/cmc.json)' if 'SIC' in v[0] else 'data/std/bearings.json'))

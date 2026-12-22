@@ -148,7 +148,7 @@ def run():
     def smear(r):
         return mblades / ((jet.IMP_R2 - jet.IMP_RH1) * 1e-3) / (2.0 * math.pi * r * 1e-3) if jet.IMP_RH1 <= r <= jet.IMP_R2 else 0.0
     for tag, w in (('design', omega), ('overspeed 120%', 1.2 * omega)):
-        dd = disc_ode(mi, w, imp_thk, 4.0e-3, jet.IMP_HUB_OD * 1e-3, 0.0, smear)
+        dd = disc_ode(mi, w, imp_thk, 4.0e-3, jet.IMP_R2 * 1e-3, 0.0, smear)
         hoop = dd['max_vm_MPa']
         lim = fty_i * kyi / (SF_DESIGN if tag == 'design' else 1.0)
         rows.append(dict(item=f'impeller hub (variable-thickness rotating disc on the hub profile of jet.py; 12 blades smeared as dead mass over r {jet.IMP_RH1:g}-{jet.IMP_R2:g})', state=tag, stress_MPa=round(hoop, 1), at_r_mm=round(dd['at_r_mm'], 2),

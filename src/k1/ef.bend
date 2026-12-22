@@ -538,12 +538,24 @@ def quarter(c: G.GVal, +p: V.Point) -> V.Point:
       qnear(S.padd(o, r, u), p, tol, qnear(S.padd(o, F64.neg(r), u), p, tol, qnear(S.padd(o, r, v), p, tol, qnear(S.padd(o, F64.neg(r), v), p, tol, p))))
     case _: p
 
+def tri_near(+q: V.Point, +p0: V.Point) -> Bool:
+  +m = F64.max(F64.abs(S.px(p0)), F64.max(F64.abs(S.py(p0)), F64.abs(S.pz(p0))))
+  F64.is_le(S.dist(q, p0), F64.mul(1.0e-6f64, F64.add(1.0f64, m)))
+
+def cert_tri(done: Bool, +r: CT, +gs: List<&2, G.GVal>, +t: F64, +p0: V.Point) -> CT:
+  match done:
+    case True{}: r
+    case False{}:
+      +q = S.newton3(8n, S.sf_of(g_at(gs, 0n)), S.sf_of(g_at(gs, 1n)), S.sf_of(g_at(gs, 2n)), p0)
+      +h = cert_gs(gs, q)
+      CT{Bool.and(ct_ok(h), tri_near(ct_p(h), p0)), t, ct_p(h)}
+
 def cert_newton(+c: G.GVal, +gs: List<&2, G.GVal>, +t: F64, +p0: V.Point) -> CT:
   +s1 = S.sf_of(g_at(gs, 0n))
   +s2 = S.sf_of(g_at(gs, 1n))
   +tn = S.dunit(S.cross(S.sf_grad(s1, p0), S.sf_grad(s2, p0)))
   +r = cert_gs(gs, S.newton2(6n, s1, s2, p0, tn, p0))
-  CT{ct_ok(r), t, ct_p(r)}
+  cert_tri(Bool.or(ct_ok(r), Nat.is_lt(List.length(&2, G.GVal, gs), 3n)), CT{ct_ok(r), t, ct_p(r)}, gs, t, p0)
 
 def cert_q(+ok: Bool, +q: V.Point, +c: G.GVal, +gs: List<&2, G.GVal>, +t: F64, +p0: V.Point) -> CT:
   match ok:

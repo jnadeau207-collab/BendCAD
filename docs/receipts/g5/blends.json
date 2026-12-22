@@ -1,0 +1,172 @@
+{
+ "source": "tools/g5/blends.py: OpenCascade reading of the exported STEP. An internal edge is a blade edge whose two faces open toward each other; its crease is the angle between their outward normals. Every internal edge creased more than edge_check_deg and every freeform sample curved tighter than the ball is probed with a ball of ball_radius_mm, pushed out of the solid until it touches: the stock left is the distance from the spot to that ball, 0.414 r for a square corner. The solid is sampled at 10 percent of the ball radius around each spot",
+ "edge_check_deg": 5.0,
+ "stock_limit_mm": 0.02,
+ "ok": true,
+ "parts": [
+  {
+   "part": "impeller",
+   "process": "5-axis milled",
+   "step": "full_impeller.stp",
+   "valid_solid": true,
+   "internal_edges": 21052,
+   "internal_edge_length_mm": 4052.11,
+   "unread_edges": 0,
+   "crease_length_mm": {
+    "0-5 deg": 3141.552,
+    "5-10 deg": 10.969,
+    "10-15 deg": 839.828,
+    "15-20 deg": 35.252,
+    "20-30 deg": 18.074,
+    "30-60 deg": 5.43,
+    "60-180 deg": 1.005
+   },
+   "concave_radius_samples": 46188,
+   "max_crease_deg": 83.2,
+   "ball_radius_mm": 1.0,
+   "ball_why": "radius of the 2.0 mm ball-end mill",
+   "spots_checked": 19582,
+   "max_stock_left_mm": 0.019,
+   "stock_percentiles_mm": {
+    "50": 0.006,
+    "90": 0.0119,
+    "99": 0.0172
+   },
+   "edge_length_over_limit_mm": 0,
+   "spots_over_limit": 0,
+   "worst": [
+    {
+     "stock_mm": 0.019,
+     "kind": "edge",
+     "r": 16.32,
+     "z": 17.23
+    },
+    {
+     "stock_mm": 0.019,
+     "kind": "edge",
+     "r": 16.32,
+     "z": 17.23
+    },
+    {
+     "stock_mm": 0.019,
+     "kind": "edge",
+     "r": 16.32,
+     "z": 17.23
+    },
+    {
+     "stock_mm": 0.019,
+     "kind": "edge",
+     "r": 16.32,
+     "z": 17.23
+    },
+    {
+     "stock_mm": 0.0189,
+     "kind": "edge",
+     "r": 16.32,
+     "z": 17.23
+    },
+    {
+     "stock_mm": 0.0189,
+     "kind": "edge",
+     "r": 16.32,
+     "z": 17.23
+    },
+    {
+     "stock_mm": 0.018,
+     "kind": "edge",
+     "r": 10.02,
+     "z": 1.92
+    },
+    {
+     "stock_mm": 0.018,
+     "kind": "edge",
+     "r": 10.02,
+     "z": 1.92
+    }
+   ],
+   "ok": true
+  },
+  {
+   "part": "turbine",
+   "process": "5-axis milled from AMS 5663 bar",
+   "step": "full_turbine2.stp",
+   "valid_solid": true,
+   "internal_edges": 33237,
+   "internal_edge_length_mm": 5524.25,
+   "unread_edges": 0,
+   "crease_length_mm": {
+    "0-5 deg": 4974.528,
+    "5-10 deg": 10.978,
+    "10-15 deg": 451.257,
+    "15-20 deg": 74.634,
+    "20-30 deg": 12.855,
+    "30-60 deg": 0,
+    "60-180 deg": 0
+   },
+   "concave_radius_samples": 83904,
+   "max_crease_deg": 24.0,
+   "ball_radius_mm": 0.5,
+   "ball_why": "radius of the 1.0 mm tapered ball-end mill that finishes the blade roots, jet.TUR_ROOT_MIN; the design radius jet.TUR_ROOT_R is 10 percent larger",
+   "spots_checked": 38007,
+   "max_stock_left_mm": 0.0089,
+   "stock_percentiles_mm": {
+    "50": 0.0041,
+    "90": 0.005,
+    "99": 0.0071
+   },
+   "edge_length_over_limit_mm": 0,
+   "spots_over_limit": 0,
+   "worst": [
+    {
+     "stock_mm": 0.0089,
+     "kind": "edge",
+     "r": 21.5,
+     "z": 170.5
+    },
+    {
+     "stock_mm": 0.0089,
+     "kind": "edge",
+     "r": 21.5,
+     "z": 170.5
+    },
+    {
+     "stock_mm": 0.0089,
+     "kind": "edge",
+     "r": 21.5,
+     "z": 170.5
+    },
+    {
+     "stock_mm": 0.0089,
+     "kind": "edge",
+     "r": 21.5,
+     "z": 170.5
+    },
+    {
+     "stock_mm": 0.0089,
+     "kind": "edge",
+     "r": 21.5,
+     "z": 170.5
+    },
+    {
+     "stock_mm": 0.0089,
+     "kind": "edge",
+     "r": 21.5,
+     "z": 170.5
+    },
+    {
+     "stock_mm": 0.0089,
+     "kind": "edge",
+     "r": 21.5,
+     "z": 170.5
+    },
+    {
+     "stock_mm": 0.0089,
+     "kind": "edge",
+     "r": 21.5,
+     "z": 170.5
+    }
+   ],
+   "ok": true
+  }
+ ]
+}

@@ -136,8 +136,8 @@ def zone_stls():
     revolve_stl(os.path.join(ts, 'wheel.stl'), prof, 'wheel')
     revolve_stl(os.path.join(ts, 'tipband.stl'), shroud_off(0.0, TIP_Z[0] * 1e3, TIP_Z[1] * 1e3), 'tipband')
     z0 = jet.IMP_Z0
-    plug = [(10.4, z0 + 26.45), (jet.IMP_HUB_OD - 0.05, z0 + 26.45), (jet.IMP_HUB_OD - 0.05, z0 + 23.70),
-            (jet.IMP_HUB_OD + 0.6, z0 + 23.70), (jet.IMP_HUB_OD + 0.6, z0 + 27.05), (10.4, z0 + 27.05), (10.4, z0 + 26.45)]
+    plug = [(10.4, z0 + 26.45), (jet.IMP_R2 - 0.05, z0 + 26.45), (jet.IMP_R2 - 0.05, z0 + 23.70),
+            (jet.IMP_R2 + 0.6, z0 + 23.70), (jet.IMP_R2 + 0.6, z0 + 27.05), (10.4, z0 + 27.05), (10.4, z0 + 26.45)]
     revolve_stl(os.path.join(ts, 'cavity_plug.stl'), [(r * 1e-3, z * 1e-3) for r, z in plug], 'cavity_plug')
     r_ex = R_EXIT_IN * 1e3
     eplug = [(0.0, 30.0), (r_ex - 1.3, 30.0), (r_ex - 1.3, 39.8), (r_ex, 39.8), (r_ex, 57.0), (0.0, 57.0), (0.0, 30.0)]

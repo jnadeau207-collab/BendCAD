@@ -1,0 +1,534 @@
+{
+ "source": "tools/g5/sizing_full.py: Gate G5 \u00a71, \u00a72.5 & \u00a73 first-principles sizing, torque path, starter, seals, joints, and risk register",
+ "refusals": [
+  {
+   "code": "g5-impeller-envelope-70mm",
+   "target": "KJ-66 class impeller tip diameter 60-70 mm (Gate G5 \u00a71) consistent with run1 cycle deck (66.0 mm, 409 m/s)",
+   "computed": "built impeller blade OD 71.20 mm (hub rim 71.20 mm), tip speed 441.7 m/s at 118486 r/min (+1.20 mm against the 70 mm limit; +7.9% against the run1 66.0 mm deck)",
+   "physics": "Reducing to a 6+6 periodic impeller with tapered root (M1 = 16.6-17.0 kHz at design speed over the metal temperature range, clear of the EO 6/12 Campbell dwell windows) and 6 streamlined radial diffuser vanes led to R2 being raised from 33.0 mm to 35.6 mm. The finest CFD level at that size gives PR = 2.100 and mdot = 0.2515 kg/s; a smaller impeller of the same design at the same speed would deliver less."
+  },
+  {
+   "code": "g5-thrust-at-simulated-airflow",
+   "target": "static thrust 100 N +/- 10 percent (Gate G5 \u00a71), with the compressor delivering the 2.4 pressure ratio and 0.265 kg/s the cycle was drawn for",
+   "computed": "finest CFD level: pressure ratio 2.100 (12.5 percent low) at 0.2515 kg/s. The cycle evaluated at that point gives 89.0 N, outside the 90-110 N band",
+   "physics": "The pressure ratio falls at every mesh refinement (L1 2.246, L2 2.194, L3 2.100), so it is not mesh independent and a finer mesh may lower it further. The thrust uses the assumed compressor efficiency 0.74 and turbine efficiency 0.80, not efficiencies taken from the CFD. Closing the gap needs a compressor redesign: more tip speed or a better matched diffuser."
+  }
+ ],
+ "offdesign": [
+  {
+   "speed_frac": 0.5,
+   "rpm": 59243,
+   "PR": 1.35,
+   "mdot_kg_s": 0.1215,
+   "eta_c": 0.66,
+   "eta_t": 0.74,
+   "TIT_K": 1149.1,
+   "T2_K": 327.2,
+   "T5_K": 1114.7,
+   "p5_kPa": 110.0,
+   "V9_m_s": 227.8,
+   "thrust_N": 28.4,
+   "fuel_g_s": 2.91,
+   "tsfc_g_per_kN_s": 102.5
+  },
+  {
+   "speed_frac": 0.75,
+   "rpm": 88864,
+   "PR": 1.788,
+   "mdot_kg_s": 0.1902,
+   "eta_c": 0.72,
+   "eta_t": 0.78,
+   "TIT_K": 905.9,
+   "T2_K": 360.4,
+   "T5_K": 841.8,
+   "p5_kPa": 117.3,
+   "V9_m_s": 262.8,
+   "thrust_N": 50.8,
+   "fuel_g_s": 3.0,
+   "tsfc_g_per_kN_s": 59.0
+  },
+  {
+   "speed_frac": 1.0,
+   "rpm": 118486,
+   "PR": 2.4,
+   "mdot_kg_s": 0.265,
+   "eta_c": 0.74,
+   "eta_t": 0.8,
+   "TIT_K": 973.0,
+   "T2_K": 398.8,
+   "T5_K": 874.9,
+   "p5_kPa": 134.3,
+   "V9_m_s": 368.4,
+   "thrust_N": 99.3,
+   "fuel_g_s": 4.4,
+   "tsfc_g_per_kN_s": 44.4
+  },
+  {
+   "speed_frac": 1.1,
+   "rpm": 130335,
+   "PR": 2.694,
+   "mdot_kg_s": 0.2966,
+   "eta_c": 0.72,
+   "eta_t": 0.79,
+   "TIT_K": 1229.5,
+   "T2_K": 419.1,
+   "T5_K": 1114.2,
+   "p5_kPa": 155.8,
+   "V9_m_s": 509.5,
+   "thrust_N": 154.7,
+   "fuel_g_s": 7.01,
+   "tsfc_g_per_kN_s": 45.3
+  }
+ ],
+ "cfd_point": {
+  "speed_frac": 1.0,
+  "rpm": 118486,
+  "PR": 2.1,
+  "mdot_kg_s": 0.2515,
+  "eta_c": 0.74,
+  "eta_t": 0.8,
+  "TIT_K": 973.0,
+  "T2_K": 380.1,
+  "T5_K": 891.6,
+  "p5_kPa": 129.5,
+  "V9_m_s": 347.9,
+  "thrust_N": 89.0,
+  "fuel_g_s": 4.32,
+  "tsfc_g_per_kN_s": 48.5
+ },
+ "compressor": {
+  "label": "COMPUTED",
+  "basis": "1-D velocity triangles on the built geometry (R1h=10 mm, R1t=24 mm, R2=35.6 mm, b2=6.035 mm, 6+6 radial-exit blades, 6 diffuser vanes 64->52 deg); Wiesner slip sigma = 1 - sqrt(cos beta2b)/Z^0.7",
+  "D2_blade_mm": 71.2,
+  "D2_hub_mm": 71.2,
+  "U2_m_s": 441.7,
+  "Z_blades": 12,
+  "beta2b_deg": 0.0,
+  "sigma_wiesner": 0.8244,
+  "inlet_area_mm2": 1495.4,
+  "c1x_m_s": 144.7,
+  "U1t_m_s": 297.8,
+  "W1t_m_s": 331.1,
+  "beta1t_deg": 64.1,
+  "M1t_rel": 0.973,
+  "c2m_m_s": 105.6,
+  "c2u_m_s": 364.1,
+  "c2_m_s": 379.1,
+  "alpha2_deg": 73.8,
+  "M2_abs": 1.045,
+  "diffuser_vanes": 6,
+  "diffuser_inlet_angle_deg": 64.0,
+  "diffuser_throat_area_mm2": 618.2
+ },
+ "turbine": {
+  "label": "COMPUTED",
+  "basis": "Mean-line velocity triangles at r_m = 27.24 mm (r_hub=21.5, r_tip=32.98 mm, 27 NGV / 23 blades, c3u=0); Zweifel Z = 2 (s/bx) cos^2(beta3) |tan beta2 - tan beta3| using the axial chord bx = 7.669 mm of the lofted section at r_m (jet.tur_foils); eta_t = 0.80 PROJECTED from Smith chart at psi=0.99, phi=0.60 minus small-scale Re/clearance debit",
+  "r_hub_mm": 21.5,
+  "r_tip_mm": 32.98,
+  "r_mean_mm": 27.24,
+  "blade_height_mm": 11.48,
+  "annulus_area_mm2": 1964.5,
+  "U_mean_m_s": 338.0,
+  "cx_m_s": 201.4,
+  "loading_psi": 0.987,
+  "flow_coeff_phi": 0.596,
+  "degree_of_reaction": 0.506,
+  "alpha2_deg": 58.9,
+  "beta2_deg": -1.2,
+  "beta3_deg": -59.2,
+  "pitch_mm": 7.44,
+  "axial_chord_mm": 7.669,
+  "zweifel_Z": 0.843,
+  "eta_t": 0.8,
+  "eta_t_label": "PROJECTED"
+ },
+ "combustor": {
+  "label": "COMPUTED (air split MEASURED from 3-level OpenFOAM CFD; wall temp PROJECTED)",
+  "air_split_cfd": {
+   "primary": 0.20357981570810402,
+   "secondary": 0.3064942340782235,
+   "dilution": 0.4899259502136725
+  },
+  "liner_dp_pct": 5.0,
+  "liner_dp_label": "PROJECTED",
+  "far_overall": 0.0166,
+  "far_stoich_jeta1": 0.068,
+  "phi_overall": 0.244,
+  "phi_primary_zone": 1.199,
+  "liner_material": "HASTELLOY-X",
+  "liner_wall_T_K": 1050.0,
+  "liner_wall_T_label": "PROJECTED",
+  "liner_wall_basis": "PROJECTED: annular film-cooled Hastelloy-X liner with T_air_cool = 399 K (T2) and T_gas_pz ~ 2100 K; standard microjet Lefebvre convective/radiative balance yields 1000-1100 K wall temperature, below Hastelloy-X continuous oxidation limit ~1255 K"
+ },
+ "bearings": {
+  "part": "SKF 708 CE/HCP4A",
+  "d_mm": 8.0,
+  "D_mm": 22.0,
+  "B_mm": 7.0,
+  "dm_mm": 15.0,
+  "speed_rpm": 118486,
+  "catalog_limit_rpm": 200000,
+  "speed_margin": 1.69,
+  "ndm_mm_rpm": 1777290,
+  "preload_N": 40.0,
+  "axial_load_est_N": 85.0,
+  "radial_load_est_N": 5.0,
+  "P_eq_N": 112.7,
+  "C_dyn_N": 2340.0,
+  "L10_hours": 1259.1,
+  "basis": "COMPUTED: ISO 281 L10h = (C/P)^3 * 10^6 / (60 n) with C = 2.34 kN (SKF 708 CE/HCP4A catalog, data/std/bearings.json, MEASURED), Fa = 85 N (40 N preload + 45 N aerodynamic thrust, PROJECTED), Fr = 5 N (rotor weight + G2.5 unbalance); oil-in-fuel mist lubrication"
+ },
+ "manufacturability": {
+  "label": "COMPUTED reachability; passages certified by the kernel, root blends checked on the exported STEP",
+  "tool": "2.0 mm tapered ball-end mill (R = 1.0 mm, 5-axis milling in AL2618-T61 billet)",
+  "min_passage_mm": 5.922,
+  "passage_tool_ratio": 2.96,
+  "max_blade_height_mm": 14.43,
+  "root_blends": {
+   "impeller": {
+    "part": "impeller",
+    "process": "5-axis milled",
+    "step": "full_impeller.stp",
+    "valid_solid": true,
+    "internal_edges": 21052,
+    "internal_edge_length_mm": 4052.11,
+    "unread_edges": 0,
+    "crease_length_mm": {
+     "0-5 deg": 3141.552,
+     "5-10 deg": 10.969,
+     "10-15 deg": 839.828,
+     "15-20 deg": 35.252,
+     "20-30 deg": 18.074,
+     "30-60 deg": 5.43,
+     "60-180 deg": 1.005
+    },
+    "concave_radius_samples": 46188,
+    "max_crease_deg": 83.2,
+    "ball_radius_mm": 1.0,
+    "ball_why": "radius of the 2.0 mm ball-end mill",
+    "spots_checked": 19582,
+    "max_stock_left_mm": 0.019,
+    "stock_percentiles_mm": {
+     "50": 0.006,
+     "90": 0.0119,
+     "99": 0.0172
+    },
+    "edge_length_over_limit_mm": 0,
+    "spots_over_limit": 0,
+    "worst": [
+     {
+      "stock_mm": 0.019,
+      "kind": "edge",
+      "r": 16.32,
+      "z": 17.23
+     },
+     {
+      "stock_mm": 0.019,
+      "kind": "edge",
+      "r": 16.32,
+      "z": 17.23
+     },
+     {
+      "stock_mm": 0.019,
+      "kind": "edge",
+      "r": 16.32,
+      "z": 17.23
+     },
+     {
+      "stock_mm": 0.019,
+      "kind": "edge",
+      "r": 16.32,
+      "z": 17.23
+     },
+     {
+      "stock_mm": 0.0189,
+      "kind": "edge",
+      "r": 16.32,
+      "z": 17.23
+     },
+     {
+      "stock_mm": 0.0189,
+      "kind": "edge",
+      "r": 16.32,
+      "z": 17.23
+     },
+     {
+      "stock_mm": 0.018,
+      "kind": "edge",
+      "r": 10.02,
+      "z": 1.92
+     },
+     {
+      "stock_mm": 0.018,
+      "kind": "edge",
+      "r": 10.02,
+      "z": 1.92
+     }
+    ],
+    "ok": true
+   },
+   "turbine": {
+    "part": "turbine",
+    "process": "5-axis milled from AMS 5663 bar",
+    "step": "full_turbine2.stp",
+    "valid_solid": true,
+    "internal_edges": 33237,
+    "internal_edge_length_mm": 5524.25,
+    "unread_edges": 0,
+    "crease_length_mm": {
+     "0-5 deg": 4974.528,
+     "5-10 deg": 10.978,
+     "10-15 deg": 451.257,
+     "15-20 deg": 74.634,
+     "20-30 deg": 12.855,
+     "30-60 deg": 0,
+     "60-180 deg": 0
+    },
+    "concave_radius_samples": 83904,
+    "max_crease_deg": 24.0,
+    "ball_radius_mm": 0.5,
+    "ball_why": "radius of the 1.0 mm tapered ball-end mill that finishes the blade roots, jet.TUR_ROOT_MIN; the design radius jet.TUR_ROOT_R is 10 percent larger",
+    "spots_checked": 38007,
+    "max_stock_left_mm": 0.0089,
+    "stock_percentiles_mm": {
+     "50": 0.0041,
+     "90": 0.005,
+     "99": 0.0071
+    },
+    "edge_length_over_limit_mm": 0,
+    "spots_over_limit": 0,
+    "worst": [
+     {
+      "stock_mm": 0.0089,
+      "kind": "edge",
+      "r": 21.5,
+      "z": 170.5
+     },
+     {
+      "stock_mm": 0.0089,
+      "kind": "edge",
+      "r": 21.5,
+      "z": 170.5
+     },
+     {
+      "stock_mm": 0.0089,
+      "kind": "edge",
+      "r": 21.5,
+      "z": 170.5
+     },
+     {
+      "stock_mm": 0.0089,
+      "kind": "edge",
+      "r": 21.5,
+      "z": 170.5
+     },
+     {
+      "stock_mm": 0.0089,
+      "kind": "edge",
+      "r": 21.5,
+      "z": 170.5
+     },
+     {
+      "stock_mm": 0.0089,
+      "kind": "edge",
+      "r": 21.5,
+      "z": 170.5
+     },
+     {
+      "stock_mm": 0.0089,
+      "kind": "edge",
+      "r": 21.5,
+      "z": 170.5
+     },
+     {
+      "stock_mm": 0.0089,
+      "kind": "edge",
+      "r": 21.5,
+      "z": 170.5
+     }
+    ],
+    "ok": true
+   }
+  },
+  "note": "The narrowest gap between neighbouring blades, measured one tool radius above the hub where the cutter first needs its full width, is 5.92 mm (docs/receipts/g5/passages.json). Blade roots are blended into the hub on the built solids: a 1.0 mm ball reaches every internal corner of the impeller to within 0.019 mm and a 0.5 mm ball every turbine root corner to within 0.009 mm (docs/receipts/g5/blends.json). Turbine wheel 5-axis milled from IN718 AMS 5663 bar, blade roots finished with a 1.0 mm tapered ball-end mill (narrowest blade-to-blade gap, root feet included, 1.007 mm); NGV cast in IN718 to AMS 5383 and machined; turned and milled 17-4PH shaft and tunnel; rolled and laser-perforated Hastelloy-X liner; turned and milled AL-A356 intake, starter mount, front cover and diffuser."
+ },
+ "torque_path": {
+  "label": "COMPUTED (friction coefficient mu=0.15 PROJECTED)",
+  "shaft_power_kW": 30.38,
+  "shaft_torque_Nm": 2.449,
+  "nut_spec": "2x M8x1 6H A286-AMS5732 lock nuts (nut_front node 4222, nut_rear node 4223) on M8x1 6g 17-4PH shaft (node 10)",
+  "tightening_torque_Nm": 12.0,
+  "axial_clamp_N": 7500.0,
+  "slip_torque_Nm": 6.19,
+  "slip_safety_factor": 2.53,
+  "path": "IN718 turbine wheel (node 27) -> axial friction clamp between nut_rear (4223) and 17-4PH spacer (4224) -> rear SKF 708 inner ring (4211) -> 17-4PH shaft \u00d810 mm central shoulder (node 10) -> front SKF 708 inner ring (4201) -> AL2618 impeller hub (node 19) -> nut_front (4222)."
+ },
+ "starter_interface": {
+  "label": "MEASURED geometry (starter motor spec PROJECTED)",
+  "mount_part": "starter_mount (node 42, AL-A356.0-T6)",
+  "mounting": "4-strut coaxial aerodynamic pod bolted with intake (node 29) to front_cover (node 23) via 4x ISO 4762 M3x10 A286 screws on PCD 70.0 mm (45, 135, 225, 315 deg); struts at 0, 90, 180, 270 deg clear M3 screw heads and intake bellmouth by >= 1.5 mm radial / 4.0 mm axial.",
+  "motor_bore_mm": 24.0,
+  "pod_od_mm": 28.0,
+  "engagement": "Coaxial sliding Bendix rubber-cup starter clutch (20.5 mm axial throw across Z=[-28.0, -7.5] mm) engages front M8x1 hex spinner nut nut_front (node 4222, 13.0 mm AF / 15.0 mm OD, Z=[-7.5, -1.0] mm); 12 V / 150 W Speed-300/2430 brushless motor spins rotor to 18,000-22,000 rpm for kerosene light-off before auto-disengaging."
+ },
+ "seals": [
+  {
+   "part": "seal_cover_oring",
+   "node": 37,
+   "material": "FKM-VITON (75A, Parker ORD 5700)",
+   "location": "front_cover spigot gland (z=[19.0, 20.2], r=[52.15, 53.15]) to casing ID 106.4 mm",
+   "temp_K": 420,
+   "function": "Static radial O-ring sealing compressor discharge air (~2.2 bar) on pressurized side of 8x M3 front casing bolts."
+  },
+  {
+   "part": "seal_exhaust_ring",
+   "node": 41,
+   "material": "INCONEL-625",
+   "location": "exhaust spigot gland (z=[169.3, 170.4], r=[52.15, 53.15]) to casing ID 106.4 mm",
+   "temp_K": 860,
+   "function": "High-temperature static metallic crush/C-ring sealing turbine exhaust gas on pressurized side of 8x M3 rear casing bolts."
+  },
+  {
+   "part": "seal_glow_washer",
+   "node": 38,
+   "material": "CU-C11000 (DIN 7603 A5x8x1.0)",
+   "location": "casing glow boss face (r=59.0, phi=0 deg, z=85.0 mm) under glow_plug hex",
+   "temp_K": 480,
+   "function": "Annealed copper crush washer sealing M5x0.8 combustor igniter port."
+  },
+  {
+   "part": "seal_fuel_washer",
+   "node": 39,
+   "material": "CU-C11000 (DIN 7603 A5x8x1.0)",
+   "location": "casing fuel boss face (r=59.0, phi=60 deg, z=45.5 mm) under fuel_adapter hex",
+   "temp_K": 420,
+   "function": "Annealed copper crush washer sealing M5x0.8 kerosene supply bulkhead fitting."
+  },
+  {
+   "part": "seal_lube_washer",
+   "node": 40,
+   "material": "CU-C11000 (DIN 7603 A5x8x1.0)",
+   "location": "casing lube boss face (r=59.0, phi=210 deg, z=42.0 mm) under lube_adapter hex",
+   "temp_K": 410,
+   "function": "Annealed copper crush washer sealing M5x0.8 oil-in-fuel bearing lubrication fitting."
+  }
+ ],
+ "joints": [
+  {
+   "joint": "starter_mount + intake -> front_cover",
+   "holding": "4x ISO 4762 M3x10 A286 screws in 4x M3 6H tapped holes (front_cover)",
+   "locating": "PCD 70.0 mm bolt circle + intake \u00d849.0 mm bore coaxial with front_cover throat",
+   "sealing": "Ambient inlet pressure (dry metal-to-metal flange contact)"
+  },
+  {
+   "joint": "front_cover -> casing",
+   "holding": "8x ISO 4762 M3x6 A286 screws in 8x M3 6H radial tapped holes (front_cover)",
+   "locating": "\u00d8106.30 mm spigot pilot in \u00d8106.40 mm casing bore (+0.05 mm radial clearance)",
+   "sealing": "seal_cover_oring (node 37, FKM-VITON static O-ring at z=19.6 mm, pressurized side of bolts)"
+  },
+  {
+   "joint": "diffuser -> front_cover",
+   "holding": "6x ISO 4762 M3x10 A286 screws in 6x M3 6H tapped holes (diffuser bosses)",
+   "locating": "6x diffuser boss flats seated at z=18.60 mm + \u00d893.0 mm disc inside front_cover bore",
+   "sealing": "Internal diffuser passage (closed metal-to-metal face; leakage contained inside sealed casing)"
+  },
+  {
+   "joint": "tunnel -> diffuser",
+   "holding": "6x ISO 4762 M3x8 A286 screws in 6x M3 6H tapped holes (diffuser rear bosses)",
+   "locating": "PCD 38.0 mm bolt circle + tunnel \u00d846.0 mm flange seated against diffuser at z=35.5 mm",
+   "sealing": "Metal-to-metal flange face; bearing oil-mist vented intentionally along shaft"
+  },
+  {
+   "joint": "ngv -> tunnel",
+   "holding": "6x ISO 4762 M3x8 A286 screws in 6x M3 6H tapped holes (tunnel rear flange)",
+   "locating": "PCD 35.0 mm bolt circle + NGV hub face seated at z=145.0 mm",
+   "sealing": "Metal-to-metal flange face (high-temp IN718/17-4PH)"
+  },
+  {
+   "joint": "exhaust -> casing",
+   "holding": "8x ISO 4762 M3x6 A286 screws in 8x M3 6H radial tapped holes (exhaust spigot)",
+   "locating": "\u00d8106.30 mm spigot pilot in \u00d8106.40 mm casing rear bore",
+   "sealing": "seal_exhaust_ring (node 41, INCONEL-625 metallic seal ring at z=169.85 mm, pressurized side of bolts)"
+  },
+  {
+   "joint": "liner -> ngv",
+   "holding": "Axial retention by NGV slip pocket & front vaporiser feed alignment",
+   "locating": "Inner/outer cylindrical slip pockets in NGV (ID 44.0 / OD 92.0 mm)",
+   "sealing": "Intentional thermal-expansion slip clearance (~0.05 mm cold, closes when hot)"
+  },
+  {
+   "joint": "glow_plug -> casing",
+   "holding": "M5x0.8 6g/6H semantic thread (node 31 into casing boss node 20, 5.5 mm engaged)",
+   "locating": "Concentric M5 thread pitch diameter at phi=0 deg, z=85.0 mm",
+   "sealing": "seal_glow_washer (node 38, DIN 7603 A5x8x1.0 annealed copper crush washer)"
+  },
+  {
+   "joint": "fuel_adapter -> casing",
+   "holding": "M5x0.8 6g/6H semantic thread (node 33 into casing boss node 20, 5.2 mm engaged)",
+   "locating": "Concentric M5 thread at phi=60 deg, z=45.5 mm",
+   "sealing": "seal_fuel_washer (node 39, DIN 7603 A5x8x1.0 annealed copper crush washer)"
+  },
+  {
+   "joint": "lube_adapter -> casing",
+   "holding": "M5x0.8 6g/6H semantic thread (node 35 into casing boss node 20, 5.2 mm engaged)",
+   "locating": "Concentric M5 thread at phi=210 deg, z=42.0 mm",
+   "sealing": "seal_lube_washer (node 40, DIN 7603 A5x8x1.0 annealed copper crush washer)"
+  },
+  {
+   "joint": "fuel_ring -> fuel_adapter",
+   "holding": "Brazed / silver-soldered stub in \u00d82.1 mm socket of fuel_adapter",
+   "locating": "\u00d82.0 mm AISI 304 stub seated in \u00d82.1 mm adapter socket (r=53.0..56.0 mm)",
+   "sealing": "High-temp silver braze fillet (AWS BAg-7)"
+  },
+  {
+   "joint": "lube_tube -> tunnel & lube_adapter",
+   "holding": "Brazed / press-seated in \u00d82.1 mm sockets of tunnel (r=13.0..15.6) & lube_adapter (r=53.0..56.0)",
+   "locating": "Coaxial \u00d82.0 mm tube along phi=210 deg, z=42.0 mm",
+   "sealing": "High-temp silver braze at both socket seats"
+  },
+  {
+   "joint": "SKF 708 bearings -> shaft & tunnel",
+   "holding": "Inner rings clamped axially via shaft nuts; outer rings preloaded 40 N by Belleville spring (4221)",
+   "locating": "ISO 286 H6/k5 journal fit on \u00d88.0 mm shaft; G7/h6 floating housing fit in \u00d822.0 mm tunnel bore",
+   "sealing": "Open hybrid bearings lubricated by oil-in-fuel mist; close-clearance 0.50 mm impeller backplate labyrinth"
+  },
+  {
+   "joint": "impeller & turbine -> shaft",
+   "holding": "M8x1 6g/6H nut_front (4222) & nut_rear (4223), 12 N-m clamp (7,500 N axial, 2.53x torque margin)",
+   "locating": "\u00d88.000 mm H6/k5 precision journal pilot + square shoulder datums (flatness 0.01 mm)",
+   "sealing": "N/A (rotating clamped rotor stack)"
+  }
+ ],
+ "risk_register": [
+  {
+   "risk": "Compressor surge",
+   "evidence": "COMPUTED/MEASURED: 6-fold radial diffuser (64->52 deg) & 6+6 impeller achieved stable steady 3-level OpenFOAM CFD at 0.2515 kg/s, PR 2.100 (docs/receipts/g5/cfd/g5.json), with M1t_rel = 0.973 at inducer tip.",
+   "mitigation": "6 streamlined airfoil diffuser vanes sized for clean throat area; 18 axial deswirler vanes; low-speed start/idle schedule ramps fuel with RPM.",
+   "residual_exposure": "Transient surge margin during rapid slam acceleration or inlet distortion has not been mapped by unsteady CFD or rig test; requires ECU acceleration fuel limiter."
+  },
+  {
+   "risk": "Rotor-to-stator rub at transient",
+   "evidence": "COMPUTED: hot running clearances (docs/receipts/g5/running/running.json): turbine blade tip to shroud +0.212 mm; compressor blade tip to shroud contour +0.111 mm; impeller rim to diffuser step (radial) +0.382 mm; impeller back face to diffuser disc (axial) +0.498 mm; impeller hub to tunnel front face (axial) +0.571 mm; turbine disc front to NGV hub rear (axial) +1.508 mm; turbine disc rim to exhaust cone (axial) +2.092 mm.",
+   "mitigation": "Matched thermal expansion pair (IN718 turbine inside IN718 NGV shroud; AL2618 impeller inside AL-A356 front cover); the tightest running pair is compressor blade tip to shroud contour at 0.111 mm from 0.224 mm cold.",
+   "residual_exposure": "Hot-restart or snap-deceleration thermal soak pinch (where thin shroud cools faster than massive turbine disc) is not modelled by steady-state growth and could narrow clearance temporarily."
+  },
+  {
+   "risk": "Bearing failure (thermal runaway / skidding / fatigue)",
+   "evidence": "MEASURED/COMPUTED: SKF 708 CE/HCP4A hybrid Si3N4 bearings rated to 200,000 rpm oil-air vs 118,486 rpm design (1.69x margin, n*dm = 1.78e6); ISO 281 L10h = 1259 h at 85 N axial load; lube paths certified open to both bearings (docs/receipts/g5/lube/paths.json).",
+   "mitigation": "40 N Belleville axial preload suppresses ball skidding; dedicated oil-in-fuel feed tube and tunnel cross-drilling routed directly to front and rear bearing cages; ISO 286 H6/k5 journal & G7/h6 housing fits certified at 20 C and 175 C.",
+   "residual_exposure": "Oil-in-fuel mist starvation during idle/shutdown heat soakback from the 973 K turbine end can degrade grease/mist film and shorten actual life well below ISO 281 L10h."
+  },
+  {
+   "risk": "Turbine blade creep & fatigue",
+   "evidence": "COMPUTED: IN718-AMS5663 blade root stress 314.6 MPa against 502.7 MPa allowable at 973 K (docs/receipts/g5/fem/stress.json); turbine, impeller and NGV Campbell checks in docs/receipts/g5/modes, NGV forced allowable 25.7 MPa.",
+   "mitigation": "27 NGV / 23 blade prime-ratio count avoids 1x/2x/N/2N dwell resonances; conservative TIT = 973 K keeps uncooled IN718 well inside creep envelope.",
+   "residual_exposure": "Combustor hot-streak pattern factor (local gas > 973 K) exponentially reduces Larson-Miller creep life; milled surface finish at the blended root needs NDI inspection."
+  },
+  {
+   "risk": "Combustor liner burn-through",
+   "evidence": "MEASURED/PROJECTED: 3-level OpenFOAM liner cold-flow CFD verified air split 20.36% primary / 30.65% secondary / 48.99% dilution (docs/receipts/g5/cfd/g5.json), phi_pz = 1.20; Hastelloy-X 0.5 mm wall.",
+   "mitigation": "24 perforated multi-loop dilution/secondary/primary hole faces around inner/outer shells and dome; 6 vaporiser sticks pre-vaporise Jet A-1 into primary zone.",
+   "residual_exposure": "Reacting-flow radiation heat flux and local flame-impingement hot spots are PROJECTED (no reacting CFD); vaporiser coking or asymmetric fuel delivery can overheat local 0.5 mm Hastelloy-X walls."
+  }
+ ]
+}

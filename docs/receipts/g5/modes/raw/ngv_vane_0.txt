@@ -1,7 +1,7 @@
-binary /home/jesse/bc/bendcad
-design /home/jesse/g5/g5x_ngv.bcd
+binary /home/jesse/bc/bendcad-r177
+design /home/jesse/g5/r176/g5.bcd
 rpm 0.0
-seconds 182.7
+seconds 125.1
 level h=0.5 nodes=26499 tets=15864 curved=7255 held=2347 rigid=0 iters=45 residual=8.424277316640594e-7
 level h=0.39685026299204984 nodes=46856 tets=29363 curved=10840 held=4249 rigid=0 iters=34 residual=8.722536525348744e-7
 level h=0.31498026247371824 nodes=90451 tets=58101 curved=17999 held=7995 rigid=0 iters=41 residual=8.886146078027999e-7

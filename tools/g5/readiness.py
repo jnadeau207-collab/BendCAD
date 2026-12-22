@@ -11,7 +11,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 VIEW = os.path.join(ROOT, 'viewer', 'g5')
 REC = os.path.join(ROOT, 'docs', 'receipts', 'g5')
 BIN = os.environ.get('BENDCAD_BIN', '/home/jesse/bc/bendcad')
-DESIGN = os.environ.get('G5_DESIGN', '/home/jesse/g5/g5p.bcd')
+DESIGN = os.environ.get('G5_DESIGN', '/home/jesse/g5/r176/g5.bcd')
 sys.path.insert(0, os.path.dirname(__file__))
 import jet
 
@@ -96,6 +96,15 @@ for p in sc['parts']:
 chk('kernel meshes are conforming (no zero-area T-junction fillers)', 'fail' if bad else 'pass',
     f'non-conforming parts: {bad}' if bad else 'every part: no zero-area triangle, every edge used twice in opposite directions, no T-junction',
     'measured: tools/mesh/check.py on the tessellation of every part')
+
+bd = receipt('.', 'blends.json')
+if not bd:
+    chk('blade roots are blended to the cutter radius', 'not-analyzed', 'no docs/receipts/g5/blends.json', 'none')
+else:
+    miss = sorted({'impeller', 'turbine'} - {r['part'] for r in bd['parts']})
+    chk('blade roots are blended to the cutter radius', 'pass' if not miss and all(r['ok'] for r in bd['parts']) else 'fail',
+        '; '.join(f"{r['part']}: a {r['ball_radius_mm']} mm radius ball leaves at most {r['max_stock_left_mm']} mm of material over {r['spots_checked']} spots" for r in bd['parts']) + f'; wheels missing: {miss or "none"}',
+        'measured: ' + bd['source'])
 
 SPLIT = {'primary': 0.20, 'secondary': 0.30, 'dilution': 0.50}
 

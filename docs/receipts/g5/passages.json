@@ -1,0 +1,50 @@
+{
+ "source": "tools/g5/certify.py passages: kernel clearance between neighbouring impeller blades, blends included, after the kernel trims away everything within one tool radius of the hub surface. A ball-end mill needs its full diameter only from one radius above the floor upward; below that its round tip has to seat in the root, which docs/receipts/g5/blends.json checks. The turbine row is untrimmed: its blades are measured whole, root feet included",
+ "ok": true,
+ "rows": [
+  {
+   "passage": "main blade to splitter",
+   "nodes": [
+    1930,
+    1931
+   ],
+   "tool_diameter_mm": 2.0,
+   "trimmed_above_hub_mm": 1.0,
+   "gap_mm": [
+    5.922164304276521,
+    5.922172929881691
+   ],
+   "raw": "clearance [5.922164304276521, 5.922172929881691] certified lo=branch-and-bound hi=witness samples=3641x2648"
+  },
+  {
+   "passage": "splitter to next main blade",
+   "nodes": [
+    1931,
+    1932
+   ],
+   "tool_diameter_mm": 2.0,
+   "trimmed_above_hub_mm": 1.0,
+   "gap_mm": [
+    6.901574847851544,
+    6.901582495146621
+   ],
+   "raw": "clearance [6.901574847851544, 6.901582495146621] certified lo=branch-and-bound hi=witness samples=2648x3626"
+  },
+  {
+   "passage": "turbine blade to next blade",
+   "nodes": [
+    2710,
+    2711
+   ],
+   "tool_diameter_mm": 1.0,
+   "trimmed_above_hub_mm": 0.0,
+   "gap_mm": [
+    1.0065681415953083,
+    1.0065699271146236
+   ],
+   "raw": "clearance [1.0065681415953083, 1.0065699271146236] certified lo=branch-and-bound hi=witness samples=1552x1552"
+  }
+ ],
+ "binary": "/home/jesse/bc/bendcad-r177",
+ "design": "/home/jesse/g5/r176/g5.bcd"
+}

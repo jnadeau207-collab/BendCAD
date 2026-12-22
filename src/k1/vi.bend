@@ -772,15 +772,59 @@ def bw_lps(ls: List<&2, List<&2, FB.CE>>, +n: Nat, +b: FB.KB, +w: G.BezP, +c: V.
     case []: acc
     case +h <> +t: bw_lps(t, n, b, w, c, bw_ces(h, n, b, w, c, acc))
 
+def gap_go(n: Nat, +w: G.BezP, +c: V.Point, +g: G.GVal, +t0: F64, +dt: F64, +te: F64, +k: F64, +q: V.Vec2, +p: V.Point, +d: F64, +acc: V.Vec2) -> V.Vec2:
+  match n:
+    case 0n: acc
+    case 1n+m:
+      +p1 = EF.ev(g, t_in(F64.add(t0, F64.mul(k, dt)), t0, te))
+      +q1 = bw_proj(w, p1, q)
+      +d1 = S.dist(S.bp_at(w, V.v2_x(q1), V.v2_y(q1)), p1)
+      +a = F64.mul(F64.mul(2.0f64, F64.max(d, d1)), S.dist(p, p1))
+      gap_go(m, w, c, g, t0, dt, te, F64.add(k, 1.0f64), q1, p1, d1,
+        V.V2{F64.add(V.v2_x(acc), F64.mul(a, F64.max(S.dist(p, c), S.dist(p1, c)))), F64.add(V.v2_y(acc), a)})
+
+def gap_k(+w: G.BezP, +c: V.Point, +k: Ty.EdgeKind) -> V.Vec2:
+  +g = EF.ek_curve(k)
+  +lo = EF.ek_lo(k)
+  +hi = EF.ek_hi(k)
+  +p = EF.ev(g, lo)
+  +q = S.bp_uv(w, p)
+  gap_go(37n, w, c, g, lo, F64.div(F64.sub(hi, lo), 37.0f64), hi, 1.0f64, q, p, S.dist(S.bp_at(w, V.v2_x(q), V.v2_y(q)), p), V.V2{0.0f64, 0.0f64})
+
+def gap_ce(cur: Bool, +w: G.BezP, +c: V.Point, +k: Ty.EdgeKind) -> V.Vec2:
+  match cur:
+    case True{}: gap_k(w, c, k)
+    case False{}: V.V2{0.0f64, 0.0f64}
+
+def gap_ces(cs: List<&2, FB.CE>, +b: FB.KB, +w: G.BezP, +c: V.Point, +acc: V.Vec2) -> V.Vec2:
+  match cs:
+    case []: acc
+    case +h <> +t:
+      +k = Ty.ed_kind(FB.edge_at(b, FB.ce_e(h)))
+      gap_ces(t, b, w, c, v2add(acc, gap_ce(EF.ek_is_curve(k), w, c, k)))
+
+def gap_lps(ls: List<&2, List<&2, FB.CE>>, +b: FB.KB, +w: G.BezP, +c: V.Point, +acc: V.Vec2) -> V.Vec2:
+  match ls:
+    case []: acc
+    case +h <> +t: gap_lps(t, b, w, c, gap_ces(h, b, w, c, acc))
+
+def rich(+f: F64, +h: F64) -> F64:
+  F64.add(f, F64.div(F64.sub(f, h), 3.0f64))
+
+def rich_e(+f: F64, +h: F64, +r: F64) -> F64:
+  F64.add(F64.abs(F64.sub(rich(f, h), rich(h, r))), F64.mul(1.0e-12f64, F64.abs(f)))
+
 def bp_va_w(+w: G.BezP, +b: FB.KB, +fi: Nat, +c: V.Point) -> VA:
   +ls = FB.face_ce(b, fi)
   +f = bw_lps(ls, 96n, b, w, c, V.V2{0.0f64, 0.0f64})
   +h = bw_lps(ls, 48n, b, w, c, V.V2{0.0f64, 0.0f64})
+  +r = bw_lps(ls, 24n, b, w, c, V.V2{0.0f64, 0.0f64})
+  +gp = gap_lps(ls, b, w, c, V.V2{0.0f64, 0.0f64})
   +dv = F64.sub(V.v2_x(f), V.v2_x(h))
   +da = F64.sub(V.v2_y(f), V.v2_y(h))
   VA{F64.div(F64.add(V.v2_x(f), F64.div(dv, 3.0f64)), 3.0f64), F64.abs(F64.add(V.v2_y(f), F64.div(da, 3.0f64))),
-    F64.add(F64.div(F64.abs(dv), 3.0f64), F64.mul(1.0e-12f64, F64.abs(V.v2_x(f)))),
-    F64.add(F64.abs(da), F64.mul(1.0e-12f64, F64.abs(V.v2_y(f)))), True{}}
+    F64.div(F64.add(rich_e(V.v2_x(f), V.v2_x(h), V.v2_x(r)), V.v2_x(gp)), 3.0f64),
+    F64.add(rich_e(V.v2_y(f), V.v2_y(h), V.v2_y(r)), V.v2_y(gp)), True{}}
 
 def bp_va(+s: S.SF, +b: FB.KB, +fi: Nat, +c: V.Point) -> VA:
   match s:

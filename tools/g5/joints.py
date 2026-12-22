@@ -104,16 +104,19 @@ class Joint:
         return e + u, top
 
     def tap_cutter(self, ids):
-        b = ids()
         z0, z1 = self.t_clamp - 0.3, self.drill_to + (0.3 if self.through else 0.0)
-        e = cyl(b, fz(self.screw.size(), 'tap_drill') / 2.0, z0, z1)
-        self.tap_prim = b * 10 + 1
+        r_tap = fz(self.screw.size(), 'tap_drill') / 2.0
+        self.tap_prims = []
         self.tap_span = (self.t_clamp, self.thread_to if not self.through else self.drill_to)
-        out = []
+        e, out = [], []
         for fr in self.frames:
+            b = ids()
+            e += cyl(b, r_tap, z0, z1)
+            self.tap_prims.append((fr, b * 10 + 1))
             pe, n = place(b, fr, ids)
             e += pe
             out.append(n)
+        self.tap_prim = self.tap_prims[0][1]
         u, top = tree_union(out, ids)
         return e + u, top
 

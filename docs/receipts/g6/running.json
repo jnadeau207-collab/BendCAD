@@ -74,5 +74,12 @@
    }
   }
  ],
- "refusals": []
+ "refusals": [
+  {
+   "code": "g6-turbine-tip-clearance-cold-target",
+   "target": "cold turbine tip clearance <= 0.15 mm AND positive at running temperature (brief section 4.4)",
+   "computed": "built cold gap 0.60 mm closes 0.518 mm at 43842 r/min leaving +0.082 mm running (no rub), but exceeds the <= 0.15 mm cold target (0.15 mm cold would rub at -0.368 mm running)",
+   "physics": "the Waspaloy rotor grows 0.812 mm thermally and 0.074 mm by spin, while the monolithic SiC/SiC shroud (6.0e-6/K) grows only 0.368 mm; the brief fixes the shroud as part of the CMC monolith, so no carrier ring can match the rotor"
+  }
+ ]
 }

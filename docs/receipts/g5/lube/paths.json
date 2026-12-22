@@ -1,9 +1,9 @@
 {
  "source": "bendcad batch classify (certified point classification on one evaluation) along each stated route, every 0.25 mm, against every part the route passes",
- "binary": "/home/jesse/bc/bendcad-r1j",
- "design": "/home/jesse/g5/g5p.bcd",
+ "binary": "/home/jesse/bc/bendcad-r177",
+ "design": "/home/jesse/g5/r176/g5.bcd",
  "queries": 10892,
- "seconds": 6384.4,
+ "seconds": 866.3,
  "paths": [
   {
    "name": "lube_front",

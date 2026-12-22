@@ -27,314 +27,317 @@
  "runs": [
   {
    "rpm": 0.0,
-   "binary": "/home/jesse/bc/bendcad-r123",
-   "design": "/home/jesse/g5/g5v.bcd",
-   "seconds": 4461.0,
+   "binary": "/home/jesse/bc/bendcad-r176w",
+   "design": "/home/jesse/g5/r176/g5.bcd",
+   "seconds": 1294.4,
    "modes": [
     {
-     "lo": 11511.574213345117,
-     "mid": 11158.668988633986,
-     "hi": 11048.241723052033,
-     "est": 10997.951869789902,
-     "bound": 110.42726558195318,
-     "status": "estimated"
-    },
-    {
-     "lo": 19910.666643019507,
-     "mid": 19729.268440208412,
-     "hi": 19572.51433896346,
-     "est": 18575.446209246402,
-     "bound": 997.0681297170595,
-     "status": "estimated"
-    },
-    {
-     "lo": 38358.21071161404,
-     "mid": 37555.90741461439,
-     "hi": 37223.37704086099,
-     "est": 36987.99427613189,
-     "bound": 332.5303737533977,
-     "status": "estimated"
-    },
-    {
-     "lo": 42929.09959489276,
-     "mid": 42095.82704351275,
-     "hi": 41448.20405803904,
-     "est": 39189.02543154246,
-     "bound": 2259.1786264965776,
-     "status": "estimated"
-    },
-    {
-     "lo": 49344.08055632974,
-     "mid": 48566.027783223224,
-     "hi": 48171.096680905284,
-     "est": 47763.99213039257,
-     "bound": 407.1045505127113,
-     "status": "estimated"
-    },
-    {
-     "lo": 70285.49638113669,
-     "mid": 70706.02092675962,
-     "hi": 70646.63735991024,
-     "est": 70646.63735991024,
-     "bound": 841.0490912458627,
+     "lo": 11318.388210102756,
+     "mid": 11303.747447707852,
+     "hi": 11283.499589301233,
+     "est": 11283.499589301233,
+     "bound": 40.49571681323869,
      "status": "estimated-nonmonotone"
     },
     {
-     "lo": 74378.69345011424,
-     "mid": 74976.35154017314,
-     "hi": 74660.85359530833,
-     "est": 74660.85359530833,
-     "bound": 1195.3161801178067,
+     "lo": 19995.260030264468,
+     "mid": 19972.84033195357,
+     "hi": 19964.335154893623,
+     "est": 19959.136410681273,
+     "bound": 8.505177059945709,
+     "status": "estimated"
+    },
+    {
+     "lo": 38734.14096170969,
+     "mid": 38473.226378911124,
+     "hi": 38287.47972120306,
+     "est": 37828.483137112475,
+     "bound": 458.9965840905861,
+     "status": "estimated"
+    },
+    {
+     "lo": 42369.309436210024,
+     "mid": 42105.900982259074,
+     "hi": 42017.14184707485,
+     "est": 41972.0332595677,
+     "bound": 88.75913518422749,
+     "status": "estimated"
+    },
+    {
+     "lo": 48972.70381127353,
+     "mid": 48920.40750120143,
+     "hi": 48904.51118856817,
+     "est": 48897.56907941668,
+     "bound": 15.896312633260095,
+     "status": "estimated"
+    },
+    {
+     "lo": 72380.0403317976,
+     "mid": 72379.0456427551,
+     "hi": 72199.6346142732,
+     "est": 72199.6346142732,
+     "bound": 358.82205696377787,
      "status": "estimated-nonmonotone"
     },
     {
-     "lo": 82638.68297281682,
-     "mid": 82839.55354079804,
-     "hi": 81775.71217520648,
-     "est": 81775.71217520648,
-     "bound": 2127.6827311831003,
+     "lo": 78302.42502841471,
+     "mid": 77798.7757340592,
+     "hi": 77256.51008397572,
+     "est": 77256.51008397572,
+     "bound": 1084.531300166971,
      "status": "estimated-nonmonotone"
+    },
+    {
+     "lo": 84538.8767059977,
+     "mid": 83565.80017375152,
+     "hi": 83276.45426621017,
+     "est": 83154.00684147025,
+     "bound": 289.34590754134115,
+     "status": "estimated"
     }
    ],
    "method": "method=T10 isosurface-stuffing mesh, block LOBPCG; bound from three levels h, h/2^(1/3), h/2^(2/3)",
-   "raw": "binary /home/jesse/bc/bendcad-r123\ndesign /home/jesse/g5/g5v.bcd\nrpm 0.0\nseconds 4461.0\nlevel h=0.6 nodes=11677 tets=6471 curved=4330 held=772 rigid=0 iters=68 residual=5.966790388382847e-7\nlevel h=0.4762203155904598 nodes=21968 tets=12732 curved=7313 held=1394 rigid=0 iters=63 residual=9.607504283114404e-7\nlevel h=0.3779763149684619 nodes=40284 tets=24392 curved=11650 held=2466 rigid=0 iters=62 residual=8.91571102411072e-7\nmode 1 hz=[11511.574213345117, 11158.668988633986, 11048.241723052033] est=10997.951869789902 bound=110.42726558195318 status=estimated\nmode 2 hz=[19910.666643019507, 19729.268440208412, 19572.51433896346] est=18575.446209246402 bound=997.0681297170595 status=estimated\nmode 3 hz=[38358.21071161404, 37555.90741461439, 37223.37704086099] est=36987.99427613189 bound=332.5303737533977 status=estimated\nmode 4 hz=[42929.09959489276, 42095.82704351275, 41448.20405803904] est=39189.02543154246 bound=2259.1786264965776 status=estimated\nmode 5 hz=[49344.08055632974, 48566.027783223224, 48171.096680905284] est=47763.99213039257 bound=407.1045505127113 status=estimated\nmode 6 hz=[70285.49638113669, 70706.02092675962, 70646.63735991024] est=70646.63735991024 bound=841.0490912458627 status=estimated-nonmonotone\nmode 7 hz=[74378.69345011424, 74976.35154017314, 74660.85359530833] est=74660.85359530833 bound=1195.3161801178067 status=estimated-nonmonotone\nmode 8 hz=[82638.68297281682, 82839.55354079804, 81775.71217520648] est=81775.71217520648 bound=2127.6827311831003 status=estimated-nonmonotone\nmethod=T10 isosurface-stuffing mesh, block LOBPCG; bound from three levels h, h/2^(1/3), h/2^(2/3)\n\n"
+   "raw": "binary /home/jesse/bc/bendcad-r176w\ndesign /home/jesse/g5/r176/g5.bcd\nrpm 0.0\nseconds 1294.4\nlevel h=0.5 nodes=18544 tets=10626 curved=6146 held=886 rigid=0 iters=78 residual=5.354741227097413e-7\nlevel h=0.39685026299204984 nodes=35754 tets=21333 curved=10266 held=2013 rigid=0 iters=64 residual=8.185573935284335e-7\nlevel h=0.31498026247371824 nodes=68728 tets=42414 curved=16922 held=4644 rigid=0 iters=87 residual=8.65591915124738e-7\nmode 1 hz=[11318.388210102756, 11303.747447707852, 11283.499589301233] est=11283.499589301233 bound=40.49571681323869 status=estimated-nonmonotone\nmode 2 hz=[19995.260030264468, 19972.84033195357, 19964.335154893623] est=19959.136410681273 bound=8.505177059945709 status=estimated\nmode 3 hz=[38734.14096170969, 38473.226378911124, 38287.47972120306] est=37828.483137112475 bound=458.9965840905861 status=estimated\nmode 4 hz=[42369.309436210024, 42105.900982259074, 42017.14184707485] est=41972.0332595677 bound=88.75913518422749 status=estimated\nmode 5 hz=[48972.70381127353, 48920.40750120143, 48904.51118856817] est=48897.56907941668 bound=15.896312633260095 status=estimated\nmode 6 hz=[72380.0403317976, 72379.0456427551, 72199.6346142732] est=72199.6346142732 bound=358.82205696377787 status=estimated-nonmonotone\nmode 7 hz=[78302.42502841471, 77798.7757340592, 77256.51008397572] est=77256.51008397572 bound=1084.531300166971 status=estimated-nonmonotone\nmode 8 hz=[84538.8767059977, 83565.80017375152, 83276.45426621017] est=83154.00684147025 bound=289.34590754134115 status=estimated\nmethod=T10 isosurface-stuffing mesh, block LOBPCG; bound from three levels h, h/2^(1/3), h/2^(2/3)\n\n",
+   "raw_full": "binary /home/jesse/bc/bendcad-r176w\ndesign /home/jesse/g5/r176/g5.bcd\nrpm 0.0\nseconds 1294.4\nlevel h=0.5 nodes=18544 tets=10626 curved=6146 held=886 rigid=0 iters=78 residual=5.354741227097413e-7\nlevel h=0.39685026299204984 nodes=35754 tets=21333 curved=10266 held=2013 rigid=0 iters=64 residual=8.185573935284335e-7\nlevel h=0.31498026247371824 nodes=68728 tets=42414 curved=16922 held=4644 rigid=0 iters=87 residual=8.65591915124738e-7\nmode 1 hz=[11318.388210102756, 11303.747447707852, 11283.499589301233] est=11283.499589301233 bound=40.49571681323869 status=estimated-nonmonotone\nmode 2 hz=[19995.260030264468, 19972.84033195357, 19964.335154893623] est=19959.136410681273 bound=8.505177059945709 status=estimated\nmode 3 hz=[38734.14096170969, 38473.226378911124, 38287.47972120306] est=37828.483137112475 bound=458.9965840905861 status=estimated\nmode 4 hz=[42369.309436210024, 42105.900982259074, 42017.14184707485] est=41972.0332595677 bound=88.75913518422749 status=estimated\nmode 5 hz=[48972.70381127353, 48920.40750120143, 48904.51118856817] est=48897.56907941668 bound=15.896312633260095 status=estimated\nmode 6 hz=[72380.0403317976, 72379.0456427551, 72199.6346142732] est=72199.6346142732 bound=358.82205696377787 status=estimated-nonmonotone\nmode 7 hz=[78302.42502841471, 77798.7757340592, 77256.51008397572] est=77256.51008397572 bound=1084.531300166971 status=estimated-nonmonotone\nmode 8 hz=[84538.8767059977, 83565.80017375152, 83276.45426621017] est=83154.00684147025 bound=289.34590754134115 status=estimated\nmethod=T10 isosurface-stuffing mesh, block LOBPCG; bound from three levels h, h/2^(1/3), h/2^(2/3)\n\n"
   },
   {
    "rpm": 105000.0,
-   "binary": "/home/jesse/bc/bendcad-r124",
-   "design": "/home/jesse/g5/g5w.bcd",
-   "seconds": 7873.5,
+   "binary": "/home/jesse/bc/bendcad-r176w",
+   "design": "/home/jesse/g5/r176/g5.bcd",
+   "seconds": 1314.2,
    "modes": [
     {
-     "lo": 12018.673264836103,
-     "mid": 11679.780700026675,
-     "hi": 11573.686477150068,
-     "est": 11525.335685497783,
-     "bound": 106.09422287660709,
-     "status": "estimated"
-    },
-    {
-     "lo": 20230.079526869307,
-     "mid": 20048.89039119458,
-     "hi": 19891.41321652104,
-     "est": 18845.567175279495,
-     "bound": 1045.8460412415443,
-     "status": "estimated"
-    },
-    {
-     "lo": 39305.46328525842,
-     "mid": 38569.84504907481,
-     "hi": 38241.29135631053,
-     "est": 37976.106066227825,
-     "bound": 328.5536927642752,
-     "status": "estimated"
-    },
-    {
-     "lo": 43108.62395933531,
-     "mid": 42287.91810906063,
-     "hi": 41661.14776364556,
-     "est": 39635.5203975988,
-     "bound": 2025.6273660467632,
-     "status": "estimated"
-    },
-    {
-     "lo": 49515.38943123845,
-     "mid": 48734.78565629191,
-     "hi": 48343.747165446686,
-     "est": 47951.22989667809,
-     "bound": 392.517268768599,
-     "status": "estimated"
-    },
-    {
-     "lo": 70721.63589352116,
-     "mid": 71161.98535853704,
-     "hi": 71119.88062567105,
-     "est": 71119.88062567105,
-     "bound": 880.6989300317655,
+     "lo": 11842.003586056608,
+     "mid": 11829.536625774537,
+     "hi": 11810.380578999291,
+     "est": 11810.380578999291,
+     "bound": 38.312093550492136,
      "status": "estimated-nonmonotone"
     },
     {
-     "lo": 75589.23026041417,
-     "mid": 76416.60789195308,
-     "hi": 76090.4995087711,
-     "est": 76090.4995087711,
-     "bound": 1654.7552630778227,
+     "lo": 20314.369505481933,
+     "mid": 20292.32113226032,
+     "hi": 20283.742531083284,
+     "est": 20278.27900891594,
+     "bound": 8.578601177036035,
+     "status": "estimated"
+    },
+    {
+     "lo": 39734.478775866264,
+     "mid": 39484.15142717519,
+     "hi": 39294.889470852424,
+     "est": 38708.30373510422,
+     "bound": 586.5857357482018,
+     "status": "estimated"
+    },
+    {
+     "lo": 42561.223650217864,
+     "mid": 42315.96663277981,
+     "hi": 42236.32055425934,
+     "est": 42198.016938174864,
+     "bound": 79.64607852046902,
+     "status": "estimated"
+    },
+    {
+     "lo": 49146.14759000786,
+     "mid": 49091.5368446664,
+     "hi": 49074.622352445906,
+     "est": 49067.032737473855,
+     "bound": 16.91449222049414,
+     "status": "estimated"
+    },
+    {
+     "lo": 72831.95627395832,
+     "mid": 72833.57167779769,
+     "hi": 72659.67458338013,
+     "est": 72659.67458338013,
+     "bound": 347.79418883513426,
      "status": "estimated-nonmonotone"
     },
     {
-     "lo": 83167.61007968937,
-     "mid": 83302.47955907258,
-     "hi": 82281.55009245613,
-     "est": 82281.55009245613,
-     "bound": 2041.8589332328993,
+     "lo": 79626.46241485549,
+     "mid": 79188.23848544745,
+     "hi": 78632.50904312934,
+     "est": 78632.50904312934,
+     "bound": 1111.4588846362312,
      "status": "estimated-nonmonotone"
+    },
+    {
+     "lo": 85099.51287891618,
+     "mid": 84097.56266154576,
+     "hi": 83821.36456065984,
+     "est": 83716.25237538299,
+     "bound": 276.19810088591476,
+     "status": "estimated"
     }
    ],
    "method": "method=T10 isosurface-stuffing mesh, block LOBPCG; bound from three levels h, h/2^(1/3), h/2^(2/3); prestressed at rpm=105000 (stress stiffening from the linear centrifugal state and spin softening)",
-   "raw": "binary /home/jesse/bc/bendcad-r124\ndesign /home/jesse/g5/g5w.bcd\nrpm 105000.0\nseconds 7873.5\nlevel h=0.6 nodes=11677 tets=6471 curved=4330 held=772 rigid=0 iters=64 residual=7.98136667144615e-7\nlevel h=0.4762203155904598 nodes=21968 tets=12732 curved=7313 held=1394 rigid=0 iters=62 residual=9.711724853582098e-7\nlevel h=0.3779763149684619 nodes=40284 tets=24392 curved=11650 held=2466 rigid=0 iters=63 residual=7.950719129373949e-7\nmode 1 hz=[12018.673264836103, 11679.780700026675, 11573.686477150068] est=11525.335685497783 bound=106.09422287660709 status=estimated\nmode 2 hz=[20230.079526869307, 20048.89039119458, 19891.41321652104] est=18845.567175279495 bound=1045.8460412415443 status=estimated\nmode 3 hz=[39305.46328525842, 38569.84504907481, 38241.29135631053] est=37976.106066227825 bound=328.5536927642752 status=estimated\nmode 4 hz=[43108.62395933531, 42287.91810906063, 41661.14776364556] est=39635.5203975988 bound=2025.6273660467632 status=estimated\nmode 5 hz=[49515.38943123845, 48734.78565629191, 48343.747165446686] est=47951.22989667809 bound=392.517268768599 status=estimated\nmode 6 hz=[70721.63589352116, 71161.98535853704, 71119.88062567105] est=71119.88062567105 bound=880.6989300317655 status=estimated-nonmonotone\nmode 7 hz=[75589.23026041417, 76416.60789195308, 76090.4995087711] est=76090.4995087711 bound=1654.7552630778227 status=estimated-nonmonotone\nmode 8 hz=[83167.61007968937, 83302.47955907258, 82281.55009245613] est=82281.55009245613 bound=2041.8589332328993 status=estimated-nonmonotone\nmethod=T10 isosurface-stuffing mesh, block LOBPCG; bound from three levels h, h/2^(1/3), h/2^(2/3); prestressed at rpm=105000 (stress stiffening from the linear centrifugal state and spin softening)\n\n"
+   "raw": "binary /home/jesse/bc/bendcad-r176w\ndesign /home/jesse/g5/r176/g5.bcd\nrpm 105000.0\nseconds 1314.2\nlevel h=0.5 nodes=18544 tets=10626 curved=6146 held=886 rigid=0 iters=79 residual=7.07895964140817e-7\nlevel h=0.39685026299204984 nodes=35754 tets=21333 curved=10266 held=2013 rigid=0 iters=61 residual=7.403500845306474e-7\nlevel h=0.31498026247371824 nodes=68728 tets=42414 curved=16922 held=4644 rigid=0 iters=83 residual=8.620114792028523e-7\nmode 1 hz=[11842.003586056608, 11829.536625774537, 11810.380578999291] est=11810.380578999291 bound=38.312093550492136 status=estimated-nonmonotone\nmode 2 hz=[20314.369505481933, 20292.32113226032, 20283.742531083284] est=20278.27900891594 bound=8.578601177036035 status=estimated\nmode 3 hz=[39734.478775866264, 39484.15142717519, 39294.889470852424] est=38708.30373510422 bound=586.5857357482018 status=estimated\nmode 4 hz=[42561.223650217864, 42315.96663277981, 42236.32055425934] est=42198.016938174864 bound=79.64607852046902 status=estimated\nmode 5 hz=[49146.14759000786, 49091.5368446664, 49074.622352445906] est=49067.032737473855 bound=16.91449222049414 status=estimated\nmode 6 hz=[72831.95627395832, 72833.57167779769, 72659.67458338013] est=72659.67458338013 bound=347.79418883513426 status=estimated-nonmonotone\nmode 7 hz=[79626.46241485549, 79188.23848544745, 78632.50904312934] est=78632.50904312934 bound=1111.4588846362312 status=estimated-nonmonotone\nmode 8 hz=[85099.51287891618, 84097.56266154576, 83821.36456065984] est=83716.25237538299 bound=276.19810088591476 status=estimated\nmethod=T10 isosurface-stuffing mesh, block LOBPCG; bound from three levels h, h/2^(1/3), h/2^(2/3); prestressed at rpm=105000 (stress stiffening from the linear centrifugal state and spin softening)\n\n",
+   "raw_full": "binary /home/jesse/bc/bendcad-r176w\ndesign /home/jesse/g5/r176/g5.bcd\nrpm 105000.0\nseconds 1314.2\nlevel h=0.5 nodes=18544 tets=10626 curved=6146 held=886 rigid=0 iters=79 residual=7.07895964140817e-7\nlevel h=0.39685026299204984 nodes=35754 tets=21333 curved=10266 held=2013 rigid=0 iters=61 residual=7.403500845306474e-7\nlevel h=0.31498026247371824 nodes=68728 tets=42414 curved=16922 held=4644 rigid=0 iters=83 residual=8.620114792028523e-7\nmode 1 hz=[11842.003586056608, 11829.536625774537, 11810.380578999291] est=11810.380578999291 bound=38.312093550492136 status=estimated-nonmonotone\nmode 2 hz=[20314.369505481933, 20292.32113226032, 20283.742531083284] est=20278.27900891594 bound=8.578601177036035 status=estimated\nmode 3 hz=[39734.478775866264, 39484.15142717519, 39294.889470852424] est=38708.30373510422 bound=586.5857357482018 status=estimated\nmode 4 hz=[42561.223650217864, 42315.96663277981, 42236.32055425934] est=42198.016938174864 bound=79.64607852046902 status=estimated\nmode 5 hz=[49146.14759000786, 49091.5368446664, 49074.622352445906] est=49067.032737473855 bound=16.91449222049414 status=estimated\nmode 6 hz=[72831.95627395832, 72833.57167779769, 72659.67458338013] est=72659.67458338013 bound=347.79418883513426 status=estimated-nonmonotone\nmode 7 hz=[79626.46241485549, 79188.23848544745, 78632.50904312934] est=78632.50904312934 bound=1111.4588846362312 status=estimated-nonmonotone\nmode 8 hz=[85099.51287891618, 84097.56266154576, 83821.36456065984] est=83716.25237538299 bound=276.19810088591476 status=estimated\nmethod=T10 isosurface-stuffing mesh, block LOBPCG; bound from three levels h, h/2^(1/3), h/2^(2/3); prestressed at rpm=105000 (stress stiffening from the linear centrifugal state and spin softening)\n\n"
   },
   {
    "rpm": 148100.0,
-   "binary": "/home/jesse/bc/bendcad-r123",
-   "design": "/home/jesse/g5/g5v.bcd",
-   "seconds": 5762.0,
+   "binary": "/home/jesse/bc/bendcad-r176w",
+   "design": "/home/jesse/g5/r176/g5.bcd",
+   "seconds": 1314.5,
    "modes": [
     {
-     "lo": 12498.065589653022,
-     "mid": 12171.140431357699,
-     "hi": 12068.656909767891,
-     "est": 12021.861349231016,
-     "bound": 102.48352158980742,
-     "status": "estimated"
-    },
-    {
-     "lo": 20540.52700805702,
-     "mid": 20359.529262739736,
-     "hi": 20201.374980518824,
-     "est": 19106.410662749273,
-     "bound": 1094.9643177695507,
-     "status": "estimated"
-    },
-    {
-     "lo": 40211.74343710049,
-     "mid": 39537.50686652221,
-     "hi": 39202.39164111853,
-     "est": 38871.235210255865,
-     "bound": 335.11522540368605,
-     "status": "estimated"
-    },
-    {
-     "lo": 43284.73648228225,
-     "mid": 42476.68845736468,
-     "hi": 41878.49219470508,
-     "est": 40173.29436929904,
-     "bound": 1705.197825406045,
-     "status": "estimated"
-    },
-    {
-     "lo": 49687.12682130445,
-     "mid": 48903.951317277184,
-     "hi": 48517.7954370464,
-     "est": 48142.20603315021,
-     "bound": 386.15588023078453,
-     "status": "estimated"
-    },
-    {
-     "lo": 71148.2968174304,
-     "mid": 71605.28327962167,
-     "hi": 71574.40300452337,
-     "est": 71574.40300452337,
-     "bound": 913.9729243825423,
+     "lo": 12336.01497361616,
+     "mid": 12325.43680512314,
+     "hi": 12307.204466572222,
+     "est": 12307.204466572222,
+     "bound": 36.46467710183424,
      "status": "estimated-nonmonotone"
     },
     {
-     "lo": 76724.70352597837,
-     "mid": 77788.13006230607,
-     "hi": 77438.0878160243,
-     "est": 77438.0878160243,
-     "bound": 2126.853072655387,
+     "lo": 20624.57596608795,
+     "mid": 20602.895480243187,
+     "hi": 20594.25580895083,
+     "est": 20588.531939499273,
+     "bound": 8.63967129235607,
+     "status": "estimated"
+    },
+    {
+     "lo": 40687.6221775493,
+     "mid": 40437.846988918434,
+     "hi": 40240.49067864482,
+     "est": 39497.44705723498,
+     "bound": 743.0436214098372,
+     "status": "estimated"
+    },
+    {
+     "lo": 42751.22160767363,
+     "mid": 42532.13429522555,
+     "hi": 42465.691940363766,
+     "est": 42436.77132228777,
+     "bound": 66.44235486178513,
+     "status": "estimated"
+    },
+    {
+     "lo": 49320.915238559995,
+     "mid": 49264.22413217473,
+     "hi": 49246.33716164947,
+     "est": 49238.092068504615,
+     "bound": 17.88697052525822,
+     "status": "estimated"
+    },
+    {
+     "lo": 73272.92392390381,
+     "mid": 73276.65941676538,
+     "hi": 73106.46871676944,
+     "est": 73106.46871676944,
+     "bound": 340.381399991893,
      "status": "estimated-nonmonotone"
     },
     {
-     "lo": 83714.85762209377,
-     "mid": 83770.42503387539,
-     "hi": 82808.39950866875,
-     "est": 82808.39950866875,
-     "bound": 1924.0510504132835,
+     "lo": 80847.48446618866,
+     "mid": 80469.48423591723,
+     "hi": 79899.97093980886,
+     "est": 79899.97093980886,
+     "bound": 1139.0265922167455,
      "status": "estimated-nonmonotone"
+    },
+    {
+     "lo": 85699.84262677866,
+     "mid": 84671.20358585636,
+     "hi": 84409.41313625433,
+     "est": 84320.04185712758,
+     "bound": 261.79044960203464,
+     "status": "estimated"
     }
    ],
    "method": "method=T10 isosurface-stuffing mesh, block LOBPCG; bound from three levels h, h/2^(1/3), h/2^(2/3); prestressed at rpm=148100 (stress stiffening from the linear centrifugal state and spin softening)",
-   "raw": "binary /home/jesse/bc/bendcad-r123\ndesign /home/jesse/g5/g5v.bcd\nrpm 148100.0\nseconds 5762.0\nlevel h=0.6 nodes=11677 tets=6471 curved=4330 held=772 rigid=0 iters=65 residual=9.072594967578546e-7\nlevel h=0.4762203155904598 nodes=21968 tets=12732 curved=7313 held=1394 rigid=0 iters=64 residual=9.401182036920676e-7\nlevel h=0.3779763149684619 nodes=40284 tets=24392 curved=11650 held=2466 rigid=0 iters=60 residual=9.91295807867532e-7\nmode 1 hz=[12498.065589653022, 12171.140431357699, 12068.656909767891] est=12021.861349231016 bound=102.48352158980742 status=estimated\nmode 2 hz=[20540.52700805702, 20359.529262739736, 20201.374980518824] est=19106.410662749273 bound=1094.9643177695507 status=estimated\nmode 3 hz=[40211.74343710049, 39537.50686652221, 39202.39164111853] est=38871.235210255865 bound=335.11522540368605 status=estimated\nmode 4 hz=[43284.73648228225, 42476.68845736468, 41878.49219470508] est=40173.29436929904 bound=1705.197825406045 status=estimated\nmode 5 hz=[49687.12682130445, 48903.951317277184, 48517.7954370464] est=48142.20603315021 bound=386.15588023078453 status=estimated\nmode 6 hz=[71148.2968174304, 71605.28327962167, 71574.40300452337] est=71574.40300452337 bound=913.9729243825423 status=estimated-nonmonotone\nmode 7 hz=[76724.70352597837, 77788.13006230607, 77438.0878160243] est=77438.0878160243 bound=2126.853072655387 status=estimated-nonmonotone\nmode 8 hz=[83714.85762209377, 83770.42503387539, 82808.39950866875] est=82808.39950866875 bound=1924.0510504132835 status=estimated-nonmonotone\nmethod=T10 isosurface-stuffing mesh, block LOBPCG; bound from three levels h, h/2^(1/3), h/2^(2/3); prestressed at rpm=148100 (stress stiffening from the linear centrifugal state and spin softening)\n\n"
+   "raw": "binary /home/jesse/bc/bendcad-r176w\ndesign /home/jesse/g5/r176/g5.bcd\nrpm 148100.0\nseconds 1314.5\nlevel h=0.5 nodes=18544 tets=10626 curved=6146 held=886 rigid=0 iters=100 residual=0.0000010095571237157594\nlevel h=0.39685026299204984 nodes=35754 tets=21333 curved=10266 held=2013 rigid=0 iters=60 residual=7.107931545209754e-7\nlevel h=0.31498026247371824 nodes=68728 tets=42414 curved=16922 held=4644 rigid=0 iters=88 residual=8.622189151846657e-7\nmode 1 hz=[12336.01497361616, 12325.43680512314, 12307.204466572222] est=12307.204466572222 bound=36.46467710183424 status=estimated-nonmonotone\nmode 2 hz=[20624.57596608795, 20602.895480243187, 20594.25580895083] est=20588.531939499273 bound=8.63967129235607 status=estimated\nmode 3 hz=[40687.6221775493, 40437.846988918434, 40240.49067864482] est=39497.44705723498 bound=743.0436214098372 status=estimated\nmode 4 hz=[42751.22160767363, 42532.13429522555, 42465.691940363766] est=42436.77132228777 bound=66.44235486178513 status=estimated\nmode 5 hz=[49320.915238559995, 49264.22413217473, 49246.33716164947] est=49238.092068504615 bound=17.88697052525822 status=estimated\nmode 6 hz=[73272.92392390381, 73276.65941676538, 73106.46871676944] est=73106.46871676944 bound=340.381399991893 status=estimated-nonmonotone\nmode 7 hz=[80847.48446618866, 80469.48423591723, 79899.97093980886] est=79899.97093980886 bound=1139.0265922167455 status=estimated-nonmonotone\nmode 8 hz=[85699.84262677866, 84671.20358585636, 84409.41313625433] est=84320.04185712758 bound=261.79044960203464 status=estimated\nmethod=T10 isosurface-stuffing mesh, block LOBPCG; bound from three levels h, h/2^(1/3), h/2^(2/3); prestressed at rpm=148100 (stress stiffening from the linear centrifugal state and spin softening)\n\n",
+   "raw_full": "binary /home/jesse/bc/bendcad-r176w\ndesign /home/jesse/g5/r176/g5.bcd\nrpm 148100.0\nseconds 1314.5\nlevel h=0.5 nodes=18544 tets=10626 curved=6146 held=886 rigid=0 iters=100 residual=0.0000010095571237157594\nlevel h=0.39685026299204984 nodes=35754 tets=21333 curved=10266 held=2013 rigid=0 iters=60 residual=7.107931545209754e-7\nlevel h=0.31498026247371824 nodes=68728 tets=42414 curved=16922 held=4644 rigid=0 iters=88 residual=8.622189151846657e-7\nmode 1 hz=[12336.01497361616, 12325.43680512314, 12307.204466572222] est=12307.204466572222 bound=36.46467710183424 status=estimated-nonmonotone\nmode 2 hz=[20624.57596608795, 20602.895480243187, 20594.25580895083] est=20588.531939499273 bound=8.63967129235607 status=estimated\nmode 3 hz=[40687.6221775493, 40437.846988918434, 40240.49067864482] est=39497.44705723498 bound=743.0436214098372 status=estimated\nmode 4 hz=[42751.22160767363, 42532.13429522555, 42465.691940363766] est=42436.77132228777 bound=66.44235486178513 status=estimated\nmode 5 hz=[49320.915238559995, 49264.22413217473, 49246.33716164947] est=49238.092068504615 bound=17.88697052525822 status=estimated\nmode 6 hz=[73272.92392390381, 73276.65941676538, 73106.46871676944] est=73106.46871676944 bound=340.381399991893 status=estimated-nonmonotone\nmode 7 hz=[80847.48446618866, 80469.48423591723, 79899.97093980886] est=79899.97093980886 bound=1139.0265922167455 status=estimated-nonmonotone\nmode 8 hz=[85699.84262677866, 84671.20358585636, 84409.41313625433] est=84320.04185712758 bound=261.79044960203464 status=estimated\nmethod=T10 isosurface-stuffing mesh, block LOBPCG; bound from three levels h, h/2^(1/3), h/2^(2/3); prestressed at rpm=148100 (stress stiffening from the linear centrifugal state and spin softening)\n\n"
   }
  ],
  "fits": [
   {
    "mode": 1,
-   "f0_rt_hz": 10998.415794435414,
-   "southwell": 3.8686349331733756,
-   "fit_residual": 7.723581360763454e-05,
-   "rel_bound": 0.010040711842473512,
+   "f0_rt_hz": 11283.921128152531,
+   "southwell": 3.9637831200928364,
+   "fit_residual": 6.856734658211572e-05,
+   "rel_bound": 0.003588932360279061,
    "f_design_hz": [
-    10482.647310889106,
-    10739.693837531975
+    10735.109468077346,
+    10999.299851431551
    ]
   },
   {
    "mode": 2,
-   "f0_rt_hz": 18575.903612004517,
-   "southwell": 3.2839312935921865,
-   "fit_residual": 4.81034365017452e-05,
-   "rel_bound": 0.057308739830675935,
+   "f0_rt_hz": 19959.248548143227,
+   "southwell": 4.188733552168576,
+   "fit_residual": 1.0943962051257472e-05,
+   "rel_bound": 0.0004261295120661685,
    "f_design_hz": [
-    16829.44597489319,
-    17285.58672144562
+    18125.542120074846,
+    18614.524484871334
    ]
   },
   {
    "mode": 3,
-   "f0_rt_hz": 36998.136866225825,
-   "southwell": 23.449362229983063,
-   "fit_residual": 0.0005232420881647881,
-   "rel_bound": 0.008990224538019283,
+   "f0_rt_hz": 37839.30241058317,
+   "southwell": 21.183312767843496,
+   "fit_residual": 0.0005494534149453889,
+   "rel_bound": 0.018812446797715994,
    "f_design_hz": [
-    34120.53989838732,
-    35013.46038092069
+    34708.907135341506,
+    35626.93176712766
    ]
   },
   {
    "mode": 4,
-   "f0_rt_hz": 39171.8068280863,
-   "southwell": 12.818596327061416,
-   "fit_residual": 0.0008630802246663016,
-   "rel_bound": 0.05764824722275972,
+   "f0_rt_hz": 41969.280104287944,
+   "southwell": 6.4381497970115085,
+   "fit_residual": 0.0001304682263754131,
+   "rel_bound": 0.002114720881767015,
    "f_design_hz": [
-    35390.80249711125,
-    36355.283674756676
+    37490.2282581459,
+    38535.06799616186
    ]
   },
   {
    "mode": 5,
-   "f0_rt_hz": 47762.91176924841,
-   "southwell": 5.953376709659263,
-   "fit_residual": 4.512280243917921e-05,
-   "rel_bound": 0.008523252189669208,
+   "f0_rt_hz": 48896.9047363681,
+   "southwell": 5.484747824224558,
+   "fit_residual": 2.712888432165883e-05,
+   "rel_bound": 0.00036327505339508694,
    "f_design_hz": [
-    42556.41665299062,
-    43748.457206757885
+    43533.007383708034,
+    44754.2708663774
    ]
   },
   {
    "mode": 6,
-   "f0_rt_hz": 70648.4349968574,
-   "southwell": 21.657256549309576,
-   "fit_residual": 5.04857291273586e-05,
-   "rel_bound": 0.012769550090760532,
+   "f0_rt_hz": 72200.56958505769,
+   "southwell": 21.627625049924433,
+   "fit_residual": 2.5709595261935725e-05,
+   "rel_bound": 0.004969859735174367,
    "f_design_hz": [
-    63214.07448343741,
-    64970.03866019739
+    64572.938910662524,
+    66368.29084977161
    ]
   },
   {
    "mode": 7,
-   "f0_rt_hz": 74667.94337607994,
-   "southwell": 69.33343172816897,
-   "fit_residual": 0.0001838510578211494,
-   "rel_bound": 0.027465206497716187,
+   "f0_rt_hz": 77268.70262971234,
+   "southwell": 68.18966819862072,
+   "fit_residual": 0.0003063844488629952,
+   "rel_bound": 0.014255657152551528,
    "f_design_hz": [
-    68115.3191498713,
-    69936.5742235806
+    70320.07238624556,
+    72209.14264432195
    ]
   },
   {
    "mode": 8,
-   "f0_rt_hz": 81770.7522623509,
-   "southwell": 27.895042409024107,
-   "fit_residual": 0.00012044667867350256,
-   "rel_bound": 0.02601851667918816,
+   "f0_rt_hz": 83145.361151446,
+   "southwell": 32.04921363009171,
+   "fit_residual": 0.00020622277657356136,
+   "rel_bound": 0.0034796387874966436,
    "f_design_hz": [
-    73136.18392892972,
-    75169.39867142761
+    74449.71801844105,
+    76514.84047804135
    ]
   }
  ],
@@ -359,12 +362,12 @@
    "eo": 2,
    "kind": "low",
    "crossing_rpm": [
-    1595502.4341583925,
-    1839992.712239253
+    3137884.93343229,
+    3572266.7901603626
    ],
    "crossing_frac": [
-    13.465746452394312,
-    15.52919933358585
+    26.483170445725992,
+    30.149273248825708
    ],
    "verdict": "pass",
    "where": "clear"
@@ -374,12 +377,12 @@
    "eo": 27,
    "kind": "passing",
    "crossing_rpm": [
-    21474.79720588509,
-    24765.534360646277
+    22177.504700723926,
+    25247.56809497295
    ],
    "crossing_frac": [
-    0.1812433300633416,
-    0.20901654508250997
+    0.1871740517928188,
+    0.21308482094908218
    ],
    "verdict": "pass",
    "where": "clear"
@@ -389,12 +392,12 @@
    "eo": 54,
    "kind": "passing",
    "crossing_rpm": [
-    10715.981019111343,
-    12358.067626552809
+    11066.088635480168,
+    12597.98296244626
    ],
    "crossing_frac": [
-    0.09044090457194388,
-    0.10429981286019284
+    0.09339574832030931,
+    0.10632465407260148
    ],
    "verdict": "pass",
    "where": "clear"
@@ -419,12 +422,12 @@
    "eo": 2,
    "kind": "low",
    "crossing_rpm": [
-    1099116.564524175,
-    1393310.8164785553
+    Infinity,
+    Infinity
    ],
    "crossing_frac": [
-    9.276341209292026,
-    11.75928646826254
+    Infinity,
+    Infinity
    ],
    "verdict": "pass",
    "where": "clear"
@@ -434,12 +437,12 @@
    "eo": 27,
    "kind": "passing",
    "crossing_rpm": [
-    34525.32144585226,
-    43766.51700607406
+    39360.96080149664,
+    44522.06736529028
    ],
    "crossing_frac": [
-    0.2913873491032887,
-    0.3693813362428815
+    0.33219925393292576,
+    0.3757580420074125
    ],
    "verdict": "pass",
    "where": "clear"
@@ -449,12 +452,12 @@
    "eo": 54,
    "kind": "passing",
    "crossing_rpm": [
-    17233.441907558525,
-    21846.218854276933
+    19637.967984650386,
+    22212.946933367886
    ],
    "crossing_frac": [
-    0.14544707313571667,
-    0.18437806031326007
+    0.16574083001072182,
+    0.18747317770342392
    ],
    "verdict": "pass",
    "where": "clear"
@@ -494,12 +497,12 @@
    "eo": 27,
    "kind": "passing",
    "crossing_rpm": [
-    73280.45680997324,
-    84407.6294646173
+    74082.44676846653,
+    87029.19104361838
    ],
    "crossing_frac": [
-    0.6184735480138855,
-    0.7123848341965912
+    0.6252421954363092,
+    0.7345103307025166
    ],
    "verdict": "pass",
    "where": "transient"
@@ -509,12 +512,12 @@
    "eo": 54,
    "kind": "passing",
    "crossing_rpm": [
-    36191.9328149135,
-    41687.448299773474
+    36632.383953725235,
+    43034.30678330342
    ],
    "crossing_frac": [
-    0.30545324185906775,
-    0.35183437958723796
+    0.3091705682842297,
+    0.3632016169277672
    ],
    "verdict": "pass",
    "where": "clear"
@@ -554,12 +557,12 @@
    "eo": 27,
    "kind": "passing",
    "crossing_rpm": [
-    73198.30353111788,
-    93006.09723654781
+    82744.98256937569,
+    93933.78293594901
    ],
    "crossing_frac": [
-    0.6177801894832966,
-    0.7849543172741742
+    0.6983524008690958,
+    0.7927838135809211
    ],
    "verdict": "pass",
    "where": "transient"
@@ -569,12 +572,12 @@
    "eo": 54,
    "kind": "passing",
    "crossing_rpm": [
-    36355.945953428,
-    46194.03020773208
+    41234.94180329106,
+    46810.742506100665
    ],
    "crossing_frac": [
-    0.3068374825163142,
-    0.38986910021211013
+    0.34801530816544624,
+    0.3950740383344924
    ],
    "verdict": "pass",
    "where": "clear"
@@ -614,12 +617,12 @@
    "eo": 27,
    "kind": "passing",
    "crossing_rpm": [
-    93539.32770400775,
-    107539.20373608006
+    96518.76849893342,
+    109164.35844565197
    ],
    "crossing_frac": [
-    0.789454684131524,
-    0.9076110573070241
+    0.814600615253561,
+    0.9213270634982359
    ],
    "verdict": "pass",
    "where": "transient"
@@ -629,12 +632,12 @@
    "eo": 54,
    "kind": "passing",
    "crossing_rpm": [
-    46625.92081261453,
-    53604.345046359114
+    48122.776626782754,
+    54427.673692751334
    ],
    "crossing_frac": [
-    0.3935141773088342,
-    0.4524107915395837
+    0.4061473644716064,
+    0.4593595335546084
    ],
    "verdict": "pass",
    "where": "clear"
@@ -674,12 +677,12 @@
    "eo": 27,
    "kind": "passing",
    "crossing_rpm": [
-    139286.0938968212,
-    161500.43827170436
+    143471.42871646455,
+    163770.07570692137
    ],
    "crossing_frac": [
-    1.1755489584999173,
-    1.363033930352146
+    1.2108724129134627,
+    1.3821892519531538
    ],
    "verdict": "pass",
    "where": "clear"
@@ -689,12 +692,12 @@
    "eo": 54,
    "kind": "passing",
    "crossing_rpm": [
-    68856.9420071912,
-    79838.74054540128
+    70927.11067132962,
+    80962.03117397297
    ],
    "crossing_frac": [
-    0.5811398984453117,
-    0.673824253881482
+    0.5986117403856119,
+    0.6833046197354368
    ],
    "verdict": "pass",
    "where": "transient"
@@ -734,12 +737,12 @@
    "eo": 27,
    "kind": "passing",
    "crossing_rpm": [
-    150147.74842159174,
-    179337.2917550056
+    157332.4579227233,
+    183061.7646309599
    ],
    "crossing_frac": [
-    1.2672193206082722,
-    1.5135736859629458
+    1.3278569444721173,
+    1.5450075505203982
    ],
    "verdict": "pass",
    "where": "clear"
@@ -749,12 +752,12 @@
    "eo": 54,
    "kind": "passing",
    "crossing_rpm": [
-    72279.10410788382,
-    86330.55718417923
+    75788.13309163481,
+    88182.11807671079
    ],
    "crossing_frac": [
-    0.6100223157831627,
-    0.7286139897049375
+    0.6396378736022383,
+    0.7442408223478789
    ],
    "verdict": "pass",
    "where": "transient"
@@ -794,12 +797,12 @@
    "eo": 27,
    "kind": "passing",
    "crossing_rpm": [
-    159745.00856178254,
-    190224.5122299764
+    166669.86881743866,
+    189752.97821004014
    ],
    "crossing_frac": [
-    1.3482184271709952,
-    1.6054598199785324
+    1.406662971299889,
+    1.6014801597660495
    ],
    "verdict": "pass",
    "where": "clear"
@@ -809,46 +812,55 @@
    "eo": 54,
    "kind": "passing",
    "crossing_rpm": [
-    78706.81348824064,
-    93724.15038048457
+    81934.0131617608,
+    93281.54587542362
    ],
    "crossing_frac": [
-    0.6642709981621512,
-    0.7910145534534424
+    0.691507968551228,
+    0.7872790530140575
    ],
    "verdict": "pass",
    "where": "transient"
   }
  ],
  "coverage": {
-  "top_mode_design_hz_lo": 71233.28890752268,
+  "top_mode_design_hz_lo": 74190.65989190589,
   "needed_hz": 58650.57,
   "ok": true
  },
+ "forced": null,
  "ok": true,
  "criterion": "1x and 2x: no crossing of any computed mode below 115% of design speed, over the whole metal temperature range. Vane passing: the crossing speed band of every computed mode, over the metal temperature band and the three-level frequency bound, stays more than 10% away from each steady dwell speed: at design (100%) for N and 2N with the running metal temperature band, at idle (50%) for N with the band from room temperature to the hottest running state. Coverage: the highest computed mode lies above N-passing at 110% speed. Every other crossing between 50% and 110% is transient and listed.",
  "basis": "Frequencies from the kernel modes verb at room-temperature modulus at three shaft speeds (prestressed: centrifugal stiffening and spin softening from the kernel spin solution). With uniform metal temperature the stiffness scales by s = E(T)/E(RT) while the prestress and mass do not, so the running frequency is f_T(n) = sqrt(s) f_RT(n / sqrt(s)); each mode is fitted to the Southwell form f^2 = f0^2 + S n^2 over the three speeds and the fit residual is reported. E(T) is MIL-HDBK-5J dynamic modulus at temperature (data/std/materials.json e_temp).",
  "source": "bendcad modes (curved T10 tetrahedra at three element sizes, LOBPCG, prestressed at speed, extrapolated estimate and bound)",
- "binary": "/home/jesse/bc/bendcad-r123",
- "design": "/home/jesse/g5/g5v.bcd",
+ "binary": "/home/jesse/bc/bendcad-r176w",
+ "design": "/home/jesse/g5/r176/g5.bcd",
  "count_study": [
+  {
+   "n": 6,
+   "ok": false,
+   "coverage": true,
+   "failing": [
+    [
+     1,
+     6,
+     "inside design"
+    ]
+   ]
+  },
+  {
+   "n": 7,
+   "ok": true,
+   "coverage": true,
+   "failing": []
+  },
   {
    "n": 8,
    "ok": false,
    "coverage": true,
    "failing": [
     [
-     2,
-     8,
-     "inside design"
-    ],
-    [
      3,
-     16,
-     "inside design"
-    ],
-    [
-     4,
      16,
      "inside design"
     ]
@@ -892,12 +904,12 @@
      "inside design"
     ],
     [
-     4,
+     3,
      20,
      "inside design"
     ],
     [
-     5,
+     4,
      20,
      "inside design"
     ]
@@ -955,11 +967,6 @@
    "coverage": true,
    "failing": [
     [
-     2,
-     15,
-     "inside idle"
-    ],
-    [
      6,
      30,
      "inside design"
@@ -972,27 +979,12 @@
    "coverage": true,
    "failing": [
     [
-     2,
-     16,
-     "inside idle"
-    ],
-    [
      3,
      16,
      "inside design"
     ],
     [
-     4,
-     16,
-     "inside design"
-    ],
-    [
      6,
-     32,
-     "inside design"
-    ],
-    [
-     7,
      32,
      "inside design"
     ]
@@ -1014,22 +1006,12 @@
      "inside design"
     ],
     [
-     4,
-     17,
-     "inside design"
-    ],
-    [
      6,
      34,
      "inside design"
     ],
     [
      7,
-     34,
-     "inside design"
-    ],
-    [
-     8,
      34,
      "inside design"
     ]
@@ -1115,12 +1097,12 @@
      "inside idle"
     ],
     [
-     4,
+     3,
      20,
      "inside design"
     ],
     [
-     5,
+     4,
      20,
      "inside design"
     ],
@@ -1206,9 +1188,15 @@
   },
   {
    "n": 25,
-   "ok": true,
+   "ok": false,
    "coverage": true,
-   "failing": []
+   "failing": [
+    [
+     5,
+     25,
+     "inside design"
+    ]
+   ]
   },
   {
    "n": 26,
@@ -1230,15 +1218,9 @@
   },
   {
    "n": 29,
-   "ok": false,
+   "ok": true,
    "coverage": true,
-   "failing": [
-    [
-     6,
-     29,
-     "inside design"
-    ]
-   ]
+   "failing": []
   },
   {
    "n": 30,
@@ -1263,17 +1245,7 @@
      "inside idle"
     ],
     [
-     4,
-     31,
-     "inside idle"
-    ],
-    [
      6,
-     31,
-     "inside design"
-    ],
-    [
-     7,
      31,
      "inside design"
     ]
@@ -1290,17 +1262,7 @@
      "inside idle"
     ],
     [
-     4,
-     32,
-     "inside idle"
-    ],
-    [
      6,
-     32,
-     "inside design"
-    ],
-    [
-     7,
      32,
      "inside design"
     ]
@@ -1309,15 +1271,10 @@
   {
    "n": 33,
    "ok": false,
-   "coverage": false,
+   "coverage": true,
    "failing": [
     [
      3,
-     33,
-     "inside idle"
-    ],
-    [
-     4,
      33,
      "inside idle"
     ],
@@ -1328,11 +1285,6 @@
     ],
     [
      7,
-     33,
-     "inside design"
-    ],
-    [
-     8,
      33,
      "inside design"
     ]
@@ -1341,15 +1293,10 @@
   {
    "n": 34,
    "ok": false,
-   "coverage": false,
+   "coverage": true,
    "failing": [
     [
      3,
-     34,
-     "inside idle"
-    ],
-    [
-     4,
      34,
      "inside idle"
     ],
@@ -1360,11 +1307,6 @@
     ],
     [
      7,
-     34,
-     "inside design"
-    ],
-    [
-     8,
      34,
      "inside design"
     ]
@@ -1450,6 +1392,11 @@
      "inside idle"
     ],
     [
+     6,
+     37,
+     "inside design"
+    ],
+    [
      7,
      37,
      "inside design"
@@ -1500,11 +1447,6 @@
     ],
     [
      4,
-     39,
-     "inside idle"
-    ],
-    [
-     5,
      39,
      "inside idle"
     ],

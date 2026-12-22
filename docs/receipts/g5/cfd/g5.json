@@ -1,12 +1,45 @@
 {
- "source": "OpenFOAM 2412 rhoSimpleFoam (steady SIMPLE, transonic yes, two non-orthogonal correctors, relaxation fields p 0.2, equations p 0.7 and U, h, k, omega 0.2, cellMDLimited grad) with an MRF pressure-work correction and zero relative flux through stationary walls inside the rotating zone (tools/g5/foam_mrfp.sh, opencfd/openfoam-default:2412): compressor as a 60 degree periodic sector (conformal rotational cyclic; impeller 6+6, diffuser 6 airfoil vanes and straightener 18 vanes are 6-fold) with the MRF zone bounded by the stationary shroud and diffuser-disc walls, fed by a bellmouth inlet duct and discharging at design speed against a fixed annular plenum throttle downstream of the straightener vanes (a Darcy-Forchheimer loss sized to pass the cycle mass flow at the cycle delivery pressure, discharging to ambient); pressure ratio from the volume-averaged static pressure in the straightener exit annulus upstream of the throttle; first-order then linearUpwindV (cfd/g5comp_L*_s6); the dead-end impeller back-face cavity, rim slot, exterior dead space outside the bellmouth lip, and hollow diffuser back cavity downstream of the straightener exit annulus are filled (disk friction and cavity pumping neglected; they do not carry through-flow); liner cold flow at delivery conditions (cfd/g5liner_L*); snappyHexMesh on the kernel meshes (tess preset 2 of g5.bcd)",
+ "source": "OpenFOAM 2412 rhoSimpleFoam (steady SIMPLE, transonic yes, two non-orthogonal correctors, relaxation fields p 0.2, equations p 0.7 and U, h, k, omega 0.2, cellMDLimited grad) with an MRF pressure-work correction and zero relative flux through stationary walls inside the rotating zone (tools/g5/foam_mrfp.sh, opencfd/openfoam-default:2412): compressor as a 60 degree periodic sector (conformal rotational cyclic; impeller 6+6, diffuser 6 airfoil vanes and straightener 18 vanes are 6-fold) with the MRF zone bounded by the stationary shroud and diffuser-disc walls, fed by a bellmouth inlet duct and discharging at design speed against a fixed annular plenum throttle downstream of the straightener vanes (a Darcy-Forchheimer loss sized to pass the cycle mass flow at the cycle delivery pressure, discharging to ambient); pressure ratio from the volume-averaged static pressure in the straightener exit annulus upstream of the throttle; first-order then linearUpwindV (cfd/g5comp_L*_s6), each level averaged over its last 1000 iterations and called converged only when the two halves of that window agree within 0.5 percent in mass flow and pressure ratio and the mass leaving matches the mass entering within 1 percent; the dead-end impeller back-face cavity, rim slot, exterior dead space outside the bellmouth lip, and hollow diffuser back cavity downstream of the straightener exit annulus are filled (disk friction and cavity pumping neglected; they do not carry through-flow); liner cold flow at delivery conditions (cfd/g5liner_L*); snappyHexMesh on the kernel meshes (tess preset 2 of g5.bcd)",
+ "liner_carried_over": {
+  "levels": [
+   "L1",
+   "L2",
+   "L3"
+  ],
+  "why": "liner levels solved on 2026-12-20; the liner, casing and every other stator node of the design are unchanged since, only the impeller and turbine nodes differ"
+ },
  "levels": {
   "L1": {
    "compressor": {
-    "mass_flow_kg_s": 0.2652132792,
-    "pressure_ratio": 2.2707558450530474,
+    "mass_flow_kg_s": 0.266633716398,
+    "pressure_ratio": 2.246169447026894,
     "sectors": 6,
-    "converged": true
+    "converged": true,
+    "iterations": [
+     4910,
+     5900
+    ],
+    "mass_flow_range": [
+     0.2648686842,
+     0.2706647916
+    ],
+    "pressure_ratio_range": [
+     2.23046967678263,
+     2.2629900222057735
+    ],
+    "drift_between_halves": {
+     "mass_flow": 0.0010267702363319744,
+     "pressure_ratio": 0.004448960159560939
+    },
+    "mass_out_kg_s": 0.267866566596,
+    "mass_imbalance": 0.00462375957045041,
+    "mesh": {
+     "cells": 157331,
+     "max_non_orthogonality_deg": 72.821851,
+     "max_skewness": 3.9986747,
+     "wrongly_oriented_faces": 0,
+     "check_mesh_ok": true
+    }
    },
    "liner": {
     "split": {
@@ -25,10 +58,35 @@
   },
   "L2": {
    "compressor": {
-    "mass_flow_kg_s": 0.2758627098,
-    "pressure_ratio": 2.208749854428818,
+    "mass_flow_kg_s": 0.272847861756,
+    "pressure_ratio": 2.1940997284974095,
     "sectors": 6,
-    "converged": true
+    "converged": true,
+    "iterations": [
+     5910,
+     6900
+    ],
+    "mass_flow_range": [
+     0.2713112154,
+     0.27446497859999996
+    ],
+    "pressure_ratio_range": [
+     2.1677623883543053,
+     2.2234078164322724
+    ],
+    "drift_between_halves": {
+     "mass_flow": 0.0010244945377289058,
+     "pressure_ratio": 0.0038718281548660947
+    },
+    "mass_out_kg_s": 0.27345647802,
+    "mass_imbalance": 0.0022306066834574018,
+    "mesh": {
+     "cells": 410196,
+     "max_non_orthogonality_deg": 74.078348,
+     "max_skewness": 3.9987757,
+     "wrongly_oriented_faces": 0,
+     "check_mesh_ok": true
+    }
    },
    "liner": {
     "split": {
@@ -47,10 +105,35 @@
   },
   "L3": {
    "compressor": {
-    "mass_flow_kg_s": 0.26633502480000004,
-    "pressure_ratio": 2.189759930915371,
+    "mass_flow_kg_s": 0.251532898854,
+    "pressure_ratio": 2.10012961569208,
     "sectors": 6,
-    "converged": true
+    "converged": true,
+    "iterations": [
+     9720,
+     10710
+    ],
+    "mass_flow_range": [
+     0.24914851980000002,
+     0.2540265162
+    ],
+    "pressure_ratio_range": [
+     2.078608240809277,
+     2.1249697606711075
+    ],
+    "drift_between_halves": {
+     "mass_flow": 0.000519813466133947,
+     "pressure_ratio": 0.002293029854090873
+    },
+    "mass_out_kg_s": 0.253868304702,
+    "mass_imbalance": 0.0092846934084578,
+    "mesh": {
+     "cells": 477321,
+     "max_non_orthogonality_deg": 74.788227,
+     "max_skewness": 4.0814529,
+     "wrongly_oriented_faces": 4,
+     "check_mesh_ok": false
+    }
    },
    "liner": {
     "split": {
@@ -70,8 +153,8 @@
  },
  "mesh_levels": 3,
  "converged": true,
- "mass_flow_kg_s": 0.26633502480000004,
- "pressure_ratio": 2.189759930915371,
+ "mass_flow_kg_s": 0.251532898854,
+ "pressure_ratio": 2.10012961569208,
  "liner_split": {
   "primary": 0.20357981570810402,
   "secondary": 0.3064942340782235,

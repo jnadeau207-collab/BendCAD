@@ -23,7 +23,7 @@ OCCT reading the STEP export inside the test harness only.
 | `src/k1/co.bend` | Coincident planar faces: crossings, T-junctions, ON classification |
 | `src/k1/gb.bend` | `gbrun`: hits, coincident pairs, chains, per-face regions, classification, emission; coincident arcs merge by endpoints and arc midpoint |
 | `src/k1/asm.bend` | Shell and solid assembly, cavity detection, certification of indices and edge use |
-| `src/k1/vi.bend` | Certified volume and area: divergence theorem per face (plane, cylinder, cone, sphere by Archimedes' area element, torus by Green's theorem in the tube angle), Gauss–Legendre on curved edges with the order difference as bound, sliver bounds for tolerant edges |
+| `src/k1/vi.bend` | Certified volume and area: divergence theorem per face (plane, cylinder, cone, sphere by Archimedes' area element, torus by Green's theorem in the tube angle), Gauss–Legendre on curved edges with the order difference as bound, freeform patches by the trapezoid rule along each trimming edge in the patch's own parameters at 24, 48 and 96 steps, extrapolated, with the change between the two extrapolated values as bound plus twice the sampled gap between edge curve and patch times its length, sliver bounds for tolerant edges |
 | `src/c08/bool.bend` | K1 dispatch: fast paths first, K1 when they fail or when a union of face-touching solids would stay split; geometric lineage; tight result boxes |
 | `src/c06/model.bend`, `sx.bend`, `cli.bend` | `(face NODE NAME)` selectors, features on named planar faces, `(chamfer BASE (face N NAME) (circle X Y R) C)`, `faces N -f` frames |
 | `src/c07/mem.bend`, `sol.bend`, `isect.bend`, `emb.bend` | Parameter-space membership for tolerant faces, nappe-aware cones, sphere membership retried over several axes, closed-form equal-radius cylinder, coaxial sphere/cylinder, coaxial torus/cylinder and plane/sphere intersections, circle checks that accept boundary samples on shared edges, NaN-safe unresolved hits, orientation over every face |
@@ -102,7 +102,7 @@ message ends with `[k1 reason N]`:
 | 72 | An intersection point could not be certified on both surfaces |
 | 73 | Surface pair outside §1 (a plane meeting a cone in an open conic; a torus against anything but a coaxial cylinder, a plane perpendicular to its axis or a plane through its axis) |
 | 81 | An edge passes too close to a face to separate crossing from touching |
-| 82 | An edge–face hit could not be certified |
+| 82 | An edge–face hit could not be certified. A hit on a freeform patch is first solved against the patch and one neighbour surface; if that point fails, against all three surfaces at once, and it is accepted only if it certifies on every surface and lies within 1e-6 (1 + its largest coordinate) of the isolated root |
 | 86 | Internal: an intersection kind reached emission without a handler |
 | 91, 92 | A region had no certifiable sample point, or its classification was uncertain |
 | 93, 94 | Piece cycles or regions did not close |

@@ -113,6 +113,10 @@ def run():
         refusals.append(dict(code='g6-turbine-tip-clearance', target='cold turbine tip clearance <= 0.15 mm that stays positive at temperature (brief section 4.4)',
                              computed=f"cold {t['cold_mm']:.2f} mm closes {t['closure_mm']:.3f} mm at {H.RPM:.0f} r/min: running {t['running_mm']:.3f} mm (rub); a positive running gap needs {t['cold_needed_mm']:.2f} mm cold",
                              physics=f"the Waspaloy rotor grows {t['rotor']['thermal_disc_mm'] + t['rotor']['thermal_blade_mm']:.3f} mm thermally and {t['rotor']['spin_disc_mm'] + t['rotor']['spin_blade_stretch_mm']:.3f} mm by spin, while the monolithic SiC/SiC shroud (6.0e-6/K) grows only {t['stator']['thermal_mm']:.3f} mm; the brief fixes the shroud as part of the CMC monolith, so no carrier ring can match the rotor"))
+    elif t['cold_mm'] > 0.15 + 1e-9:
+        refusals.append(dict(code='g6-turbine-tip-clearance-cold-target', target='cold turbine tip clearance <= 0.15 mm AND positive at running temperature (brief section 4.4)',
+                             computed=f"built cold gap {t['cold_mm']:.2f} mm closes {t['closure_mm']:.3f} mm at {H.RPM:.0f} r/min leaving +{t['running_mm']:.3f} mm running (no rub), but exceeds the <= 0.15 mm cold target (0.15 mm cold would rub at {0.15 - t['closure_mm']:.3f} mm running)",
+                             physics=f"the Waspaloy rotor grows {t['rotor']['thermal_disc_mm'] + t['rotor']['thermal_blade_mm']:.3f} mm thermally and {t['rotor']['spin_disc_mm'] + t['rotor']['spin_blade_stretch_mm']:.3f} mm by spin, while the monolithic SiC/SiC shroud (6.0e-6/K) grows only {t['stator']['thermal_mm']:.3f} mm; the brief fixes the shroud as part of the CMC monolith, so no carrier ring can match the rotor"))
     rep = dict(source='tools/g6/running.py', rpm=H.RPM, cycle='docs/receipts/g6/cycle.json humphrey_measured_rdc', ok=ok, rows=rows, refusals=refusals)
     os.makedirs(REC, exist_ok=True)
     json.dump(rep, open(os.path.join(REC, 'running.json'), 'w', encoding='utf-8', newline='\n'), indent=1)

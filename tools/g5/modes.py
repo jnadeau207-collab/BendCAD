@@ -1,3 +1,4 @@
+import functools
 import json
 import math
 import os
@@ -8,6 +9,7 @@ import time
 
 sys.path.insert(0, os.path.dirname(__file__))
 import jet
+import pmi
 from kq import kq, DESIGN, BIN
 
 REC = os.path.join(jet.ROOT, 'docs', 'receipts', 'g5', 'modes')
@@ -22,19 +24,19 @@ DWELL_MARGIN = 0.10
 LOW_EO_LIMIT = 1.15
 CASES = {
     'turbine_blade': dict(node=2702, clamp='cylinder r <= 21.5 about z', args=lambda rpm: ['0', '0', '0', '0', '0', '1', '21.5'] + ([repr(rpm)] if rpm else []),
-                          grade='IN718-AMS5663', k=8, h=0.6, speeds=SPEEDS,
+                          grade='IN718-AMS5663', k=8, h=0.5, speeds=SPEEDS,
                           metal_K=(T5, TIT), metal_why='an uncooled blade runs between the turbine exit and inlet total temperatures (cycle.json T5_K, TIT_K)',
                           low=[1, 2], passing=lambda n: [n, 2 * n], n_default=lambda: jet.NGV_N, passing_what='NGV passing',
                           why='one turbine blade cantilevered where it enters the disc rim (r <= 21.5)'),
     'impeller_blade': dict(node=1903, clamp='inside the impeller hub revolve profile (jet.imp_hub_poly)',
                            args=lambda rpm: ['region', repr(rpm), '0', '0', '0', '0', '0', '1'] + [repr(round(x, 6)) for p in jet.imp_hub_poly() for x in p],
-                           grade='AL2618-T61', k=8, h=0.70, speeds=(0.0, 140000.0),
+                           grade='AL2618-T61', k=8, h=0.75, speeds=(0.0, 140000.0),
                            metal_K=(T1, T2), metal_why='the impeller runs between the inlet and delivery total temperatures (288.15 K, cycle.json T2_K)',
                            low=[1, 2], passing=lambda n: [n, 2 * n], n_default=lambda: jet.DIF_N, passing_what='diffuser vane passing',
                            why='one main impeller blade held where its root enters the hub'),
     'ngv_vane': dict(node=2604, clamp='inside the NGV hub and shroud ring revolve profiles (jet.ngv_ring_region, two loops joined by a doubled bridge edge)',
                      args=lambda rpm: ['region', '0', '0', '0', '0', '0', '0', '1'] + [repr(round(x, 6)) for p in jet.ngv_ring_region() for x in p],
-                     grade='IN718-AMS5383', k=8, h=0.5, speeds=(0.0,), verb='forced', gap_nodes=(2604, 2702),
+                     grade='IN718-AMS5383', k=8, h=0.5, speeds=(0.0,), verb='forced', gap_nodes=(2604, 2702, 2703, 2704),
                      metal_K=(T5, TIT), metal_why='an uncooled nozzle vane runs between the turbine exit and inlet total temperatures (cycle.json T5_K, TIT_K)',
                      low=[1, 2], passing=lambda n: [n, 2 * n], n_default=lambda: jet.TUR_N, passing_what='turbine blade passing',
                      why='one nozzle guide vane held where it enters the hub and shroud rings (stationary)'),
@@ -155,16 +157,28 @@ def crossing(a, b, s, eo):
     return 60.0 * math.sqrt(s * a / d) if d > 0 else math.inf
 
 
-def vane_gap(c):
-    a, b = c['gap_nodes']
-    design = os.environ.get('G5_FULL_DESIGN', '/home/jesse/g5/g5.bcd')
-    p = subprocess.run([BIN, design, 'clearance', str(a), str(b)], capture_output=True, text=True, timeout=7200)
+@functools.cache
+def vane_gap(vane, blade, *cuts):
+    design = pmi.DESIGN
+    os.makedirs(pmi.WORK, exist_ok=True)
+    d = pmi.slice_bcd(*pmi.parse_bcd(design), [vane, blade, *cuts], 'vane_gap')
+    r = jet.f(jet.TUR_HUB)
+    rim = jet.region('3.0 150.0', f'(line {r} 150.0)', f'(line {r} 180.0)', '(line 3.0 180.0)', '(line 3.0 150.0)')
+    edits, top = [f'(node 9000 (revolve {rim}) {jet.IC})'], blade
+    for k, cut in enumerate((*cuts, 9000), 9001):
+        edits.append(f'(node {k} (difference {top} {cut}) {jet.IR})')
+        top = k
+    p = subprocess.run([BIN, d, 'apply', *edits], capture_output=True, text=True, timeout=7200)
+    if 'committed' not in p.stdout:
+        raise SystemExit('the turbine blade could not be cut to its exposed form: ' + (p.stdout + p.stderr)[-600:])
+    p = subprocess.run([BIN, d, 'clearance', str(vane), str(top)], capture_output=True, text=True, timeout=7200)
     m = re.search(r'clearance \[' + NUM + ', ' + NUM + r'\] certified', p.stdout)
     if not m:
-        raise SystemExit(f'no certified clearance between nodes {a} and {b} of {design}: {(p.stdout + p.stderr)[-300:]}')
+        raise SystemExit(f'no certified clearance between the vane and the exposed blade of {design}: {(p.stdout + p.stderr)[-300:]}')
     lo, hi = float(m.group(1)), float(m.group(2))
-    return lo, dict(nodes=[a, b], design=design, binary=BIN, clearance_mm=[lo, hi],
-                    why='certified minimum distance between the vane and the turbine blade in the assembled design; it is no larger than their axial gap, so the decay it gives is the slowest')
+    return lo, dict(nodes=[vane, blade], cut_by=list(cuts), rim_radius_mm=jet.TUR_HUB, design=design, binary=BIN, clearance_mm=[lo, hi],
+                    why='certified minimum distance between the vane and the turbine blade as the gas meets it: the kernel first applies the wheel facing cuts and removes the blade foot inside the disc rim, root blend kept; '
+                        'it is no larger than their axial gap, so the decay it gives is the slowest')
 
 
 def campbell(name, n_pass=None):
@@ -212,7 +226,7 @@ def campbell(name, n_pass=None):
             rows.append(dict(mode=i + 1, eo=eo, kind=kind, crossing_rpm=[lo, hi], crossing_frac=[lo / RPM, hi / RPM], verdict='fail' if bad else 'pass', where=where))
     fl = forced_lines(runs[0]['raw_full']) if c.get('verb') == 'forced' else []
     if fl:
-        gap, gap_src = vane_gap(c)
+        gap, gap_src = vane_gap(*c['gap_nodes'])
         rf = rotor_field(n_pass, gap)
         rf['gap_source'] = gap_src
         Q = 1.0 / (2.0 * FORCED['zeta']['v'])

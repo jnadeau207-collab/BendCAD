@@ -11,7 +11,7 @@ import threads as T
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 BIN = os.environ.get('BENDCAD_BIN', '/home/jesse/bin/bc')
-WORK = os.environ.get('G5_WORK', '/home/jesse/g5')
+WORK = os.environ.get('G5_WORK', '/home/jesse/g5/r176')
 IC, IA, IR, IS = J.IC, J.IA, J.IR, J.IS
 
 CYC = json.load(open(os.path.join(ROOT, 'docs/receipts/g5/run1/cycle.json'), encoding='utf-8'))
@@ -53,13 +53,16 @@ def lit(key):
 STEEL, SIN = lit('BEARING-STEEL'), lit('SI3N4')
 PEEK = lit('PEEK-GF30')
 SPRING = '17-4PH-H1075'
+FKM = ('FKM-VITON', 1850.0, 1.6e-4, 8.0, 0.49)
+COPPER = ('CU-C11000', 8940.0, 1.65e-5, 117000.0, 0.34)
 GRADES = {
     10: '17-4PH-H1075', 11: STEEL, 12: STEEL, 13: SIN, 14: PEEK, 15: '17-4PH-H1075', 16: SPRING,
     17: 'A286-AMS5732', 18: 'A286-AMS5732', 19: 'AL2618-T61', 20: 'AISI304-ANN', 22: 'HASTELLOY-X',
     23: 'AL-A356.0-T6', 24: 'AL-A356.0-T6', 26: 'IN718-AMS5383', 27: 'IN718-AMS5663', 28: 'INCONEL-625',
     29: 'AL-A356.0-T6', 30: 'AISI304-ANN', 31: 'AISI304-ANN', 32: '17-4PH-H1075', 33: 'AISI304-ANN',
-    34: 'AISI304-ANN', 35: 'AISI304-ANN', 36: 'AISI304-ANN', 50: 'A286-AMS5732', 51: 'A286-AMS5732',
-    52: 'A286-AMS5732', 53: 'A286-AMS5732',
+    34: 'AISI304-ANN', 35: 'AISI304-ANN', 36: 'AISI304-ANN',
+    37: FKM, 38: COPPER, 39: COPPER, 40: COPPER, 41: 'INCONEL-625', 42: 'AL-A356.0-T6',
+    50: 'A286-AMS5732', 51: 'A286-AMS5732', 52: 'A286-AMS5732', 53: 'A286-AMS5732',
 }
 
 
@@ -199,8 +202,8 @@ J_EXH_CASE = J.Joint('exhaust_casing', M3x6, [('r-', 22.5 + 45.0 * k, R_CASE_O, 
                      'casing', T_CASE, 'exhaust', R_CASE_O - 48.0, 0.0, through=True)
 J_DIF_COVER = J.Joint('diffuser_cover', M3x10, [('z+', *dif_boss_xy(k), 14.6) for k in range(6)],
                       'front_cover', 4.0, 'diffuser', 11.0, 10.5)
-J_INTAKE_COVER = J.Joint('intake_cover', M3x8, [('z+', *polar(INTAKE_BOLT_R, 45.0 + 90.0 * k), -11.0) for k in range(4)],
-                         'intake', 3.0, 'front_cover', 8.0, 0.0, through=True)
+J_INTAKE_COVER = J.Joint('intake_cover', M3x10, [('z+', *polar(INTAKE_BOLT_R, 45.0 + 90.0 * k), -13.05) for k in range(4)],
+                         'intake', 5.05, 'front_cover', 10.05, 0.0, through=True)
 J_TUNNEL_DIF = J.Joint('tunnel_diffuser', M3x8, [('z-', *polar(TUN_BOLT_R, 60.0 * k), 38.5) for k in range(6)],
                        'tunnel', 3.0, 'diffuser', 8.7, 8.2)
 J_NGV_TUNNEL = J.Joint('ngv_tunnel', M3x8, [('z-', *polar(NGV_BOLT_R, 30.0 + 60.0 * k), 148.0) for k in range(6)],
@@ -217,9 +220,11 @@ class Fitting:
         return 'M5'
 
 
-GLOW = Fitting(31, 6.2, 0.3, 5.8)
-ADAPTER = Fitting(36, 6.0, 0.3, 5.5)
+WASHER_T = 1.0
+GLOW = Fitting(31, 7.2, 1.3, 6.8)
+ADAPTER = Fitting(36, 7.0, 1.3, 6.5)
 BOSS_R1 = 59.0
+FITTING_R1 = BOSS_R1 + WASHER_T
 FUEL_PHI, FUEL_Z = 60.0, 45.5
 LUBE_PHI, LUBE_Z = 210.0, 42.0
 GLOW_PHI, GLOW_Z = 0.0, 85.0
@@ -437,29 +442,124 @@ def imp_theta(m):
     return -(IMP_LS * (a + b) / 2 + b * (s - IMP_LS))
 
 
-def imp_sec(m, m0, splitter=False):
-    hr, hz = imp_hub_pt(m)
-    sr, sz = imp_shr_pt(m)
-    dr, dz = sr - hr, sz - hz
-    ln = math.hypot(dr, dz)
-    hr, hz = hr - 0.6 * dr / ln, hz - 0.6 * dz / ln
-    ln += 0.6 - IMP_G
-    th = imp_theta(m)
-    c, s = math.cos(th), math.sin(th)
+IMP_ROOT_R, IMP_ROOT_A, IMP_ROOT_N, IMP_ROOT_EXT, IMP_OVER = 1.5, math.radians(12.0), 6, 0.4, 0.35
+TOE_RF, TOE_RF_SPL, TOE_BACK, TOE_FALL, TOE_IN, TOE_TOP = 1.22, 1.2, 1.0, 0.35, 0.05, math.radians(80.0)
+
+
+def imp_thick(m, m0, splitter):
     k = min(1.0, (m - m0) / 0.2)
     k = k * k * (3 - 2 * k)
-    if splitter:
-        th_h, th_s = 0.7 + 0.7 * k, 0.6 + 0.1 * k
-    else:
-        th_h, th_s = 1.15 + 2.00 * k - 0.50 * m, 0.95 + 0.35 * k - 0.15 * m
-    a, b, cc, d = (0.0, -th_h / 2), (ln, -th_s / 2), (ln, th_s / 2), (0.0, th_h / 2)
-    run = lambda p, q: f'(run {f(p[0])} {f(p[1])} {f(q[0])} {f(q[1])})'
-    o = (hr * c, hr * s, hz)
-    n = math.hypot(dr, dz)
-    u = (dr / n * c, dr / n * s, dz / n)
-    v = (-s, c, 0.0)
-    fr = '(frame ' + ' '.join(f(x) for x in (*o, *u, *v, 1.0)) + ')'
-    return f'(sec {run(a, b)} {run(b, cc)} {run(cc, d)} {run(d, a)} {fr})'
+    return (0.7 + 0.7 * k, 0.6 + 0.1 * k) if splitter else (1.15 + 2.00 * k - 0.50 * m, 0.95 + 0.35 * k - 0.15 * m)
+
+
+def imp_frame(m):
+    hr, hz = imp_hub_pt(m)
+    sr, sz = imp_shr_pt(m)
+    ln = math.hypot(sr - hr, sz - hz)
+    ur, uz = (sr - hr) / ln, (sz - hz) / ln
+    c, s = math.cos(imp_theta(m)), math.sin(imp_theta(m))
+    return (hr * c, hr * s, hz), (ur * c, ur * s, uz), (-s, c, 0.0), ln
+
+
+def frame_of(o, u, v):
+    return '(frame ' + ' '.join(f(x) for x in (*o, *u, *v, 1.0)) + ')'
+
+
+def imp_lean(m):
+    a, b = imp_frame(m - 1e-4)[0], imp_frame(m + 1e-4)[0]
+    v = imp_frame(m)[2]
+    d = [q - p for p, q in zip(a, b)]
+    ln = math.sqrt(sum(x * x for x in d))
+    side = sum(x * y for x, y in zip(d, v)) / ln
+    return [-x / ln for x in d], side, math.sqrt(1.0 - side * side)
+
+
+def in_hub(r, z):
+    hc_r, ka = IMP_RH1 + IMP_R_HUB, math.radians(IMP_KA_DEG)
+    if z < IMP_Z0:
+        return r < IMP_RH1 + 0.1 * (z - IMP_Z0)
+    if r >= hc_r - IMP_R_HUB * math.cos(ka):
+        return z > IMP_Z0 + IMP_R_HUB * math.sin(ka)
+    return math.hypot(r - hc_r, z - IMP_Z0) > IMP_R_HUB
+
+
+def imp_hub_y(o, u, v, t):
+    lo, hi = -3.0, 3.0
+    for _ in range(50):
+        y = 0.5 * (lo + hi)
+        q = [o[i] + t * v[i] + y * u[i] for i in range(3)]
+        lo, hi = (y, hi) if in_hub(math.hypot(q[0], q[1]), q[2]) else (lo, y)
+    return 0.5 * (lo + hi)
+
+
+def imp_sec(m, m0, splitter=False):
+    o, u, v, ln = imp_frame(m)
+    top = ln - IMP_G
+    th_h, th_s = imp_thick(m, m0, splitter)
+    rad = IMP_ROOT_R
+    half = lambda y: 0.5 * (th_h + (th_s - th_h) * (y + 0.6) / (top + 0.6))
+    lean = imp_lean(m)[2]
+    arc = []
+    for i in range(IMP_ROOT_N + 1):
+        t = IMP_ROOT_A + (math.pi / 2 - IMP_ROOT_A) * i / IMP_ROOT_N
+        h, out = rad * (1 - math.cos(t)), rad * (1 - math.sin(t)) / lean
+        y = h + imp_hub_y(o, u, v, half(h) + out)
+        arc.append((y, half(y) + out))
+    d = arc[0][1] + IMP_ROOT_EXT
+    foot = (imp_hub_y(o, u, v, d) + rad * (1 - math.cos(IMP_ROOT_A)) - IMP_ROOT_EXT * math.tan(IMP_ROOT_A), d)
+    base, tip = (foot[0] - 0.45, foot[1]), (top, half(top))
+    neg = lambda q: (q[0], -q[1])
+    side = [foot] + arc
+    runs = [[neg(base), neg(foot)], [neg(q) for q in side], [neg(arc[-1]), neg(tip)], [neg(tip), tip], [tip, arc[-1]], side[::-1], [foot, base], [base, neg(base)]]
+    return '(sec ' + ' '.join(run2(q) for q in runs) + ' ' + frame_of(o, u, v) + ')'
+
+
+def root_flare(h, rad, a0):
+    if h >= rad:
+        return 0.0
+    return rad - math.sqrt(rad * rad - (rad - h) ** 2)
+
+
+def imp_toe(m0, splitter=False):
+    o, u, v, _ = imp_frame(m0)
+    w, side, lean = imp_lean(m0)
+    w = [w[i] - sum(a * b for a, b in zip(w, u)) * u[i] for i in range(3)]
+    ln = math.sqrt(sum(x * x for x in w))
+    w = [x / ln for x in w]
+    half = 0.5 * imp_thick(m0, m0, splitter)[0] - TOE_IN / lean
+    rad, a0 = IMP_ROOT_R * (TOE_RF_SPL if splitter else TOE_RF), IMP_ROOT_A
+    out0, h0 = rad * (1 - math.sin(a0)), rad * (1 - math.cos(a0))
+    near = rad * (1 - math.sin(TOE_TOP))
+
+    def height(d):
+        return h0 - (d - out0) * math.tan(a0) if d >= out0 else root_flare(max(d, near), rad, a0)
+
+    def dist(x, t):
+        ex = max(abs(t) - half, 0.0)
+        fwd = x + TOE_IN / lean
+        k = -math.copysign(1.0, t) * side
+        if fwd <= 0.0 or (ex > 0.0 and fwd + k * ex <= 0.0):
+            return ex * lean
+        cap, across = fwd * lean, abs(t) + k * fwd - half
+        return math.hypot(cap, across) if across > 0.0 else cap
+
+    xs = [-TOE_BACK, -0.6 * TOE_BACK, -0.25 * TOE_BACK] + [1.15 * rad / lean * (1 - math.cos(math.pi / 14 * i)) for i in range(8)]
+    es = [k * rad / lean for k in (1.1, 0.72, 0.4, 0.18, 0.06, 0.012)]
+    secs = []
+    for t in [-half - e for e in es] + [-0.5 * half, 0.5 * half] + [half + e for e in es[::-1]]:
+        at = [o[i] + t * v[i] for i in range(3)]
+        top = [(x, imp_hub_y([at[i] + x * w[i] for i in range(3)], u, v, 0.0) + height(dist(x, t)) + TOE_FALL * min(x, 0.0)) for x in xs]
+        bot = min(q[1] for q in top) - 0.6
+        runs = [top, [top[-1], (top[-1][0], bot)], [(top[-1][0], bot), (-TOE_BACK, bot)], [(-TOE_BACK, bot), top[0]]]
+        secs.append('(sec ' + ' '.join(run2(q) for q in runs) + ' ' + frame_of(at, w, u) + ')')
+    return ' '.join(secs)
+
+
+def imp_stations(a, b, n):
+    kink = IMP_R_HUB * math.radians(IMP_KA_DEG)
+    kink /= kink + max(0.0, IMP_R2 - (IMP_RH1 + IMP_R_HUB * (1 - math.cos(math.radians(IMP_KA_DEG)))))
+    near = [kink + d for d in (-0.025, -0.008, 0.008, 0.025)]
+    return sorted([m for m in (a + (b - a) * i / n for i in range(n + 1)) if abs(m - kink) > 0.04] + near)
 
 
 def ring_of(base, srcs):
@@ -498,19 +598,24 @@ def impeller_edits():
            f'(arc {f(hc_r)} {f(z0)} {f(IMP_R_HUB)} {f(ar)} {f(az)} cw)', f'(line {f(IMP_HUB_OD)} {f(az)})',
            f'(line {f(IMP_HUB_OD)} {f(z0 + 26.5)})', f'(line {f(10.5)} {f(z0 + 26.5)})', f'(line {f(10.5)} {f(z0 + 29)})',
            f'(line {f(4.0)} {f(z0 + 29)})', f'(line {f(4.0)} {f(z0 - 2)})']
-    main = ' '.join(imp_sec(0.02 + (1.0 - 0.02) * i / 14, 0.02) for i in range(15))
-    spl = ' '.join(imp_sec(0.45 + (1.0 - 0.45) * i / 10, 0.45, splitter=True) for i in range(11))
+    end = 1.0 + IMP_OVER / IMP_LS
+    main = ' '.join(imp_sec(m, 0.02) for m in imp_stations(0.02, end, 14))
+    spl = ' '.join(imp_sec(m, 0.45, splitter=True) for m in imp_stations(0.45, end, 10))
     e = [f'(node 1901 (revolve {region(*hub)}) {IC})',
-         f'(node 1903 (skin {main}) {IC})', f'(node 1904 (skin {spl}) {IC})', f'(node 1905 (rotate 1904 z 30.0) {IS})']
-    r, top = ring_of(1900, [(1903 if j == 0 else 1905, 60.0 * k) for k in range(6) for j in range(2)])
-    return e + r + [f'(node 1999 (union 1901 {top}) {IA})', done(19, 1999)]
+         f'(node 1911 (skin {main}) {IC})', f'(node 1912 (skin {spl}) {IC})',
+         f'(node 1913 (skin {imp_toe(0.02)}) {IC})', f'(node 1914 (skin {imp_toe(0.45, splitter=True)}) {IC})',
+         f'(node 1903 (union 1911 1913) {IA})', f'(node 1904 (union 1912 1914) {IA})', f'(node 1905 (rotate 1904 z 30.0) {IS})',
+         rev(1906, [(IMP_R2, 20.0), (39.0, 20.0), (39.0, 32.0), (IMP_R2, 32.0)])]
+    r, top = ring_of(1920, [(1903 if j == 0 else 1905, 60.0 * k) for k in range(6) for j in range(2)])
+    return e + r + [f'(node 1998 (union 1901 {top}) {IA})', f'(node 1999 (difference 1998 1906) {IR})', done(19, 1999)]
 
 
 def front_cover_edits():
     ids = J.Ids(230000)
     z_shr = IMP_Z0 + IMP_Z_AX
     p = [(24.5, -8.0), (38.0, -8.0), (38.0, -3.0), (31.0, -3.0), (27.5, 1.0), (27.5, 7.0), (35.0, 14.6), (46.5, 14.6),
-         (46.5, 14.0), (R_SPIGOT, 14.0), (R_SPIGOT, 25.6), (52.5, 25.6), (45.5, 18.6, 45.5, 25.6, 7.0, 'cw'),
+         (46.5, 14.0), (R_SPIGOT, 14.0), (R_SPIGOT, 19.0), (52.15, 19.0), (52.15, 20.2), (R_SPIGOT, 20.2),
+         (R_SPIGOT, 25.6), (52.5, 25.6), (45.5, 18.6, 45.5, 25.6, 7.0, 'cw'),
          (IMP_R2, 18.6), (IMP_RS1, z_shr, IMP_R2, z_shr, IMP_R_SHR, 'ccw'), (24.5, -2.0)]
     return [rev(2301, p)] + finish('front_cover', 23, 2301, ids)
 
@@ -533,7 +638,7 @@ def diffuser_edits():
         e += axial_cyl(n, TUN_BOSS_R, *polar(TUN_BOLT_R, 60.0 * k), 30.3, 35.5, ids)
         tun.append(n)
     vane = airfoil(12.0, 0.08, math.tan(math.radians(60.0)), 0.0, 0.35)
-    e.append(f'(node 2403 (skin {foil_sec(45.8, 26.5, vane)} {foil_sec(52.9, 26.5, vane)}) {IC})')
+    e.append(f'(node 2403 (skin {foil_sec(45.8, 26.5, vane)} {foil_sec(52.0, 26.5, vane)}) {IC})')
     for k in range(STR_N):
         n = ids()
         e.append(f'(node {n} (rotate 2403 z {f(360.0 / STR_N * (k + 0.5))}) {IS})')
@@ -610,20 +715,79 @@ def ngv_edits():
     return e + r + finish('ngv', 26, prev, ids)
 
 
+TUR_ROOT_MIN = 0.5
+TUR_HUB, TUR_ZLE, TUR_ROOT_R, TUR_ROOT_A, TUR_ROOT_STEP, TUR_STOCK = 21.5, 163.25, 1.1 * TUR_ROOT_MIN, math.radians(12.0), 0.055, 0.5
+
+
+def tur_foils(n=14):
+    return airfoil(7.5, 0.16, math.tan(math.radians(38.0)), -math.tan(math.radians(62.0)), 0.4, n)[0], airfoil(7.5, 0.10, math.tan(math.radians(20.0)), -math.tan(math.radians(66.0)), 0.3, n)[0]
+
+
+def tur_root_secs():
+    n = 14
+    s0, tip = tur_foils(n)[0], airfoil(7.5, 0.10, math.tan(math.radians(20.0)), -math.tan(math.radians(66.0)), 0.3, n)
+    s1, lo_r, hi_r = tip[0], 20.9, 32.2
+    k = (TUR_HUB - lo_r) / (hi_r - lo_r)
+    ys = [a[1] + k * (b[1] - a[1]) for a, b in zip(s0, s1)]
+    mid, half = 0.5 * (min(ys) + max(ys)), 0.5 * (max(ys) - min(ys))
+    phi = math.asin(mid / TUR_HUB)
+    cp, sp = math.cos(phi), math.sin(phi)
+    h0, d0, cap = TUR_ROOT_R * (1 - math.cos(TUR_ROOT_A)), TUR_ROOT_R * (1 - math.sin(TUR_ROOT_A)), 1.2
+
+    def out_at(h):
+        if h >= h0:
+            return root_flare(h, TUR_ROOT_R, TUR_ROOT_A)
+        return cap - (cap - d0) * math.exp(-(h0 - h) / math.tan(TUR_ROOT_A) / (cap - d0))
+
+    def foil_at(q):
+        pts = []
+        for a, b in zip(s0, s1):
+            t = (q - (lo_r * cp + a[1] * sp)) / ((hi_r - lo_r) * cp + (b[1] - a[1]) * sp)
+            pts.append((a[0] + t * (b[0] - a[0]), -(lo_r + t * (hi_r - lo_r)) * sp + (a[1] + t * (b[1] - a[1])) * cp))
+        return pts
+
+    def section(q):
+        foil = foil_at(q)
+        m = len(foil)
+        if q < TUR_HUB + TUR_ROOT_R:
+            sg = math.copysign(1.0, sum(foil[i][0] * foil[(i + 1) % m][1] - foil[(i + 1) % m][0] * foil[i][1] for i in range(m)))
+            pts = []
+            for i, p0 in enumerate(foil):
+                a, b = foil[max(0, i - 1)], foil[min(m - 1, i + 1)]
+                ln = math.hypot(b[0] - a[0], b[1] - a[1])
+                tx, ty = (b[0] - a[0]) / ln, (b[1] - a[1]) / ln
+                e = -1.0 if i == 0 else 1.0 if i == m - 1 else 0.0
+                p = p0
+                for _ in range(60):
+                    d = out_at(math.hypot(q, p[1]) - TUR_HUB)
+                    p = (p0[0] + d * (sg * ty + e * tx), p0[1] + d * (e * ty - sg * tx))
+                pts.append(p)
+            foil = pts
+        return '(sec ' + run2(foil) + ' ' + run2([foil[-1], foil[0]]) + ' ' + frame_of((q * cp, q * sp, TUR_ZLE), (0.0, 0.0, 1.0), (-sp, cp, 0.0)) + ')'
+
+    low = math.sqrt(TUR_HUB ** 2 - (half + 0.35) ** 2) - 0.03
+    qs = [low + TUR_ROOT_STEP * i for i in range(int((TUR_HUB + TUR_ROOT_STEP - low) / TUR_ROOT_STEP) + 1)]
+    g = TUR_ROOT_STEP
+    while qs[-1] < TUR_HUB + TUR_ROOT_R:
+        g *= 1.25
+        qs.append(qs[-1] + g)
+    return ' '.join(section(q) for q in qs + [qs[-1] + 0.4, 24.0]) + ' ' + foil_sec(hi_r, TUR_ZLE, tip)
+
+
 def turbine_edits():
-    disc = [(4.0, 162.0), (12.0, 162.0), (12.0, 164.0), (18.0, 164.0), (18.0, 162.5), (21.5, 162.5), (21.5, 171.5),
-            (18.0, 171.5), (18.0, 170.0), (12.0, 170.0), (12.0, 172.0), (4.0, 172.0)]
-    b_hub = airfoil(7.5, 0.16, math.tan(math.radians(38.0)), -math.tan(math.radians(62.0)), 0.4)
-    b_tip = airfoil(7.5, 0.10, math.tan(math.radians(20.0)), -math.tan(math.radians(66.0)), 0.3)
-    secs = foil_sec(20.9, 163.25, b_hub) + ' ' + foil_sec(32.2, 163.25, b_tip)
-    e = [rev(2701, disc), f'(node 2702 (skin {secs}) {IC})']
+    z0, z1 = 162.5, 171.5
+    disc = [(4.0, 162.0), (12.0, 162.0), (12.0, 164.0), (18.0, 164.0), (18.0, z0 - TUR_STOCK), (TUR_HUB, z0 - TUR_STOCK), (TUR_HUB, z1 + TUR_STOCK),
+            (18.0, z1 + TUR_STOCK), (18.0, 170.0), (12.0, 170.0), (12.0, 172.0), (4.0, 172.0)]
+    e = [rev(2701, disc), f'(node 2702 (skin {tur_root_secs()}) {IC})',
+         rev(2703, [(17.0, 160.0), (24.0, 160.0), (24.0, z0), (17.0, z0)]), rev(2704, [(17.0, z1), (24.0, z1), (24.0, 174.0), (17.0, 174.0)])]
     r, prev = ring_union(2700, 2702, TUR_N, 2701, 360.0 / TUR_N)
-    return e + r + [done(27, prev)]
+    return e + r + [f'(node 2797 (difference {prev} 2703) {IR})', f'(node 2798 (difference 2797 2704) {IR})', done(27, 2798)]
 
 
 def exhaust_edits():
     ids = J.Ids(280000)
-    shell = [(48.0, 169.0), (R_SPIGOT, 169.0), (R_SPIGOT, 176.5), (35.6, 176.5), (24.0, 230.0), (23.2, 230.0),
+    shell = [(48.0, 169.0), (R_SPIGOT, 169.0), (R_SPIGOT, 169.3), (52.15, 169.3), (52.15, 170.4), (R_SPIGOT, 170.4),
+             (R_SPIGOT, 176.5), (35.6, 176.5), (24.0, 230.0), (23.2, 230.0),
              (34.73, 176.5), (34.73, 170.0), (35.6, 170.0), (35.6, 175.0), (48.0, 175.0)]
     cone = [(9.0, 174.0), (21.0, 174.0), (5.0, 206.0), (0.0, 206.0), (0.0, 181.0), (9.0, 181.0)]
     env = [(0.0, 174.0), (35.2, 174.0), (35.2, 176.5), (23.6, 230.0), (0.0, 230.0)]
@@ -682,20 +846,59 @@ def m5_body(nid, fit, ids):
     return J.cyl(c, (5.0 + 2.0 * T.ES_6G[5.0]) / 2.0, 0.0, fit.L), c
 
 
+def canon_radial_sign(phi_deg):
+    cx, sy = math.cos(math.radians(phi_deg)), math.sin(math.radians(phi_deg))
+    c = cx if abs(sy) <= abs(cx) else sy
+    return -1.0 if c < 0.0 else 1.0
+
+
 def port_threads():
     out = []
     for fit, name in ((GLOW, 'glow'), (ADAPTER, 'fitting')):
         out.append(f'(thread {fit.body} {name} n{fit.core_prim}.c0.wall.0.0 M5 6g {f(fit.z0)} {f(fit.z1)})')
+    out.append(f'(thread 31 glow n{GLOW.core_prim}.c0.wall.0.0 M5 6g {f(GLOW.z0)} {f(GLOW.z1)})')
+    out.append(f'(thread 33 fuel n{ADAPTER.core_prim}.c0.wall.0.0 M5 6g {f(ADAPTER.z0)} {f(ADAPTER.z1)})')
+    out.append(f'(thread 35 lube n{ADAPTER.core_prim}.c0.wall.0.0 M5 6g {f(ADAPTER.z0)} {f(ADAPTER.z1)})')
     for j in PORTS:
-        a, b = j.tap_span
-        out.append(f'(thread 20 {j.name} n{j.tap_prim}.c0.wall.0.0 M5 6H 0.3 {f(b - a + 0.3)})')
+        s = canon_radial_sign(j.frames[0][1])
+        z0, z1 = sorted((s * 53.2, s * 58.9))
+        out.append(f'(thread 20 {j.name} n{j.tap_prim}.c0.wall.0.0 M5 6H {f(z0)} {f(z1)})')
+    return out
+
+
+TAPPED_NODE = {'front_cover': 23, 'exhaust': 28, 'diffuser': 24, 'tunnel': 15}
+
+
+def joint_threads():
+    out = []
+    for j in JOINTS:
+        nid = TAPPED_NODE[j.tapped]
+        for k, (fr, prim) in enumerate(j.tap_prims):
+            kind = fr[0]
+            if kind == 'z+':
+                z_start = fr[3] + j.t_clamp
+                if j.name == 'intake_cover':
+                    z0, z1 = -7.9, -3.1
+                else:
+                    z0, z1 = z_start + 0.1, fr[3] + j.thread_to
+            elif kind == 'z-':
+                z_hi = fr[3] - j.t_clamp
+                z_lo = fr[3] - j.thread_to
+                z0, z1 = z_lo, z_hi - 0.1
+            else:
+                s = canon_radial_sign(fr[1])
+                r_hi = R_SPIGOT - 0.05
+                r_lo = 48.1 if j.name == 'exhaust_casing' else (fr[2] - j.thread_to)
+                z0, z1 = sorted((s * r_lo, s * r_hi))
+            out.append(f'(thread {nid} {j.name}_{k} n{prim}.c0.wall.0.0 M3 6H {f(z0)} {f(z1)})')
     return out
 
 
 def shaft_threads():
     return [f'(thread 10 front n1001.c0.wall.2.0 M8x1 6g {f(SHAFT_TH_F[0])} {f(SHAFT_TH_F[1])})',
             f'(thread 10 rear n1001.c0.wall.10.0 M8x1 6g {f(SHAFT_TH_R[0])} {f(SHAFT_TH_R[1])})',
-            '(thread 17 m8 n174.c0.wall.0.0 M8x1 6H 0.0 6.5)', '(thread 18 m8 n184.c0.wall.0.0 M8x1 6H 0.0 6.5)']
+            '(thread 17 m8 n174.c0.wall.0.0 M8x1 6H 0.0 6.5)', '(thread 18 m8 n184.c0.wall.0.0 M8x1 6H 0.0 6.5)',
+            '(thread 4222 m8 n174.c0.wall.0.0 M8x1 6H 0.0 6.5)', '(thread 4223 m8 n184.c0.wall.0.0 M8x1 6H 0.0 6.5)']
 
 
 def glow_edits():
@@ -705,10 +908,11 @@ def glow_edits():
     be, core = m5_body(None, GLOW, ids)
     e += be
     el, term = ids(), ids()
-    e += J.cyl(el, 1.1, GLOW.L - 0.1, 15.5) + J.cyl(term, 1.5, -6.0, -3.9)
+    e += J.cyl(el, 1.1, GLOW.L - 0.1, 15.5 + WASHER_T) + J.cyl(term, 1.5, -6.0, -3.9)
     ue, n = union_all(hx, [core, el, term], ids)
     GLOW.body = n
-    pe, placed = J.place(n, J_GLOW.frames[0], ids)
+    fr = ('r-', GLOW_PHI, FITTING_R1, GLOW_Z)
+    pe, placed = J.place(n, fr, ids)
     return e + ue + pe + [done(31, placed)]
 
 
@@ -719,15 +923,55 @@ def adapter_edits():
     be, core = m5_body(None, ADAPTER, ids)
     e += be
     barb, bore, sock = ids(), ids(), ids()
-    e += J.cyl(barb, 1.5, -9.0, -2.9) + J.cyl(bore, 0.6, -9.3, ADAPTER.L + 0.3) + J.cyl(sock, 1.05, 3.0, ADAPTER.L + 0.3)
+    e += J.cyl(barb, 1.5, -9.0, -2.9) + J.cyl(bore, 0.6, -9.3, ADAPTER.L + 0.3) + J.cyl(sock, 1.05, 3.0 + WASHER_T, ADAPTER.L + 0.3)
     ue, n = union_all(hx, [core, barb], ids)
     d1, d2 = ids(), ids()
     ADAPTER.body = d2
     e += ue + [f'(node {d1} (difference {n} {bore}) {IR})', f'(node {d2} (difference {d1} {sock}) {IR})', done(36, d2)]
-    for nid, jt in ((33, J_FUEL), (35, J_LUBE)):
-        pe, placed = J.place(36, jt.frames[0], ids)
+    for nid, phi, z in ((33, FUEL_PHI, FUEL_Z), (35, LUBE_PHI, LUBE_Z)):
+        pe, placed = J.place(36, ('r-', phi, FITTING_R1, z), ids)
         e += pe + [done(nid, placed)]
     return e
+
+
+def seal_edits():
+    ids = J.Ids(380000)
+    rc, zc, rr = 52.67, 19.60, 0.46
+    oring_pts = [f'{f(rc - rr)} {f(zc)}',
+                 f'(arc {f(rc)} {f(zc)} {f(rr)} {f(rc + rr)} {f(zc)} ccw)',
+                 f'(arc {f(rc)} {f(zc)} {f(rr)} {f(rc - rr)} {f(zc)} ccw)']
+    e = [f'(node 3701 (revolve {region(*oring_pts)}) {IC})', done(37, 3701)]
+    e.append(rev(380, [(2.55, -0.97), (4.00, -0.97), (4.00, -0.03), (2.55, -0.03)]))
+    for nid, phi, z in ((38, GLOW_PHI, GLOW_Z), (39, FUEL_PHI, FUEL_Z), (40, LUBE_PHI, LUBE_Z)):
+        pe, placed = J.place(380, ('r-', phi, BOSS_R1, z), ids)
+        e += pe + [done(nid, placed)]
+    e += [rev(4101, [(52.20, 169.40), (53.13, 169.40), (53.13, 170.30), (52.20, 170.30)]), done(41, 4101)]
+    return e
+
+
+def starter_mount_edits():
+    ids = J.Ids(420010)
+    flange = rev(420001, [(31.0, -13.05), (38.0, -13.05), (38.0, -11.05), (31.0, -11.05)])
+    pod = rev(420002, [(12.0, -56.0), (14.0, -56.0), (14.0, -28.0), (9.0, -28.0), (9.0, -30.0), (12.0, -30.0)])
+    sp = [(13.0, -31.0), (37.8, -31.0), (37.8, -12.0), (35.8, -12.0), (35.8, -28.2), (13.0, -28.2)]
+    e = [flange, pod,
+         f'(node 420003 (prism -1.5 1.5 {rz_region(sp)}) {IC})',
+         f'(node 420004 (rotate 420003 x 90.0) {IS})']
+    struts = []
+    for k in range(4):
+        n = ids()
+        e.append(f'(node {n} (rotate 420004 z {f(90.0 * k)}) {IS})')
+        struts.append(n)
+    ue1, u1 = union_all(420001, [420002] + struts, ids)
+    e += ue1
+    holes = []
+    for k in range(4):
+        x, y = polar(INTAKE_BOLT_R, 45.0 + 90.0 * k)
+        h = ids()
+        e += axial_cyl(h, J.CLEAR[3.0], x, y, -13.35, -10.75, ids)
+        holes.append(h)
+    ce, n2 = cut_all(u1, holes, ids)
+    return e + ce + [done(42, n2)]
 
 
 def screw_edits():
@@ -782,7 +1026,8 @@ def parts():
             ('impeller', impeller_edits()), ('front_cover', front_cover_edits()), ('diffuser', diffuser_edits()),
             ('ngv', ngv_edits()), ('turbine', turbine_edits()), ('exhaust', exhaust_edits()), ('intake', intake_edits()),
             ('fuel_ring', fuel_ring_edits()), ('lube_tube', lube_tube_edits())] + (
-            [('glow_plug', glow_edits()), ('adapters', adapter_edits())] if PORTS_ON else []) + [('placement', placement_edits())] + (
+            [('glow_plug', glow_edits()), ('adapters', adapter_edits()), ('seals', seal_edits())] if PORTS_ON else []) + [
+            ('starter_mount', starter_mount_edits()), ('placement', placement_edits())] + (
             [('screw_instances', screw_instances()[0])] if JOINTS_ON else [])
 
 

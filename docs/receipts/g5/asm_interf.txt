@@ -1,0 +1,1124 @@
+assembly pairs ninst 34
+pair casing front_cover
+relation disjoint status=certified method=exact-intersection
+pair casing seal_cover_oring
+relation disjoint status=certified method=exact-intersection
+pair casing intake
+relation disjoint status=certified
+pair casing starter_mount
+relation disjoint status=certified
+pair casing diffuser
+relation disjoint status=certified method=exact-intersection
+pair casing tunnel
+relation disjoint status=certified method=exact-intersection
+pair casing bearing_front_outer
+relation disjoint status=certified method=exact-intersection
+pair casing bearing_front_balls
+relation disjoint status=certified method=exact-intersection
+pair casing bearing_front_inner
+relation disjoint status=certified method=exact-intersection
+pair casing bearing_front_cage
+relation disjoint status=certified method=exact-intersection
+pair casing spring
+relation disjoint status=certified method=exact-intersection
+pair casing bearing_rear_outer
+relation disjoint status=certified method=exact-intersection
+pair casing bearing_rear_balls
+relation disjoint status=certified method=exact-intersection
+pair casing bearing_rear_inner
+relation disjoint status=certified method=exact-intersection
+pair casing bearing_rear_cage
+relation disjoint status=certified method=exact-intersection
+pair casing shaft
+relation disjoint status=certified method=exact-intersection
+pair casing spacer
+relation disjoint status=certified method=exact-intersection
+pair casing impeller
+relation disjoint status=certified method=exact-intersection
+pair casing nut_front
+relation disjoint status=certified
+pair casing turbine
+relation disjoint status=certified method=exact-intersection
+pair casing nut_rear
+relation disjoint status=certified method=exact-intersection
+pair casing ngv
+relation disjoint status=certified method=exact-intersection
+pair casing liner
+relation disjoint status=certified method=exact-intersection
+pair casing exhaust
+relation disjoint status=certified method=exact-intersection
+pair casing seal_exhaust_ring
+relation disjoint status=certified method=exact-intersection
+pair casing fuel_ring
+relation disjoint status=certified method=exact-intersection
+pair casing lube_tube
+relation disjoint status=certified method=exact-intersection
+pair casing seal_glow_washer
+relation disjoint status=certified
+pair casing seal_fuel_washer
+relation disjoint status=certified method=exact-intersection
+pair casing seal_lube_washer
+relation disjoint status=certified method=exact-intersection
+pair casing glow_plug
+relation interference status=certified witness=subdiv
+pair casing fuel_adapter
+relation interference status=certified witness=subdiv
+pair casing lube_adapter
+relation interference status=certified witness=subdiv
+pair front_cover seal_cover_oring
+relation disjoint status=certified method=exact-intersection
+pair front_cover intake
+relation disjoint status=certified method=exact-intersection
+pair front_cover starter_mount
+relation disjoint status=certified
+pair front_cover diffuser
+relation disjoint status=certified method=exact-intersection
+pair front_cover tunnel
+relation disjoint status=certified
+pair front_cover bearing_front_outer
+relation disjoint status=certified
+pair front_cover bearing_front_balls
+relation disjoint status=certified
+pair front_cover bearing_front_inner
+relation disjoint status=certified
+pair front_cover bearing_front_cage
+relation disjoint status=certified
+pair front_cover spring
+relation disjoint status=certified
+pair front_cover bearing_rear_outer
+relation disjoint status=certified
+pair front_cover bearing_rear_balls
+relation disjoint status=certified
+pair front_cover bearing_rear_inner
+relation disjoint status=certified
+pair front_cover bearing_rear_cage
+relation disjoint status=certified
+pair front_cover shaft
+relation disjoint status=certified method=exact-intersection
+pair front_cover spacer
+relation disjoint status=certified
+pair front_cover impeller
+relation disjoint status=certified method=exact-intersection
+pair front_cover nut_front
+relation disjoint status=certified method=exact-intersection
+pair front_cover turbine
+relation disjoint status=certified
+pair front_cover nut_rear
+relation disjoint status=certified
+pair front_cover ngv
+relation disjoint status=certified
+pair front_cover liner
+relation disjoint status=certified
+pair front_cover exhaust
+relation disjoint status=certified
+pair front_cover seal_exhaust_ring
+relation disjoint status=certified
+pair front_cover fuel_ring
+relation disjoint status=certified
+pair front_cover lube_tube
+relation disjoint status=certified
+pair front_cover seal_glow_washer
+relation disjoint status=certified
+pair front_cover seal_fuel_washer
+relation disjoint status=certified
+pair front_cover seal_lube_washer
+relation disjoint status=certified
+pair front_cover glow_plug
+relation disjoint status=certified
+pair front_cover fuel_adapter
+relation disjoint status=certified
+pair front_cover lube_adapter
+relation disjoint status=certified
+pair seal_cover_oring intake
+relation disjoint status=certified
+pair seal_cover_oring starter_mount
+relation disjoint status=certified
+pair seal_cover_oring diffuser
+relation disjoint status=certified method=exact-intersection
+pair seal_cover_oring tunnel
+relation disjoint status=certified
+pair seal_cover_oring bearing_front_outer
+relation disjoint status=certified
+pair seal_cover_oring bearing_front_balls
+relation disjoint status=certified
+pair seal_cover_oring bearing_front_inner
+relation disjoint status=certified
+pair seal_cover_oring bearing_front_cage
+relation disjoint status=certified
+pair seal_cover_oring spring
+relation disjoint status=certified
+pair seal_cover_oring bearing_rear_outer
+relation disjoint status=certified
+pair seal_cover_oring bearing_rear_balls
+relation disjoint status=certified
+pair seal_cover_oring bearing_rear_inner
+relation disjoint status=certified
+pair seal_cover_oring bearing_rear_cage
+relation disjoint status=certified
+pair seal_cover_oring shaft
+relation disjoint status=certified method=exact-intersection
+pair seal_cover_oring spacer
+relation disjoint status=certified
+pair seal_cover_oring impeller
+relation disjoint status=certified method=exact-intersection
+pair seal_cover_oring nut_front
+relation disjoint status=certified
+pair seal_cover_oring turbine
+relation disjoint status=certified
+pair seal_cover_oring nut_rear
+relation disjoint status=certified
+pair seal_cover_oring ngv
+relation disjoint status=certified
+pair seal_cover_oring liner
+relation disjoint status=certified
+pair seal_cover_oring exhaust
+relation disjoint status=certified
+pair seal_cover_oring seal_exhaust_ring
+relation disjoint status=certified
+pair seal_cover_oring fuel_ring
+relation disjoint status=certified
+pair seal_cover_oring lube_tube
+relation disjoint status=certified
+pair seal_cover_oring seal_glow_washer
+relation disjoint status=certified
+pair seal_cover_oring seal_fuel_washer
+relation disjoint status=certified
+pair seal_cover_oring seal_lube_washer
+relation disjoint status=certified
+pair seal_cover_oring glow_plug
+relation disjoint status=certified
+pair seal_cover_oring fuel_adapter
+relation disjoint status=certified
+pair seal_cover_oring lube_adapter
+relation disjoint status=certified
+pair intake starter_mount
+relation disjoint status=certified method=exact-intersection
+pair intake diffuser
+relation disjoint status=certified
+pair intake tunnel
+relation disjoint status=certified
+pair intake bearing_front_outer
+relation disjoint status=certified
+pair intake bearing_front_balls
+relation disjoint status=certified
+pair intake bearing_front_inner
+relation disjoint status=certified
+pair intake bearing_front_cage
+relation disjoint status=certified
+pair intake spring
+relation disjoint status=certified
+pair intake bearing_rear_outer
+relation disjoint status=certified
+pair intake bearing_rear_balls
+relation disjoint status=certified
+pair intake bearing_rear_inner
+relation disjoint status=certified
+pair intake bearing_rear_cage
+relation disjoint status=certified
+pair intake shaft
+relation disjoint status=certified method=exact-intersection
+pair intake spacer
+relation disjoint status=certified
+pair intake impeller
+relation disjoint status=certified
+pair intake nut_front
+relation disjoint status=certified
+pair intake turbine
+relation disjoint status=certified
+pair intake nut_rear
+relation disjoint status=certified
+pair intake ngv
+relation disjoint status=certified
+pair intake liner
+relation disjoint status=certified
+pair intake exhaust
+relation disjoint status=certified
+pair intake seal_exhaust_ring
+relation disjoint status=certified
+pair intake fuel_ring
+relation disjoint status=certified
+pair intake lube_tube
+relation disjoint status=certified
+pair intake seal_glow_washer
+relation disjoint status=certified
+pair intake seal_fuel_washer
+relation disjoint status=certified
+pair intake seal_lube_washer
+relation disjoint status=certified
+pair intake glow_plug
+relation disjoint status=certified
+pair intake fuel_adapter
+relation disjoint status=certified
+pair intake lube_adapter
+relation disjoint status=certified
+pair starter_mount diffuser
+relation disjoint status=certified
+pair starter_mount tunnel
+relation disjoint status=certified
+pair starter_mount bearing_front_outer
+relation disjoint status=certified
+pair starter_mount bearing_front_balls
+relation disjoint status=certified
+pair starter_mount bearing_front_inner
+relation disjoint status=certified
+pair starter_mount bearing_front_cage
+relation disjoint status=certified
+pair starter_mount spring
+relation disjoint status=certified
+pair starter_mount bearing_rear_outer
+relation disjoint status=certified
+pair starter_mount bearing_rear_balls
+relation disjoint status=certified
+pair starter_mount bearing_rear_inner
+relation disjoint status=certified
+pair starter_mount bearing_rear_cage
+relation disjoint status=certified
+pair starter_mount shaft
+relation disjoint status=certified
+pair starter_mount spacer
+relation disjoint status=certified
+pair starter_mount impeller
+relation disjoint status=certified
+pair starter_mount nut_front
+relation disjoint status=certified
+pair starter_mount turbine
+relation disjoint status=certified
+pair starter_mount nut_rear
+relation disjoint status=certified
+pair starter_mount ngv
+relation disjoint status=certified
+pair starter_mount liner
+relation disjoint status=certified
+pair starter_mount exhaust
+relation disjoint status=certified
+pair starter_mount seal_exhaust_ring
+relation disjoint status=certified
+pair starter_mount fuel_ring
+relation disjoint status=certified
+pair starter_mount lube_tube
+relation disjoint status=certified
+pair starter_mount seal_glow_washer
+relation disjoint status=certified
+pair starter_mount seal_fuel_washer
+relation disjoint status=certified
+pair starter_mount seal_lube_washer
+relation disjoint status=certified
+pair starter_mount glow_plug
+relation disjoint status=certified
+pair starter_mount fuel_adapter
+relation disjoint status=certified
+pair starter_mount lube_adapter
+relation disjoint status=certified
+pair diffuser tunnel
+relation disjoint status=certified method=exact-intersection
+pair diffuser bearing_front_outer
+relation disjoint status=certified method=exact-intersection
+pair diffuser bearing_front_balls
+relation disjoint status=certified method=exact-intersection
+pair diffuser bearing_front_inner
+relation disjoint status=certified method=exact-intersection
+pair diffuser bearing_front_cage
+relation disjoint status=certified method=exact-intersection
+pair diffuser spring
+relation disjoint status=certified method=exact-intersection
+pair diffuser bearing_rear_outer
+relation disjoint status=certified
+pair diffuser bearing_rear_balls
+relation disjoint status=certified
+pair diffuser bearing_rear_inner
+relation disjoint status=certified
+pair diffuser bearing_rear_cage
+relation disjoint status=certified
+pair diffuser shaft
+relation disjoint status=certified method=exact-intersection
+pair diffuser spacer
+relation disjoint status=certified
+pair diffuser impeller
+relation disjoint status=certified method=exact-intersection
+pair diffuser nut_front
+relation disjoint status=certified
+pair diffuser turbine
+relation disjoint status=certified
+pair diffuser nut_rear
+relation disjoint status=certified
+pair diffuser ngv
+relation disjoint status=certified
+pair diffuser liner
+relation disjoint status=certified
+pair diffuser exhaust
+relation disjoint status=certified
+pair diffuser seal_exhaust_ring
+relation disjoint status=certified
+pair diffuser fuel_ring
+relation disjoint status=certified
+pair diffuser lube_tube
+relation disjoint status=certified
+pair diffuser seal_glow_washer
+relation disjoint status=certified
+pair diffuser seal_fuel_washer
+relation disjoint status=certified
+pair diffuser seal_lube_washer
+relation disjoint status=certified method=exact-intersection
+pair diffuser glow_plug
+relation disjoint status=certified
+pair diffuser fuel_adapter
+relation disjoint status=certified
+pair diffuser lube_adapter
+relation disjoint status=certified method=exact-intersection
+pair tunnel bearing_front_outer
+relation disjoint status=certified method=exact-intersection
+pair tunnel bearing_front_balls
+relation disjoint status=certified method=exact-intersection
+pair tunnel bearing_front_inner
+relation disjoint status=certified method=exact-intersection
+pair tunnel bearing_front_cage
+relation disjoint status=certified method=exact-intersection
+pair tunnel spring
+relation disjoint status=certified method=exact-intersection
+pair tunnel bearing_rear_outer
+relation disjoint status=certified method=exact-intersection
+pair tunnel bearing_rear_balls
+relation disjoint status=certified method=exact-intersection
+pair tunnel bearing_rear_inner
+relation disjoint status=certified method=exact-intersection
+pair tunnel bearing_rear_cage
+relation disjoint status=certified method=exact-intersection
+pair tunnel shaft
+relation disjoint status=certified method=exact-intersection
+pair tunnel spacer
+relation disjoint status=certified method=exact-intersection
+pair tunnel impeller
+relation disjoint status=certified method=exact-intersection
+pair tunnel nut_front
+relation disjoint status=certified
+pair tunnel turbine
+relation disjoint status=certified
+pair tunnel nut_rear
+relation disjoint status=certified
+pair tunnel ngv
+relation disjoint status=certified method=exact-intersection
+pair tunnel liner
+relation disjoint status=certified method=exact-intersection
+pair tunnel exhaust
+relation disjoint status=certified
+pair tunnel seal_exhaust_ring
+relation disjoint status=certified
+pair tunnel fuel_ring
+relation disjoint status=certified method=exact-intersection
+pair tunnel lube_tube
+relation disjoint status=certified method=exact-intersection
+pair tunnel seal_glow_washer
+relation disjoint status=certified
+pair tunnel seal_fuel_washer
+relation disjoint status=certified
+pair tunnel seal_lube_washer
+relation disjoint status=certified
+pair tunnel glow_plug
+relation disjoint status=certified
+pair tunnel fuel_adapter
+relation disjoint status=certified
+pair tunnel lube_adapter
+relation disjoint status=certified
+pair bearing_front_outer bearing_front_balls
+relation disjoint status=certified method=exact-intersection
+pair bearing_front_outer bearing_front_inner
+relation disjoint status=certified method=exact-intersection
+pair bearing_front_outer bearing_front_cage
+relation disjoint status=certified method=exact-intersection
+pair bearing_front_outer spring
+relation disjoint status=certified method=exact-intersection
+pair bearing_front_outer bearing_rear_outer
+relation disjoint status=certified
+pair bearing_front_outer bearing_rear_balls
+relation disjoint status=certified
+pair bearing_front_outer bearing_rear_inner
+relation disjoint status=certified
+pair bearing_front_outer bearing_rear_cage
+relation disjoint status=certified
+pair bearing_front_outer shaft
+relation disjoint status=certified method=exact-intersection
+pair bearing_front_outer spacer
+relation disjoint status=certified
+pair bearing_front_outer impeller
+relation disjoint status=certified method=exact-intersection
+pair bearing_front_outer nut_front
+relation disjoint status=certified
+pair bearing_front_outer turbine
+relation disjoint status=certified
+pair bearing_front_outer nut_rear
+relation disjoint status=certified
+pair bearing_front_outer ngv
+relation disjoint status=certified
+pair bearing_front_outer liner
+relation disjoint status=certified
+pair bearing_front_outer exhaust
+relation disjoint status=certified
+pair bearing_front_outer seal_exhaust_ring
+relation disjoint status=certified
+pair bearing_front_outer fuel_ring
+relation disjoint status=certified
+pair bearing_front_outer lube_tube
+relation disjoint status=certified
+pair bearing_front_outer seal_glow_washer
+relation disjoint status=certified
+pair bearing_front_outer seal_fuel_washer
+relation disjoint status=certified
+pair bearing_front_outer seal_lube_washer
+relation disjoint status=certified
+pair bearing_front_outer glow_plug
+relation disjoint status=certified
+pair bearing_front_outer fuel_adapter
+relation disjoint status=certified
+pair bearing_front_outer lube_adapter
+relation disjoint status=certified
+pair bearing_front_balls bearing_front_inner
+relation disjoint status=certified method=exact-intersection
+pair bearing_front_balls bearing_front_cage
+relation disjoint status=certified method=exact-intersection
+pair bearing_front_balls spring
+relation disjoint status=certified
+pair bearing_front_balls bearing_rear_outer
+relation disjoint status=certified
+pair bearing_front_balls bearing_rear_balls
+relation disjoint status=certified
+pair bearing_front_balls bearing_rear_inner
+relation disjoint status=certified
+pair bearing_front_balls bearing_rear_cage
+relation disjoint status=certified
+pair bearing_front_balls shaft
+relation disjoint status=certified method=exact-intersection
+pair bearing_front_balls spacer
+relation disjoint status=certified
+pair bearing_front_balls impeller
+relation disjoint status=certified
+pair bearing_front_balls nut_front
+relation disjoint status=certified
+pair bearing_front_balls turbine
+relation disjoint status=certified
+pair bearing_front_balls nut_rear
+relation disjoint status=certified
+pair bearing_front_balls ngv
+relation disjoint status=certified
+pair bearing_front_balls liner
+relation disjoint status=certified
+pair bearing_front_balls exhaust
+relation disjoint status=certified
+pair bearing_front_balls seal_exhaust_ring
+relation disjoint status=certified
+pair bearing_front_balls fuel_ring
+relation disjoint status=certified
+pair bearing_front_balls lube_tube
+relation disjoint status=certified
+pair bearing_front_balls seal_glow_washer
+relation disjoint status=certified
+pair bearing_front_balls seal_fuel_washer
+relation disjoint status=certified
+pair bearing_front_balls seal_lube_washer
+relation disjoint status=certified
+pair bearing_front_balls glow_plug
+relation disjoint status=certified
+pair bearing_front_balls fuel_adapter
+relation disjoint status=certified
+pair bearing_front_balls lube_adapter
+relation disjoint status=certified
+pair bearing_front_inner bearing_front_cage
+relation disjoint status=certified method=exact-intersection
+pair bearing_front_inner spring
+relation disjoint status=certified method=exact-intersection
+pair bearing_front_inner bearing_rear_outer
+relation disjoint status=certified
+pair bearing_front_inner bearing_rear_balls
+relation disjoint status=certified
+pair bearing_front_inner bearing_rear_inner
+relation disjoint status=certified
+pair bearing_front_inner bearing_rear_cage
+relation disjoint status=certified
+pair bearing_front_inner shaft
+relation disjoint status=certified method=exact-intersection
+pair bearing_front_inner spacer
+relation disjoint status=certified
+pair bearing_front_inner impeller
+relation disjoint status=certified method=exact-intersection
+pair bearing_front_inner nut_front
+relation disjoint status=certified
+pair bearing_front_inner turbine
+relation disjoint status=certified
+pair bearing_front_inner nut_rear
+relation disjoint status=certified
+pair bearing_front_inner ngv
+relation disjoint status=certified
+pair bearing_front_inner liner
+relation disjoint status=certified
+pair bearing_front_inner exhaust
+relation disjoint status=certified
+pair bearing_front_inner seal_exhaust_ring
+relation disjoint status=certified
+pair bearing_front_inner fuel_ring
+relation disjoint status=certified
+pair bearing_front_inner lube_tube
+relation disjoint status=certified
+pair bearing_front_inner seal_glow_washer
+relation disjoint status=certified
+pair bearing_front_inner seal_fuel_washer
+relation disjoint status=certified
+pair bearing_front_inner seal_lube_washer
+relation disjoint status=certified
+pair bearing_front_inner glow_plug
+relation disjoint status=certified
+pair bearing_front_inner fuel_adapter
+relation disjoint status=certified
+pair bearing_front_inner lube_adapter
+relation disjoint status=certified
+pair bearing_front_cage spring
+relation disjoint status=certified
+pair bearing_front_cage bearing_rear_outer
+relation disjoint status=certified
+pair bearing_front_cage bearing_rear_balls
+relation disjoint status=certified
+pair bearing_front_cage bearing_rear_inner
+relation disjoint status=certified
+pair bearing_front_cage bearing_rear_cage
+relation disjoint status=certified
+pair bearing_front_cage shaft
+relation disjoint status=certified method=exact-intersection
+pair bearing_front_cage spacer
+relation disjoint status=certified
+pair bearing_front_cage impeller
+relation disjoint status=certified
+pair bearing_front_cage nut_front
+relation disjoint status=certified
+pair bearing_front_cage turbine
+relation disjoint status=certified
+pair bearing_front_cage nut_rear
+relation disjoint status=certified
+pair bearing_front_cage ngv
+relation disjoint status=certified
+pair bearing_front_cage liner
+relation disjoint status=certified
+pair bearing_front_cage exhaust
+relation disjoint status=certified
+pair bearing_front_cage seal_exhaust_ring
+relation disjoint status=certified
+pair bearing_front_cage fuel_ring
+relation disjoint status=certified
+pair bearing_front_cage lube_tube
+relation disjoint status=certified
+pair bearing_front_cage seal_glow_washer
+relation disjoint status=certified
+pair bearing_front_cage seal_fuel_washer
+relation disjoint status=certified
+pair bearing_front_cage seal_lube_washer
+relation disjoint status=certified
+pair bearing_front_cage glow_plug
+relation disjoint status=certified
+pair bearing_front_cage fuel_adapter
+relation disjoint status=certified
+pair bearing_front_cage lube_adapter
+relation disjoint status=certified
+pair spring bearing_rear_outer
+relation disjoint status=certified
+pair spring bearing_rear_balls
+relation disjoint status=certified
+pair spring bearing_rear_inner
+relation disjoint status=certified
+pair spring bearing_rear_cage
+relation disjoint status=certified
+pair spring shaft
+relation disjoint status=certified method=exact-intersection
+pair spring spacer
+relation disjoint status=certified
+pair spring impeller
+relation disjoint status=certified
+pair spring nut_front
+relation disjoint status=certified
+pair spring turbine
+relation disjoint status=certified
+pair spring nut_rear
+relation disjoint status=certified
+pair spring ngv
+relation disjoint status=certified
+pair spring liner
+relation disjoint status=certified
+pair spring exhaust
+relation disjoint status=certified
+pair spring seal_exhaust_ring
+relation disjoint status=certified
+pair spring fuel_ring
+relation disjoint status=certified
+pair spring lube_tube
+relation disjoint status=certified
+pair spring seal_glow_washer
+relation disjoint status=certified
+pair spring seal_fuel_washer
+relation disjoint status=certified
+pair spring seal_lube_washer
+relation disjoint status=certified
+pair spring glow_plug
+relation disjoint status=certified
+pair spring fuel_adapter
+relation disjoint status=certified
+pair spring lube_adapter
+relation disjoint status=certified
+pair bearing_rear_outer bearing_rear_balls
+relation disjoint status=certified method=exact-intersection
+pair bearing_rear_outer bearing_rear_inner
+relation disjoint status=certified method=exact-intersection
+pair bearing_rear_outer bearing_rear_cage
+relation disjoint status=certified method=exact-intersection
+pair bearing_rear_outer shaft
+relation disjoint status=certified method=exact-intersection
+pair bearing_rear_outer spacer
+relation disjoint status=certified method=exact-intersection
+pair bearing_rear_outer impeller
+relation disjoint status=certified
+pair bearing_rear_outer nut_front
+relation disjoint status=certified
+pair bearing_rear_outer turbine
+relation disjoint status=certified
+pair bearing_rear_outer nut_rear
+relation disjoint status=certified
+pair bearing_rear_outer ngv
+relation disjoint status=certified method=exact-intersection
+pair bearing_rear_outer liner
+relation disjoint status=certified method=exact-intersection
+pair bearing_rear_outer exhaust
+relation disjoint status=certified
+pair bearing_rear_outer seal_exhaust_ring
+relation disjoint status=certified
+pair bearing_rear_outer fuel_ring
+relation disjoint status=certified
+pair bearing_rear_outer lube_tube
+relation disjoint status=certified
+pair bearing_rear_outer seal_glow_washer
+relation disjoint status=certified
+pair bearing_rear_outer seal_fuel_washer
+relation disjoint status=certified
+pair bearing_rear_outer seal_lube_washer
+relation disjoint status=certified
+pair bearing_rear_outer glow_plug
+relation disjoint status=certified
+pair bearing_rear_outer fuel_adapter
+relation disjoint status=certified
+pair bearing_rear_outer lube_adapter
+relation disjoint status=certified
+pair bearing_rear_balls bearing_rear_inner
+relation disjoint status=certified method=exact-intersection
+pair bearing_rear_balls bearing_rear_cage
+relation disjoint status=certified method=exact-intersection
+pair bearing_rear_balls shaft
+relation disjoint status=certified method=exact-intersection
+pair bearing_rear_balls spacer
+relation disjoint status=certified
+pair bearing_rear_balls impeller
+relation disjoint status=certified
+pair bearing_rear_balls nut_front
+relation disjoint status=certified
+pair bearing_rear_balls turbine
+relation disjoint status=certified
+pair bearing_rear_balls nut_rear
+relation disjoint status=certified
+pair bearing_rear_balls ngv
+relation disjoint status=certified
+pair bearing_rear_balls liner
+relation disjoint status=certified method=exact-intersection
+pair bearing_rear_balls exhaust
+relation disjoint status=certified
+pair bearing_rear_balls seal_exhaust_ring
+relation disjoint status=certified
+pair bearing_rear_balls fuel_ring
+relation disjoint status=certified
+pair bearing_rear_balls lube_tube
+relation disjoint status=certified
+pair bearing_rear_balls seal_glow_washer
+relation disjoint status=certified
+pair bearing_rear_balls seal_fuel_washer
+relation disjoint status=certified
+pair bearing_rear_balls seal_lube_washer
+relation disjoint status=certified
+pair bearing_rear_balls glow_plug
+relation disjoint status=certified
+pair bearing_rear_balls fuel_adapter
+relation disjoint status=certified
+pair bearing_rear_balls lube_adapter
+relation disjoint status=certified
+pair bearing_rear_inner bearing_rear_cage
+relation disjoint status=certified method=exact-intersection
+pair bearing_rear_inner shaft
+relation disjoint status=certified method=exact-intersection
+pair bearing_rear_inner spacer
+relation disjoint status=certified method=exact-intersection
+pair bearing_rear_inner impeller
+relation disjoint status=certified
+pair bearing_rear_inner nut_front
+relation disjoint status=certified
+pair bearing_rear_inner turbine
+relation disjoint status=certified
+pair bearing_rear_inner nut_rear
+relation disjoint status=certified
+pair bearing_rear_inner ngv
+relation disjoint status=certified method=exact-intersection
+pair bearing_rear_inner liner
+relation disjoint status=certified method=exact-intersection
+pair bearing_rear_inner exhaust
+relation disjoint status=certified
+pair bearing_rear_inner seal_exhaust_ring
+relation disjoint status=certified
+pair bearing_rear_inner fuel_ring
+relation disjoint status=certified
+pair bearing_rear_inner lube_tube
+relation disjoint status=certified
+pair bearing_rear_inner seal_glow_washer
+relation disjoint status=certified
+pair bearing_rear_inner seal_fuel_washer
+relation disjoint status=certified
+pair bearing_rear_inner seal_lube_washer
+relation disjoint status=certified
+pair bearing_rear_inner glow_plug
+relation disjoint status=certified
+pair bearing_rear_inner fuel_adapter
+relation disjoint status=certified
+pair bearing_rear_inner lube_adapter
+relation disjoint status=certified
+pair bearing_rear_cage shaft
+relation disjoint status=certified method=exact-intersection
+pair bearing_rear_cage spacer
+relation disjoint status=certified
+pair bearing_rear_cage impeller
+relation disjoint status=certified
+pair bearing_rear_cage nut_front
+relation disjoint status=certified
+pair bearing_rear_cage turbine
+relation disjoint status=certified
+pair bearing_rear_cage nut_rear
+relation disjoint status=certified
+pair bearing_rear_cage ngv
+relation disjoint status=certified
+pair bearing_rear_cage liner
+relation disjoint status=certified method=exact-intersection
+pair bearing_rear_cage exhaust
+relation disjoint status=certified
+pair bearing_rear_cage seal_exhaust_ring
+relation disjoint status=certified
+pair bearing_rear_cage fuel_ring
+relation disjoint status=certified
+pair bearing_rear_cage lube_tube
+relation disjoint status=certified
+pair bearing_rear_cage seal_glow_washer
+relation disjoint status=certified
+pair bearing_rear_cage seal_fuel_washer
+relation disjoint status=certified
+pair bearing_rear_cage seal_lube_washer
+relation disjoint status=certified
+pair bearing_rear_cage glow_plug
+relation disjoint status=certified
+pair bearing_rear_cage fuel_adapter
+relation disjoint status=certified
+pair bearing_rear_cage lube_adapter
+relation disjoint status=certified
+pair shaft spacer
+relation disjoint status=certified method=exact-intersection
+pair shaft impeller
+relation disjoint status=certified method=exact-intersection
+pair shaft nut_front
+relation disjoint status=certified method=exact-intersection
+pair shaft turbine
+relation disjoint status=certified method=exact-intersection
+pair shaft nut_rear
+relation disjoint status=certified method=exact-intersection
+pair shaft ngv
+relation disjoint status=certified method=exact-intersection
+pair shaft liner
+relation disjoint status=certified method=exact-intersection
+pair shaft exhaust
+relation disjoint status=certified method=exact-intersection
+pair shaft seal_exhaust_ring
+relation disjoint status=certified method=exact-intersection
+pair shaft fuel_ring
+relation disjoint status=certified method=exact-intersection
+pair shaft lube_tube
+relation disjoint status=certified
+pair shaft seal_glow_washer
+relation disjoint status=certified
+pair shaft seal_fuel_washer
+relation disjoint status=certified
+pair shaft seal_lube_washer
+relation disjoint status=certified
+pair shaft glow_plug
+relation disjoint status=certified
+pair shaft fuel_adapter
+relation disjoint status=certified
+pair shaft lube_adapter
+relation disjoint status=certified
+pair spacer impeller
+relation disjoint status=certified
+pair spacer nut_front
+relation disjoint status=certified
+pair spacer turbine
+relation disjoint status=certified method=exact-intersection
+pair spacer nut_rear
+relation disjoint status=certified
+pair spacer ngv
+relation disjoint status=certified method=exact-intersection
+pair spacer liner
+relation disjoint status=certified method=exact-intersection
+pair spacer exhaust
+relation disjoint status=certified
+pair spacer seal_exhaust_ring
+relation disjoint status=certified method=z-prism-sections (plan sections apart by gap=[46.199999999526405, 46.20000000002802])
+pair spacer fuel_ring
+relation disjoint status=certified
+pair spacer lube_tube
+relation disjoint status=certified
+pair spacer seal_glow_washer
+relation disjoint status=certified
+pair spacer seal_fuel_washer
+relation disjoint status=certified
+pair spacer seal_lube_washer
+relation disjoint status=certified
+pair spacer glow_plug
+relation disjoint status=certified
+pair spacer fuel_adapter
+relation disjoint status=certified
+pair spacer lube_adapter
+relation disjoint status=certified
+pair impeller nut_front
+relation disjoint status=certified method=exact-intersection
+pair impeller turbine
+relation disjoint status=certified
+pair impeller nut_rear
+relation disjoint status=certified
+pair impeller ngv
+relation disjoint status=certified
+pair impeller liner
+relation disjoint status=certified
+pair impeller exhaust
+relation disjoint status=certified
+pair impeller seal_exhaust_ring
+relation disjoint status=certified
+pair impeller fuel_ring
+relation disjoint status=certified
+pair impeller lube_tube
+relation disjoint status=certified
+pair impeller seal_glow_washer
+relation disjoint status=certified
+pair impeller seal_fuel_washer
+relation disjoint status=certified
+pair impeller seal_lube_washer
+relation disjoint status=certified
+pair impeller glow_plug
+relation disjoint status=certified
+pair impeller fuel_adapter
+relation disjoint status=certified
+pair impeller lube_adapter
+relation disjoint status=certified
+pair nut_front turbine
+relation disjoint status=certified
+pair nut_front nut_rear
+relation disjoint status=certified
+pair nut_front ngv
+relation disjoint status=certified
+pair nut_front liner
+relation disjoint status=certified
+pair nut_front exhaust
+relation disjoint status=certified
+pair nut_front seal_exhaust_ring
+relation disjoint status=certified
+pair nut_front fuel_ring
+relation disjoint status=certified
+pair nut_front lube_tube
+relation disjoint status=certified
+pair nut_front seal_glow_washer
+relation disjoint status=certified
+pair nut_front seal_fuel_washer
+relation disjoint status=certified
+pair nut_front seal_lube_washer
+relation disjoint status=certified
+pair nut_front glow_plug
+relation disjoint status=certified
+pair nut_front fuel_adapter
+relation disjoint status=certified
+pair nut_front lube_adapter
+relation disjoint status=certified
+pair turbine nut_rear
+relation disjoint status=certified method=exact-intersection
+pair turbine ngv
+relation disjoint status=certified method=exact-intersection
+pair turbine liner
+relation disjoint status=certified
+pair turbine exhaust
+relation disjoint status=certified method=exact-intersection
+pair turbine seal_exhaust_ring
+relation disjoint status=certified method=exact-intersection
+pair turbine fuel_ring
+relation disjoint status=certified
+pair turbine lube_tube
+relation disjoint status=certified
+pair turbine seal_glow_washer
+relation disjoint status=certified
+pair turbine seal_fuel_washer
+relation disjoint status=certified
+pair turbine seal_lube_washer
+relation disjoint status=certified
+pair turbine glow_plug
+relation disjoint status=certified
+pair turbine fuel_adapter
+relation disjoint status=certified
+pair turbine lube_adapter
+relation disjoint status=certified
+pair nut_rear ngv
+relation disjoint status=certified method=exact-intersection
+pair nut_rear liner
+relation disjoint status=certified
+pair nut_rear exhaust
+relation disjoint status=certified method=exact-intersection
+pair nut_rear seal_exhaust_ring
+relation disjoint status=certified
+pair nut_rear fuel_ring
+relation disjoint status=certified
+pair nut_rear lube_tube
+relation disjoint status=certified
+pair nut_rear seal_glow_washer
+relation disjoint status=certified
+pair nut_rear seal_fuel_washer
+relation disjoint status=certified
+pair nut_rear seal_lube_washer
+relation disjoint status=certified
+pair nut_rear glow_plug
+relation disjoint status=certified
+pair nut_rear fuel_adapter
+relation disjoint status=certified
+pair nut_rear lube_adapter
+relation disjoint status=certified
+pair ngv liner
+relation disjoint status=certified method=exact-intersection
+pair ngv exhaust
+relation disjoint status=certified method=exact-intersection
+pair ngv seal_exhaust_ring
+relation disjoint status=certified method=exact-intersection
+pair ngv fuel_ring
+relation disjoint status=certified
+pair ngv lube_tube
+relation disjoint status=certified
+pair ngv seal_glow_washer
+relation disjoint status=certified
+pair ngv seal_fuel_washer
+relation disjoint status=certified
+pair ngv seal_lube_washer
+relation disjoint status=certified
+pair ngv glow_plug
+relation disjoint status=certified
+pair ngv fuel_adapter
+relation disjoint status=certified
+pair ngv lube_adapter
+relation disjoint status=certified
+pair liner exhaust
+relation disjoint status=certified
+pair liner seal_exhaust_ring
+relation disjoint status=certified
+pair liner fuel_ring
+relation disjoint status=certified method=exact-intersection
+pair liner lube_tube
+relation disjoint status=certified
+pair liner seal_glow_washer
+relation disjoint status=certified
+pair liner seal_fuel_washer
+relation disjoint status=certified
+pair liner seal_lube_washer
+relation disjoint status=certified
+pair liner glow_plug
+relation disjoint status=certified method=exact-intersection
+pair liner fuel_adapter
+relation disjoint status=certified
+pair liner lube_adapter
+relation disjoint status=certified
+pair exhaust seal_exhaust_ring
+relation disjoint status=certified method=exact-intersection
+pair exhaust fuel_ring
+relation disjoint status=certified
+pair exhaust lube_tube
+relation disjoint status=certified
+pair exhaust seal_glow_washer
+relation disjoint status=certified
+pair exhaust seal_fuel_washer
+relation disjoint status=certified
+pair exhaust seal_lube_washer
+relation disjoint status=certified
+pair exhaust glow_plug
+relation disjoint status=certified
+pair exhaust fuel_adapter
+relation disjoint status=certified
+pair exhaust lube_adapter
+relation disjoint status=certified
+pair seal_exhaust_ring fuel_ring
+relation disjoint status=certified
+pair seal_exhaust_ring lube_tube
+relation disjoint status=certified
+pair seal_exhaust_ring seal_glow_washer
+relation disjoint status=certified
+pair seal_exhaust_ring seal_fuel_washer
+relation disjoint status=certified
+pair seal_exhaust_ring seal_lube_washer
+relation disjoint status=certified
+pair seal_exhaust_ring glow_plug
+relation disjoint status=certified
+pair seal_exhaust_ring fuel_adapter
+relation disjoint status=certified
+pair seal_exhaust_ring lube_adapter
+relation disjoint status=certified
+pair fuel_ring lube_tube
+relation disjoint status=certified
+pair fuel_ring seal_glow_washer
+relation disjoint status=certified
+pair fuel_ring seal_fuel_washer
+relation disjoint status=certified method=exact-intersection
+pair fuel_ring seal_lube_washer
+relation disjoint status=certified
+pair fuel_ring glow_plug
+relation disjoint status=certified
+pair fuel_ring fuel_adapter
+relation disjoint status=certified method=exact-intersection
+pair fuel_ring lube_adapter
+relation disjoint status=certified
+pair lube_tube seal_glow_washer
+relation disjoint status=certified
+pair lube_tube seal_fuel_washer
+relation disjoint status=certified
+pair lube_tube seal_lube_washer
+relation disjoint status=certified
+pair lube_tube glow_plug
+relation disjoint status=certified
+pair lube_tube fuel_adapter
+relation disjoint status=certified
+pair lube_tube lube_adapter
+relation disjoint status=certified method=exact-intersection
+pair seal_glow_washer seal_fuel_washer
+relation disjoint status=certified
+pair seal_glow_washer seal_lube_washer
+relation disjoint status=certified
+pair seal_glow_washer glow_plug
+relation disjoint status=certified method=exact-intersection
+pair seal_glow_washer fuel_adapter
+relation disjoint status=certified
+pair seal_glow_washer lube_adapter
+relation disjoint status=certified
+pair seal_fuel_washer seal_lube_washer
+relation disjoint status=certified
+pair seal_fuel_washer glow_plug
+relation disjoint status=certified
+pair seal_fuel_washer fuel_adapter
+relation disjoint status=certified method=exact-intersection
+pair seal_fuel_washer lube_adapter
+relation disjoint status=certified
+pair seal_lube_washer glow_plug
+relation disjoint status=certified
+pair seal_lube_washer fuel_adapter
+relation disjoint status=certified
+pair seal_lube_washer lube_adapter
+relation disjoint status=certified method=exact-intersection
+pair glow_plug fuel_adapter
+relation disjoint status=certified
+pair glow_plug lube_adapter
+relation disjoint status=certified
+pair fuel_adapter lube_adapter
+relation disjoint status=certified
+

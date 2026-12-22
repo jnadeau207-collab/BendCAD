@@ -17,6 +17,7 @@ CER, PEEK, SPR, INC, NIA, HRS = (0.20, 0.22, 0.25), (0.55, 0.42, 0.28), (0.30, 0
 CAGE_SPEED = 0.5 * (1.0 - jet.BALL_D * math.cos(math.radians(jet.BEARING['contact_deg'])) / (2.0 * jet.PITCH_R))
 
 DM = 2.0 * jet.PITCH_R
+RUB, CU = (0.08, 0.08, 0.09), (0.72, 0.45, 0.32)
 BALL_SELF = -(DM / (2.0 * jet.BALL_D)) * (1.0 - (jet.BALL_D / DM) ** 2)
 TH = 'threaded fasteners'
 
@@ -47,6 +48,12 @@ PARTS = [
     ('glow_plug', 31, SS, 0.0, (40, 0, 0)),
     ('fuel_adapter', 33, SS, 0.0, (0, 40, 0)),
     ('lube_adapter', 35, SS, 0.0, (-35, -20, 0)),
+    ('starter_mount', 42, AL, 0.0, (0, 0, -165)),
+    ('seal_cover_oring', 37, RUB, 0.0, (0, 0, -85)),
+    ('seal_exhaust_ring', 41, INC, 0.0, (0, 0, 90)),
+    ('seal_glow_washer', 38, CU, 0.0, (20, 0, 0)),
+    ('seal_fuel_washer', 39, CU, 0.0, (0, 20, 0)),
+    ('seal_lube_washer', 40, CU, 0.0, (-17, -10, 0)),
 ]
 
 LOOK = {
@@ -63,6 +70,9 @@ LOOK = {
     'ngv': ('inconel-cast', 26, 'flow path'), 'casing': ('stainless-brushed', 20, 'flow path'),
     'exhaust': ('stainless-heat', 28, 'flow path'), 'glow_plug': ('stainless-bright', 31, 'fuel and lube'),
     'fuel_adapter': ('stainless-bright', 33, 'fuel and lube'), 'lube_adapter': ('stainless-bright', 35, 'fuel and lube'),
+    'starter_mount': ('aluminum-cast-satin', 42, 'flow path'), 'seal_cover_oring': ('peek-cf', 37, 'flow path'),
+    'seal_exhaust_ring': ('inconel-cast', 41, 'flow path'), 'seal_glow_washer': ('copper', 38, 'fuel and lube'),
+    'seal_fuel_washer': ('copper', 39, 'fuel and lube'), 'seal_lube_washer': ('copper', 40, 'fuel and lube'),
     'ball': ('ceramic', 13, 'rotor cartridge'), 'screw': ('stainless-bright', 50, TH),
 }
 
@@ -123,16 +133,18 @@ def say(tag, out, dt):
 
 def build(only=None):
     if not only:
+        jet.wsl('mkdir', '-p', jet.WORK)
         jet.cli(DESIGN, 'new')
-    for tag, edits in jet.parts():
-        if only and tag not in only:
-            continue
+        groups = [('all parts', [x for _, edits in jet.parts() for x in edits] + jet.materials())]
+    else:
+        groups = [(tag, edits) for tag, edits in jet.parts() if tag in only] + [('materials', jet.materials())]
+    groups.append(('threads', jet.shaft_threads() + (jet.port_threads() if jet.PORTS_ON else []) + (jet.joint_threads() if jet.JOINTS_ON else [])))
+    for tag, edits in groups:
         out, dt = jet.cli(DESIGN, 'apply', *edits, timeout=7200)
         if not say(tag, out, dt):
-            print(out[-1500:])
+            print(chr(10).join(x for x in out.splitlines() if 'error' in x or 'rejected' in x)[-3000:] or out[-1500:])
             return False
-    out, dt = jet.cli(DESIGN, 'apply', *jet.materials())
-    return say('materials', out, dt)
+    return True
 
 
 def meshes():
@@ -185,7 +197,7 @@ if __name__ == '__main__':
     what = sys.argv[1]
     t0 = time.time()
     if what == 'build':
-        build(sys.argv[2:] or None)
+        sys.exit(0 if build(sys.argv[2:] or None) else 1)
     elif what == 'tess':
         tess(int(sys.argv[2]) if len(sys.argv) > 2 else 6)
     elif what == 'scene':

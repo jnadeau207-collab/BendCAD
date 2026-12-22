@@ -1,0 +1,98 @@
+{
+ "source": "tools/g5/certify.py walls: kernel wall NODE on the thin-walled parts",
+ "ok": true,
+ "rows": [
+  {
+   "part": "casing",
+   "node": 20,
+   "min_wall_mm": [
+    0.7999999999999969,
+    0.8000000000007841
+   ],
+   "status": "certified",
+   "raw": "min-wall [0.7999999999999969, 0.8000000000007841] certified lo=branch-and-bound hi=witness normals=opposed faces=33"
+  },
+  {
+   "part": "liner",
+   "node": 22,
+   "min_wall_mm": [
+    0.49999999540218754,
+    0.5000000000006938
+   ],
+   "status": "certified",
+   "raw": "min-wall [0.49999999540218754, 0.5000000000006938] certified lo=branch-and-bound hi=witness normals=opposed faces=131"
+  },
+  {
+   "part": "exhaust",
+   "node": 28,
+   "min_wall_mm": [
+    0.21749999999998332,
+    0.7820445885535517
+   ],
+   "status": "certified",
+   "raw": "min-wall [0.21749999999998332, 0.7820445885535517] certified lo=branch-and-bound hi=witness normals=opposed faces=60"
+  },
+  {
+   "part": "intake",
+   "node": 29,
+   "min_wall_mm": [
+    1.299999999999957,
+    1.3000000152399054
+   ],
+   "status": "certified",
+   "raw": "min-wall [1.299999999999957, 1.3000000152399054] certified lo=branch-and-bound hi=witness normals=opposed faces=20"
+  },
+  {
+   "part": "starter_mount",
+   "node": 42,
+   "min_wall_mm": [
+    1.299999999999957,
+    1.3000000152398956
+   ],
+   "status": "certified",
+   "raw": "min-wall [1.299999999999957, 1.3000000152398956] certified lo=branch-and-bound hi=witness normals=opposed faces=48"
+  },
+  {
+   "part": "front_cover",
+   "node": 23,
+   "min_wall_mm": [
+    0.6499999999999968,
+    1.7500000010710446
+   ],
+   "status": "certified",
+   "raw": "min-wall [0.6499999999999968, 1.7500000010710446] certified lo=branch-and-bound hi=witness normals=opposed faces=66"
+  },
+  {
+   "part": "tunnel",
+   "node": 15,
+   "min_wall_mm": [
+    0.999999998469995,
+    1.0000000000000013
+   ],
+   "status": "certified",
+   "raw": "min-wall [0.999999998469995, 1.0000000000000013] certified lo=branch-and-bound hi=witness normals=opposed faces=49"
+  },
+  {
+   "part": "spacer",
+   "node": 4224,
+   "min_wall_mm": [
+    1.9999999999999996,
+    2.0000000000000835
+   ],
+   "status": "certified",
+   "raw": "min-wall [1.9999999999999996, 2.0000000000000835] certified lo=branch-and-bound hi=witness normals=opposed faces=8"
+  },
+  {
+   "part": "lube_tube",
+   "node": 34,
+   "min_wall_mm": [
+    0.4999999999999948,
+    0.5000000000006242
+   ],
+   "status": "certified",
+   "raw": "min-wall [0.4999999999999948, 0.5000000000006242] certified lo=branch-and-bound hi=witness normals=opposed faces=4"
+  }
+ ],
+ "binary": "/home/jesse/bc/bendcad-r177",
+ "design": "/home/jesse/g5/r176/g5.bcd"
+}

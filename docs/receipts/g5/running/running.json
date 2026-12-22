@@ -1,6 +1,6 @@
 {
  "source": "tools/g5/running.py + bendcad clearance",
- "design": "/home/jesse/g5/g5.bcd",
+ "design": "/home/jesse/g5/r176/g5.bcd",
  "rpm": 118486,
  "ok": true,
  "rows": [
@@ -12,19 +12,19 @@
     0.3017896485105353,
     0.3017896485122255
    ],
-   "closure_mm": 0.0898,
-   "running_mm": 0.2119,
+   "closure_mm": 0.0899,
+   "running_mm": 0.2118,
    "status": "pass",
    "rotor_growth": {
     "dr_thermal": 0.34238069940128396,
-    "dr_spin": 0.029711444219668995,
+    "dr_spin": 0.029814407389873572,
     "dz": 0.052393222887439535,
     "T_K": 973.0,
     "T_basis": "turbine inlet total temperature, the whole wheel (hottest uniform state)",
     "alpha_mean_per_K": 1.5270228e-05,
-    "bore_hoop_MPa": 608.1238197766146,
-    "rim_pull_MPa": 59.53050855732472,
-    "blade_pull_N": 72376.97543073623
+    "bore_hoop_MPa": 610.6965456218726,
+    "rim_pull_MPa": 60.77234620842941,
+    "blade_pull_N": 73886.79712285931
    },
    "stator_growth": {
     "dr_thermal": 0.28224511508407496,
@@ -41,23 +41,23 @@
    "rotor": "impeller",
    "stator": "front_cover",
    "cold_certified_mm": [
-    0.22308243576316666,
-    0.2301067475162263
+    0.22358572786965564,
+    0.2301067475162228
    ],
-   "closure_mm": 0.1128,
-   "running_mm": 0.1103,
+   "closure_mm": 0.1122,
+   "running_mm": 0.1114,
    "status": "pass",
    "rotor_growth": {
     "dr_thermal": 0.05670919319625002,
-    "dr_spin": 0.04483056278887213,
+    "dr_spin": 0.04422622761181326,
     "dz": -0.23811828883573505,
     "T_K": 398.8,
     "T_basis": "compressor delivery total temperature, the whole wheel (hottest uniform state)",
     "alpha_mean_per_K": 2.1470589e-05,
-    "bore_hoop_MPa": 455.8224282926581,
+    "bore_hoop_MPa": 450.75639134584407,
     "rim_pull_MPa": 0.0,
-    "note": "hub as a rotating annular disc a=4 b=35.8 t=26 mm; blades as distributed mass in the disc (pull not applied as rim load)",
-    "blade_pull_N": 42141.22966483487
+    "note": "hub as a rotating annular disc a=4 b=35.6 t=26 mm; blades as distributed mass in the disc (pull not applied as rim load)",
+    "blade_pull_N": 51978.11858460849
    },
    "stator_growth": {
     "dr_thermal": -0.0026887499999999997,
@@ -74,26 +74,26 @@
    "rotor": "impeller",
    "stator": "diffuser",
    "cold_certified_mm": [
-    0.49999999982686194,
+    0.42705959126780874,
     0.5000000000000004
    ],
-   "closure_mm": 0.0459,
-   "running_mm": 0.4541,
+   "closure_mm": 0.0452,
+   "running_mm": 0.3819,
    "status": "pass",
    "rotor_growth": {
-    "dr_thermal": 0.08120756465703002,
-    "dr_spin": 0.04714774442518052,
+    "dr_thermal": 0.08075389111146003,
+    "dr_spin": 0.04639248393409829,
     "dz": -0.20615320335030304,
     "T_K": 398.8,
     "T_basis": "compressor delivery total temperature, the whole wheel (hottest uniform state)",
     "alpha_mean_per_K": 2.1470589e-05,
-    "bore_hoop_MPa": 455.8224282926581,
+    "bore_hoop_MPa": 450.75639134584407,
     "rim_pull_MPa": 0.0,
-    "note": "hub as a rotating annular disc a=4 b=35.8 t=26 mm; blades as distributed mass in the disc (pull not applied as rim load)",
-    "blade_pull_N": 42141.22966483487
+    "note": "hub as a rotating annular disc a=4 b=35.6 t=26 mm; blades as distributed mass in the disc (pull not applied as rim load)",
+    "blade_pull_N": 51978.11858460849
    },
    "stator_growth": {
-    "dr_thermal": 0.08244570019720501,
+    "dr_thermal": 0.08198510969331002,
     "dr_spin": 0.0,
     "dz": -0.134703800407728,
     "T_K": 398.8,
@@ -107,23 +107,23 @@
    "rotor": "impeller",
    "stator": "diffuser",
    "cold_certified_mm": [
-    0.49999999982686194,
+    0.42705959126780874,
     0.5000000000000004
    ],
    "closure_mm": -0.0711,
-   "running_mm": 0.5711,
+   "running_mm": 0.4982,
    "status": "pass",
    "rotor_growth": {
     "dr_thermal": 0.045367354557000014,
-    "dr_spin": 0.03994017557427392,
+    "dr_spin": 0.039443555798293894,
     "dz": -0.20518129196730006,
     "T_K": 398.8,
     "T_basis": "compressor delivery total temperature, the whole wheel (hottest uniform state)",
     "alpha_mean_per_K": 2.1470589e-05,
-    "bore_hoop_MPa": 455.8224282926581,
+    "bore_hoop_MPa": 450.75639134584407,
     "rim_pull_MPa": 0.0,
-    "note": "hub as a rotating annular disc a=4 b=35.8 t=26 mm; blades as distributed mass in the disc (pull not applied as rim load)",
-    "blade_pull_N": 42141.22966483487
+    "note": "hub as a rotating annular disc a=4 b=35.6 t=26 mm; blades as distributed mass in the disc (pull not applied as rim load)",
+    "blade_pull_N": 51978.11858460849
    },
    "stator_growth": {
     "dr_thermal": 0.04605905038950001,
@@ -140,7 +140,7 @@
    "rotor": "impeller",
    "stator": "tunnel",
    "cold_certified_mm": [
-    0.49999868837633626,
+    0.4999999180069078,
     0.5000000000000004
    ],
    "closure_mm": -0.0708,
@@ -148,15 +148,15 @@
    "status": "pass",
    "rotor_growth": {
     "dr_thermal": 0.02381786114242501,
-    "dr_spin": 0.027450059588474848,
+    "dr_spin": 0.027138928305979984,
     "dz": -0.20426337566113054,
     "T_K": 398.8,
     "T_basis": "compressor delivery total temperature, the whole wheel (hottest uniform state)",
     "alpha_mean_per_K": 2.1470589e-05,
-    "bore_hoop_MPa": 455.8224282926581,
+    "bore_hoop_MPa": 450.75639134584407,
     "rim_pull_MPa": 0.0,
-    "note": "hub as a rotating annular disc a=4 b=35.8 t=26 mm; blades as distributed mass in the disc (pull not applied as rim load)",
-    "blade_pull_N": 42141.22966483487
+    "note": "hub as a rotating annular disc a=4 b=35.6 t=26 mm; blades as distributed mass in the disc (pull not applied as rim load)",
+    "blade_pull_N": 51978.11858460849
    },
    "stator_growth": {
     "dr_thermal": 0.012737661241725004,
@@ -169,11 +169,43 @@
    "basis": "COMPUTED: cold gap certified by the kernel; growth from MIL-HDBK-5J mean expansion at the stated temperature and rotating-disc theory (Timoshenko) at 118486 r/min"
   },
   {
+   "pair": "turbine disc front to NGV hub rear (axial)",
+   "rotor": "turbine",
+   "stator": "ngv",
+   "cold_certified_mm": [
+    1.4999999999794222,
+    1.500000000000001
+   ],
+   "closure_mm": -0.0081,
+   "running_mm": 1.5081,
+   "status": "pass",
+   "rotor_growth": {
+    "dr_thermal": 0.2232014868747,
+    "dr_spin": 0.017819734899995304,
+    "dz": 0.03779655378345001,
+    "T_K": 973.0,
+    "T_basis": "turbine inlet total temperature, the whole wheel (hottest uniform state)",
+    "alpha_mean_per_K": 1.5270228e-05,
+    "bore_hoop_MPa": 610.6965456218726,
+    "rim_pull_MPa": 60.77234620842941,
+    "blade_pull_N": 73886.79712285931
+   },
+   "stator_growth": {
+    "dr_thermal": 0.18399848315062498,
+    "dr_spin": 0.0,
+    "dz": 0.029721209564025006,
+    "T_K": 874.9,
+    "T_basis": "turbine exit total temperature, the coldest gas washing the shroud (closes the gap most)",
+    "alpha_mean_per_K": 1.4710904999999999e-05
+   },
+   "basis": "COMPUTED: cold gap certified by the kernel; growth from MIL-HDBK-5J mean expansion at the stated temperature and rotating-disc theory (Timoshenko) at 118486 r/min"
+  },
+  {
    "pair": "turbine disc rim to exhaust cone (axial)",
    "rotor": "turbine",
    "stator": "exhaust",
    "cold_certified_mm": [
-    1.9999999999992033,
+    1.999999999999118,
     2.000000000000428
    ],
    "closure_mm": -0.0919,
@@ -181,14 +213,14 @@
    "status": "pass",
    "rotor_growth": {
     "dr_thermal": 0.2232014868747,
-    "dr_spin": 0.017716771729790727,
+    "dr_spin": 0.017819734899995304,
     "dz": 0.053995076833500015,
     "T_K": 973.0,
     "T_basis": "turbine inlet total temperature, the whole wheel (hottest uniform state)",
     "alpha_mean_per_K": 1.5270228e-05,
-    "bore_hoop_MPa": 608.1238197766146,
-    "rim_pull_MPa": 59.53050855732472,
-    "blade_pull_N": 72376.97543073623
+    "bore_hoop_MPa": 610.6965456218726,
+    "rim_pull_MPa": 60.77234620842941,
+    "blade_pull_N": 73886.79712285931
    },
    "stator_growth": {
     "dr_thermal": 0.178008481477125,

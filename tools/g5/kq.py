@@ -3,7 +3,7 @@ import socket
 import subprocess
 import time
 
-DESIGN = os.environ.get('G5_DESIGN', '/home/jesse/g5/g5p.bcd')
+DESIGN = os.environ.get('G5_DESIGN', '/home/jesse/g5/r176/g5.bcd')
 PORT = int(os.environ.get('G5_PORT', '0'))
 BIN = os.environ.get('BENDCAD_BIN', '/home/jesse/bc/bendcad')
 RTS = os.environ.get('BENDCAD_RTS', '').split()

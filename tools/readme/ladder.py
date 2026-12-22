@@ -88,7 +88,7 @@ def g5_row():
     r = load('g5', 'review', 'readiness.json')
     n = sum(1 for x in r['checks'] if x['status'] == 'pass')
     bad = [x['check'] for x in r['checks'] if x['status'] != 'pass']
-    return (f'{"✅ done" if not bad else "open"}', f'{n}/{len(r["checks"])} pass on {bn(r.get("binary"))}; open: {"; ".join(bad) or "none"} (`docs/receipts/g5/review/readiness.json`)')
+    return (f'{"✅ done" if not bad else "❌ failed"}', f'{n}/{len(r["checks"])} pass on {bn(r.get("binary"))}; failed: {"; ".join(bad) or "none"} (`docs/receipts/g5/review/readiness.json`)')
 
 
 def g6_row():

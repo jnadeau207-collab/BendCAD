@@ -598,3 +598,29 @@ def solve_e(+d: Nat, +p: Pb, +x: List<&2, I.I>) -> List<&2, Res>:
 def solve_ew(+d: Nat, +w: U64, +p: Pb, +x: List<&2, I.I>) -> List<&2, Res>:
   +rs = solve_w(d, w, p, x, pb_f(p, x))
   resc_e(rs, p, accs_of(rs), x, False{})
+
+def un_n(rs: List<&2, Res>) -> Nat:
+  match rs:
+    case []: 0n
+    case r <> +t:
+      match r:
+        case R_un{x}: Nat.add(1n, un_n(t))
+        case _: un_n(t)
+
+def deep_all(rs: List<&2, Res>, +w: U64, +p: Pb) -> List<&2, Res>:
+  match rs:
+    case []: []
+    case +r <> +t:
+      match r:
+        case R_un{+x}: List.append(&2, Res, solve_ew(24n, w, p, x), deep_all(t, w, p))
+        case _: r <> deep_all(t, w, p)
+
+def deep_if(few: Bool, +rs: List<&2, Res>, +w: U64, +p: Pb) -> List<&2, Res>:
+  match few:
+    case True{}: deep_all(rs, w, p)
+    case False{}: rs
+
+def solve_ed(+d: Nat, +w: U64, +p: Pb, +x: List<&2, I.I>) -> List<&2, Res>:
+  +rs = solve_ew(d, w, p, x)
+  +n = un_n(rs)
+  deep_if(Bool.and(Nat.is_lt(0n, n), Nat.is_le(n, 8n)), rs, 4096u64, p)

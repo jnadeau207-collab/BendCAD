@@ -1,46 +1,54 @@
 {
- "design": "/home/jesse/g5/g5.bcd",
+ "design": "/home/jesse/g5/r176/g5.bcd",
  "source": "bendcad clearance between one rotor blade (or the rotor revolve) and the stator surface of revolution facing it: the stator wall is axisymmetric, so the certified gap of one blade is the gap of every blade at every rotor angle",
  "pairs": {
   "turbine/ngv": {
    "rotor_node": 2702,
    "stator_node": 2602,
-   "line": "clearance [0.3017896485105353, 0.3017896485122255] certified lo=branch-and-bound hi=witness samples=135x80",
+   "line": "clearance [0.3017896485105353, 0.3017896485122255] certified lo=branch-and-bound hi=witness samples=1552x80",
    "lo": 0.3017896485105353,
    "hi": 0.3017896485122255,
-   "seconds": 0.1
+   "seconds": 6.0
   },
   "impeller/front_cover": {
    "rotor_node": 1903,
    "stator_node": 2301,
-   "line": "clearance [0.22308243576316666, 0.2301067475162263] certified lo=branch-and-bound hi=witness samples=250x160",
-   "lo": 0.22308243576316666,
-   "hi": 0.2301067475162263,
-   "seconds": 13.2
+   "line": "clearance [0.22358572786965564, 0.2301067475162228] certified lo=branch-and-bound hi=witness samples=2655x200",
+   "lo": 0.22358572786965564,
+   "hi": 0.2301067475162228,
+   "seconds": 58.7
   },
   "impeller/diffuser": {
-   "rotor_node": 1901,
+   "rotor_node": 19,
    "stator_node": 2401,
-   "line": "clearance [0.49999999982686194, 0.5000000000000004] certified lo=branch-and-bound hi=witness samples=90x90",
-   "lo": 0.49999999982686194,
+   "line": "clearance [0.42705959126780874, 0.5000000000000004] certified lo=branch-and-bound hi=witness samples=54920x90",
+   "lo": 0.42705959126780874,
    "hi": 0.5000000000000004,
-   "seconds": 7.1
+   "seconds": 907.2
   },
   "impeller/tunnel": {
-   "rotor_node": 1901,
+   "rotor_node": 19,
    "stator_node": 1501,
-   "line": "clearance [0.49999868837633626, 0.5000000000000004] certified lo=branch-and-bound hi=witness samples=90x140",
-   "lo": 0.49999868837633626,
+   "line": "clearance [0.4999999180069078, 0.5000000000000004] certified lo=branch-and-bound hi=witness samples=54920x140",
+   "lo": 0.4999999180069078,
    "hi": 0.5000000000000004,
-   "seconds": 0.2
+   "seconds": 938.8
+  },
+  "turbine/ngv_hub": {
+   "rotor_node": 27,
+   "stator_node": 2601,
+   "line": "clearance [1.4999999999794222, 1.500000000000001] certified lo=branch-and-bound hi=witness samples=86272x80",
+   "lo": 1.4999999999794222,
+   "hi": 1.500000000000001,
+   "seconds": 1950.2
   },
   "turbine/exhaust": {
-   "rotor_node": 2701,
+   "rotor_node": 27,
    "stator_node": 2801,
-   "line": "clearance [1.9999999999992033, 2.000000000000428] certified lo=branch-and-bound hi=witness samples=120x46",
-   "lo": 1.9999999999992033,
+   "line": "clearance [1.999999999999118, 2.000000000000428] certified lo=branch-and-bound hi=witness samples=86272x46",
+   "lo": 1.999999999999118,
    "hi": 2.000000000000428,
-   "seconds": 0.1
+   "seconds": 1255.1
   }
  }
 }

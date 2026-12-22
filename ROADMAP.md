@@ -189,7 +189,7 @@ All gates must pass on **ONE unified release binary** before declaring BendCAD c
 
 ## Phase 4 — Engineering Machine Gates & One-Binary Unification (`G5`, `G6`, `G6a`, `G6b`, `G6c`)
 
-- [x] **`CP-4.1` Close `G5` Micro Turbojet (10/10)**
+- [ ] **`CP-4.1` Close `G5` Micro Turbojet** — ❌ FAILED 2026-12-22, stopped by the owner (89.0 N against the 90 N floor)
   - Fixed O(1)-stack tail recursion in `src/c06/tess.bend` (`vs_go`, `loops`, `rows_cat`), promoted `/home/jesse/bc/bendcad -> /home/jesse/bc/bendcad-r175` (`43M` stripped, 0 `.debug`, `gpu=1`, SHA-256 `a3555c701a78be7ab8056b3f2e6df0c0783077b22c5989aee87c086c3453b6f1`, + `1.9M` `.gpu`), and verified all 30 G5 part meshes pass `tools/mesh/check.py` (`conforming: True, zero_area: 0, t_junctions: 0`).
   - Redesigned the `v8` G5 compressor stage (`tools/g5/{jet,running,stress,kq,modes,cfd_comp,cfd_report}.py`) with a 6-fold periodic architecture (`6+6` impeller blades `IMP_R2 = 35.6 mm` / `IMP_RH1 = 10.0 mm` / `IMP_RS1 = 25.0 mm` / radial exit / tapered root raising `M1 = 16.4 kHz` & `M2 = 27.1 kHz`, matched `24.5 mm` front cover & intake, `DIF_N = 6` streamlined `64°→52°` diffuser airfoil vanes around M3 bolt bosses, and `STR_N = 18` `60°→0°` axial deswirler vanes):
     - **Blade & Rotor Modes:** `docs/receipts/g5/modes/impeller_blade.json` (`ok: True`, `N = 6`, 0 failing Campbell crossings, `h = 0.70`, `M1` bound `0.51%`, `M2` bound `1.09%`, coverage `73,488 >= 13,034 Hz`), `modes/ngv_vane.json` (`ok: True`, `N = 23`, 0 fails), `modes/turbine_blade.json` (`ok: True`), and `modes/rotor.json` (0 critical speeds within 15% of `118,486 rpm`).
@@ -205,7 +205,7 @@ All gates must pass on **ONE unified release binary** before declaring BendCAD c
     - **Independent OCCT STEP AP242 Grading (`docs/receipts/g6b/grading.json`):** **`17/17 checks PASS`** on 32 representative STEP AP242 parts (`32/32` AP242 schema, `32/32` volume parity `< 1e-6`, `44/44` screw volume identity, all gaps/clearances/seated contacts exact to `0.000000 mm`, frame holes `M12 10/10, M10 10/10, M8 2/2`, bends `4/4` at `r = 14 / 28 mm`, sensor bore `1/1`).
   - **Verify:** `docs/receipts/g6b/readiness.json` **`READY 10 / 10 pass`**, `docs/receipts/g6b/design.md` regenerated, `tools/readme/ladder.py --check` PASS. **Gate `G6b` CLOSED.**
 
-- [ ] **`CP-4.3` Fresh-Session Independent Grading of `G5` & `G6` HUMPHREY-1**
+- [ ] **`CP-4.3` Fresh-Session Independent Grading of `G5` & `G6` HUMPHREY-1** — ❌ FAILED with `G5`; no further work
   - Run an isolated fresh grading session (no build-context bias) executing every §7 check of `docs/gates/g6-humphrey-1.md` and `G5` readiness from exported artifacts & kernel queries.
   - **Verify:** Signed fresh-session grading receipts in `docs/receipts/g5/` and `docs/receipts/g6/`.
 

@@ -259,6 +259,9 @@ def bm_lps(ls: List<&2, List<&2, FB.CE>>, +n: Nat, +b: FB.KB, +w: List<&2, G.GVa
     case []: acc
     case +h <> +t: bm_lps(t, n, b, w, c, bm_ces(h, n, b, w, c, acc))
 
+def mv_rich(+f: MV, +h: MV) -> MV:
+  mv_axpy(F64.div(1.0f64, 3.0f64), mv_axpy(F64.neg(1.0f64), h, f), f)
+
 def mv_abs(+a: MV) -> MV:
   mv_dev(a, mv0())
 
@@ -266,8 +269,9 @@ def bm_face(+w: List<&2, G.GVal>, +b: FB.KB, +fi: Nat, +c: V.Point) -> MP:
   +ls = FB.face_ce(b, fi)
   +f = bm_lps(ls, 96n, b, w, c, mv0())
   +h = bm_lps(ls, 48n, b, w, c, mv0())
-  MP{mv_axpy(F64.div(1.0f64, 3.0f64), mv_axpy(F64.neg(1.0f64), h, f), f),
-    mv_axpy(1.0e-12f64, mv_abs(f), mv_axpy(F64.div(1.0f64, 3.0f64), mv_dev(f, h), mv0()))}
+  +r = bm_lps(ls, 24n, b, w, c, mv0())
+  +rf = mv_rich(f, h)
+  MP{rf, mv_axpy(1.0e-12f64, mv_abs(f), mv_dev(rf, mv_rich(h, r)))}
 
 def mp_inf() -> MP:
   +i = F64.div(1.0f64, 0.0f64)

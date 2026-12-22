@@ -10,6 +10,7 @@ import jet
 REC = os.path.join(jet.ROOT, 'docs', 'receipts', 'g5', 'cfd')
 CYC = jet.CYC
 ROWS = ('primary', 'secondary', 'dilution')
+WINDOW, DRIFT, BALANCE = 100, 0.005, 0.01
 
 
 def series(case, name):
@@ -60,16 +61,28 @@ def sectors(case):
     return int(m.group(1)) if m else 1
 
 
+def mesh_quality(case):
+    t = open(os.path.join(case, 'log.checkMesh'), encoding='utf-8', errors='replace').read()
+    first = lambda pat, cast, none=0: next((cast(m) for m in re.findall(pat, t)), none)
+    return dict(cells=first(r'cells: +(\d+)', int), max_non_orthogonality_deg=first(r'non-orthogonality Max: ([\d.]+)', float), max_skewness=first(r'Max skewness = ([\d.]+)', float),
+                wrongly_oriented_faces=first(r'(\d+) faces are incorrectly oriented', int), check_mesh_ok='Mesh OK' in t)
+
+
 def compressor(case):
     k = sectors(case)
-    mi = last(case, 'massIn', n=50)
-    ma = last(case, 'massAmb', n=50) or [0.0]
-    po = last(case, 'pDel', col=1, n=50)
-    if not mi or not po:
+    rows = {name: {int(r[0]): r[1] for r in series(case, name)} for name in ('massIn', 'massAmb', 'massOut', 'pDel')}
+    its = sorted(set(rows['massIn']) & set(rows['massOut']) & set(rows['pDel']))[-WINDOW:]
+    if len(its) < WINDOW:
         return None
-    m = -k * (mi[-1] + ma[-1])
-    pr = po[-1] / 101325.0
-    return dict(mass_flow_kg_s=m, pressure_ratio=pr, sectors=k, converged=steady(mi, 0.005) and steady(po, 0.005))
+    m_in = [-k * (rows['massIn'][i] + rows['massAmb'].get(i, 0.0)) for i in its]
+    m_out = [k * rows['massOut'][i] for i in its]
+    pr = [rows['pDel'][i] / 101325.0 for i in its]
+    mean = lambda v: sum(v) / len(v)
+    halves = lambda v: abs(mean(v[:len(v) // 2]) - mean(v[len(v) // 2:])) / abs(mean(v))
+    drift, gap = dict(mass_flow=halves(m_in), pressure_ratio=halves(pr)), abs(mean(m_in) - mean(m_out)) / mean(m_in)
+    return dict(mass_flow_kg_s=mean(m_in), pressure_ratio=mean(pr), sectors=k, converged=max(drift.values()) <= DRIFT and gap <= BALANCE,
+                iterations=[its[0], its[-1]], mass_flow_range=[min(m_in), max(m_in)], pressure_ratio_range=[min(pr), max(pr)],
+                drift_between_halves=drift, mass_out_kg_s=mean(m_out), mass_imbalance=gap, mesh=mesh_quality(case))
 
 
 def main():
@@ -85,12 +98,20 @@ def main():
         r = liner(case)
         if r:
             lv.setdefault(case[-2:], {})['liner'] = r
+    prev = os.path.join(REC, 'g5.json')
+    kept = []
+    if os.path.exists(prev):
+        for k, v in json.load(open(prev, encoding='utf-8'))['levels'].items():
+            if 'liner' in v and 'liner' not in lv.get(k, {}):
+                lv.setdefault(k, {})['liner'] = v['liner']
+                kept.append(k)
     full = [k for k, v in sorted(lv.items()) if 'compressor' in v and 'liner' in v]
     if not full:
         print('no complete level', lv)
         return
     fine = lv[full[-1]]
-    rep = dict(source=f'OpenFOAM 2412 rhoSimpleFoam (steady SIMPLE, transonic yes, two non-orthogonal correctors, relaxation fields p 0.2, equations p 0.7 and U, h, k, omega 0.2, cellMDLimited grad) with an MRF pressure-work correction and zero relative flux through stationary walls inside the rotating zone (tools/g5/foam_mrfp.sh, opencfd/openfoam-default:2412): compressor as a 60 degree periodic sector (conformal rotational cyclic; impeller 6+6, diffuser {jet.DIF_N} airfoil vanes and straightener {jet.STR_N} vanes are 6-fold) with the MRF zone bounded by the stationary shroud and diffuser-disc walls, fed by a bellmouth inlet duct and discharging at design speed against a fixed annular plenum throttle downstream of the straightener vanes (a Darcy-Forchheimer loss sized to pass the cycle mass flow at the cycle delivery pressure, discharging to ambient); pressure ratio from the volume-averaged static pressure in the straightener exit annulus upstream of the throttle; first-order then linearUpwindV (cfd/g5comp_L*_s6); the dead-end impeller back-face cavity, rim slot, exterior dead space outside the bellmouth lip, and hollow diffuser back cavity downstream of the straightener exit annulus are filled (disk friction and cavity pumping neglected; they do not carry through-flow); liner cold flow at delivery conditions (cfd/g5liner_L*); snappyHexMesh on the kernel meshes (tess preset 2 of g5.bcd)',
+    rep = dict(source=f'OpenFOAM 2412 rhoSimpleFoam (steady SIMPLE, transonic yes, two non-orthogonal correctors, relaxation fields p 0.2, equations p 0.7 and U, h, k, omega 0.2, cellMDLimited grad) with an MRF pressure-work correction and zero relative flux through stationary walls inside the rotating zone (tools/g5/foam_mrfp.sh, opencfd/openfoam-default:2412): compressor as a 60 degree periodic sector (conformal rotational cyclic; impeller 6+6, diffuser {jet.DIF_N} airfoil vanes and straightener {jet.STR_N} vanes are 6-fold) with the MRF zone bounded by the stationary shroud and diffuser-disc walls, fed by a bellmouth inlet duct and discharging at design speed against a fixed annular plenum throttle downstream of the straightener vanes (a Darcy-Forchheimer loss sized to pass the cycle mass flow at the cycle delivery pressure, discharging to ambient); pressure ratio from the volume-averaged static pressure in the straightener exit annulus upstream of the throttle; first-order then linearUpwindV (cfd/g5comp_L*_s6), each level averaged over its last 1000 iterations and called converged only when the two halves of that window agree within 0.5 percent in mass flow and pressure ratio and the mass leaving matches the mass entering within 1 percent; the dead-end impeller back-face cavity, rim slot, exterior dead space outside the bellmouth lip, and hollow diffuser back cavity downstream of the straightener exit annulus are filled (disk friction and cavity pumping neglected; they do not carry through-flow); liner cold flow at delivery conditions (cfd/g5liner_L*); snappyHexMesh on the kernel meshes (tess preset 2 of g5.bcd)',
+               **({'liner_carried_over': dict(levels=kept, why='liner levels solved on 2026-12-20; the liner, casing and every other stator node of the design are unchanged since, only the impeller and turbine nodes differ')} if kept else {}),
                levels={k: v for k, v in sorted(lv.items())}, mesh_levels=len(full), converged=all(lv[k]['compressor']['converged'] and lv[k]['liner']['converged'] for k in full),
                mass_flow_kg_s=fine['compressor']['mass_flow_kg_s'], pressure_ratio=fine['compressor']['pressure_ratio'], liner_split=fine['liner']['split'],
                design=dict(mdot_kg_s=CYC['inputs']['mdot_kg_s'], PR=CYC['inputs']['PR']))

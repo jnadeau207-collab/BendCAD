@@ -1,29 +1,29 @@
 {
- "source": "bendcad mass NODE 0 (certified divergence-theorem moments, Bezier patches by Green's theorem) on bendcad sha256 a3555c701a78be7ab8056b3f2e6df0c0783077b22c5989aee87c086c3453b6f1, design /home/jesse/g5/g5.bcd",
+ "source": "bendcad mass NODE 0 (certified divergence-theorem moments, Bezier patches by Green's theorem) on bendcad-r176w sha256 62176a056e09e38fd0e5963bd71d6e766938e9f3040c25acb8467319e57fa874, design /home/jesse/g5/r176/g5.bcd",
  "note": "replaces the receipt of 2026-11-16, whose turbine blade volume 31.64 mm3 came from the torus-formula defect fixed in tests/std/moments_patch",
  "turbine": {
   "node": 2702,
-  "volume_mm3": 94.571499,
+  "volume_mm3": 96.746524,
   "volume_iv": [
-   94.571499,
-   94.571499
+   96.74052,
+   96.752528
   ],
-  "centroid_r_mm": 26.290568
+  "centroid_r_mm": 26.235617
  },
  "impeller": {
   "node": 1903,
-  "volume_mm3": 656.9009365,
+  "volume_mm3": 799.5177140000001,
   "volume_iv": [
-   656.883175,
-   656.918698
+   799.468155,
+   799.567273
   ],
-  "centroid_r_mm": 20.561941,
+  "centroid_r_mm": 19.972143,
   "splitter_node": 1904,
-  "splitter_mm3": 144.6588885,
+  "splitter_mm3": 218.343897,
   "splitter_iv": [
-   144.657254,
-   144.660523
+   218.333563,
+   218.354231
   ],
-  "splitter_r_mm": 26.649775
+  "splitter_r_mm": 25.674719
  }
 }

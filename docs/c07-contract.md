@@ -69,6 +69,13 @@ sit on its faces. Budgets halve per child (2^22, 2^26, 2^30, 2^34 for
 one to four unknowns); a box below the domain-scaled noise width or out
 of budget is reported unresolved. Unresolved boxes are rescued only into
 existing certified roots, never clipped.
+A curve/patch solve that ends with at most eight unresolved boxes solves
+each of them again with a fresh budget (`solve_ed`, 2^12 boxes, 24 levels),
+under the same exclusion and Krawczyk tests. The case that needs it is a
+circle lying in a plane of constant z: the enclosure of its rational dz/dt
+is not zero but as wide as the box, so a clean crossing can miss the
+Krawczyk test at the last level the first budget reaches, and that excess
+falls with the square of the box size.
 
 Curve/surface intersection with an implicit surface composes the curve
 exactly into the implicit form (`P_h`), so the residual polynomial is

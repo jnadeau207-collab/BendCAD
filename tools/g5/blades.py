@@ -8,7 +8,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 import jet
 
 BIN = os.environ.get('BENDCAD_BIN', '/home/jesse/bc/bendcad')
-DESIGN = os.environ.get('G5_DESIGN', '/home/jesse/g5/g5p.bcd')
+DESIGN = os.environ.get('G5_DESIGN', '/home/jesse/g5/r176/g5.bcd')
 NUM = r'(-?\d+(?:\.\d+)?(?:e[-+]?\d+)?)'
 
 

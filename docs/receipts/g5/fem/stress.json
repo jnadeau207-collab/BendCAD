@@ -22,7 +22,7 @@
   {
    "item": "turbine disc (variable-thickness rotating disc, profile of jet.py: 10 mm hub, 6 mm web, 9 mm rim; 23 blades as rim load)",
    "state": "design",
-   "stress_MPa": 543.9,
+   "stress_MPa": 546.4,
    "at_r_mm": 4.0,
    "T_K": 685.9,
    "Fty_T_MPa": 953.4,
@@ -44,7 +44,7 @@
   {
    "item": "turbine disc (variable-thickness rotating disc, profile of jet.py: 10 mm hub, 6 mm web, 9 mm rim; 23 blades as rim load)",
    "state": "overspeed 120%",
-   "stress_MPa": 783.3,
+   "stress_MPa": 786.9,
    "at_r_mm": 4.0,
    "T_K": 685.9,
    "Fty_T_MPa": 953.4,
@@ -54,7 +54,7 @@
   {
    "item": "impeller hub (variable-thickness rotating disc on the hub profile of jet.py; 12 blades smeared as dead mass over r 10-35.6)",
    "state": "design",
-   "stress_MPa": 171.6,
+   "stress_MPa": 178.0,
    "at_r_mm": 4.0,
    "T_K": 398.8,
    "Fty_T_MPa": 273.7,
@@ -64,7 +64,7 @@
   {
    "item": "impeller hub (variable-thickness rotating disc on the hub profile of jet.py; 12 blades smeared as dead mass over r 10-35.6)",
    "state": "overspeed 120%",
-   "stress_MPa": 247.1,
+   "stress_MPa": 256.4,
    "at_r_mm": 4.0,
    "T_K": 398.8,
    "Fty_T_MPa": 273.7,
@@ -76,16 +76,16 @@
   {
    "name": "turbine",
    "item": "turbine disc (variable-thickness rotating disc, profile of jet.py: 10 mm hub, 6 mm web, 9 mm rim; 23 blades as rim load)",
-   "max_von_mises_MPa": 543.9,
+   "max_von_mises_MPa": 546.4,
    "allowable_MPa": 635.6,
-   "utilisation": 0.856
+   "utilisation": 0.86
   },
   {
    "name": "impeller",
    "item": "impeller hub (variable-thickness rotating disc on the hub profile of jet.py; 12 blades smeared as dead mass over r 10-35.6)",
-   "max_von_mises_MPa": 171.6,
+   "max_von_mises_MPa": 178.0,
    "allowable_MPa": 182.5,
-   "utilisation": 0.94
+   "utilisation": 0.975
   }
  ]
 }

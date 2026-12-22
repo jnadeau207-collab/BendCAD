@@ -1,6 +1,6 @@
 {
- "binary": "/home/jesse/bc/bendcad-r175",
- "ready": true,
+ "binary": "/home/jesse/bc/bendcad-r177",
+ "ready": false,
  "checks": [
   {
    "check": "design point is one number everywhere",
@@ -23,7 +23,7 @@
   {
    "check": "rotor running clearances survive thermal and centrifugal growth",
    "status": "pass",
-   "evidence": "turbine tip cold 0.302 running 0.212 mm; 6 pairs, failing: none",
+   "evidence": "turbine tip cold 0.302 running 0.212 mm; 7 pairs, failing: none",
    "basis": "computed: tools/g5/running.py + bendcad clearance"
   },
   {
@@ -39,10 +39,16 @@
    "basis": "measured: tools/mesh/check.py on the tessellation of every part"
   },
   {
-   "check": "airflow simulated through the running machine (CFD)",
+   "check": "blade roots are blended to the cutter radius",
    "status": "pass",
-   "evidence": "mdot 0.26633502480000004 vs 0.265, PR 2.189759930915371 vs 2.4, split off plan: none, levels 3, converged True",
-   "basis": "measured: OpenFOAM 2412 rhoSimpleFoam (steady SIMPLE, transonic yes, two non-orthogonal correctors, relaxation fields p 0.2, equations p 0.7 and U, h, k, omega 0.2, cellMDLimited grad) with an MRF pressure-work correction and zero relative flux through stationary walls inside the rotating zone (tools/g5/foam_mrfp.sh, opencfd/openfoam-default:2412): compressor as a 60 degree periodic sector (conformal rotational cyclic; impeller 6+6, diffuser 6 airfoil vanes and straightener 18 vanes are 6-fold) with the MRF zone bounded by the stationary shroud and diffuser-disc walls, fed by a bellmouth inlet duct and discharging at design speed against a fixed annular plenum throttle downstream of the straightener vanes (a Darcy-Forchheimer loss sized to pass the cycle mass flow at the cycle delivery pressure, discharging to ambient); pressure ratio from the volume-averaged static pressure in the straightener exit annulus upstream of the throttle; first-order then linearUpwindV (cfd/g5comp_L*_s6); the dead-end impeller back-face cavity, rim slot, exterior dead space outside the bellmouth lip, and hollow diffuser back cavity downstream of the straightener exit annulus are filled (disk friction and cavity pumping neglected; they do not carry through-flow); liner cold flow at delivery conditions (cfd/g5liner_L*); snappyHexMesh on the kernel meshes (tess preset 2 of g5.bcd)"
+   "evidence": "impeller: a 1.0 mm radius ball leaves at most 0.019 mm of material over 19582 spots; turbine: a 0.5 mm radius ball leaves at most 0.0089 mm of material over 38007 spots; wheels missing: none",
+   "basis": "measured: tools/g5/blends.py: OpenCascade reading of the exported STEP. An internal edge is a blade edge whose two faces open toward each other; its crease is the angle between their outward normals. Every internal edge creased more than edge_check_deg and every freeform sample curved tighter than the ball is probed with a ball of ball_radius_mm, pushed out of the solid until it touches: the stock left is the distance from the spot to that ball, 0.414 r for a square corner. The solid is sampled at 10 percent of the ball radius around each spot"
+  },
+  {
+   "check": "airflow simulated through the running machine (CFD)",
+   "status": "fail",
+   "evidence": "mdot 0.251532898854 vs 0.265, PR 2.10012961569208 vs 2.4, split off plan: none, levels 3, converged True",
+   "basis": "measured: OpenFOAM 2412 rhoSimpleFoam (steady SIMPLE, transonic yes, two non-orthogonal correctors, relaxation fields p 0.2, equations p 0.7 and U, h, k, omega 0.2, cellMDLimited grad) with an MRF pressure-work correction and zero relative flux through stationary walls inside the rotating zone (tools/g5/foam_mrfp.sh, opencfd/openfoam-default:2412): compressor as a 60 degree periodic sector (conformal rotational cyclic; impeller 6+6, diffuser 6 airfoil vanes and straightener 18 vanes are 6-fold) with the MRF zone bounded by the stationary shroud and diffuser-disc walls, fed by a bellmouth inlet duct and discharging at design speed against a fixed annular plenum throttle downstream of the straightener vanes (a Darcy-Forchheimer loss sized to pass the cycle mass flow at the cycle delivery pressure, discharging to ambient); pressure ratio from the volume-averaged static pressure in the straightener exit annulus upstream of the throttle; first-order then linearUpwindV (cfd/g5comp_L*_s6), each level averaged over its last 1000 iterations and called converged only when the two halves of that window agree within 0.5 percent in mass flow and pressure ratio and the mass leaving matches the mass entering within 1 percent; the dead-end impeller back-face cavity, rim slot, exterior dead space outside the bellmouth lip, and hollow diffuser back cavity downstream of the straightener exit annulus are filled (disk friction and cavity pumping neglected; they do not carry through-flow); liner cold flow at delivery conditions (cfd/g5liner_L*); snappyHexMesh on the kernel meshes (tess preset 2 of g5.bcd)"
   },
   {
    "check": "stress and creep at speed (FEM)",
