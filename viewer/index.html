@@ -40,6 +40,8 @@
     <div class="grp seg" id="selm">
       <button data-sm="part" class="on" title="Select parts (G toggles)">Part</button>
       <button data-sm="face" title="Select B-rep faces (G toggles)">Face</button>
+      <button data-sm="edge" data-live hidden title="Select B-rep edges (G cycles)">Edge</button>
+      <button data-sm="vertex" data-live hidden title="Select B-rep vertices (G cycles)">Vertex</button>
     </div>
     <div class="grp seg" id="modes">
       <button data-mode="shaded" title="Shaded">Shaded</button>
@@ -80,6 +82,7 @@
 <canvas id="cube" width="240" height="240"></canvas>
 <div id="labels"><svg id="leaders"></svg></div>
 <svg id="meas"></svg>
+<svg id="over"></svg>
 <div id="tip" hidden></div>
 <div id="hint">Left drag orbit &middot; Right or middle drag pan &middot; Wheel zoom to cursor &middot; Click select &middot; Double-click focus &middot; F fit &middot; Esc clear</div>
 <div id="status"></div>

@@ -7,6 +7,7 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { Reflector } from 'three/addons/objects/Reflector.js';
 import { SCHEMES, FINISHES, environment, background, partMaterial, grid, ContactShadow, hatchTexture, mirrorFloor } from './studio.js';
 import { layout, offsetAt, leader } from './explode.js';
+import { workbench } from './workbench.js';
 
 const $ = id => document.getElementById(id);
 const cv = $('gl');
@@ -259,20 +260,21 @@ function applyLook() {
   const S = SCHEMES[st.scheme], acc = new THREE.Color(st.scheme === 'night' ? '#6EE7FF' : '#0E7490'), red = new THREE.Color('#FF3B3B');
   const clash = live.on && live.near ? new Set(live.near.rows.filter(r => r.kind === 'interference' || r.kind === 'inside').map(r => r.node)) : new Set();
   for (const p of st.parts) {
-    const m = p.mat, sel = st.sel.has(p), hov = st.hov === p, fm = st.selMode === 'face';
+    const m = p.mat, sel = st.sel.has(p) && !(wb && wb.ents.length), hov = st.hov === p, fm = st.selMode !== 'part';
     const ghost = st.mode === 'xray' && !sel;
     if (m.transparent !== ghost) { m.transparent = ghost; m.depthWrite = !ghost; m.needsUpdate = true; }
     m.opacity = ghost ? 0.3 : 1;
     if (clash.has(p.node) && !sel) m.emissive.copy(red).multiplyScalar(hov ? 0.5 : 0.38);
     else m.emissive.copy(acc).multiplyScalar(fm ? 0 : sel ? 0.18 : hov ? 0.08 : 0);
     m.userData.u.facc.value.copy(acc);
-    m.userData.u.sf.value = st.face && st.face.part === p ? st.face.face : -9;
-    m.userData.u.hf.value = fm && st.hface && st.hface.part === p ? st.hface.face : -9;
+    m.userData.u.sf.value = wb ? -9 : st.face && st.face.part === p ? st.face.face : -9;
+    if (wb) wb.tint(p);
+    m.userData.u.hf.value = st.selMode === 'face' && st.hface && st.hface.part === p ? st.hface.face : -9;
     p.edges.visible = st.mode !== 'shaded' || sel;
     p.edges.material.opacity = ghost ? 0.4 : (st.scheme === 'night' ? 0.62 : 0.5);
     p.edges.material.color.copy(sel ? acc : new THREE.Color(S.edge));
   }
-  outSel.selectedObjects = [...st.sel].filter(p => p.root.visible).map(p => p.mesh);
+  outSel.selectedObjects = wb && wb.ents.length ? [] : [...st.sel].filter(p => p.root.visible).map(p => p.mesh);
   outHov.selectedObjects = st.selMode === 'part' && st.hov && !st.sel.has(st.hov) && st.hov.root.visible ? [st.hov.mesh] : [];
   dirty();
 }
@@ -281,9 +283,11 @@ function setSelMode(m) {
   st.selMode = m;
   document.querySelectorAll('[data-sm]').forEach(b => b.classList.toggle('on', b.dataset.sm === m));
   st.face = null; st.hface = null;
-  props(); applyLook();
+  if (wb) wb.clear();
+  props(); applyLook(); status();
 }
 function select(p, add, face) {
+  if (wb) wb.clear();
   st.face = st.selMode === 'face' && p && face >= 0 ? { part: p, face } : null;
   if (!add || st.face) st.sel.clear();
   if (p) { if (add && st.sel.has(p)) st.sel.delete(p); else st.sel.add(p); }
@@ -299,7 +303,7 @@ function hover(p, face) {
   st.hov = p; st.hface = hf;
   const tip = $('tip');
   tip.hidden = !p;
-  if (p) tip.innerHTML = hf && st.selMode === 'face' ? `${p.label}<span>${p.info.gtag}${hf.face} · ${p.info.kinds[hf.face] || 'untagged'}</span>` : `${p.label}<span>${p.grade || ''}</span>`;
+  if (p) tip.innerHTML = wb && st.selMode !== 'part' ? wb.tip(p, face) : hf && st.selMode === 'face' ? `${p.label}<span>${p.info.gtag}${hf.face} · ${p.info.kinds[hf.face] || 'untagged'}</span>` : `${p.label}<span>${p.grade || ''}</span>`;
   document.body.classList.toggle('point', !!p);
   document.querySelectorAll('#tree .row').forEach(r => r.classList.toggle('hov', st.parts[+r.dataset.i] === p));
   applyLook();
@@ -322,7 +326,7 @@ const fmt = (x, d = 1) => x.toLocaleString(undefined, { minimumFractionDigits: d
 function props() {
   const el = $('props');
   const ps = [...st.sel];
-  if (!ps.length) { el.hidden = true; return; }
+  if (!ps.length && !(wb && wb.ents.length)) { el.hidden = true; return; }
   el.hidden = false;
   if (ps.length > 1) {
     const v = ps.reduce((s, p) => s + p.info.volume, 0), m = ps.reduce((s, p) => s + p.info.volume * (p.density || 0), 0);
@@ -331,6 +335,7 @@ function props() {
       <div class="acts"><button data-pa="iso">Isolate</button><button data-pa="hide">Hide</button><button data-pa="focus">Focus</button></div>`;
     return;
   }
+  if (wb && wb.panel(el)) return;
   if (live.on && ps[0].node != null) return liveProps(el, ps[0]);
   const p = ps[0], i = p.info, f = FINISHES[p.finish] || FINISHES.part;
   const s = [i.hi[0] - i.lo[0], i.hi[1] - i.lo[1], i.hi[2] - i.lo[2]];
@@ -630,6 +635,7 @@ function controls() {
   cv.addEventListener('pointerup', e => {
     document.body.classList.remove('grab');
     if (drag && !drag.moved && drag.btn === 0 && st.meas) measureClick(drag.hit);
+    else if (drag && !drag.moved && drag.btn === 0 && wb && wb.click(drag.hit, e)) ;
     else if (drag && !drag.moved && drag.btn === 0) select(drag.hit ? drag.hit.part : null, e.ctrlKey || e.metaKey, drag.hit ? drag.hit.face : -1);
     drag = null;
   });
@@ -648,8 +654,9 @@ function controls() {
   }, { passive: false });
   setInterval(() => {
     if (!hoverQ || drag || st.anim) return;
-    const h = pick(hoverQ[0], hoverQ[1]);
+    const q = hoverQ, h = pick(q[0], q[1]);
     hoverQ = null;
+    if (wb) wb.hover(h, q);
     hover(h ? h.part : null, h ? h.face : -1);
   }, 45);
   addEventListener('keydown', e => {
@@ -662,7 +669,7 @@ function controls() {
     else if (k === 'r') toggleRun();
     else if (k === 'p') useCamera(camera === persp ? ortho : persp);
     else if (k === 'm') setMeasure(!st.meas);
-    else if (k === 'g') setSelMode(st.selMode === 'part' ? 'face' : 'part');
+    else if (k === 'g') { const o = live.on ? ['part', 'face', 'edge', 'vertex'] : ['part', 'face']; setSelMode(o[(o.indexOf(st.selMode) + 1) % o.length]); }
     else if (k === 'h' && st.sel.size) [...st.sel].forEach(p => setVisible(p, false));
     else if (k === 'u') st.parts.forEach(p => setVisible(p, true));
     else if ('0123456'.includes(k)) view(['iso', 'front', 'back', 'left', 'right', 'top', 'bottom'][+k]);
@@ -766,11 +773,12 @@ function frame(now) {
   cube.draw();
   labels();
   drawMeasure();
+  if (wb) wb.draw();
   status();
 }
 function status() {
   const tris = st.parts.reduce((s, p) => s + (p.root.visible ? p.info.tris : 0), 0);
-  $('status').textContent = `${st.parts.filter(p => p.root.visible).length}/${st.parts.length} parts · ${tris >= 1e5 ? `${(tris / 1e6).toFixed(2)} M` : tris.toLocaleString()} tris · ${camera === persp ? 'perspective' : 'orthographic'}${st.selMode === 'face' ? ' · face select' : ''}`;
+  $('status').textContent = `${st.parts.filter(p => p.root.visible).length}/${st.parts.length} parts · ${tris >= 1e5 ? `${(tris / 1e6).toFixed(2)} M` : tris.toLocaleString()} tris · ${camera === persp ? 'perspective' : 'orthographic'}${st.selMode === 'part' ? '' : ` · ${st.selMode} select`}`;
 }
 
 function pool(n) {
@@ -846,6 +854,29 @@ function clearParts() {
   st.parts = []; st.sel.clear(); st.hov = null; st.face = null; st.hface = null;
 }
 
+const meshCache = new Map();
+function swapMesh(p, m) {
+  const g = p.mesh.geometry;
+  for (const [k, a, n] of [['position', m.pos, 3], ['normal', m.nor, 3], ['fid', m.fid, 1]]) g.setAttribute(k, new THREE.BufferAttribute(a, n));
+  g.setIndex(new THREE.BufferAttribute(m.idx, 1));
+  g.computeBoundingSphere(); g.computeBoundingBox();
+  p.edges.geometry.setAttribute('position', new THREE.BufferAttribute(m.edges, 3));
+  p.edges.geometry.computeBoundingSphere();
+  Object.assign(p, { info: m });
+}
+async function liveFine() {
+  const rev = live.doc.rev, r = await post('/api/refine');
+  if (r.stale || live.doc.rev !== rev) return;
+  for (const k of r.keys) {
+    const u = `/api/mesh/${k}-1.bin`, m = await (meshCache.get(u) || fetchMesh(u));
+    meshCache.set(u, Promise.resolve(m));
+    if (live.doc.rev !== rev) return;
+    if (!fine.has(k)) st.parts.filter(p => p.key === k).forEach(p => swapMesh(p, m));
+    fine.add(k);
+  }
+  document.body.dataset.fine = rev;
+  st.shadowDirty = true; props(); dirty();
+}
 async function loadParts(sc, base, first) {
   st.scene = sc;
   document.title = `${sc.name} · BendCAD`;
@@ -856,14 +887,16 @@ async function loadParts(sc, base, first) {
   const totalTris = ps.reduce((s, p) => s + (p.tris || 1), 0);
   let doneTris = 0, done = 0;
   const t0 = performance.now();
-  const failed = [], cache = new Map(), got = new Map();
-  const load = u => { if (!cache.has(u)) cache.set(u, fetchMesh(u)); return cache.get(u); };
+  const failed = [], got = new Map();
+  const load = u => { const c = meshCache.get(u) || fetchMesh(u); meshCache.delete(u); meshCache.set(u, c); c.catch(() => meshCache.delete(u)); return c; };
   await Promise.all(ps.map(async p => {
     try { got.set(p, await load(base + p.mesh)); } catch (e) { failed.push(p); return; }
     doneTris += p.tris || 1; done++;
     $('load-t').textContent = `Meshing ${done} / ${ps.length} parts`;
     $('load-b').style.width = `${(100 * doneTris / totalTris).toFixed(1)}%`;
   }));
+  for (const u of [...meshCache.keys()].slice(0, Math.max(0, meshCache.size - 200 - ps.length))) meshCache.delete(u);
+  if (wb) wb.keep();
   clearParts();
   st.parts = ps.filter(p => got.has(p));
   st.parts.forEach((p, i) => partObject(p, got.get(p), i));
@@ -893,6 +926,7 @@ async function loadParts(sc, base, first) {
   setMode(st.mode);
   for (const p of st.parts) if (keep.has(p.node)) st.sel.add(p);
   document.querySelectorAll('#tree .row').forEach(r => r.classList.toggle('sel', st.sel.has(st.parts[+r.dataset.i])));
+  if (wb) wb.restore();
   props(); applyLook();
   if (first) {
     const v = new THREE.Vector3(...VIEWS.iso).normalize();
@@ -907,6 +941,7 @@ async function loadParts(sc, base, first) {
   return failed;
 }
 
+let wb = null;
 const live = { on: false, doc: null, proc: 'mill', busy: '', last: null, checks: null, node: null, failed: [], near: null, nearing: false };
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const chip = s => `<b class="st ${s || 'na'}">${s === 'pass' ? 'pass' : s === 'fail' ? 'fail' : s === 'ok' ? 'ok' : s === 'not-analyzed' ? 'n/a' : esc(s || '?')}</b>`;
@@ -915,10 +950,11 @@ function featOp(d, id) {
   const n = d.nodes.find(x => x.id === id);
   return n && PLACE.has(n.op) && n.base && n.base.length ? featOp(d, n.base[0]) : n ? n.op : '?';
 }
+const fine = new Set();
 function liveScene(d) {
   return { name: d.name, parts: d.parts.map(id => {
     const op = featOp(d, id);
-    return { name: `${op}_${id}`, label: `${op[0].toUpperCase() + op.slice(1)} · node ${id}`, node: id, mesh: `/api/mesh/${id}.obj?rev=${d.rev}`, finish: 'part' };
+    return { name: `${op}_${id}`, label: `${op[0].toUpperCase() + op.slice(1)} · node ${id}`, node: id, mesh: `/api/mesh/${d.keys[id]}-${fine.has(d.keys[id]) ? 1 : 0}.bin`, key: d.keys[id], finish: 'part' };
   }) };
 }
 const whyHtml = ws => ws.map(l => {
@@ -1011,8 +1047,9 @@ async function liveShow(d, r) {
   }
   live.busy = '';
   liveRender();
-  if (live.node != null && st.parts.some(p => p.node === live.node)) await liveChecks(live.node);
   document.body.dataset.rev = live.doc.rev;
+  if (moved) liveFine().catch(() => {});
+  if (live.node != null && st.parts.some(p => p.node === live.node)) liveChecks(live.node);
 }
 const liveSend = (url, o, what) => inLine(async () => {
   live.busy = what; liveRender();
@@ -1048,6 +1085,10 @@ async function main() {
   live.on = q.get('live') === '1';
   if (live.on) live.proc = q.get('proc') || live.proc;
   let sc, base = '';
+  if (live.on) {
+    document.querySelectorAll('[data-live]').forEach(e => { e.hidden = false; });
+    wb = workbench({ THREE, st, cv, live, scene, pick, camera: () => camera, dirty, props, apply: liveApply, applyLook, fit, status });
+  }
   if (live.on) { live.doc = await (await fetch('/api/doc')).json(); sc = liveScene(live.doc); document.body.classList.add('live'); }
   else { sc = await (await fetch(src)).json(); base = src.slice(0, src.lastIndexOf('/') + 1); }
   live.failed = await loadParts(sc, base, true);
@@ -1068,6 +1109,7 @@ async function main() {
       if (!live.busy && live.doc.history[v]) liveStep(v);
     }, true);
     liveWatch();
+    liveFine().catch(() => {});
     if (st.parts.length) select(st.parts[0], false);
   }
   document.body.classList.add('ready');
@@ -1109,5 +1151,5 @@ function screenOf(pts) {
   const r = cv.getBoundingClientRect();
   return pts.map(a => { const v = new THREE.Vector3(...a).project(camera); return [r.left + (v.x * 0.5 + 0.5) * r.width, r.top + (-v.y * 0.5 + 0.5) * r.height]; });
 }
-window.bcv = { live: () => ({ doc: live.doc, checks: live.checks, last: live.last, busy: live.busy, near: live.near, nearing: live.nearing, from: live.from, failed: live.failed.map(p => p.node) }), liveApply, liveStep, liveChecks, parts: () => st.parts.map(p => ({ node: p.node, lo: p.info.lo, hi: p.info.hi, volume: p.info.volume, tris: p.info.tris })), view, screenOf, setMeasure, measureClick, projectedBounds, bench, boxes, gpu, camera: () => ({ pos: persp.position.toArray(), tgt: st.target.toArray(), ortho: camera === ortho }), setSelMode, st, fit, view, select, setSection, setExplode, setMode, isolate, setScheme, snapshot, pick, useCamera, persp, ortho, toggleRun, updateSection };
+window.bcv = { wb: () => wb, live: () => ({ doc: live.doc, checks: live.checks, last: live.last, busy: live.busy, near: live.near, nearing: live.nearing, from: live.from, failed: live.failed.map(p => p.node) }), ents: () => wb ? wb.ents.map(wb.describe) : [], liveApply, liveStep, liveChecks, parts: () => st.parts.map(p => ({ node: p.node, lo: p.info.lo, hi: p.info.hi, volume: p.info.volume, tris: p.info.tris })), view, screenOf, setMeasure, measureClick, projectedBounds, bench, boxes, gpu, camera: () => ({ pos: persp.position.toArray(), tgt: st.target.toArray(), ortho: camera === ortho }), setSelMode, st, fit, view, select, setSection, setExplode, setMode, isolate, setScheme, snapshot, pick, useCamera, persp, ortho, toggleRun, updateSection };
 main().catch(e => { $('load-t').textContent = 'Error: ' + e.message; console.error(e); });

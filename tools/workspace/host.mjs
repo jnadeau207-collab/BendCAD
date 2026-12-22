@@ -162,7 +162,7 @@ const server = http.createServer(async (req, res) => {
   if (req.headers['x-bendcad'] !== '1') return send(res, 403, { ok: false, out: 'missing x-bendcad header' });
   try {
     const u = new URL(req.url, 'http://x');
-    if (u.pathname === '/id') return send(res, 200, { bin: BIN, kernel: stamp().split(':')[0], pid: process.pid });
+    if (u.pathname === '/id') return send(res, 200, { bin: BIN, kernel: stamp().split(':')[0], stamp: stamp(), pid: process.pid });
     if (u.pathname === '/events') {
       const d = open(u.searchParams.get('design'));
       await locked(async () => sync(d, 'edited outside the workspace', 'file'));

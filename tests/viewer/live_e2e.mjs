@@ -16,6 +16,7 @@ const EDITS = ['(param D 10 10 10.015)', '(param C 0.1)', '(node 1 (box 40 30 8)
   '(material 2 6061-T6 2700 23.6e-6 68900 0.33)'];
 const nearOf = (L, id) => L.near && L.near.rows.find(r => r.node === id);
 const waitNear = (page, node) => page.waitForFunction(n => { const l = window.bcv.live(); return l.near && l.near.node === n && !l.nearing && !l.busy; }, node, { timeout: 120000 });
+const fineMesh = page => page.waitForFunction(() => document.body.dataset.fine === window.bcv.live().doc.rev, null, { timeout: 60000 });
 const PLATE = d => 9600 - Math.PI * d * d / 4 * 8;
 
 const wsl = (...a) => spawnSync('wsl.exe', ['-e', ...a], { encoding: 'utf8' });
@@ -40,6 +41,7 @@ try {
   const shot = async (name, note) => { await settle(page); const f = path.join(OUT, name + '.png'); await page.screenshot({ path: f }); rep.shots.push({ file: path.relative(ROOT, f).replace(/\\/g, '/'), note }); };
   const t0 = Date.now();
   await ready(page, live.url);
+  await fineMesh(page);
   rep.timings.open_ms = Date.now() - t0;
   let L = await page.evaluate(() => window.bcv.live());
   let parts = await page.evaluate(() => window.bcv.parts());
@@ -75,6 +77,7 @@ try {
   await page.press('#live input[data-p="D"]', 'Enter');
   await page.waitForFunction(r => document.body.dataset.rev !== r && !window.bcv.live().busy, rev0, { timeout: 120000 });
   rep.timings.edit_to_checked_ms = Date.now() - t1;
+  await fineMesh(page);
   L = await page.evaluate(() => window.bcv.live());
   parts = await page.evaluate(() => window.bcv.parts());
   const pin1 = parts.find(p => p.node === 4), plate1 = parts.find(p => p.node === 2);

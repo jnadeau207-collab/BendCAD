@@ -30,9 +30,11 @@ export async function journey(name, port, edits, body) {
   sh('mkdir', '-p', DIR); sh(BIN, design, 'new');
   const ap = sh(BIN, design, 'apply', ...edits);
   chk('the fixture design is committed', /^committed/m.test(ap), { out: ap.slice(-600) });
+  if (!rep.checks[0].ok) { process.exitCode = 1; return; }
   const live = await startLive(design, BIN, port), b = await browser(), agent = mcp();
   try {
     const page = await b.newPage({ viewport: { width: 1600, height: 1000 } }), errors = [];
+    page.setDefaultTimeout(10000);
     page.on('pageerror', e => errors.push(String(e)));
     page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
     const shot = async (n, note) => { await settle(page, 400); await page.screenshot({ path: path.join(OUT, n + '.png') }); rep.shots.push({ file: n + '.png', note }); };

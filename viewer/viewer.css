@@ -161,3 +161,12 @@ body[data-theme="day"] .st.not-analyzed, body[data-theme="day"] .st.na { color: 
 .procs { margin: 12px 0 6px; gap: 2px; }
 .procs button { height: 24px; padding: 0 10px; border-radius: 5px; color: var(--dim); }
 .procs button:hover { color: var(--ink); background: var(--hov); }
+.grp button, .ctl button { white-space: nowrap; }
+.grp button:disabled { opacity: 0.35; pointer-events: none; }
+body.live .grp > button span, body.live .menu > button span { display: none; }
+@media (min-width: 1900px) { body.live .grp > button span, body.live .menu > button span { display: inline; } }
+#over { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: 3; }
+#over polyline { fill: none; stroke: var(--acc); stroke-width: 3.5; }
+#over polyline.hov { stroke-width: 2.5; opacity: 0.7; }
+#over circle { fill: var(--acc); stroke: var(--bg); stroke-width: 1.5; }
+#over circle.hov { opacity: 0.7; }

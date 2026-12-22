@@ -228,7 +228,7 @@ All gates must pass on **ONE unified release binary** before declaring BendCAD c
   - Add `.bcd` write mutex, `fs.watch` + SSE push updates to all connected clients, persistent undo/redo snapshot stack, and `faces -f` durable `faceMeta` (`name`, `kind`, `loops`, `frame`) in `/api/doc`.
   - **Verify:** Concurrent viewer + MCP edit stays consistent; SSE updates viewport live; undo/redo restores exact `.bcd` and mesh state.
 
-- [ ] **`CP-5.2` Binary Preset-0 Streaming Viewport & Full Part/Face/Edge/Vertex Picking**
+- [x] **`CP-5.2` Binary Preset-0 Streaming Viewport & Full Part/Face/Edge/Vertex Picking**
   - Stream binary triangle + edge buffers (`/api/mesh/:id.bin`) cached by `CE` node hash (< 200 ms interactive refresh).
   - Extend `viewer/app.js` selection modes to `part | face | edge | vertex`, render pickable B-rep edges (`g e<ei> faceA faceB`), fix `liveProps()` to display durable `Fn` names, surface type, area, and contextual feature actions.
   - **Verify:** Clicking any face or edge in Three.js resolves exact kernel `Fn` / `edge(faceA, faceB)` and planar frame in < 200 ms.

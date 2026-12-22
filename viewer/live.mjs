@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
+import { parse, encode } from './mesh-worker.js';
 import { workspace, toWsl } from '../tools/workspace/client.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -14,7 +15,7 @@ const PROC = opt('--proc', 'mill');
 const DESIGN = toWsl(args[0] || '');
 if (!DESIGN) { console.error('usage: node viewer/live.mjs DESIGN.bcd [--port N] [--bin KERNEL] [--proc mill|lathe|fdm|sla]'); process.exit(2); }
 const CACHE = '/var/tmp/bcl-live-' + crypto.createHash('sha1').update(DESIGN + PORT).digest('hex').slice(0, 10);
-const PRIM = new Set(['prism', 'box', 'cylinder', 'revolve', 'cone', 'sphere', 'torus', 'import', 'flat', 'naca4', 'blade', 'loft', 'loft-open', 'sweep', 'sweep-open', 'patch']);
+const PRIM = new Set(['plane', 'sketch', 'prism', 'box', 'cylinder', 'revolve', 'cone', 'sphere', 'torus', 'import', 'flat', 'naca4', 'blade', 'loft', 'loft-open', 'sweep', 'sweep-open', 'patch']);
 const BOOL = new Set(['union', 'difference', 'intersection']);
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.json': 'application/json' };
 
@@ -37,15 +38,19 @@ function parseShow(txt) {
     m = ln.match(/^\(node (\d+) \((\S+)(.*)\)$/);
     if (m) nodes.push({ id: +m[1], op: m[2], text: ln });
   }
-  const pos = new Map(nodes.map((n, i) => [n.id, i])), used = new Set();
+  const byId = new Map(nodes.map(n => [n.id, n])), used = new Set();
   for (const n of nodes) {
-    if (PRIM.has(n.op)) continue;
-    const body = n.text.slice(n.text.indexOf('(' + n.op) + n.op.length + 1);
-    const nums = [...body.matchAll(/(?:^|[\s(])(\d+)(?=[\s)])/g)].map(x => +x[1]).filter(x => pos.has(x) && pos.get(x) < pos.get(n.id));
-    nums.slice(0, BOOL.has(n.op) ? 2 : 1).forEach(x => used.add(x));
-    n.base = nums.slice(0, BOOL.has(n.op) ? 2 : 1);
+    const t = n.text.replace(/ \(intent [^()]*\)\)$/, ''), head = PRIM.has(n.op) ? null : t.match(/^\(node \d+ \(\S+ (\d+)(?: (\d+))?/);
+    const base = head ? [head[1], ...(BOOL.has(n.op) && head[2] ? [head[2]] : [])] : [];
+    const more = [...t.matchAll(/\((?:face|edge|plane|sketch) (?:offset |angle )?(\d+)(?=[\s)])|\bn(\d+)\./g)].map(m => m[1] || m[2]);
+    const own = n.op === 'plane' && (t.match(/\(plane (?:offset|angle) (\d+)/) || [])[1];
+    const known = xs => [...new Set(xs.map(Number))].filter(x => x !== n.id && byId.has(x));
+    n.base = known(own ? [own] : base); n.refs = known([...n.base, ...more]);
+    if (n.op !== 'plane') n.base.forEach(x => used.add(x));
   }
-  return { params, nodes, parts: nodes.filter(n => !used.has(n.id)).map(n => n.id) };
+  const root = n => n.op === 'move' || n.op === 'rotate' ? root(byId.get(n.base[0]) || { op: '' }) : n.op;
+  for (const n of nodes) n.flat = ['plane', 'sketch'].includes(root(n));
+  return { params, nodes, parts: nodes.filter(n => !n.flat && !used.has(n.id)).map(n => n.id) };
 }
 function parseEval(txt) {
   const r = {};
@@ -85,39 +90,73 @@ function parseFaces(txt) {
   }
   return r;
 }
+function parseEdges(txt) {
+  const r = [];
+  for (const ln of txt.split('\n')) {
+    const m = ln.match(/^e(\d+) (\(edge \d+ (\S+) (\S+)\)) (\S+) len=(\S+) (\S+)(?: deg=(\S+))?/);
+    if (m) r.push({ id: +m[1], sel: m[2], a: m[3], b: m[4], kind: m[5], len: +m[6], sense: m[7], deg: m[8] === undefined ? null : +m[8] });
+  }
+  return r;
+}
 let doc = null, loading = null;
-const meshes = new Map();
-const objOf = (f, t) => {
-  let p = null;
-  return () => p || (p = /^wrote /.test(t) ? WS.read(f).then(c => c ? { ok: true, obj: c, out: t } : { ok: false, out: `the mesh file ${f} is gone` }) : Promise.resolve({ ok: false, out: t }));
+const store = new Map();
+const kbuild = WS.id().then(i => i.stamp);
+async function keysOf(d) {
+  const lines = d.text.split('\n').filter(Boolean), byId = new Map(d.nodes.map(n => [n.id, n])), prm = new Map(d.params.map(p => [p.name, `${p.value} ${p.lo} ${p.hi} ${p.cls}`]));
+  const other = lines.filter(l => !/^\((node|param|part|assembly) /.test(l)).join('\n') + await kbuild;
+  return new Map(d.parts.map(id => {
+    const seen = new Set(), used = new Set(), todo = [id];
+    while (todo.length) {
+      const n = todo.pop();
+      if (seen.has(n)) continue;
+      seen.add(n);
+      for (const t of byId.get(n).text.match(/[A-Za-z_][\w.-]*/g) || []) if (prm.has(t)) used.add(t);
+      todo.push(...byId.get(n).refs);
+    }
+    const h = crypto.createHash('sha1').update(other);
+    for (const n of [...seen].sort((a, b) => a - b)) h.update(byId.get(n).text);
+    for (const p of [...used].sort()) h.update(p + prm.get(p));
+    return [id, h.digest('hex').slice(0, 16)];
+  }));
+}
+const fileOf = (key, q) => `${CACHE}-${key}-${q}.obj`;
+const meshOf = async (f, t) => {
+  if (!/^wrote /.test(t)) return { ok: false, out: t };
+  const b = await WS.read(f);
+  return b ? { ok: true, bin: Buffer.from(encode(parse(b.toString('latin1'))).buffer) } : { ok: false, out: `the mesh file ${f} is gone` };
 };
 async function build() {
   const s = await kernel(['show']);
   if (doc && doc.rev === s.rev) return Object.assign(doc, { history: hist(s) });
   const d = parseShow(s.out);
-  Object.assign(d, { rev: s.rev, file: DESIGN, name: path.basename(DESIGN, '.bcd'), proc: PROC, history: hist(s) });
-  const files = d.parts.map(id => `${CACHE}-${d.rev}-${id}.obj`);
-  const b = await batch(['eval'], ...d.parts.flatMap((id, i) => [['tess', String(id), files[i]], ['faces', String(id), '-f']]));
+  Object.assign(d, { rev: s.rev, text: s.out, file: DESIGN, name: path.basename(DESIGN, '.bcd'), proc: PROC, history: hist(s) });
+  const keys = await keysOf(d), todo = [...new Set(d.parts)].filter(id => !store.has(keys.get(id)));
+  const b = await batch(['eval'], ...todo.flatMap(id => [['tess', String(id), fileOf(keys.get(id), 0), '0'], ['faces', String(id), '-f'], ['edges', String(id)]]));
   if (b.rev !== d.rev) return build();
   const sg = segs(b.out), ev = parseEval(sg[0] || '');
   d.eval_ms = b.ms;
   for (const n of d.nodes) Object.assign(n, ev[n.id] || { status: 'unknown' });
-  d.faces = {};
-  d.parts.forEach((id, i) => { meshes.set(d.rev + ':' + id, objOf(files[i], sg[2 * i + 1] || b.out.trim())); d.faces[id] = parseFaces(sg[2 * i + 2] || ''); });
-  for (const k of [...meshes.keys()].slice(0, Math.max(0, meshes.size - 400))) meshes.delete(k);
+  todo.forEach((id, i) => {
+    const k = keys.get(id), t = sg[3 * i + 1] || b.out.trim();
+    store.set(k, { node: id, mesh: [meshOf(fileOf(k, 0), t), null], faces: parseFaces(sg[3 * i + 2] || ''), edges: parseEdges(sg[3 * i + 3] || '') });
+  });
+  d.keys = {}; d.faces = {}; d.edges = {};
+  for (const id of d.parts) { const k = keys.get(id), e = store.get(k); store.delete(k); store.set(k, e); d.keys[id] = k; d.faces[id] = e.faces; d.edges[id] = e.edges; }
+  for (const k of [...store.keys()].slice(0, Math.max(0, store.size - 600))) store.delete(k);
   doc = d;
   return d;
 }
 const loadDoc = () => loading || (loading = build().finally(() => { loading = null; }));
 const hist = s => ({ undo: s.undo, redo: s.redo, cur: s.cur, items: (s.history || []).slice(-60) });
-async function mesh(node, rev) {
-  const k = rev + ':' + node;
-  if (!meshes.has(k)) {
-    const f = `${CACHE}-${rev}-${node}.obj`, t = await kernel(['tess', String(node), f]);
-    if (t.rev !== rev) return { ok: false, out: `revision ${rev} is no longer current` };
-    meshes.set(k, objOf(f, t.out.trim()));
+async function refine() {
+  const d = doc, todo = d.parts.filter(id => { const e = store.get(d.keys[id]); return e && !e.mesh[1]; });
+  if (todo.length) {
+    const r = await WS.side([DESIGN, 'batch', ...todo.flatMap((id, i) => [...(i ? ['::'] : []), 'tess', String(id), fileOf(d.keys[id], 1), '1'])], 600000);
+    if (r.stale || doc.rev !== d.rev) return { rev: d.rev, stale: true, keys: [] };
+    const sg = segs(r.out);
+    todo.forEach((id, i) => { const e = store.get(d.keys[id]); if (e && /^wrote /.test(sg[i] || '')) e.mesh[1] = meshOf(fileOf(d.keys[id], 1), sg[i]); });
   }
-  return meshes.get(k)();
+  return { rev: d.rev, stale: false, keys: d.parts.filter(id => store.get(d.keys[id])?.mesh[1]).map(id => d.keys[id]) };
 }
 WS.watch(DESIGN, m => {
   if (now === m.rev && m.type === 'open') return;
@@ -177,7 +216,7 @@ http.createServer(async (req, res) => {
     if (u.pathname === '/api/edit' && req.method === 'POST') {
       const { edit, base } = JSON.parse(await body(req));
       if (typeof edit !== 'string' || !edit.startsWith('(')) return send(res, 400, { ok: false, out: 'edit must be one s-expression' });
-      const r = await kernel(['apply', edit], { base });
+      const r = await kernel(['apply', edit], { base, timeout: 60000 });
       const ok = /^committed/m.test(r.out);
       const why = r.out.split('\n').map(l => l.trim()).filter(l => /^node \d+: (error|refused)/.test(l) || /^(rejected|refused|error)\b/.test(l));
       const d = await loadDoc();
@@ -195,10 +234,14 @@ http.createServer(async (req, res) => {
       clients.add(res); res.on('close', () => clients.delete(res));
       return;
     }
-    let m = u.pathname.match(/^\/api\/mesh\/(\d+)\.obj$/);
+    if (u.pathname === '/api/refine' && req.method === 'POST') { if (!doc) await loadDoc(); return send(res, 200, await refine()); }
+    let m = u.pathname.match(/^\/api\/mesh\/([0-9a-f]{16})-([01])\.bin$/);
     if (m) {
-      const r = await mesh(+m[1], u.searchParams.get('rev') || (doc && doc.rev) || '0');
-      return r.ok ? send(res, 200, r.obj, 'text/plain') : send(res, 422, r.out, 'text/plain');
+      const e = store.get(m[1]), r = e && await e.mesh[+m[2]];
+      if (!r) return send(res, 404, 'no such mesh', 'text/plain');
+      if (!r.ok) return send(res, 422, r.out, 'text/plain');
+      res.writeHead(200, { 'content-type': 'application/octet-stream', 'cache-control': 'max-age=31536000, immutable' });
+      return res.end(r.bin);
     }
     m = u.pathname.match(/^\/api\/checks\/(\d+)$/);
     if (m) return send(res, 200, await checks(+m[1], u.searchParams.get('proc') || PROC));

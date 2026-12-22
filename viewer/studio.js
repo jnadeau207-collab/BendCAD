@@ -109,7 +109,7 @@ export function partMaterial(key, lo, hi) {
   });
   const tint = !!(f.tintTop && lo);
   const u = {
-    hf: { value: -9 }, sf: { value: -9 }, facc: { value: new THREE.Color('#6EE7FF') },
+    hf: { value: -9 }, sfs: { value: new Array(8).fill(-9) }, sf: { value: -9 }, facc: { value: new THREE.Color('#6EE7FF') },
     tintTop: { value: new THREE.Color(f.tintTop || '#000000') }, tz: { value: new THREE.Vector2(lo ? lo[2] : 0, hi ? hi[2] : 1) }
   };
   m.userData.u = u;
@@ -117,11 +117,11 @@ export function partMaterial(key, lo, hi) {
     Object.assign(sh.uniforms, u);
     sh.vertexShader = 'attribute float fid;\nvarying float vf;\nvarying float vz;\n' +
       sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvf = fid;\nvz = position.z;');
-    sh.fragmentShader = 'varying float vf; varying float vz; uniform float hf, sf; uniform vec3 facc, tintTop; uniform vec2 tz;\n' + sh.fragmentShader
+    sh.fragmentShader = 'varying float vf; varying float vz; uniform float hf, sf; uniform float sfs[8]; uniform vec3 facc, tintTop; uniform vec2 tz;\n' + sh.fragmentShader
       .replace('#include <color_fragment>', '#include <color_fragment>\n' + (tint
         ? 'float hz = 1.0 - smoothstep(tz.x, mix(tz.x, tz.y, 0.75), vz);\ndiffuseColor.rgb = mix(diffuseColor.rgb, tintTop, hz * hz * 0.75);'
         : ''))
-      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\nif (abs(vf - sf) < 0.5) totalEmissiveRadiance += facc * 0.42;\nelse if (abs(vf - hf) < 0.5) totalEmissiveRadiance += facc * 0.16;');
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\nbool on = abs(vf - sf) < 0.5; for (int k = 0; k < 8; k++) on = on || abs(vf - sfs[k]) < 0.5;\nif (on) totalEmissiveRadiance += facc * 0.42;\nelse if (abs(vf - hf) < 0.5) totalEmissiveRadiance += facc * 0.16;');
   };
   m.customProgramCacheKey = () => (tint ? 'tint' : 'part');
   return m;

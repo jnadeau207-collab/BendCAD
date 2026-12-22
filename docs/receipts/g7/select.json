@@ -1,0 +1,359 @@
+{
+ "gate": "G7",
+ "journey": "select",
+ "binary": "/home/jesse/bc/bendcad",
+ "kernel": "/home/jesse/bc/bendcad-r177",
+ "sha256": "d6618aa3c337eea8a28a6490ae048ed79ed5b593628f02f51be67ffdcc286f85",
+ "design": [
+  "(param D 10 10 10.015)",
+  "(node 1 (box 40 30 8) (intent create any 0 1 0))",
+  "(node 2 (holes 1 (face 1 0 top) through (hole 20 15 (/ D 2))) (intent remove any any 1 1))",
+  "(node 3 (prism 0 12 (region (path 0 0 (line 30 0) (line 30 20) (line 0 10) (line 0 0)))) (intent create any 0 1 0))",
+  "(node 4 (move 3 60 0 0 0) (intent same any any 1 0))",
+  "(node 5 (fillet 4 (edge 4 n3.c0.top n3.c0.wall.0.0) 2) (intent remove any any 1 0))"
+ ],
+ "checks": [
+  {
+   "name": "the fixture design is committed",
+   "ok": true,
+   "out": "0000000006]x[-5.3290705182007527e-14, 12.000000000000057] vertices=8 edges=12 faces=6 solids=1 genus=0 linear_uncertainty=5.3290705182007514e-14\nnode 5: ok material=remove faces_created=1 faces_modified=2 solids=1 through_holes=0 | volume=[5374.247779602319, 5374.247779613069] area=[1972.0042841331058, 1972.0042841370516] bbox=[59.99999999999993, 90.00000000000009]x[-5.329070518200753e-14, 20.000000000000064]x[-5.329070518200753e-14, 12.000000000000059] vertices=10 edges=15 faces=7 solids=1 genus=0 linear_uncertainty=6.81676937119847e-14 | proof: k1-crossing-certified V10 E15 F7 S1\n\ncommitted\n"
+  },
+  {
+   "name": "every meshed face lies on the kernel surface its durable name stands for",
+   "ok": true,
+   "fit": [
+    {
+     "node": 2,
+     "faces": 7,
+     "meshed": 7,
+     "kinds": true,
+     "worst": 6.703153765386105e-7,
+     "edges": 14,
+     "named": true
+    },
+    {
+     "node": 5,
+     "faces": 7,
+     "meshed": 7,
+     "kinds": true,
+     "worst": 4.3524864645760886e-7,
+     "edges": 15,
+     "named": true
+    }
+   ]
+  },
+  {
+   "name": "every drawn edge carries a kernel edge selector",
+   "ok": true,
+   "fit": [
+    {
+     "node": 2,
+     "faces": 7,
+     "meshed": 7,
+     "kinds": true,
+     "worst": 6.703153765386105e-7,
+     "edges": 14,
+     "named": true
+    },
+    {
+     "node": 5,
+     "faces": 7,
+     "meshed": 7,
+     "kinds": true,
+     "worst": 4.3524864645760886e-7,
+     "edges": 15,
+     "named": true
+    }
+   ]
+  },
+  {
+   "name": "clicking the top face selects it by its durable name with its frame",
+   "ok": true,
+   "e": [
+    {
+     "name": "n1.c0.top",
+     "kind": "face",
+     "loops": 2,
+     "frame": {
+      "o": [
+       0,
+       0,
+       8
+      ],
+      "x": [
+       1,
+       0,
+       0
+      ],
+      "y": [
+       0,
+       1,
+       0
+      ],
+      "n": [
+       0,
+       0,
+       1
+      ]
+     },
+     "surface": "plane",
+     "node": 2
+    }
+   ],
+   "ms": 29
+  },
+  {
+   "name": "the panel shows the face name, surface, area and normal",
+   "ok": true,
+   "pan": "n1.c0.top plane face of node 2 Surface plane Loops 2 Area 1121.96 mm² MESH Origin 0, 0, 8 Normal 0, 0, 1"
+  },
+  {
+   "name": "the bore wall is selected through the hole as a 10 mm cylinder",
+   "ok": true,
+   "e": [
+    {
+     "name": "n2.c0.wall.0.0",
+     "kind": "face",
+     "loops": 2,
+     "axis": {
+      "o": [
+       20,
+       15,
+       0
+      ],
+      "d": [
+       0,
+       0,
+       1
+      ]
+     },
+     "radius": [
+      5,
+      5
+     ],
+     "side": "concave",
+     "surface": "cylinder",
+     "node": 2
+    }
+   ],
+   "ms": 3
+  },
+  {
+   "name": "Ctrl-click adds a second face",
+   "ok": true,
+   "e": [
+    {
+     "name": "n2.c0.wall.0.0",
+     "kind": "face",
+     "loops": 2,
+     "axis": {
+      "o": [
+       20,
+       15,
+       0
+      ],
+      "d": [
+       0,
+       0,
+       1
+      ]
+     },
+     "radius": [
+      5,
+      5
+     ],
+     "side": "concave",
+     "surface": "cylinder",
+     "node": 2
+    },
+    {
+     "name": "n1.c0.wall.1.0",
+     "kind": "face",
+     "loops": 1,
+     "frame": {
+      "o": [
+       40,
+       0,
+       0
+      ],
+      "x": [
+       0,
+       1,
+       0
+      ],
+      "y": [
+       0,
+       0,
+       1
+      ],
+      "n": [
+       1,
+       0,
+       0
+      ]
+     },
+     "surface": "plane",
+     "node": 2
+    }
+   ],
+   "ms": 4
+  },
+  {
+   "name": "clicking the front top edge gives the kernel edge selector",
+   "ok": true,
+   "e": [
+    {
+     "node": 2,
+     "id": 4,
+     "sel": "(edge 2 n1.c0.top n1.c0.wall.0.0)",
+     "a": "n1.c0.top",
+     "b": "n1.c0.wall.0.0",
+     "kind": "edge",
+     "len": 40,
+     "sense": "convex",
+     "deg": 90,
+     "curve": "line"
+    }
+   ],
+   "ms": 24
+  },
+  {
+   "name": "Ctrl-click adds the hole rim, a circle",
+   "ok": true,
+   "e": [
+    {
+     "node": 2,
+     "id": 4,
+     "sel": "(edge 2 n1.c0.top n1.c0.wall.0.0)",
+     "a": "n1.c0.top",
+     "b": "n1.c0.wall.0.0",
+     "kind": "edge",
+     "len": 40,
+     "sense": "convex",
+     "deg": 90,
+     "curve": "line"
+    },
+    {
+     "node": 2,
+     "id": 13,
+     "sel": "(edge 2 n1.c0.top n2.c0.wall.0.0)",
+     "a": "n1.c0.top",
+     "b": "n2.c0.wall.0.0",
+     "kind": "edge",
+     "len": 10,
+     "sense": "convex",
+     "deg": null,
+     "curve": "circle"
+    }
+   ],
+   "ms": 24
+  },
+  {
+   "name": "an edge hidden behind the part cannot be picked through it",
+   "ok": true,
+   "e": [],
+   "ms": 3
+  },
+  {
+   "name": "clicking a corner selects the vertex at its exact position",
+   "ok": true,
+   "e": [
+    {
+     "kind": "vertex",
+     "node": 2,
+     "at": [
+      40,
+      0,
+      8
+     ]
+    }
+   ],
+   "ms": 55
+  },
+  {
+   "name": "each click resolves to the kernel entity in under 200 ms",
+   "ok": true,
+   "times": [
+    29,
+    3,
+    24,
+    24,
+    55
+   ]
+  },
+  {
+   "name": "an edit shows its new mesh in under 200 ms",
+   "ok": true,
+   "ms": 75
+  },
+  {
+   "name": "the selected edge stays selected across the edit",
+   "ok": true,
+   "e1": [
+    {
+     "node": 2,
+     "id": 4,
+     "sel": "(edge 2 n1.c0.top n1.c0.wall.0.0)",
+     "a": "n1.c0.top",
+     "b": "n1.c0.wall.0.0",
+     "kind": "edge",
+     "len": 40,
+     "sense": "convex",
+     "deg": 90,
+     "curve": "line"
+    }
+   ]
+  },
+  {
+   "name": "only the part that changed is meshed and sent again",
+   "ok": true,
+   "net": [
+    "http://127.0.0.1:8812/api/mesh/0efa3c34bf3ab337-0.bin",
+    "http://127.0.0.1:8812/api/mesh/0efa3c34bf3ab337-1.bin"
+   ],
+   "keys0": {
+    "2": "f0edc8f332cd95a2",
+    "5": "e234d239f76b59fb"
+   },
+   "keys1": {
+    "2": "0efa3c34bf3ab337",
+    "5": "e234d239f76b59fb"
+   }
+  },
+  {
+   "name": "meshes travel as binary",
+   "ok": true
+  },
+  {
+   "name": "Escape clears the selection",
+   "ok": true
+  },
+  {
+   "name": "no page or console errors",
+   "ok": true,
+   "errors": []
+  }
+ ],
+ "shots": [
+  {
+   "file": "select-face.png",
+   "note": "the top face selected by a click, with its kernel name and frame"
+  },
+  {
+   "file": "select-edge.png",
+   "note": "a straight edge and the hole rim selected"
+  }
+ ],
+ "timings": {
+  "click_to_kernel_name_ms": [
+   29,
+   3,
+   24,
+   24,
+   55
+  ],
+  "edit_to_mesh_ms": 75
+ },
+ "passed": 18,
+ "total": 18
+}

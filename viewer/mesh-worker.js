@@ -33,6 +33,26 @@ function parse(txt) {
   return { v, f, tf, kinds, gtag, lines, edges };
 }
 
+function encode(m) {
+  const pts = m.lines.reduce((n, l) => n + l.length, 0);
+  const head = new TextEncoder().encode(JSON.stringify({ nv: m.v.length, nt: m.tf.length, np: pts, kinds: m.kinds, gtag: m.gtag, lens: m.lines.map(l => l.length), edges: m.edges }));
+  const at = Math.ceil((4 + head.length) / 8) * 8, out = new ArrayBuffer(at + 8 * (m.v.length + pts) + 16 * m.tf.length);
+  new DataView(out).setUint32(0, head.length, true);
+  new Uint8Array(out, 4, head.length).set(head);
+  new Float64Array(out, at, m.v.length).set(m.v);
+  const L = new Float64Array(out, at + 8 * m.v.length, pts);
+  m.lines.reduce((k, l) => (L.set(l, k), k + l.length), 0);
+  new Uint32Array(out, at + 8 * (m.v.length + pts), 3 * m.tf.length).set(m.f);
+  new Int32Array(out, at + 8 * (m.v.length + pts) + 12 * m.tf.length, m.tf.length).set(m.tf);
+  return new Uint8Array(out);
+}
+function decode(buf) {
+  const n = new DataView(buf).getUint32(0, true), h = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, n)));
+  const at = Math.ceil((4 + n) / 8) * 8, L = new Float64Array(buf, at + 8 * h.nv, h.np), i = at + 8 * (h.nv + h.np);
+  let k = 0;
+  return { v: new Float64Array(buf, at, h.nv), f: new Uint32Array(buf, i, 3 * h.nt), tf: new Int32Array(buf, i + 12 * h.nt, h.nt), kinds: h.kinds, gtag: h.gtag, lines: h.lens.map(x => L.slice(k, k += x)), edges: h.edges };
+}
+
 function weld(v) {
   const n = v.length / 3, size = 1 << Math.ceil(Math.log2(n * 2 + 2)), w = new Uint32Array(v.buffer);
   const table = new Int32Array(size).fill(-1), map = new Uint32Array(n), out = [];
@@ -152,7 +172,7 @@ function surfaceNormals(v, f, tf, kinds, fn, ca, start, inc, pos, nor, fid, idx,
 }
 
 function build(txt) {
-  const { v: raw, f: rf, tf, kinds, gtag, lines } = parse(txt);
+  const { v: raw, f: rf, tf, kinds, gtag, lines, edges: named } = typeof txt === 'string' ? parse(txt) : decode(txt);
   const grouped = kinds.length > 0;
   const { w: v, map, find } = weld(raw);
   const nt = rf.length / 3, nv = v.length / 3;
@@ -257,18 +277,19 @@ function build(txt) {
   return {
     pos: Float32Array.from(pos), nor: Float32Array.from(nor), fid: Float32Array.from(fid), idx, edges: Float32Array.from(edges),
     kinds, gtag, farea: Array.from(farea),
+    brep: named.map((e, k) => { const pts = []; for (let i = e.lineIdx; i < (k + 1 < named.length ? named[k + 1].lineIdx : lines.length); i++) pts.push(...lines[i]); return { id: e.id, a: e.faceA, b: e.faceB, pts: Float64Array.from(pts) }; }).filter(e => e.pts.length > 5),
     tris: nt, volume: vol, area, centroid: vol ? [cx / vol, cy / vol, cz / vol] : [0, 0, 0], lo, hi
   };
 }
 
-export { build };
+export { build, parse, encode };
 
 if (typeof self !== 'undefined') self.onmessage = async e => {
   const { id, url } = e.data;
   try {
     const r = await fetch(url);
     if (!r.ok) throw new Error(url + ' ' + r.status);
-    const m = build(await r.text());
+    const m = build(/\.bin(\?|$)/.test(url) ? await r.arrayBuffer() : await r.text());
     self.postMessage({ id, m }, [m.pos.buffer, m.nor.buffer, m.fid.buffer, m.idx.buffer, m.edges.buffer]);
   } catch (err) {
     self.postMessage({ id, error: String(err) });
