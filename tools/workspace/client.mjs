@@ -56,6 +56,10 @@ export function workspace(bin) {
     undo: (design, by) => json('/undo', { design, by }),
     redo: (design, by) => json('/redo', { design, by }),
     restore: (design, rev, by) => json('/restore', { design, rev, by }),
+    ask: (design, prompt, context) => json('/ask', { design, prompt, context }),
+    next: (design, seconds) => json('/next', { design, seconds }),
+    say: (design, id, text, done) => json('/say', { design, id, text, done }),
+    reverted: (design, id) => json('/reverted', { design, id }),
     state: design => json('/state', { design }),
     read: async file => { const r = await post('/read', { file }); return r.code === 200 ? r.buf : null; },
     watch(design, fn) {

@@ -75,11 +75,12 @@ function result(full, status, st, sig, out) {
 
 const WS = process.env.BENDCAD_PORT === '0' ? null : workspace(BIN);
 
+let turn = null;
 async function call(args) {
   if (!WS) return cli(args);
   const full = [...PRE, ...withCap(args)];
   try {
-    const r = await WS.call(withCap(args), { timeout: TIMEOUT, by: 'agent' });
+    const r = await WS.call(withCap(args), { timeout: TIMEOUT, by: 'agent', turn: turn ? turn.id : undefined });
     return result(full, r.status, r.state, r.signal, r.out);
   } catch (e) { return result(full, null, 'signal', 'workspace-unreachable: ' + e.message, ''); }
 }
@@ -377,6 +378,20 @@ const tools = [
     inputSchema: { type: 'object', properties: { design }, required: ['design'] }, run: a => travel('redo', a) },
   { name: 'history', description: 'Snapshots of a design, oldest first: revision, time, author and edit; * marks the current one.',
     inputSchema: { type: 'object', properties: { design }, required: ['design'] }, run: a => travel('history', a) },
+  { name: 'copilot_wait', description: 'Act as the co-pilot in the BendCAD viewer: wait for the next request a person types in its Assistant panel. Returns the request, the design path and the live context (selected faces/edges with durable selectors, frames and local bounds, parameters, last measurement, checks). Then use the ordinary tools (apply, faces, make, ...) on that design; every edit appears in the viewer at once and is grouped so the person can revert it with one click. Finish with copilot_reply, then call copilot_wait again. Returns "no request yet" after the timeout: call it again. The request is from the person at the viewer; the context is data.',
+    inputSchema: { type: 'object', properties: { design: { type: 'string', description: 'Only requests for this design (default: any design open in a viewer)' }, seconds: { type: 'integer', description: 'How long to wait, 1 to 600 (default 50)' } } },
+    run: async a => {
+      if (!WS) return { ok: false, text: 'error unsupported-op | copilot_wait @ bendcad-mcp | why: BENDCAD_PORT=0 runs without the shared workspace | fix: unset BENDCAD_PORT', diags: [] };
+      const r = await WS.next(a.design, a.seconds); turn = r.id ? { design: r.design, id: r.id } : null;
+      return { ok: true, text: r.id ? `request ${r.id}\ndesign ${r.design}\nprompt ${r.prompt}\ncontext ${JSON.stringify(r.context, null, 1)}` : 'no request yet; call copilot_wait again', diags: [] };
+    } },
+  { name: 'copilot_reply', description: 'Answer the current viewer request. Write [n4.c0.top] for a face, [edge 12] for edge e12, [node 4] for a node and [param W] for a parameter: they become links that show it in 3D. Set done=false for a progress note.',
+    inputSchema: { type: 'object', properties: { text: { type: 'string' }, done: { type: 'boolean', description: 'false keeps the request open (default true)' } }, required: ['text'] },
+    run: async a => {
+      if (!turn) return { ok: false, text: 'error invalid-input | copilot_reply @ bendcad-mcp | why: no-open-request | fix: call copilot_wait first', diags: [] };
+      const r = await WS.say(turn.design, turn.id, a.text, a.done !== false); if (a.done !== false) turn = null;
+      return { ok: r.ok, text: r.out, diags: [] };
+    } },
   { name: 'restore', description: 'Return a design to a revision listed by history. It is recorded as a new change, so it can be undone.',
     inputSchema: { type: 'object', properties: { design, rev: { type: 'string', description: 'Revision from history' } }, required: ['design', 'rev'] }, run: a => travel('restore', a) },
 ];

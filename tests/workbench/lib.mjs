@@ -28,16 +28,16 @@ export async function journey(name, port, edits, body) {
   const rep = { gate: 'G7', journey: name, binary: BIN, kernel: sh('readlink', '-f', BIN).trim(), sha256: sh('sha256sum', BIN).split(' ')[0], design: edits, checks: [], shots: [], timings: {} };
   const chk = (what, ok, extra = {}) => { rep.checks.push({ name: what, ok: !!ok, ...extra }); console.log(`${ok ? 'PASS' : 'FAIL'} ${what}${ok ? '' : ' ' + JSON.stringify(extra).slice(0, 1200)}`); };
   sh('mkdir', '-p', DIR); sh(BIN, design, 'new');
-  const ap = sh(BIN, design, 'apply', ...edits);
-  chk('the fixture design is committed', /^committed/m.test(ap), { out: ap.slice(-600) });
+  const ap = edits.length ? sh(BIN, design, 'apply', ...edits) : cat(design);
+  chk(edits.length ? 'the fixture design is committed' : 'the design starts empty', edits.length ? /^committed/m.test(ap) : /^\(bendcad 1\)\s*$/.test(ap), { out: ap.slice(-600) });
   if (!rep.checks[0].ok) { process.exitCode = 1; return; }
   const live = await startLive(design, BIN, port), b = await browser(), agent = mcp();
   try {
     const page = await b.newPage({ viewport: { width: 1600, height: 1000 } }), errors = [];
     page.setDefaultTimeout(10000);
-    page.on('pageerror', e => errors.push(String(e)));
+    page.on('pageerror', e => { errors.push(String(e)); if (process.env.G7_LOUD) console.log(String(e.stack || e)); });
     page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
-    const shot = async (n, note) => { await settle(page, 400); await page.screenshot({ path: path.join(OUT, n + '.png') }); rep.shots.push({ file: n + '.png', note }); };
+    const shot = async (n, note) => { await page.waitForFunction(() => !window.bcv.live().doc.parts.length || document.body.dataset.fine === document.body.dataset.rev, null, { timeout: 20000 }); await settle(page, 400); await page.screenshot({ path: path.join(OUT, n + '.png') }); rep.shots.push({ file: n + '.png', note }); };
     const L = () => page.evaluate(() => window.bcv.live());
     const idle = () => page.waitForFunction(() => !window.bcv.live().busy, null, { timeout: 60000 });
     const until = async (f, arg, what) => { try { await page.waitForFunction(f, arg, { timeout: 20000 }); return true; } catch { chk('timed out: ' + what, false); return false; } };

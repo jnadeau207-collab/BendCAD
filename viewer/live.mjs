@@ -30,7 +30,7 @@ const kernelIf = async (g, ...a) => {
   return { out: r.out, late: r.state === 'timeout', skipped: r.stale, ms: Date.now() - t0 };
 };
 
-function parseShow(txt) {
+function parseShow(txt, upto) {
   const params = [], nodes = [];
   for (const ln of txt.split('\n')) {
     let m = ln.match(/^\(param (\d+) (\S+) (\S+) (\S+) (\S+)(?: (\S+))?\)$/);
@@ -46,11 +46,13 @@ function parseShow(txt) {
     const own = n.op === 'plane' && (t.match(/\(plane (?:offset|angle) (\d+)/) || [])[1];
     const known = xs => [...new Set(xs.map(Number))].filter(x => x !== n.id && byId.has(x));
     n.base = known(own ? [own] : base); n.refs = known([...n.base, ...more]);
-    if (n.op !== 'plane') n.base.forEach(x => used.add(x));
   }
   const root = n => n.op === 'move' || n.op === 'rotate' ? root(byId.get(n.base[0]) || { op: '' }) : n.op;
   for (const n of nodes) n.flat = ['plane', 'sketch'].includes(root(n));
-  return { params, nodes, parts: nodes.filter(n => !n.flat && !used.has(n.id)).map(n => n.id) };
+  const cut = upto == null ? nodes.length : nodes.findIndex(n => n.id === upto) + 1 || nodes.length;
+  used.clear();
+  for (const n of nodes.slice(0, cut)) if (n.op !== 'plane') n.base.forEach(x => used.add(x));
+  return { upto: cut < nodes.length ? upto : null, params, nodes, parts: nodes.slice(0, cut).filter(n => !n.flat && !used.has(n.id)).map(n => n.id) };
 }
 function parseEval(txt) {
   const r = {};
@@ -63,6 +65,7 @@ function parseEval(txt) {
     if (v) e.volume = [+v[1], +v[2]];
     if (a) e.area = [+a[1], +a[2]];
     if (b) e.bbox = b.slice(1).map(Number);
+    const k = ln.match(/ vertices=.* solids=(\d+)/); if (k) e.solids = +k[1];
     const w = ln.match(/why: ([^|]*)/); if (w) e.why = w[1].trim();
     r[+m[1]] = e;
   }
@@ -98,7 +101,8 @@ function parseEdges(txt) {
   }
   return r;
 }
-let doc = null, loading = null;
+let last = null;
+const docs = new Map(), loads = new Map();
 const store = new Map();
 const kbuild = WS.id().then(i => i.stamp);
 async function keysOf(d) {
@@ -125,15 +129,18 @@ const meshOf = async (f, t) => {
   const b = await WS.read(f);
   return b ? { ok: true, bin: Buffer.from(encode(parse(b.toString('latin1'))).buffer) } : { ok: false, out: `the mesh file ${f} is gone` };
 };
-async function build() {
+async function build(upto) {
   const s = await kernel(['show']);
-  if (doc && doc.rev === s.rev) return Object.assign(doc, { history: hist(s) });
-  const d = parseShow(s.out);
+  if (last && last.rev !== s.rev) docs.clear();
+  const had = docs.get(upto);
+  if (had) return Object.assign(had, { history: hist(s) });
+  const d = parseShow(s.out, upto);
   Object.assign(d, { rev: s.rev, text: s.out, file: DESIGN, name: path.basename(DESIGN, '.bcd'), proc: PROC, history: hist(s) });
   const keys = await keysOf(d), todo = [...new Set(d.parts)].filter(id => !store.has(keys.get(id)));
-  const b = await batch(['eval'], ...todo.flatMap(id => [['tess', String(id), fileOf(keys.get(id), 0), '0'], ['faces', String(id), '-f'], ['edges', String(id)]]));
-  if (b.rev !== d.rev) return build();
-  const sg = segs(b.out), ev = parseEval(sg[0] || '');
+  const known = last && last.rev === d.rev;
+  const b = known && !todo.length ? { rev: d.rev, out: '', ms: 0 } : await batch([known ? 'show' : 'eval'], ...todo.flatMap(id => [['tess', String(id), fileOf(keys.get(id), 0), '0'], ['faces', String(id), '-f'], ['edges', String(id)]]));
+  if (b.rev !== d.rev) return build(upto);
+  const sg = segs(b.out), ev = known ? last.ev : parseEval(sg[0] || '');
   d.eval_ms = b.ms;
   for (const n of d.nodes) Object.assign(n, ev[n.id] || { status: 'unknown' });
   todo.forEach((id, i) => {
@@ -143,22 +150,26 @@ async function build() {
   d.keys = {}; d.faces = {}; d.edges = {};
   for (const id of d.parts) { const k = keys.get(id), e = store.get(k); store.delete(k); store.set(k, e); d.keys[id] = k; d.faces[id] = e.faces; d.edges[id] = e.edges; }
   for (const k of [...store.keys()].slice(0, Math.max(0, store.size - 600))) store.delete(k);
-  doc = d;
+  last = { rev: d.rev, ev };
+  docs.set(upto, d);
   return d;
 }
-const loadDoc = () => loading || (loading = build().finally(() => { loading = null; }));
-const hist = s => ({ undo: s.undo, redo: s.redo, cur: s.cur, items: (s.history || []).slice(-60) });
-async function refine() {
-  const d = doc, todo = d.parts.filter(id => { const e = store.get(d.keys[id]); return e && !e.mesh[1]; });
+const uptoOf = u => { const v = u.searchParams.get('upto'); return /^\d+$/.test(v || '') ? +v : null; };
+const loadDoc = upto => loads.get(upto) || (loads.set(upto, build(upto).finally(() => loads.delete(upto))), loads.get(upto));
+const hist = s => ({ undo: s.undo, redo: s.redo, cur: s.cur - Math.max(0, (s.history || []).length - 60), items: (s.history || []).slice(-60) });
+async function refine(upto) {
+  const d = await loadDoc(upto), todo = d.parts.filter(id => { const e = store.get(d.keys[id]); return e && !e.mesh[1]; });
   if (todo.length) {
-    const r = await WS.side([DESIGN, 'batch', ...todo.flatMap((id, i) => [...(i ? ['::'] : []), 'tess', String(id), fileOf(d.keys[id], 1), '1'])], 600000);
-    if (r.stale || doc.rev !== d.rev) return { rev: d.rev, stale: true, keys: [] };
+    const r = await WS.side([DESIGN, 'batch', ...todo.flatMap((id, i) => [...(i ? ['::'] : []), 'tess', String(id), fileOf(d.keys[id], 1), (d.faces[id] || []).length > 200 ? '1' : '2'])], 600000);
+    if (r.stale || last.rev !== d.rev) return { rev: d.rev, stale: true, keys: [] };
     const sg = segs(r.out);
     todo.forEach((id, i) => { const e = store.get(d.keys[id]); if (e && /^wrote /.test(sg[i] || '')) e.mesh[1] = meshOf(fileOf(d.keys[id], 1), sg[i]); });
   }
   return { rev: d.rev, stale: false, keys: d.parts.filter(id => store.get(d.keys[id])?.mesh[1]).map(id => d.keys[id]) };
 }
+let chat = null;
 WS.watch(DESIGN, m => {
+  if (m.type === 'chat') { chat = `data: ${JSON.stringify(m)}\n\n`; for (const c of clients) c.write(chat); return; }
   if (now === m.rev && m.type === 'open') return;
   now = m.rev; gen++;
   const t = `data: ${JSON.stringify({ type: m.type, rev: m.rev, label: m.label || '', by: m.by || '', history: hist(m) })}\n\n`;
@@ -192,8 +203,19 @@ function parseClear(out, late) {
   if (late) return { kind: 'timeout', status: 'not-analyzed', text: `no answer in ${CAP} s` };
   return { kind: 'error', status: 'not-analyzed', text: out.trim().split('\n').pop() };
 }
-async function near(node) {
-  const d = doc, g = gen, me = d.nodes.find(n => n.id === node);
+function parseSolve(t) {
+  const h = t.match(/^sketch status=(\S+)(?: dof=(\d+) red=\[([^\]]*)\])?/m), ids = t.match(/ids=\[([^\]]*)\]/), pts = {}, vars = {}, L = x => (x || '').split(',').filter(Boolean).map(Number);
+  for (const m of t.matchAll(/^pt (\S+) (\S+) (\S+)/gm)) pts[m[1]] = [+m[2], +m[3]];
+  for (const m of t.matchAll(/^var (\S+) (\S+)/gm)) vars[m[1]] = +m[2];
+  return { status: h ? h[1] : 'error', dof: h && h[2] !== undefined ? +h[2] : null, red: L(h && h[3]), ids: L(ids && ids[1]), pts, vars, why: h && h[1] === 'ok' ? '' : (t.match(/why: ([^|\n]*)/) || [, ''])[1].trim() };
+}
+async function sketch({ text, node }) {
+  if (text) return { solve: parseSolve((await kernel(['solve_sketch', text])).out) };
+  const s = segs((await batch(['faces', String(+node), '-f'], ['solve_sketch', String(+node)])).out), m = (s[0] || '').match(/frame o=(\S+) x=(\S+) y=(\S+)/);
+  return { frame: m ? { o: vec(m[1]), x: vec(m[2]), y: vec(m[3]) } : null, solve: parseSolve(s[1] || '') };
+}
+async function near(node, upto) {
+  const d = await loadDoc(upto), g = gen, me = d.nodes.find(n => n.id === node);
   const rows = [];
   for (const id of d.parts.filter(p => p !== node)) {
     const o = d.nodes.find(n => n.id === id), gap = me && me.bbox && o.bbox ? boxGap(me.bbox, o.bbox) : 0;
@@ -212,29 +234,37 @@ http.createServer(async (req, res) => {
     const u = new URL(req.url, 'http://x');
     if (!/^(127\.0\.0\.1|localhost)(:\d+)?$/.test(req.headers.host || '')) return send(res, 403, 'local use only', 'text/plain');
     if (req.method === 'POST' && !/^application\/json/.test(req.headers['content-type'] || '')) return send(res, 415, 'send application/json', 'text/plain');
-    if (u.pathname === '/api/doc') return send(res, 200, await loadDoc());
+    if (u.pathname === '/api/doc') return send(res, 200, await loadDoc(uptoOf(u)));
+    if (req.method === 'POST' && u.pathname === '/api/ask') { const q = JSON.parse(await body(req)); return send(res, 200, await WS.ask(DESIGN, q.prompt, q.context)); }
+    if (req.method === 'POST' && u.pathname === '/api/reverted') return send(res, 200, await WS.reverted(DESIGN, +JSON.parse(await body(req)).id));
+    if (req.method === 'POST' && u.pathname === '/api/sketch') {
+      const q = JSON.parse(await body(req));
+      if (q.text !== undefined && !/^\(sketch[ )]/.test(q.text)) return send(res, 400, { error: 'pass a (sketch ...) form' });
+      return send(res, 200, await sketch(q));
+    }
     if (u.pathname === '/api/edit' && req.method === 'POST') {
-      const { edit, base } = JSON.parse(await body(req));
-      if (typeof edit !== 'string' || !edit.startsWith('(')) return send(res, 400, { ok: false, out: 'edit must be one s-expression' });
-      const r = await kernel(['apply', edit], { base, timeout: 60000 });
+      const { edit, base, upto = null, label } = JSON.parse(await body(req)), edits = [].concat(edit);
+      if (!edits.length || edits.some(e => typeof e !== 'string' || !e.startsWith('('))) return send(res, 400, { ok: false, out: 'edit must be one s-expression' });
+      const r = await kernel(['apply', ...edits.map(e => e.replace(/\s+/g, ' '))], { base, label, timeout: 60000 });
       const ok = /^committed/m.test(r.out);
       const why = r.out.split('\n').map(l => l.trim()).filter(l => /^node \d+: (error|refused)/.test(l) || /^(rejected|refused|error)\b/.test(l));
-      const d = await loadDoc();
+      const d = await loadDoc(upto);
       return send(res, 200, { ok, out: r.out.trim(), conflict: !!r.conflict, why: ok ? [] : why.length ? why : [r.out.trim().split('\n').pop()], ms: r.ms, doc: d });
     }
     const tm = u.pathname.match(/^\/api\/(undo|redo|restore)$/);
     if (tm && req.method === 'POST') {
       const q = JSON.parse(await body(req) || '{}'), t0 = Date.now();
       const r = tm[1] === 'restore' ? await WS.restore(DESIGN, q.rev, 'person') : await WS[tm[1]](DESIGN, 'person');
-      return send(res, 200, { ok: r.ok, out: r.out, why: r.ok ? [] : [r.out], ms: Date.now() - t0, doc: await loadDoc() });
+      return send(res, 200, { ok: r.ok, out: r.out, why: r.ok ? [] : [r.out], ms: Date.now() - t0, doc: await loadDoc(q.upto ?? null) });
     }
     if (u.pathname === '/api/events') {
       res.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-store' });
       res.write(`data: ${JSON.stringify({ type: 'open', rev: now })}\n\n`);
+      if (chat) res.write(chat);
       clients.add(res); res.on('close', () => clients.delete(res));
       return;
     }
-    if (u.pathname === '/api/refine' && req.method === 'POST') { if (!doc) await loadDoc(); return send(res, 200, await refine()); }
+    if (u.pathname === '/api/refine' && req.method === 'POST') return send(res, 200, await refine(uptoOf(u)));
     let m = u.pathname.match(/^\/api\/mesh\/([0-9a-f]{16})-([01])\.bin$/);
     if (m) {
       const e = store.get(m[1]), r = e && await e.mesh[+m[2]];
@@ -246,7 +276,7 @@ http.createServer(async (req, res) => {
     m = u.pathname.match(/^\/api\/checks\/(\d+)$/);
     if (m) return send(res, 200, await checks(+m[1], u.searchParams.get('proc') || PROC));
     m = u.pathname.match(/^\/api\/near\/(\d+)$/);
-    if (m) { if (!doc) await loadDoc(); return send(res, 200, await near(+m[1])); }
+    if (m) return send(res, 200, await near(+m[1], uptoOf(u)));
     const rel = decodeURIComponent(u.pathname === '/' ? '/index.html' : u.pathname);
     const f = path.normalize(path.join(HERE, rel));
     if (!f.startsWith(HERE) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) return send(res, 404, 'not found', 'text/plain');

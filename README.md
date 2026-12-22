@@ -67,6 +67,7 @@ The goal is a kernel an agent can take from a written brief all the way to a par
 | G5 micro turbojet readiness | ❌ failed | 10/11 pass on bendcad-r177; failed: airflow simulated through the running machine (CFD) (`docs/receipts/g5/review/readiness.json`) |
 | G6 HUMPHREY-1 (graded by a fresh session) | self-graded | OCCT grading of the STEP exports 9/9 pass (`docs/receipts/g6/grading.json`); certified clearance and wall queries 6/6 (`certs.json`); mates dof 0, interference none (`asm.json`); flow-path meshes closed at the manufacturing preset 7/7 (`tess.json`); dry mass 13.945 kg certified against 19.6 kg (`mass.json`); running clearances pass (`running.json`) |
 | G6a robustness | ✅ done | 6/6 checks on bendcad-r174: commit 429/429 = 100.0%, p95 1.61 s over 429 operations (`docs/receipts/gates/g6a.json`) |
+| G7 browser workbench | ✅ done | 118/118 browser checks in 7 journeys on bendcad-r178; failed: none (`docs/receipts/g7/e2e.json`) |
 | Speed budgets | open | briefs missing a budget: none; G6 manufacturing meshes over 5 min: turbine 382 s (`summary.md`, `g6/tess.json`) |
 | Earlier gates | ✅ done | G1 bracket, G2 pump housing, G3 gearbox, G4 blower: 5/5 runs re-graded PASS (`docs/receipts/g1/rerun-2026-10-27`); run 1 graded 25/25 by OCCT reading the exported STEP (`docs/receipts/g2/run1`); v3 gearbox, every part valid=True, interference pairs 0 (`docs/receipts/g3/v3`); run 2 graded 50 pass, 0 fail, 0 deferred of 50 (`docs/receipts/g4/run2`) |
 <!-- ladder:end -->
@@ -111,6 +112,8 @@ mkdir -p viewer/bracket
 ```
 
 Then open `http://127.0.0.1:8790/?scene=bracket/scene.json`. Each part is `NAME NODE R G B SPIN EX EY EZ`: a colour, a speed ratio for run mode, and an explode offset.
+
+To model in the browser, run `node viewer/live.mjs part.bcd` and open the address it prints. You can sketch on a face, pull faces and edges by their handles, edit or suppress any feature, and undo everything. The Assistant panel hands your words and the current selection to any agent that calls the `copilot_wait` MCP tool; its edits show up live and each request can be reverted with one click. BendCAD does not include a model of its own.
 
 To drive it from an agent, point your MCP client at `node tools/mcp/bendcad-mcp.mjs`.
 

@@ -2,8 +2,8 @@
  "gate": "G7",
  "journey": "select",
  "binary": "/home/jesse/bc/bendcad",
- "kernel": "/home/jesse/bc/bendcad-r177",
- "sha256": "d6618aa3c337eea8a28a6490ae048ed79ed5b593628f02f51be67ffdcc286f85",
+ "kernel": "/home/jesse/bc/bendcad-r178",
+ "sha256": "61d299c428a23b615d53e5a6ea35ad48ddd435ff8aaaa0ed4281eac1966e3eb7",
  "design": [
   "(param D 10 10 10.015)",
   "(node 1 (box 40 30 8) (intent create any 0 1 0))",
@@ -27,7 +27,7 @@
      "faces": 7,
      "meshed": 7,
      "kinds": true,
-     "worst": 6.703153765386105e-7,
+     "worst": 0.0000010628375779475618,
      "edges": 14,
      "named": true
     },
@@ -36,7 +36,7 @@
      "faces": 7,
      "meshed": 7,
      "kinds": true,
-     "worst": 4.3524864645760886e-7,
+     "worst": 4.1425849461873554e-7,
      "edges": 15,
      "named": true
     }
@@ -51,7 +51,7 @@
      "faces": 7,
      "meshed": 7,
      "kinds": true,
-     "worst": 6.703153765386105e-7,
+     "worst": 0.0000010628375779475618,
      "edges": 14,
      "named": true
     },
@@ -60,7 +60,7 @@
      "faces": 7,
      "meshed": 7,
      "kinds": true,
-     "worst": 4.3524864645760886e-7,
+     "worst": 4.1425849461873554e-7,
      "edges": 15,
      "named": true
     }
@@ -100,12 +100,12 @@
      "node": 2
     }
    ],
-   "ms": 29
+   "ms": 21
   },
   {
    "name": "the panel shows the face name, surface, area and normal",
    "ok": true,
-   "pan": "n1.c0.top plane face of node 2 Surface plane Loops 2 Area 1121.96 mm² MESH Origin 0, 0, 8 Normal 0, 0, 1"
+   "pan": "n1.c0.top plane face of node 2 Surface plane Loops 2 Area 1121.49 mm² MESH Origin 0, 0, 8 Normal 0, 0, 1 Sketch Round boss Round pocket Hole Counterbored hole Shell Offset plane"
   },
   {
    "name": "the bore wall is selected through the hole as a 10 mm cylinder",
@@ -136,7 +136,7 @@
      "node": 2
     }
    ],
-   "ms": 3
+   "ms": 4
   },
   {
    "name": "Ctrl-click adds a second face",
@@ -196,7 +196,7 @@
      "node": 2
     }
    ],
-   "ms": 4
+   "ms": 24
   },
   {
    "name": "clicking the front top edge gives the kernel edge selector",
@@ -215,7 +215,7 @@
      "curve": "line"
     }
    ],
-   "ms": 24
+   "ms": 4
   },
   {
    "name": "Ctrl-click adds the hole rim, a circle",
@@ -246,7 +246,7 @@
      "curve": "circle"
     }
    ],
-   "ms": 24
+   "ms": 27
   },
   {
    "name": "an edge hidden behind the part cannot be picked through it",
@@ -268,23 +268,23 @@
      ]
     }
    ],
-   "ms": 55
+   "ms": 28
   },
   {
    "name": "each click resolves to the kernel entity in under 200 ms",
    "ok": true,
    "times": [
-    29,
-    3,
-    24,
-    24,
-    55
+    21,
+    4,
+    4,
+    27,
+    28
    ]
   },
   {
    "name": "an edit shows its new mesh in under 200 ms",
    "ok": true,
-   "ms": 75
+   "ms": 79
   },
   {
    "name": "the selected edge stays selected across the edit",
@@ -308,16 +308,16 @@
    "name": "only the part that changed is meshed and sent again",
    "ok": true,
    "net": [
-    "http://127.0.0.1:8812/api/mesh/0efa3c34bf3ab337-0.bin",
-    "http://127.0.0.1:8812/api/mesh/0efa3c34bf3ab337-1.bin"
+    "http://127.0.0.1:8812/api/mesh/8b539eee6121ddf1-0.bin",
+    "http://127.0.0.1:8812/api/mesh/8b539eee6121ddf1-1.bin"
    ],
    "keys0": {
-    "2": "f0edc8f332cd95a2",
-    "5": "e234d239f76b59fb"
+    "2": "4bb8d45bc360e88b",
+    "5": "88bc3501610ee207"
    },
    "keys1": {
-    "2": "0efa3c34bf3ab337",
-    "5": "e234d239f76b59fb"
+    "2": "8b539eee6121ddf1",
+    "5": "88bc3501610ee207"
    }
   },
   {
@@ -346,13 +346,13 @@
  ],
  "timings": {
   "click_to_kernel_name_ms": [
-   29,
-   3,
-   24,
-   24,
-   55
+   21,
+   4,
+   4,
+   27,
+   28
   ],
-  "edit_to_mesh_ms": 75
+  "edit_to_mesh_ms": 79
  },
  "passed": 18,
  "total": 18

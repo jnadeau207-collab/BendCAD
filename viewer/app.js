@@ -1,3 +1,4 @@
+import { copilot } from './copilot.js';
 import * as THREE from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -208,7 +209,7 @@ function orbit(dx, dy, pivot) {
 }
 function pan(dx, dy) {
   const h = cv.clientHeight, d = viewDist(), wpp = 2 * d * Math.tan(THREE.MathUtils.degToRad(persp.fov / 2)) / h;
-  const fwd = st.target.clone().sub(persp.position).normalize(), right = fwd.clone().cross(Z).normalize(), up = right.clone().cross(fwd).normalize();
+  const fwd = st.target.clone().sub(persp.position).normalize(), right = fwd.clone().cross(persp.up).normalize(), up = right.clone().cross(fwd).normalize();
   const m = right.multiplyScalar(-dx * wpp).add(up.multiplyScalar(dy * wpp));
   persp.position.add(m); st.target.add(m);
   syncCam();
@@ -245,6 +246,20 @@ function fit(only, dir) {
   const d = r / Math.sin(THREE.MathUtils.degToRad(persp.fov / 2)) * 1.08;
   const v = dir ? dir.clone().normalize() : persp.position.clone().sub(st.target).normalize();
   animateTo(c.clone().add(v.multiplyScalar(d)), c);
+}
+function lock(f, pts) {
+  const x = new THREE.Vector3(...f.x), y = new THREE.Vector3(...f.y), n = x.clone().cross(y), o = new THREE.Vector3(...f.o), was = { pos: persp.position.clone(), tgt: st.target.clone(), cam: camera, mode: st.mode };
+  const lo = [0, 0], hi = [0, 0];
+  if (pts.length) for (const k of [0, 1]) { lo[k] = Math.min(...pts.map(p => p[k])); hi[k] = Math.max(...pts.map(p => p[k])); }
+  const r = Math.max(Math.hypot(hi[0] - lo[0], hi[1] - lo[1]) / 2, pts.length ? 1 : 40), c = o.clone().addScaledVector(x, (lo[0] + hi[0]) / 2).addScaledVector(y, (lo[1] + hi[1]) / 2);
+  useCamera(ortho);
+  animateTo(c.clone().addScaledVector(n, r / Math.sin(THREE.MathUtils.degToRad(persp.fov / 2)) * 1.25), c, 420);
+  st.anim.u0 = persp.up.clone(); st.anim.u1 = y;
+  return was;
+}
+function unlock(w) {
+  animateTo(w.pos, w.tgt, 420);
+  st.anim.u0 = persp.up.clone(); st.anim.u1 = Z.clone(); st.anim.end = () => useCamera(w.cam);
 }
 const VIEWS = {
   iso: [1, -1.1, 0.75], front: [0, -1, 0.0001], back: [0, 1, 0.0001], left: [-1, 0, 0.0001], right: [1, 0, 0.0001], top: [0.0001, -0.0001, 1], bottom: [0.0001, -0.0001, -1]
@@ -296,6 +311,8 @@ function select(p, add, face) {
   applyLook();
   const one = st.sel.size === 1 ? [...st.sel][0] : null;
   if (live.on && one && one.node !== live.node) liveChecks(one.node);
+  if (wb) wb.gz.refresh();
+  if (ai) ai.render();
 }
 function hover(p, face) {
   const hf = p && face >= 0 ? { part: p, face } : null;
@@ -617,10 +634,14 @@ function controls() {
   cv.addEventListener('pointerdown', e => {
     cv.setPointerCapture(e.pointerId);
     const pan_ = e.button === 1 || e.button === 2 || (e.button === 0 && e.shiftKey);
+    if (!pan_ && wb && wb.sk.on) { drag = { sk: true }; return wb.sk.down(e); }
+    if (!pan_ && e.button === 0 && wb && wb.gz.down(e)) { drag = { gz: true }; return; }
     const hit = pan_ ? null : pick(e.clientX, e.clientY);
     drag = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, pan: pan_, pivot: hit ? hit.point : st.target.clone(), moved: false, btn: e.button, hit };
   });
   cv.addEventListener('pointermove', e => {
+    if (wb && wb.sk.on && (!drag || drag.sk)) return wb.sk.move(e);
+    if (drag && drag.gz) return wb.gz.move(e);
     if (drag) {
       const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
       drag.x = e.clientX; drag.y = e.clientY;
@@ -634,13 +655,15 @@ function controls() {
   });
   cv.addEventListener('pointerup', e => {
     document.body.classList.remove('grab');
+    if (drag && drag.gz) { drag = null; return void wb.gz.up(e); }
+    if (drag && drag.sk) { drag = null; return void wb.sk.up(e); }
     if (drag && !drag.moved && drag.btn === 0 && st.meas) measureClick(drag.hit);
     else if (drag && !drag.moved && drag.btn === 0 && wb && wb.click(drag.hit, e)) ;
     else if (drag && !drag.moved && drag.btn === 0) select(drag.hit ? drag.hit.part : null, e.ctrlKey || e.metaKey, drag.hit ? drag.hit.face : -1);
     drag = null;
   });
   cv.addEventListener('pointerleave', () => { hoverQ = null; if (!drag) hover(null); $('tip').hidden = true; });
-  cv.addEventListener('dblclick', e => { const h = pick(e.clientX, e.clientY); if (h) fit([h.part]); else fit(); });
+  cv.addEventListener('dblclick', e => { if (wb && wb.sk.on) return; const h = pick(e.clientX, e.clientY); if (h) fit([h.part]); else fit(); });
   cv.addEventListener('wheel', e => {
     e.preventDefault();
     const h = pick(e.clientX, e.clientY);
@@ -653,15 +676,18 @@ function controls() {
     zoomAt(Math.exp(e.deltaY * 0.0012), p);
   }, { passive: false });
   setInterval(() => {
-    if (!hoverQ || drag || st.anim) return;
+    if (!hoverQ || drag || st.anim || (wb && wb.sk.on)) return;
     const q = hoverQ, h = pick(q[0], q[1]);
     hoverQ = null;
+    if (wb && wb.gz.hover(q[0], q[1])) { hover(null); $('tip').hidden = true; return; }
     if (wb) wb.hover(h, q);
     hover(h ? h.part : null, h ? h.face : -1);
   }, 45);
   addEventListener('keydown', e => {
-    if (e.target.tagName === 'INPUT') return;
+    if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+    if (wb && wb.sk.on) { if (wb.sk.key(e)) e.preventDefault(); return; }
     const k = e.key.toLowerCase();
+    if (k === 'escape' && wb && wb.gz.cancel()) return;
     if (k === 'f') fit(st.sel.size ? [...st.sel] : null);
     else if (k === 'escape') { select(null); if (st.iso) isolate(null); if (st.meas) setMeasure(false); }
     else if (k === 'e') toggleExplode();
@@ -752,8 +778,9 @@ function frame(now) {
   if (st.anim) {
     const a = st.anim, t = Math.min(1, (now - a.s) / a.ms), k = 1 - Math.pow(1 - t, 3);
     persp.position.lerpVectors(a.p0, a.p1, k); st.target.lerpVectors(a.t0, a.t1, k);
+    if (a.u0) persp.up.lerpVectors(a.u0, a.u1, k).normalize();
     syncCam();
-    if (t >= 1) st.anim = null;
+    if (t >= 1) { st.anim = null; if (a.end) a.end(); }
     moving = true;
   }
   if (Math.abs(st.expT - st.exp) > 1e-4) {
@@ -863,9 +890,10 @@ function swapMesh(p, m) {
   p.edges.geometry.setAttribute('position', new THREE.BufferAttribute(m.edges, 3));
   p.edges.geometry.computeBoundingSphere();
   Object.assign(p, { info: m });
+  if (ai) ai.swap(p);
 }
 async function liveFine() {
-  const rev = live.doc.rev, r = await post('/api/refine');
+  const rev = live.doc.rev, r = await post('/api/refine' + upto());
   if (r.stale || live.doc.rev !== rev) return;
   for (const k of r.keys) {
     const u = `/api/mesh/${k}-1.bin`, m = await (meshCache.get(u) || fetchMesh(u));
@@ -924,7 +952,8 @@ async function loadParts(sc, base, first) {
   applyExplode();
   setSection(st.sec);
   setMode(st.mode);
-  for (const p of st.parts) if (keep.has(p.node)) st.sel.add(p);
+  const heirs = wb ? new Set([...keep].map(wb.heir)) : keep;
+  for (const p of st.parts) if (heirs.has(p.node)) st.sel.add(p);
   document.querySelectorAll('#tree .row').forEach(r => r.classList.toggle('sel', st.sel.has(st.parts[+r.dataset.i])));
   if (wb) wb.restore();
   props(); applyLook();
@@ -941,7 +970,7 @@ async function loadParts(sc, base, first) {
   return failed;
 }
 
-let wb = null;
+let wb = null, ai = null;
 const live = { on: false, doc: null, proc: 'mill', busy: '', last: null, checks: null, node: null, failed: [], near: null, nearing: false };
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const chip = s => `<b class="st ${s || 'na'}">${s === 'pass' ? 'pass' : s === 'fail' ? 'fail' : s === 'ok' ? 'ok' : s === 'not-analyzed' ? 'n/a' : esc(s || '?')}</b>`;
@@ -975,16 +1004,14 @@ function liveRender() {
   el.hidden = false;
   const prm = d.params.map(p => `<label class="prm"><span>${esc(p.name)}</span><input data-p="${esc(p.name)}" value="${esc(p.value)}" spellcheck="false"${live.busy ? ' disabled' : ''}>
     ${p.lo !== p.hi ? `<i>${p.cls ? `${esc(p.cls)} (ISO 286) ` : ''}zone ${esc(p.lo)} – ${esc(p.hi)}</i>` : ''}</label>`).join('');
-  const nodes = d.nodes.map(n => `<div class="feat${d.parts.includes(n.id) ? ' part' : ''}${n.status !== 'ok' ? ' bad' : ''}" data-n="${n.id}" title="${esc(n.text)}">
-    <span class="id">${n.id}</span><span class="op">${esc(n.op)}</span>${n.base && n.base.length ? `<span class="on">← ${n.base.join(', ')}</span>` : ''}${chip(n.status === 'ok' ? 'ok' : 'fail')}</div>`).join('');
   const last = live.last ? `<div class="kmsg ${live.last.ok ? 'ok' : 'bad'}">${live.last.ok ? 'committed' : 'refused'} · ${(live.last.ms / 1000).toFixed(2)} s${live.last.ok ? '' : `<ul>${whyHtml(live.last.why && live.last.why.length ? live.last.why : [live.last.out])}</ul>`}</div>` : '';
-  el.innerHTML = `<h4>Parameters</h4>${prm || '<div class="none">No parameters in this design</div>'}${last}<h4>Features</h4>${nodes}`;
+  el.innerHTML = `<h4>Parameters</h4>${prm || '<div class="none">No parameters in this design</div>'}${last}<div id="feats"></div>`;
+  wb.tree($('feats'), d);
   el.querySelectorAll('input[data-p]').forEach(inp => {
-    const go = () => { if (live.busy) return; const p = d.params.find(x => x.name === inp.dataset.p), v = inp.value.trim(); if (p && v !== p.value) liveApply(paramEdit(p, v)); };
+    const go = () => { if (blocked()) return; const p = d.params.find(x => x.name === inp.dataset.p), v = inp.value.trim(); if (p && v !== p.value) liveApply(paramEdit(p, v)); };
     inp.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); go(); } if (e.key === 'Escape') { inp.value = d.params.find(x => x.name === inp.dataset.p).value; inp.blur(); } };
     inp.onchange = go;
   });
-  el.querySelectorAll('.feat.part').forEach(r => r.onclick = () => { const p = st.parts.find(q => q.node === +r.dataset.n); if (p) select(p, false); });
   $('kstat').textContent = live.busy || (live.last ? `${live.last.ok ? 'updated' : 'refused'} · edit ${(live.last.ms / 1000).toFixed(2)} s · rebuild ${((live.last.rebuild || 0) / 1000).toFixed(2)} s` : `evaluated and meshed in ${(d.eval_ms / 1000).toFixed(2)} s`);
   $('kstat').classList.toggle('busy', !!live.busy);
 }
@@ -1020,54 +1047,65 @@ function nearHtml(node) {
 async function liveNear(node) {
   const rev = live.doc.rev;
   live.near = null; live.nearing = true; checksRender(); applyLook();
-  const r = await (await fetch(`/api/near/${node}`)).json();
+  const r = await (await fetch(`/api/near/${node}${upto()}`)).json();
   if (live.node !== node || live.doc.rev !== rev || r.stale) return;
   live.near = r; live.nearing = false; checksRender(); applyLook();
 }
+const blocked = () => !!live.busy && !live.busy.startsWith('checking');
 async function liveChecks(node) {
   live.node = node;
-  live.checks = null; live.busy = `checking node ${node} (${live.proc})`; liveRender(); checksRender();
+  live.checks = null; const mine = `checking node ${node} (${live.proc})`, rev = live.doc.rev; if (!blocked()) live.busy = mine; liveRender(); checksRender();
   const r = await (await fetch(`/api/checks/${node}?proc=${live.proc}`)).json();
-  if (live.node !== node) return;
-  live.checks = r; live.busy = ''; liveRender(); checksRender(); props();
+  if (live.busy === mine) live.busy = '';
+  if (live.node !== node || live.doc.rev !== rev) return liveRender();
+  live.checks = r; liveRender(); checksRender(); props();
   liveNear(node);
 }
 const post = async (url, o = {}) => (await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(o) })).json();
 let work = Promise.resolve();
 const inLine = f => { const r = work.then(f, f); work = r.catch(e => { live.busy = ''; live.last = { ok: false, out: String(e), why: [String(e)], ms: 0 }; liveRender(); }); return r; };
 async function liveShow(d, r) {
-  const moved = d.rev !== live.shown;
-  live.doc = d;
+  const now = `${d.rev}/${d.upto ?? ''}`, moved = now !== live.shown;
+  if (moved && ai) ai.before();
+  if (moved && wb) wb.keep();
+  live.doc = d; live.roll = d.upto ?? null;
   if (moved) {
     live.busy = 'rebuilding parts'; liveRender();
     const t0 = performance.now();
     live.failed = await loadParts(liveScene(d), '', false);
     if (r) r.rebuild = performance.now() - t0;
-    live.shown = d.rev;
+    live.shown = now;
+    if (ai) ai.after(!!r);
   }
   live.busy = '';
   liveRender();
   document.body.dataset.rev = live.doc.rev;
-  if (moved) liveFine().catch(() => {});
+  if (moved) { liveFine().catch(() => {}); wb.sk.flats(d).catch(() => {}); }
+  wb.gz.refresh();
   if (live.node != null && st.parts.some(p => p.node === live.node)) liveChecks(live.node);
 }
 const liveSend = (url, o, what) => inLine(async () => {
   live.busy = what; liveRender();
-  const r = await post(url, o);
+  const r = await post(url, { ...o, upto: live.roll });
   live.last = r;
   await liveShow(r.doc, r);
   return r;
 });
-const liveApply = edit => liveSend('/api/edit', { edit, base: live.doc.rev }, `applying ${edit}`);
+const upto = () => live.roll == null ? '' : `?upto=${live.roll}`;
+const liveApply = (edit, label) => liveSend('/api/edit', { edit, label, base: live.doc.rev }, `applying ${label || edit}`);
+const liveRoll = id => inLine(async () => {
+  live.roll = id; live.busy = 'rolling'; liveRender();
+  await liveShow(await (await fetch('/api/doc' + upto())).json(), null);
+});
 const liveStep = k => liveSend(`/api/${k}`, {}, k === 'undo' ? 'undoing' : 'redoing');
 const liveSync = m => inLine(async () => {
-  if (m.rev === live.doc.rev) { if (m.history) { live.doc.history = m.history; liveRender(); } return; }
+  if (m.rev === live.doc.rev && live.shown === `${m.rev}/${live.roll ?? ''}`) { if (m.history) { live.doc.history = m.history; liveRender(); } return; }
   live.busy = `updating: ${m.by || 'file'} changed the design`; liveRender();
-  await liveShow(await (await fetch('/api/doc')).json(), null);
+  await liveShow(await (await fetch('/api/doc' + upto())).json(), null);
 });
 function liveWatch() {
   const es = new EventSource('/api/events');
-  es.onmessage = e => { const m = JSON.parse(e.data); if (m.by) live.from = m.by; if (m.rev) liveSync(m); };
+  es.onmessage = e => { const m = JSON.parse(e.data); if (m.type === 'chat') return ai.chat(m); if (m.by) live.from = m.by; if (m.rev) liveSync(m); };
 }
 function liveBar() {
   const h = live.doc && live.doc.history;
@@ -1087,7 +1125,7 @@ async function main() {
   let sc, base = '';
   if (live.on) {
     document.querySelectorAll('[data-live]').forEach(e => { e.hidden = false; });
-    wb = workbench({ THREE, st, cv, live, scene, pick, camera: () => camera, dirty, props, apply: liveApply, applyLook, fit, status });
+    wb = workbench({ THREE, st, cv, live, scene, pick, camera: () => camera, dirty, props, apply: liveApply, roll: liveRoll, render: liveRender, blocked, param: paramEdit, lock, unlock, select, applyLook, fit, status });
   }
   if (live.on) { live.doc = await (await fetch('/api/doc')).json(); sc = liveScene(live.doc); document.body.classList.add('live'); }
   else { sc = await (await fetch(src)).json(); base = src.slice(0, src.lastIndexOf('/') + 1); }
@@ -1099,15 +1137,17 @@ async function main() {
   if (q.get('view')) view(q.get('view'));
   if (live.on) {
     liveRender(); checksRender();
-    document.body.dataset.rev = live.shown = live.doc.rev;
+    document.body.dataset.rev = live.doc.rev; live.shown = live.doc.rev + '/';
     $('b-undo').onclick = () => liveStep('undo'); $('b-redo').onclick = () => liveStep('redo');
     addEventListener('keydown', e => {
-      if (!(e.ctrlKey || e.metaKey) || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+      if (!(e.ctrlKey || e.metaKey) || (wb && wb.sk.on) || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
       const k = e.key.toLowerCase(), v = k === 'y' || (k === 'z' && e.shiftKey) ? 'redo' : k === 'z' ? 'undo' : '';
       if (!v) return;
       e.preventDefault(); e.stopPropagation();
-      if (!live.busy && live.doc.history[v]) liveStep(v);
+      if (!blocked() && live.doc.history[v]) liveStep(v);
     }, true);
+    ai = copilot({ THREE, fine, wb, live, st, scene, dirty, fit, select, mode: setSelMode, restore: rev => liveSend('/api/restore', { rev }, 'reverting') });
+    $('b-ai').hidden = false; wb.also = ai.render;
     liveWatch();
     liveFine().catch(() => {});
     if (st.parts.length) select(st.parts[0], false);
@@ -1151,5 +1191,5 @@ function screenOf(pts) {
   const r = cv.getBoundingClientRect();
   return pts.map(a => { const v = new THREE.Vector3(...a).project(camera); return [r.left + (v.x * 0.5 + 0.5) * r.width, r.top + (-v.y * 0.5 + 0.5) * r.height]; });
 }
-window.bcv = { wb: () => wb, live: () => ({ doc: live.doc, checks: live.checks, last: live.last, busy: live.busy, near: live.near, nearing: live.nearing, from: live.from, failed: live.failed.map(p => p.node) }), ents: () => wb ? wb.ents.map(wb.describe) : [], liveApply, liveStep, liveChecks, parts: () => st.parts.map(p => ({ node: p.node, lo: p.info.lo, hi: p.info.hi, volume: p.info.volume, tris: p.info.tris })), view, screenOf, setMeasure, measureClick, projectedBounds, bench, boxes, gpu, camera: () => ({ pos: persp.position.toArray(), tgt: st.target.toArray(), ortho: camera === ortho }), setSelMode, st, fit, view, select, setSection, setExplode, setMode, isolate, setScheme, snapshot, pick, useCamera, persp, ortho, toggleRun, updateSection };
+window.bcv = { wb: () => wb, ai: () => ai, camDir: () => camera.getWorldDirection(new THREE.Vector3()).toArray(), live: () => ({ doc: live.doc, checks: live.checks, last: live.last, busy: live.busy, near: live.near, nearing: live.nearing, from: live.from, roll: live.roll ?? null, failed: live.failed.map(p => p.node) }), ents: () => wb ? wb.ents.map(wb.describe) : [], liveApply, liveStep, liveChecks, parts: () => st.parts.map(p => ({ node: p.node, lo: p.info.lo, hi: p.info.hi, volume: p.info.volume, tris: p.info.tris })), view, screenOf, setMeasure, measureClick, projectedBounds, bench, boxes, gpu, camera: () => ({ pos: persp.position.toArray(), tgt: st.target.toArray(), ortho: camera === ortho }), setSelMode, st, fit, view, select, setSection, setExplode, setMode, isolate, setScheme, snapshot, pick, useCamera, persp, ortho, toggleRun, updateSection };
 main().catch(e => { $('load-t').textContent = 'Error: ' + e.message; console.error(e); });

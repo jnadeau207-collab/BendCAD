@@ -1,0 +1,128 @@
+{
+ "gate": "G7",
+ "journey": "tree",
+ "binary": "/home/jesse/bc/bendcad",
+ "kernel": "/home/jesse/bc/bendcad-r178",
+ "sha256": "61d299c428a23b615d53e5a6ea35ad48ddd435ff8aaaa0ed4281eac1966e3eb7",
+ "design": [
+  "(param W 40)",
+  "(node 1 (box W 30 8) (intent create any 0 1 0))",
+  "(node 2 (holes 1 (face 1 0 top) through (hole 20 15 5)) (intent remove any any 1 1))",
+  "(node 3 (fillet 2 (edge 2 n1.c0.top n1.c0.wall.0.0) 2) (intent remove any any 1 1))",
+  "(material 3 6061-T6 2700 23.6e-6 68900 0.33)"
+ ],
+ "checks": [
+  {
+   "name": "the fixture design is committed",
+   "ok": true,
+   "out": "000000078]x[-7.105427357601004e-14, 8.000000000000075] vertices=10 edges=14 faces=7 solids=1 genus=1 linear_uncertainty=7.105427357601002e-14\nnode 3: ok material=remove faces_created=1 faces_modified=2 solids=1 through_holes=1 | volume=[8937.345175416696, 8937.345175434573] area=[3578.1946710548855, 3578.194671062044] bbox=[-7.105427357601006e-14, 40.00000000000009]x[-7.105427357601006e-14, 30.00000000000008]x[-7.105427357601006e-14, 8.000000000000076] vertices=12 edges=17 faces=8 solids=1 genus=1 linear_uncertainty=8.948397578478773e-14 | proof: k1-crossing-certified V12 E17 F8 S1\n\ncommitted\n"
+  },
+  {
+   "name": "the tree shows every node with what it is built on",
+   "ok": true
+  },
+  {
+   "name": "dragging the rollback bar above the hole shows the plain block",
+   "ok": true,
+   "roll": 1,
+   "parts": [
+    1
+   ]
+  },
+  {
+   "name": "one step further shows the block with its hole",
+   "ok": true
+  },
+  {
+   "name": "rolling back never edits the design",
+   "ok": true
+  },
+  {
+   "name": "a chamfer added while rolled back goes into the middle of the tree",
+   "ok": true,
+   "out": "node 1: ok material=create faces_created=6 faces_modified=0 solids=1 through_holes=0 | volume=[9599.999999991003, 9600.000000008999] area=[3519.9999999972033, 3520.0000000027967] bbox=[-7.105427357601004e-14, 40.000000000000085]x[-7.105427357601004e-14, 30.000000000000078]x[-7.105427357601004e-14, 8.000000000000075] vertices=8 edges=12 faces=6 solids=1 genus=0 linear_uncertainty=7.105427357601002e-14\nnode 2: ok material=remove faces_created=1 faces_modified=2 solids=1 through_holes=1 | volume=[8",
+   "order": [
+    "(node 1 (box W 30 8) (intent create any 0 1 0))",
+    "(node 2 (holes 1 (face 1 0 top) through (hole 20 15 5)) (intent remove any any 1 1))",
+    "(node 4 (chamfer 2 (edge 2 n1.c0.top n1.c0.wall.1.0) 1.5) (intent remove 1 2 1 any))",
+    "(node 3 (fillet 4 (edge 4 n1.c0.top n1.c0.wall.0.0) 2 2) (intent remove any any 1 1))"
+   ]
+  },
+  {
+   "name": "rolled forward, the fillet sits on the chamfered body and the material still applies",
+   "ok": true,
+   "v3": 8904.61187280805,
+   "v4": 8937.93146928204
+  },
+  {
+   "name": "editing the early hole in place updates everything downstream",
+   "ok": true,
+   "r0": "5",
+   "dv": 603.1857894892382
+  },
+  {
+   "name": "an early edit that breaks later features is refused, with the reason on each broken feature",
+   "ok": true,
+   "bad": [
+    [
+     "4",
+     "declared material=remove faces_created=1 faces_modified=2 solids=1 through_holes=any but measured material=remove faces_created=1 faces_modified=0 solids=1 through_holes=1"
+    ],
+    [
+     "3",
+     "input-node-missing-or-failed"
+    ]
+   ]
+  },
+  {
+   "name": "suppressing the chamfer gives its material back and keeps it in the tree",
+   "ok": true,
+   "out": "node 1: ok material=create faces_created=6 faces_modified=0 solids=1 through_holes=0 | volume=[9599.999999991003, 9600.000000008999] area=[3519.9999999972033, 3520.0000000027967] bbox=[-7.105427357601004e-14, 40.000000000000085]x[-7.105427357601004e-14, 30.000000000000078]x[-7.105427357601004e-14, 8.000000000000075] vertices=8 edges=12 faces=6 solids=1 genus=0 linear_uncertainty=7.105427357601002e",
+   "file": "(bendcad 1)\n(param 1 W 40 40 40)\n(node 1 (box W 30 8) (intent create any 0 1 0))\n(node 2 (holes 1 (face 1 0 top) through (hole 20 15 7)) (intent remove any any 1 1))\n(node 4 (suppressed 2 (chamfer 2 (edge 2 n1.c0.top n1.c0.wall.1.0) 1.5) (intent remove 1 2 1 any)) (intent same any any any any))\n(node 3 (fillet 4 (edge 4 n1.c0.top n1.c0.wall.0.0) 2 2) (intent remove any any 1 1))\n(material 3 6061-T6 2700 0.0000236 68900 0.33)\n"
+  },
+  {
+   "name": "switched on again it has the value edited while it was off",
+   "ok": true,
+   "v": 8319.746879583245,
+   "v1": 8301.426083318811,
+   "file": "(bendcad 1)\n(param 1 W 40 40 40)\n(node 1 (box W 30 8) (intent create any 0 1 0))\n(node 2 (holes 1 (face 1 0 top) through (hole 20 15 7)) (intent remove any any 1 1))\n(node 4 (chamfer 2 (edge 2 n1.c0.top n1.c0.wall.1.0) 1) (intent remove 1 2 1 any))\n(node 3 (fillet 4 (edge 4 n1.c0.top n1.c0.wall.0.0) 2 2) (intent remove any any 1 1))\n(material 3 6061-T6 2700 0.0000236 68900 0.33)\n"
+  },
+  {
+   "name": "deleting a middle feature joins its neighbours",
+   "ok": true,
+   "file": "(bendcad 1)\n(param 1 W 40 40 40)\n(node 1 (box W 30 8) (intent create any 0 1 0))\n(node 2 (holes 1 (face 1 0 top) through (hole 20 15 7)) (intent remove any any 1 1))\n(node 3 (fillet 2 (edge 2 n1.c0.top n1.c0.wall.0.0) 2 2) (intent remove any any 1 1))\n(material 3 6061-T6 2700 0.0000236 68900 0.33)\n"
+  },
+  {
+   "name": "a new body can be added from the menu, sized by an expression",
+   "ok": true,
+   "file": "(bendcad 1)\n(param 1 W 40 40 40)\n(node 1 (box W 30 8) (intent create any 0 1 0))\n(node 2 (holes 1 (face 1 0 top) through (hole 20 15 7)) (intent remove any any 1 1))\n(node 3 (fillet 2 (edge 2 n1.c0.top n1.c0.wall.0.0) 2 2) (intent remove any any 1 1))\n(node 4 (cylinder (/ W 10) 20) (intent create any any 1 any))\n(material 3 6061-T6 2700 0.0000236 68900 0.33)\n"
+  },
+  {
+   "name": "undo takes it all back, byte for byte",
+   "ok": true,
+   "n": 7
+  },
+  {
+   "name": "no page or console errors",
+   "ok": true,
+   "errors": []
+  }
+ ],
+ "shots": [
+  {
+   "file": "tree-rolled-1.png",
+   "note": "rolled back to the block: later features are dimmed"
+  },
+  {
+   "file": "tree-inserted.png",
+   "note": "the chamfer inserted before the fillet; every later feature rebuilt on it"
+  },
+  {
+   "file": "tree-refused.png",
+   "note": "a block too thin for its chamfer: the broken features are marked and explained; nothing changed"
+  }
+ ],
+ "timings": {},
+ "passed": 15,
+ "total": 15
+}

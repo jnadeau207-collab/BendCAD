@@ -1,0 +1,352 @@
+{
+ "gate": "G7",
+ "journey": "copilot",
+ "binary": "/home/jesse/bc/bendcad",
+ "kernel": "/home/jesse/bc/bendcad-r178",
+ "sha256": "61d299c428a23b615d53e5a6ea35ad48ddd435ff8aaaa0ed4281eac1966e3eb7",
+ "design": [
+  "(node 1 (box 80 50 10) (intent create any 0 1 0))",
+  "(node 2 (chamfer 1 (edge 1 n1.c0.top n1.c0.wall.1.0) 2) (intent remove any any 1 0))"
+ ],
+ "checks": [
+  {
+   "name": "the fixture design is committed",
+   "ok": true,
+   "out": "00156]x[-1.421085471520201e-13, 10.000000000000146] vertices=8 edges=12 faces=6 solids=1 genus=0 linear_uncertainty=1.4210854715202004e-13\nnode 2: ok material=remove faces_created=1 faces_modified=2 solids=1 through_holes=0 | volume=[39899.9999999601, 39900.0000000399] area=[10537.42135622677, 10537.421356247849] bbox=[-1.4210854715202011e-13, 80.00000000000018]x[-1.4210854715202011e-13, 50.00000000000016]x[-1.4210854715202011e-13, 10.000000000000147] vertices=10 edges=15 faces=7 solids=1 genus=0 linear_uncertainty=1.7341683644644965e-13 | proof: k1-crossing-certified V10 E15 F7 S1\n\ncommitted\n"
+  },
+  {
+   "name": "without an assistant the panel says so",
+   "ok": true
+  },
+  {
+   "name": "the selected face is shown as context",
+   "ok": true
+  },
+  {
+   "name": "a request nobody hears waits and tells how to connect",
+   "ok": true
+  },
+  {
+   "name": "the assistant gets the words, the face selector, its frame and its extent",
+   "ok": true,
+   "ctx": {
+    "rev": "4dd3f9f3068a",
+    "rolled_back_to": null,
+    "parts": [
+     2
+    ],
+    "params": [],
+    "selected_parts": [
+     2
+    ],
+    "selection": [
+     {
+      "kind": "face",
+      "node": 2,
+      "selector": "(face 2 n1.c0.top)",
+      "name": "n1.c0.top",
+      "loops": 1,
+      "frame": {
+       "o": [
+        0,
+        0,
+        10
+       ],
+       "x": [
+        1,
+        0,
+        0
+       ],
+       "y": [
+        0,
+        1,
+        0
+       ],
+       "n": [
+        0,
+        0,
+        1
+       ]
+      },
+      "surface": "plane",
+      "area_mm2": 3900,
+      "local_bounds": {
+       "x": [
+        0,
+        78
+       ],
+       "y": [
+        0,
+        50
+       ]
+      }
+     }
+    ],
+    "clicked_at": [
+     30.126750946044922,
+     19.947410583496094,
+     10
+    ],
+    "measurement": null,
+    "process": "mill",
+    "checks": {
+     "node": 2,
+     "proc": "mill",
+     "ms": 11,
+     "mass": {
+      "centroid": [
+       [
+        39.90142021720945,
+        39.90142021720993
+       ],
+       [
+        24.99999999999998,
+        25.00000000000002
+       ],
+       [
+        4.989139515455279,
+        4.989139515455331
+       ]
+      ],
+      "cstatus": "certified",
+      "method": "divergence",
+      "material": null
+     },
+     "check": {
+      "status": "pass",
+      "text": "ok: embedded, shells outward, cavities nested"
+     },
+     "std": {
+      "lines": [],
+      "summary": "std node 2: 0 features, 0 pass, 0 fail, 0 not-analyzed"
+     },
+     "make": {
+      "verdict": "makeable",
+      "lines": [
+       {
+        "text": "make face n1.c0.top plane floor setup=+z depth=0 tool=\"end mill 20 lc=38 (DIN 6527 L)\" status=pass",
+        "status": "pass"
+       },
+       {
+        "text": "make face n1.c0.bottom plane floor setup=-z depth=0 tool=\"end mill 20 lc=38 (DIN 6527 L)\" status=pass",
+        "status": "pass"
+       },
+       {
+        "text": "make face n1.c0.wall.0.0 plane wall setup=+z depth=10 tool=\"end mill 20 lc=38 (DIN 6527 L)\" status=pass",
+        "status": "pass"
+       },
+       {
+        "text": "make face n1.c0.wall.1.0 plane wall setup=+z depth=10 tool=\"end mill 20 lc=38 (DIN 6527 L)\" status=pass",
+        "status": "pass"
+       },
+       {
+        "text": "make face n1.c0.wall.2.0 plane wall setup=+z depth=10 tool=\"end mill 20 lc=38 (DIN 6527 L)\" status=pass",
+        "status": "pass"
+       },
+       {
+        "text": "make face n1.c0.wall.3.0 plane wall setup=+z depth=10 tool=\"end mill 20 lc=38 (DIN 6527 L)\" status=pass",
+        "status": "pass"
+       },
+       {
+        "text": "make face n2.c0.wall.2.0 plane wall setup=+y depth=50 tool=\"long-reach end mill 20 lc=41 reach=98 neck=18 (GARANT 205556, steel P M K)\" status=pass",
+        "status": "pass"
+       }
+      ],
+      "summary": "make node 2: 7 faces, 7 pass, 0 fail, 0 not-analyzed; 0 sharp inside corners",
+      "head": ""
+     }
+    }
+   }
+  },
+  {
+   "name": "a refused try leaves the design alone and is shown as a step",
+   "ok": true,
+   "bad": "node 1: ok material=create faces_created=6 faces_modified=0 solids=1 through_holes=0 | volume=[39999.99999996206, 40000.00000003794] area=[10599.999999991085, 10600.000000008915] bbox=[-1.421085471520201e-13, 80.00000000000017]x[-1.421085471520201e-13, 50.000000000000156]x[-1.421085471520201e-13, 10"
+  },
+  {
+   "name": "its edit appears in the open viewer with the changed faces lit",
+   "ok": true,
+   "lit": [
+    "n1.c0.top",
+    "n1.c0.bottom",
+    "n3.c0.wall.0.0",
+    "n3.c1.wall.0.0",
+    "n3.c2.wall.0.0",
+    "n3.c3.wall.0.0",
+    "n3.c4.bottom",
+    "n3.c4.wall.0.0",
+    "n3.c5.bottom",
+    "n3.c5.wall.0.0",
+    "n3.c6.bottom",
+    "n3.c6.wall.0.0",
+    "n3.c7.bottom",
+    "n3.c7.wall.0.0"
+   ],
+   "out": "86.788557745509] bbox=[-1.4210854715202024e-13, 80.00000000000026]x[-1.4210854715202024e-13, 50.0000000000002]x[-1.4210854715202024e-13, 10.000000000000156] vertices=26 edges=31 faces=19 solids=1 genus=4 linear_uncertainty=4.07007760827585e-13 | proof: k1-crossing-certified V26 E31 F19 S1\n\ncommitted"
+  },
+  {
+   "name": "the selection stays on the face after the edit",
+   "ok": true
+  },
+  {
+   "name": "four counterbored M4 holes are really there",
+   "ok": true,
+   "bore": [
+    [
+     "n3.c0.wall.0.0",
+     [
+      2.25,
+      2.25
+     ]
+    ],
+    [
+     "n3.c1.wall.0.0",
+     [
+      2.25,
+      2.25
+     ]
+    ],
+    [
+     "n3.c2.wall.0.0",
+     [
+      2.25,
+      2.25
+     ]
+    ],
+    [
+     "n3.c3.wall.0.0",
+     [
+      2.25,
+      2.25
+     ]
+    ],
+    [
+     "n3.c4.wall.0.0",
+     [
+      4,
+      4
+     ]
+    ],
+    [
+     "n3.c5.wall.0.0",
+     [
+      4,
+      4
+     ]
+    ],
+    [
+     "n3.c6.wall.0.0",
+     [
+      4,
+      4
+     ]
+    ],
+    [
+     "n3.c7.wall.0.0",
+     [
+      4,
+      4
+     ]
+    ]
+   ]
+  },
+  {
+   "name": "a face named in the answer opens in 3D when clicked",
+   "ok": true,
+   "sel": [
+    {
+     "name": "n3.c0.wall.0.0",
+     "kind": "face",
+     "loops": 2,
+     "axis": {
+      "o": [
+       10,
+       10,
+       10
+      ],
+      "d": [
+       0,
+       0,
+       1
+      ]
+     },
+     "radius": [
+      2.25,
+      2.25
+     ],
+     "side": "concave",
+     "surface": "cylinder",
+     "node": 3
+    }
+   ]
+  },
+  {
+   "name": "so does an edge",
+   "ok": true,
+   "sel": [
+    {
+     "node": 3,
+     "id": 1,
+     "sel": "(edge 3 n1.c0.top n2.c0.wall.2.0)",
+     "a": "n1.c0.top",
+     "b": "n2.c0.wall.2.0",
+     "kind": "edge",
+     "len": 50,
+     "sense": "convex",
+     "deg": 135,
+     "curve": "line"
+    }
+   ]
+  },
+  {
+   "name": "a name that does not exist is struck out, not guessed",
+   "ok": true
+  },
+  {
+   "name": "Inspect lights only what this request made",
+   "ok": true,
+   "lit": [
+    "n3.c0.wall.0.0",
+    "n3.c1.wall.0.0",
+    "n3.c2.wall.0.0",
+    "n3.c3.wall.0.0",
+    "n3.c4.bottom",
+    "n3.c4.wall.0.0",
+    "n3.c5.bottom",
+    "n3.c5.wall.0.0",
+    "n3.c6.bottom",
+    "n3.c6.wall.0.0",
+    "n3.c7.bottom",
+    "n3.c7.wall.0.0"
+   ]
+  },
+  {
+   "name": "one click on Revert puts the file back byte for byte",
+   "ok": true
+  },
+  {
+   "name": "the revert itself can be undone",
+   "ok": true
+  },
+  {
+   "name": "no page or console errors",
+   "ok": true,
+   "errors": []
+  }
+ ],
+ "shots": [
+  {
+   "file": "copilot-edit.png",
+   "note": "the request, what the assistant did, and the changed faces lit in the part"
+  },
+  {
+   "file": "copilot-panel.png",
+   "note": "after the revert was undone"
+  }
+ ],
+ "timings": {
+  "agent_edit_to_screen_ms": 120
+ },
+ "passed": 16,
+ "total": 16
+}

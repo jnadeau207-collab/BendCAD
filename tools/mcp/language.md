@@ -156,6 +156,12 @@ parameter names (`W`), and `(+ a b)`, `(- a b)`, `(- a)`, `(* a b)`, `(/ a b)`.
   section of a BCAD2 archive). The body is fully validated by the B-rep
   checker; anything else is refused loudly and nothing is published.
 
+- `(suppressed BASE (OP ...) (intent ...))` — a feature switched off: the
+  node is its BASE unchanged, and the operation with its intent is kept as
+  written, unevaluated, so it can be switched on again. Intent is
+  `(intent same any any any any)`. Faces the operation would have made do not exist
+  while it is suppressed.
+
 An unknown operation name is rejected as `unknown-op`.
 
 ## Features (C09)

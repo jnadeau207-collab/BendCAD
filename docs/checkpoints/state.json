@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-22T07:04:41-05:00",
+  "updated_at": "2026-12-22T07:40:49-05:00",
   "repo_head_at_init": "b271e949dd5cccda67c387aa5e558f0268e9385e",
   "active_phase": "Phase 5",
-  "active_checkpoint": "CP-5.3",
+  "active_checkpoint": "CP-5.7",
   "canonical_binary": "/home/jesse/bc/bendcad",
-  "latest_measured_binary": "/home/jesse/bc/bendcad-r177",
+  "latest_measured_binary": "/home/jesse/bc/bendcad-r178",
   "bend_pin": "jnadeau207-collab/bend@2b33eee2bb27b84ed76b1397d7d6478b71bd0b61",
   "baseline_metrics": {
     "binary_size_mb": 890,
@@ -61,10 +61,10 @@
 
     { "id": "CP-5.1", "gate": "G7", "phase": "Phase 5", "title": "Unified workspace daemon (live.mjs + MCP on one serve), mutex, SSE push & undo/redo", "status": "done", "commit": null, "evidence": "tests/workbench/shared.mjs 19/19 on bendcad-r177 (docs/receipts/g7/shared.json): viewer/live.mjs and tools/mcp/bendcad-mcp.mjs share one host (tools/workspace/host.mjs) and one bendcad serve; 11 concurrent agent and person edits all land; stale-base edits rejected; file edits on disk followed; 14-step undo and redo byte-exact with identical mesh; history survives a host restart; agent edit visible in the viewer in under 0.1 s. tests/viewer/live_e2e.mjs 40/40, tests/mcp/parity.mjs PASS." },
     { "id": "CP-5.2", "gate": "G7", "phase": "Phase 5", "title": "Binary preset-0 streaming viewport & part/face/edge/vertex picking", "status": "done", "commit": null, "evidence": "tests/workbench/select.mjs 18/18 on bendcad-r177 (docs/receipts/g7/select.json): preset-0 binary meshes with background refinement, cached by a hash of each part's dependency closure (only the changed part is meshed and sent); part/face/edge/vertex picking; every meshed face within 1e-4 mm of the kernel surface its durable name stands for; clicks resolve to the kernel name or edge selector in 4 to 55 ms and an edit is on screen in 79 ms. shared.mjs 19/19, live_e2e.mjs 40/40." },
-    { "id": "CP-5.3", "gate": "G7", "phase": "Phase 5", "title": "Interactive parametric feature tree DAG & Fusion-style rollback bar", "status": "pending", "commit": null, "evidence": null },
-    { "id": "CP-5.4", "gate": "G7", "phase": "Phase 5", "title": "Interactive 2D orthographic sketcher on any planar face or datum plane", "status": "pending", "commit": null, "evidence": null },
-    { "id": "CP-5.5", "gate": "G7", "phase": "Phase 5", "title": "3D gizmos & 60 FPS client-side ghost previews with atomic apply", "status": "pending", "commit": null, "evidence": null },
-    { "id": "CP-5.6", "gate": "G7", "phase": "Phase 5", "title": "Integrated AI co-pilot side panel (#acol) with live context, SSE diff & 1-click revert", "status": "pending", "commit": null, "evidence": null },
-    { "id": "CP-5.7", "gate": "G7", "phase": "Phase 5", "title": "G7 headless browser E2E suite & full-resolution visual usability sign-off", "status": "pending", "commit": null, "evidence": null }
+    { "id": "CP-5.3", "gate": "G7", "phase": "Phase 5", "title": "Interactive parametric feature tree DAG & Fusion-style rollback bar", "status": "done", "commit": null, "evidence": "tests/workbench/tree.mjs 15/15 on r178 (61d299c4): feature DAG with inline edit, insert, delete, suppress (new kernel op, 23/23 law packets proven, gate 126/126, identity 16/16 vs r177) and rollback bar; receipts docs/receipts/g7/tree*" },
+    { "id": "CP-5.4", "gate": "G7", "phase": "Phase 5", "title": "Interactive 2D orthographic sketcher on any planar face or datum plane", "status": "done", "commit": null, "evidence": "tests/workbench/sketch.mjs 20/20 on r178: constrained sketch, conflict highlight and extrusion on an angled chamfer face, live solve 12 ms; receipts docs/receipts/g7/sketch*" },
+    { "id": "CP-5.5", "gate": "G7", "phase": "Phase 5", "title": "3D gizmos & 60 FPS client-side ghost previews with atomic apply", "status": "done", "commit": null, "evidence": "tests/workbench/gizmo.mjs 17/17 on r178: push/pull, radius, fillet, chamfer, move and rotate handles, median frame 11.6 ms while dragging, exact B-rep on release, refusals shown at the handle; receipts docs/receipts/g7/gizmo*" },
+    { "id": "CP-5.6", "gate": "G7", "phase": "Phase 5", "title": "Integrated AI co-pilot side panel (#acol) with live context, SSE diff & 1-click revert", "status": "done", "commit": null, "evidence": "tests/workbench/copilot.mjs 16/16 on r178: selection context, live edit, changed-face highlight, clickable references, Inspect and byte-exact Revert. The assistant side is played by a scripted MCP client over copilot_wait/copilot_reply; no language model was driven" },
+    { "id": "CP-5.7", "gate": "G7", "phase": "Phase 5", "title": "G7 headless browser E2E suite & full-resolution visual usability sign-off", "status": "done", "commit": null, "evidence": "tests/workbench/e2e.mjs: 118/118 checks in 7 journeys on r178, zero page or console errors, receipts docs/receipts/g7/e2e.json; full-resolution images inspected" }
   ]
 }

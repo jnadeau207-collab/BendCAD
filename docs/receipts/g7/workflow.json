@@ -1,0 +1,600 @@
+{
+ "gate": "G7",
+ "journey": "workflow",
+ "binary": "/home/jesse/bc/bendcad",
+ "kernel": "/home/jesse/bc/bendcad-r178",
+ "sha256": "61d299c428a23b615d53e5a6ea35ad48ddd435ff8aaaa0ed4281eac1966e3eb7",
+ "design": [],
+ "checks": [
+  {
+   "name": "the design starts empty",
+   "ok": true,
+   "out": "(bendcad 1)\n"
+  },
+  {
+   "name": "a rectangle from the origin is fully constrained by two dimensions",
+   "ok": true,
+   "dof": 0,
+   "m": {
+    "pts": {
+     "p1": [
+      -3.9750983862118167e-41,
+      -1.0379155452449853e-29
+     ],
+     "p2": [
+      60,
+      40
+     ],
+     "p3": [
+      60,
+      -3.806681424139036e-28
+     ],
+     "p4": [
+      -4.891162224802558e-40,
+      40
+     ]
+    },
+    "vars": {},
+    "cons": [
+     {
+      "k": "fix",
+      "a": [
+       "p1",
+       "0",
+       "0"
+      ]
+     },
+     {
+      "k": "horizontal",
+      "a": [
+       "p1",
+       "p3"
+      ]
+     },
+     {
+      "k": "vertical",
+      "a": [
+       "p3",
+       "p2"
+      ]
+     },
+     {
+      "k": "horizontal",
+      "a": [
+       "p4",
+       "p2"
+      ]
+     },
+     {
+      "k": "vertical",
+      "a": [
+       "p1",
+       "p4"
+      ]
+     },
+     {
+      "k": "dist",
+      "a": [
+       "p1",
+       "p3",
+       "60"
+      ]
+     },
+     {
+      "k": "dist",
+      "a": [
+       "p3",
+       "p2",
+       "40"
+      ]
+     }
+    ],
+    "crv": [
+     {
+      "t": "line",
+      "a": "p1",
+      "b": "p3"
+     },
+     {
+      "t": "line",
+      "a": "p3",
+      "b": "p2"
+     },
+     {
+      "t": "line",
+      "a": "p2",
+      "b": "p4"
+     },
+     {
+      "t": "line",
+      "a": "p4",
+      "b": "p1"
+     }
+    ],
+    "n": 4
+   }
+  },
+  {
+   "name": "it becomes the first body",
+   "ok": true,
+   "v": 28800,
+   "out": {
+    "ok": true,
+    "out": "node 1: ok material=same faces_created=0 faces_modified=0 solids=0 through_holes=0 | volume=[0, 0] area=[0, 0] bbox=[-5e-324, 5e-324]x[-5e-324, 5e-324]x[-5e-324, 5e-324] vertices=0 edges=0 faces=0 solids=0 genus=0 linear_uncertainty=0 | proof: sketch dof=0 red=[] regions=1\nnode 2: ok material=create faces_created=6 faces_modified=0 solids=1 through_holes=0 | volume=[28799.999999973, 28800.000000027] area=[7199.999999994235, 7200.000000005765] bbox=[-1.0658141036401505e-13, 60.00000000000012]x[-1.0658141036401505e-13, 40.00000000000012]x[-1.0658141036401505e-13, 12.00000000000011] vertices=8 edges=12 faces=6 solids=1 genus=0 linear_uncertainty=1.0658141036401503e-13\n\ncommitted",
+    "conflict": false,
+    "why": [],
+    "ms": 5,
+    "doc": {
+     "upto": null,
+     "params": [],
+     "nodes": [
+      {
+       "id": 1,
+       "op": "sketch",
+       "text": "(node 1 (sketch (pt p1 0 0) (pt p2 60 40) (pt p3 60 0) (pt p4 0 40) (fix p1 0 0) (horizontal p1 p3) (vertical p3 p2) (horizontal p4 p2) (vertical p1 p4) (dist p1 p3 60) (dist p3 p2 40) (region (path p1 (line p3) (line p2) (line p4)))) (intent same 0 0 0 0))",
+       "base": [],
+       "refs": [],
+       "flat": true,
+       "status": "ok",
+       "line": "node 1: ok material=same faces_created=0 faces_modified=0 solids=0 through_holes=0 | volume=[0, 0] area=[0, 0] bbox=[-5e-324, 5e-324]x[-5e-324, 5e-324]x[-5e-324, 5e-324] vertices=0 edges=0 faces=0 solids=0 genus=0 linear_uncertainty=0 | proof: sketch dof=0 red=[] regions=1",
+       "volume": [
+        0,
+        0
+       ],
+       "area": [
+        0,
+        0
+       ],
+       "bbox": [
+        -5e-324,
+        5e-324,
+        -5e-324,
+        5e-324,
+        -5e-324,
+        5e-324
+       ],
+       "solids": 0
+      },
+      {
+       "id": 2,
+       "op": "prism",
+       "text": "(node 2 (prism (sketch 1) 0 12) (intent create any any 1 any))",
+       "base": [],
+       "refs": [
+        1
+       ],
+       "flat": false,
+       "status": "ok",
+       "line": "node 2: ok material=create faces_created=6 faces_modified=0 solids=1 through_holes=0 | volume=[28799.999999973, 28800.000000027] area=[7199.999999994235, 7200.000000005765] bbox=[-1.0658141036401505e-13, 60.00000000000012]x[-1.0658141036401505e-13, 40.00000000000012]x[-1.0658141036401505e-13, 12.00000000000011] vertices=8 edges=12 faces=6 solids=1 genus=0 linear_uncertainty=1.0658141036401503e-13",
+       "volume": [
+        28799.999999973,
+        28800.000000027
+       ],
+       "area": [
+        7199.999999994235,
+        7200.000000005765
+       ],
+       "bbox": [
+        -1.0658141036401505e-13,
+        60.00000000000012,
+        -1.0658141036401505e-13,
+        40.00000000000012,
+        -1.0658141036401505e-13,
+        12.00000000000011
+       ],
+       "solids": 1
+      }
+     ],
+     "parts": [
+      2
+     ],
+     "rev": "b00a4be7c604",
+     "text": "(bendcad 1)\n(node 1 (sketch (pt p1 0 0) (pt p2 60 40) (pt p3 60 0) (pt p4 0 40) (fix p1 0 0) (horizontal p1 p3) (vertical p3 p2) (horizontal p4 p2) (vertical p1 p4) (dist p1 p3 60) (dist p3 p2 40) (region (path p1 (line p3) (line p2) (line p4)))) (intent same 0 0 0 0))\n(node 2 (prism (sketch 1) 0 12) (intent create any any 1 any))\n\n",
+     "file": "/var/tmp/workbench-e2e/workflow-1797943197057.bcd",
+     "name": "workflow-1797943197057",
+     "proc": "mill",
+     "history": {
+      "undo": "sketch and new body",
+      "redo": null,
+      "cur": 1,
+      "items": [
+       {
+        "rev": "691bfabdb70b",
+        "label": "opened",
+        "by": "file",
+        "at": "2026-12-22T12:39:57.717Z"
+       },
+       {
+        "rev": "b00a4be7c604",
+        "label": "sketch and new body",
+        "by": "person",
+        "at": "2026-12-22T12:40:01.552Z"
+       }
+      ]
+     },
+     "eval_ms": 4,
+     "keys": {
+      "2": "3a265d036996e027"
+     },
+     "faces": {
+      "2": [
+       {
+        "name": "n2.c0.top",
+        "kind": "plane",
+        "loops": 1,
+        "frame": {
+         "o": [
+          0,
+          0,
+          12
+         ],
+         "x": [
+          1,
+          0,
+          0
+         ],
+         "y": [
+          0,
+          1,
+          0
+         ],
+         "n": [
+          0,
+          0,
+          1
+         ]
+        }
+       },
+       {
+        "name": "n2.c0.bottom",
+        "kind": "plane",
+        "loops": 1,
+        "frame": {
+         "o": [
+          0,
+          0,
+          0
+         ],
+         "x": [
+          1,
+          0,
+          0
+         ],
+         "y": [
+          0,
+          -1,
+          0
+         ],
+         "n": [
+          0,
+          0,
+          -1
+         ]
+        }
+       },
+       {
+        "name": "n2.c0.wall.0.0",
+        "kind": "plane",
+        "loops": 1,
+        "frame": {
+         "o": [
+          0,
+          0,
+          0
+         ],
+         "x": [
+          1,
+          0,
+          0
+         ],
+         "y": [
+          0,
+          0,
+          1
+         ],
+         "n": [
+          0,
+          -1,
+          0
+         ]
+        }
+       },
+       {
+        "name": "n2.c0.wall.1.0",
+        "kind": "plane",
+        "loops": 1,
+        "frame": {
+         "o": [
+          60,
+          0,
+          0
+         ],
+         "x": [
+          0,
+          1,
+          0
+         ],
+         "y": [
+          0,
+          0,
+          1
+         ],
+         "n": [
+          1,
+          0,
+          0
+         ]
+        }
+       },
+       {
+        "name": "n2.c0.wall.2.0",
+        "kind": "plane",
+        "loops": 1,
+        "frame": {
+         "o": [
+          0,
+          40,
+          0
+         ],
+         "x": [
+          1,
+          0,
+          0
+         ],
+         "y": [
+          0,
+          0,
+          -1
+         ],
+         "n": [
+          0,
+          1,
+          0
+         ]
+        }
+       },
+       {
+        "name": "n2.c0.wall.3.0",
+        "kind": "plane",
+        "loops": 1,
+        "frame": {
+         "o": [
+          0,
+          0,
+          0
+         ],
+         "x": [
+          0,
+          1,
+          0
+         ],
+         "y": [
+          0,
+          0,
+          -1
+         ],
+         "n": [
+          -1,
+          0,
+          0
+         ]
+        }
+       }
+      ]
+     },
+     "edges": {
+      "2": [
+       {
+        "id": 0,
+        "sel": "(edge 2 n2.c0.bottom n2.c0.wall.0.0)",
+        "a": "n2.c0.bottom",
+        "b": "n2.c0.wall.0.0",
+        "kind": "line",
+        "len": 60,
+        "sense": "convex",
+        "deg": 90
+       },
+       {
+        "id": 1,
+        "sel": "(edge 2 n2.c0.bottom n2.c0.wall.1.0)",
+        "a": "n2.c0.bottom",
+        "b": "n2.c0.wall.1.0",
+        "kind": "line",
+        "len": 40,
+        "sense": "convex",
+        "deg": 90
+       },
+       {
+        "id": 2,
+        "sel": "(edge 2 n2.c0.bottom n2.c0.wall.2.0)",
+        "a": "n2.c0.bottom",
+        "b": "n2.c0.wall.2.0",
+        "kind": "line",
+        "len": 60,
+        "sense": "convex",
+        "deg": 90
+       },
+       {
+        "id": 3,
+        "sel": "(edge 2 n2.c0.bottom n2.c0.wall.3.0)",
+        "a": "n2.c0.bottom",
+        "b": "n2.c0.wall.3.0",
+        "kind": "line",
+        "len": 40,
+        "sense": "convex",
+        "deg": 90
+       },
+       {
+        "id": 4,
+        "sel": "(edge 2 n2.c0.top n2.c0.wall.0.0)",
+        "a": "n2.c0.top",
+        "b": "n2.c0.wall.0.0",
+        "kind": "line",
+        "len": 60,
+        "sense": "convex",
+        "deg": 90
+       },
+       {
+        "id": 5,
+        "sel": "(edge 2 n2.c0.top n2.c0.wall.1.0)",
+        "a": "n2.c0.top",
+        "b": "n2.c0.wall.1.0",
+        "kind": "line",
+        "len": 40,
+        "sense": "convex",
+        "deg": 90
+       },
+       {
+        "id": 6,
+        "sel": "(edge 2 n2.c0.top n2.c0.wall.2.0)",
+        "a": "n2.c0.top",
+        "b": "n2.c0.wall.2.0",
+        "kind": "line",
+        "len": 60,
+        "sense": "convex",
+        "deg": 90
+       },
+       {
+        "id": 7,
+        "sel": "(edge 2 n2.c0.top n2.c0.wall.3.0)",
+        "a": "n2.c0.top",
+        "b": "n2.c0.wall.3.0",
+        "kind": "line",
+        "len": 40,
+        "sense": "convex",
+        "deg": 90
+       },
+       {
+        "id": 8,
+        "sel": "(edge 2 n2.c0.wall.0.0 n2.c0.wall.3.0)",
+        "a": "n2.c0.wall.0.0",
+        "b": "n2.c0.wall.3.0",
+        "kind": "line",
+        "len": 12,
+        "sense": "convex",
+        "deg": 90
+       },
+       {
+        "id": 9,
+        "sel": "(edge 2 n2.c0.wall.0.0 n2.c0.wall.1.0)",
+        "a": "n2.c0.wall.0.0",
+        "b": "n2.c0.wall.1.0",
+        "kind": "line",
+        "len": 12,
+        "sense": "convex",
+        "deg": 90
+       },
+       {
+        "id": 10,
+        "sel": "(edge 2 n2.c0.wall.1.0 n2.c0.wall.2.0)",
+        "a": "n2.c0.wall.1.0",
+        "b": "n2.c0.wall.2.0",
+        "kind": "line",
+        "len": 12,
+        "sense": "convex",
+        "deg": 90
+       },
+       {
+        "id": 11,
+        "sel": "(edge 2 n2.c0.wall.2.0 n2.c0.wall.3.0)",
+        "a": "n2.c0.wall.2.0",
+        "b": "n2.c0.wall.3.0",
+        "kind": "line",
+        "len": 12,
+        "sense": "convex",
+        "deg": 90
+       }
+      ]
+     }
+    },
+    "rebuild": 21.600000023841858
+   }
+  },
+  {
+   "name": "a circle on the top face is cut through",
+   "ok": true,
+   "v": 26387.25684204304,
+   "V1": 26387.256842043036,
+   "out": "1.061929837148] bbox=[-1.0658141036401507e-13, 60.00000000000013]x[-1.0658141036401507e-13, 40.00000000000013]x[-1.0658141036401507e-13, 12.000000000000112] vertices=10 edges=14 faces=7 solids=1 genus=1 linear_uncertainty=3.2529534621517223e-13 | proof: k1-crossing-certified V10 E14 F7 S1\n\ncommitted"
+  },
+  {
+   "name": "the edge offers a fillet handle",
+   "ok": true
+  },
+  {
+   "name": "a 4 mm fillet rounds it",
+   "ok": true,
+   "v": 26249.9116666174,
+   "V2": 26249.9116666174
+  },
+  {
+   "name": "widening the first sketch carries through the hole and the fillet",
+   "ok": true,
+   "v": 31049.911666617398,
+   "want": 31049.9116666174,
+   "out": "ds=1 through_holes=1 | volume=[31049.911666586348, 31049.911666648448] area=[8365.522083337279, 8365.522083354013] bbox=[-1.2434497875801763e-13, 70.00000000000018]x[-1.2434497875801763e-13, 40.000000000000156]x[-1.2434497875801763e-13, 12.000000000000131] vertices=12 edges=17 faces=8 solids=1 genus=1 linear_uncertainty=3.8147263126120566e-13 | proof: k1-crossing-certified V12 E17 F8 S1\n\ncommitted"
+  },
+  {
+   "name": "the assistant adds four holes on request",
+   "ok": true,
+   "out": "7.986620381025] bbox=[-1.2434497875801776e-13, 70.00000000000026]x[-1.2434497875801776e-13, 40.00000000000019]x[-1.2434497875801776e-13, 12.00000000000014] vertices=28 edges=33 faces=20 solids=1 genus=5 linear_uncertainty=5.180300632901009e-13 | proof: k1-crossing-certified V28 E33 F20 S1\n\ncommitted"
+  },
+  {
+   "name": "only the faces it changed are lit",
+   "ok": true,
+   "lit": [
+    "n2.c0.top",
+    "n2.c0.bottom",
+    "n20.c0.wall.0.0",
+    "n20.c1.wall.0.0",
+    "n20.c2.wall.0.0",
+    "n20.c3.wall.0.0",
+    "n20.c4.bottom",
+    "n20.c4.wall.0.0",
+    "n20.c5.bottom",
+    "n20.c5.wall.0.0",
+    "n20.c6.bottom",
+    "n20.c6.wall.0.0",
+    "n20.c7.bottom",
+    "n20.c7.wall.0.0"
+   ]
+  },
+  {
+   "name": "the finished part passes its validity and milling checks",
+   "ok": true,
+   "c": "Checks · node 20\nPASS\nok: embedded, shells outward, cavities nested\nPASS\nstd node 20: 4 features, 4 pass, 0 fail, 0 not-analyzed\nmill\nlathe\nfdm\nsla\nPASS\nmakeable · 20 faces, 20 pass, 0 fail, 0 not-analyzed; 0 sharp inside corners\nNEIGHBOURS\nno other parts"
+  },
+  {
+   "name": "undo walks all the way back to the empty file",
+   "ok": true
+  },
+  {
+   "name": "and redo returns the finished part byte for byte",
+   "ok": true
+  },
+  {
+   "name": "no page or console errors",
+   "ok": true,
+   "errors": []
+  }
+ ],
+ "shots": [
+  {
+   "file": "workflow-0-empty.png",
+   "note": "an empty design"
+  },
+  {
+   "file": "workflow-1-assistant.png",
+   "note": "the part after sketch, cut, fillet, edit and the assistant’s holes"
+  },
+  {
+   "file": "workflow-2-finished.png",
+   "note": "the finished part"
+  }
+ ],
+ "timings": {
+  "empty_to_finished_s": 9.1
+ },
+ "passed": 13,
+ "total": 13
+}

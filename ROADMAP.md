@@ -233,24 +233,24 @@ All gates must pass on **ONE unified release binary** before declaring BendCAD c
   - Extend `viewer/app.js` selection modes to `part | face | edge | vertex`, render pickable B-rep edges (`g e<ei> faceA faceB`), fix `liveProps()` to display durable `Fn` names, surface type, area, and contextual feature actions.
   - **Verify:** Clicking any face or edge in Three.js resolves exact kernel `Fn` / `edge(faceA, faceB)` and planar frame in < 200 ms.
 
-- [ ] **`CP-5.3` Interactive Parametric Feature Tree & Fusion-Style Rollback Bar**
+- [x] **`CP-5.3` Interactive Parametric Feature Tree & Fusion-Style Rollback Bar**
   - Replace flat part list with full `.bcd` node DAG in sidebar (params, dependencies, inline node edit, insert before/after, delete, suppress, and interactive rollback bar previewing intermediate solids).
   - **Verify:** User can step rollback bar through a multi-feature part, edit an earlier feature, and watch downstream nodes update or display structured kernel `why / fix` diagnostics.
 
-- [ ] **`CP-5.4` Interactive 2D Orthographic Sketcher on Any Face or Datum Plane**
+- [x] **`CP-5.4` Interactive 2D Orthographic Sketcher on Any Face or Datum Plane**
   - On "Sketch on face" / datum plane: animate orthographic camera along `-n`, lock orbit, project & snap to origin and B-rep edges, provide Line, Rectangle, Circle, Tangent Arc, Trim, Dimension, and Constraint tools solved live via `solve_sketch` (`c05/solve.bend`) with DOF & `Sv_conflict` visual feedback; commit directly into `(sketch ...)` / `pad` / `pocket` / `prism`.
   - **Verify:** Full constrained sketch creation, conflict highlight, and extrusion on an angled planar face works end-to-end in browser.
 
-- [ ] **`CP-5.5` 3D Gizmos & 60 FPS Client-Side Ghost Previews**
+- [x] **`CP-5.5` 3D Gizmos & 60 FPS Client-Side Ghost Previews**
   - Mount `TransformControls` & interactive push/pull/radius/angle handles on selected faces/edges/origins (`box`, `cyl`, `pad`, `pocket`, `hole`, `sholes`, `fillet`, `chamfer`, `move`, `rot`, booleans).
   - Render translucent 60 FPS client-side ghosts with live dimension HUD while dragging; commit atomic `apply` on `pointerup`/Enter and display inline `why / fix` on refusal.
   - **Verify:** Dragging an extrude or fillet handle previews smoothly at 60 FPS and commits exact certified B-rep geometry on release.
 
-- [ ] **`CP-5.6` Integrated AI Co-Pilot Side Panel (`#acol`)**
+- [x] **`CP-5.6` Integrated AI Co-Pilot Side Panel (`#acol`)**
   - Wire `#acol` side panel to live selection context (`.bcd`, selected part/face/edge/frame, last measurement, active `#checks`), invoking MCP tools through the unified workspace queue.
   - Stream SSE viewport diffs highlighting changed faces, make `[n4.c0.top]` / `[corner 12]` references clickable to focus & outline in 3D, and provide per-turn Revert / Inspect cards tied to the shared undo stack.
   - **Verify:** Prompting "add 4 M4 counterbored holes on this selected face" edits via MCP, refreshes viewport live via SSE, and 1-click Revert restores prior state cleanly.
 
-- [ ] **`CP-5.7` `G7` Human Usability & Headless Browser E2E Gate**
+- [x] **`CP-5.7` `G7` Human Usability & Headless Browser E2E Gate**
   - Build and run automated Playwright/browser E2E suite (`tests/workbench/e2e.mjs`) driving the complete human workflow end-to-end with zero console/page errors, plus full-resolution visual inspection receipts under `docs/receipts/g7/`.
   - **Verify:** 100% automated E2E browser journeys pass and visual receipts verify crisp shading, edges, gizmos, sketch overlay, and AI side panel at full resolution.

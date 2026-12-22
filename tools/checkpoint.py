@@ -18,7 +18,7 @@ left = [r['id'] for r in rows if r['status'] == 'pending' and r['id'] > ident] o
 s = re.sub(r'"active_checkpoint": "[^"]*"', f'"active_checkpoint": "{left[0]}"', s)
 s = re.sub(r'"active_phase": "[^"]*"', f'"active_phase": "Phase {left[0][3]}"', s)
 s = re.sub(r'"updated_at": "[^"]*"', f'"updated_at": "{datetime.datetime.now().astimezone().isoformat(timespec="seconds")}"', s)
-s = re.sub(r'"latest_measured_binary": "[^"]*"', '"latest_measured_binary": "/home/jesse/bc/bendcad-r177"', s)
+s = re.sub(r'"latest_measured_binary": "[^"]*"', '"latest_measured_binary": "/home/jesse/bc/bendcad-r178"', s)
 json.loads(s)
 open(p, 'w', encoding='utf-8', newline='').write(s)
 r = open('ROADMAP.md', encoding='utf-8', newline='').read()

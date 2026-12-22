@@ -170,3 +170,91 @@ body.live .grp > button span, body.live .menu > button span { display: none; }
 #over polyline.hov { stroke-width: 2.5; opacity: 0.7; }
 #over circle { fill: var(--acc); stroke: var(--bg); stroke-width: 1.5; }
 #over circle.hov { opacity: 0.7; }
+.feat { cursor: pointer; }
+.feat .tools { display: none; margin-left: auto; gap: 2px; }
+.feat:hover .tools { display: flex; }
+.feat:hover .on { display: none; }
+.feat .tools button { padding: 0 5px; height: 18px; border-radius: 4px; font-size: 10px; color: var(--dim); }
+.feat .tools button:hover { color: var(--ink); background: var(--hov); }
+.feat.off .op { text-decoration: line-through; opacity: 0.6; }
+.feat.later { opacity: 0.38; }
+.feat.sel .op { color: var(--acc); }
+#rollbar { height: 9px; display: flex; align-items: center; cursor: ns-resize; }
+#rollbar i { flex: 1; height: 3px; border-radius: 2px; background: var(--acc); opacity: 0.75; }
+#rollbar.drag i, #rollbar:hover i { opacity: 1; }
+#feats h4 { display: flex; align-items: center; justify-content: space-between; }
+#b-add { font-size: 11px; color: var(--acc); padding: 2px 8px; border-radius: 5px; }
+#b-add:hover { background: var(--hov); }
+#addmenu { display: flex; flex-wrap: wrap; gap: 4px; margin: 4px 0 8px; }
+#addmenu button, #props .acts.wrap button { flex: 0 0 auto; padding: 3px 8px; height: auto; border-radius: 5px; border: 1px solid var(--line); color: var(--dim); font-size: 11px; }
+#addmenu button:hover { color: var(--ink); background: var(--hov); }
+#props .acts.wrap { flex-wrap: wrap; }
+.fform { margin: 4px 0 8px; padding: 8px; border-radius: 8px; border: 1px solid var(--acc); background: var(--glass); }
+.fform h4 { margin: 0 0 6px !important; }
+.fform textarea { width: 100%; margin-top: 6px; resize: vertical; border-radius: 5px; border: 1px solid var(--line); background: var(--glass); color: var(--ink); font: 11px "JetBrains Mono", monospace; padding: 5px 7px; user-select: text; }
+.fform select { height: 24px; border-radius: 5px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+.fform .acts { display: flex; gap: 6px; margin-top: 8px; }
+.fform .acts button { flex: 1; height: 26px; border-radius: 6px; border: 1px solid var(--line); color: var(--dim); }
+.fform .acts button:first-child { color: var(--acc); }
+#skbar { position: fixed; top: 56px; left: 50%; transform: translateX(-50%); z-index: 30; display: flex; gap: 10px; padding: 5px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--glass); backdrop-filter: blur(14px); }
+#skbar[hidden], #skdim[hidden], #skp[hidden] { display: none; }
+#skbar .grp > button { height: 26px; padding: 0 8px; font-size: 11.5px; }
+#skbar button:disabled, #skp button:disabled { opacity: 0.32; pointer-events: none; }
+.sketching #props, .sketching #checks { display: none; }
+.sketching #lcol { opacity: 0.35; pointer-events: none; }
+.sketching #tip { display: none; }
+#skp { padding: 14px 16px; border-radius: 10px; border: 1px solid var(--line); background: var(--glass); backdrop-filter: blur(14px); }
+#skp h3 { margin: 0; font-size: 14px; }
+#skp h4 { margin: 12px 0 6px; font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--faint); }
+#skp .sub { color: var(--dim); font: 11px "JetBrains Mono", monospace; margin: 2px 0 8px; }
+.skst { padding: 6px 9px; border-radius: 6px; border: 1px solid var(--line); color: var(--acc); }
+.skst.ok { color: #46D88C; } .skst.fail { color: #FF8A8A; border-color: #FF8A8A; }
+.cons { max-height: 260px; overflow: auto; }
+.con { display: flex; align-items: center; gap: 6px; height: 21px; font: 11px "JetBrains Mono", monospace; color: var(--dim); }
+.con span { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.con em { font-style: normal; font-size: 10px; }
+.con button { color: var(--faint); padding: 0 5px; } .con button:hover { color: var(--ink); }
+.con.bad { color: #FF8A8A; } .con.red { color: #E8B85A; }
+.skmk { gap: 2px; margin-bottom: 8px; } .skmk button { flex: 1; height: 26px; border-radius: 5px; color: var(--dim); font-size: 11.5px; }
+#skp .acts { display: flex; gap: 6px; margin-top: 12px; }
+#skp .acts button { flex: 1; height: 28px; border-radius: 6px; border: 1px solid var(--line); color: var(--dim); }
+#skp .acts button:first-child { color: var(--acc); }
+#skdim { position: fixed; z-index: 40; display: flex; gap: 3px; }
+#skdim input { width: 84px; height: 26px; text-align: center; border-radius: 6px; border: 1px solid var(--acc); background: var(--bg); color: var(--ink); font: 12px "JetBrains Mono", monospace; }
+#skdim button { width: 26px; height: 26px; border-radius: 6px; border: 1px solid var(--line); background: var(--bg); color: var(--dim); }
+#over .skr { fill: none; stroke: #7D8CA3; stroke-width: 1; stroke-dasharray: 5 4; opacity: 0.8; }
+#over .sko { fill: none; stroke: #FF8A5A; stroke-width: 1.5; }
+#over .skc { fill: none; stroke: #59B7FF; stroke-width: 2; }
+#over .skc.done { stroke: #46D88C; } #over .skc.hv { stroke-width: 3.2; } #over .skc.on { stroke: #FFD166; stroke-width: 3; } #over .skc.bad { stroke: #FF6464; stroke-width: 3; }
+#over .skd { fill: #0B1220; stroke: #59B7FF; stroke-width: 1.5; } #over .skd.hv { stroke-width: 3; } #over .skd.on { fill: #FFD166; stroke: #FFD166; } #over .skd.bad { stroke: #FF6464; }
+#over .skp { fill: none; stroke: #FFD166; stroke-width: 1.6; stroke-dasharray: 4 3; }
+#over .skh { fill: none; stroke: #FFD166; stroke-width: 1.5; }
+#over .skl { fill: none; stroke: #9FB0C8; stroke-width: 0.8; } #over .skl.bad { stroke: #FF6464; } #over .skl.red { stroke: #E8B85A; }
+#over .skb { fill: #0B1220; stroke: #3A475C; } #over .skb.bad { stroke: #FF6464; } #over .skb.red { stroke: #E8B85A; }
+#over .skt { fill: #DDE6F3; font: 12px "JetBrains Mono", monospace; text-anchor: middle; } #over .skt.bad { fill: #FF8A8A; } #over .skt.red { fill: #E8B85A; }
+#over .skg { fill: #9FB0C8; font: 11px "JetBrains Mono", monospace; } #over .skg.bad { fill: #FF6464; } #over .skg.red { fill: #E8B85A; }
+#over .skn { fill: #FFD166; font: 11.5px "JetBrains Mono", monospace; }
+#over .skf { fill: none; stroke: #59B7FF; stroke-width: 1.5; stroke-dasharray: 6 3; }
+#skp .rules { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; }
+#skp .rules button { padding: 3px 8px; border-radius: 5px; border: 1px solid var(--line); color: var(--ink); font-size: 11px; }
+#skp .rules button:hover { background: var(--hov); }
+#over text { stroke: none; }
+#skbar .grp { padding-left: 0; }
+#over .gz { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+#over .gzh rect { fill: #0B1220; stroke: #FFD166; } #over .gzh text { fill: #F2F6FC; font: 12.5px "JetBrains Mono", monospace; } #over .gzh text.sm { font-size: 10.5px; fill: #B9C5D8; }
+#over .gzh.bad rect { stroke: #FF6464; } #over .gzh.bad text { fill: #FFB0B0; } #over .gzh.dim rect { stroke: #3A475C; } #over .gzh.dim text { fill: #B9C5D8; font-size: 11.5px; }
+#over .gz circle { fill: inherit; stroke: inherit; }
+#acol { position: absolute; right: 14px; top: 62px; bottom: 44px; width: 340px; z-index: 5; display: flex; flex-direction: column; gap: 8px; padding: 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--glass); backdrop-filter: blur(14px); }
+#acol[hidden] { display: none; } .aopen #rcol { right: 366px; }
+#acol h3 { margin: 0; font-size: 14px; display: flex; justify-content: space-between; align-items: center; }
+#acol .ag { font: 11px "JetBrains Mono", monospace; color: var(--faint); } #acol .ag.ok { color: #46D88C; }
+#acol .log { flex: 1; overflow: auto; display: flex; flex-direction: column; gap: 12px; scrollbar-width: thin; user-select: text; }
+#acol .you { padding: 8px 10px; border-radius: 8px; background: var(--hov); color: var(--ink); }
+#acol .steps { margin: 6px 0; font: 10.5px "JetBrains Mono", monospace; color: var(--faint); } #acol .steps div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } #acol .steps b { color: var(--dim); } #acol .steps .bad { color: #FF8A8A; }
+#acol .say { padding: 2px 4px; line-height: 1.5; color: var(--ink); }
+#acol .ref { color: var(--acc); cursor: pointer; font: 11.5px "JetBrains Mono", monospace; border-bottom: 1px dotted var(--acc); } #acol .ref.gone { color: var(--faint); text-decoration: line-through; }
+#acol .acts { display: flex; gap: 6px; margin-top: 6px; align-items: center; } #acol .acts button { flex: 1; height: 26px; border-radius: 6px; border: 1px solid var(--line); color: var(--dim); } #acol .acts button:hover { color: var(--ink); background: var(--hov); }
+#acol .ctx { display: flex; gap: 4px; flex-wrap: wrap; } #acol .chip { font: 10.5px "JetBrains Mono", monospace; padding: 2px 7px; border-radius: 9px; border: 1px solid var(--acc); color: var(--acc); max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#acol textarea { width: 100%; resize: none; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); padding: 8px 10px; font: inherit; } #ai-go { color: var(--acc) !important; }
+#b-ai.new { color: #46D88C; }
+#props, #checks, #acol { background: color-mix(in srgb, var(--bg) 82%, transparent); }

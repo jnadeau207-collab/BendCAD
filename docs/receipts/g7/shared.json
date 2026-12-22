@@ -2,8 +2,8 @@
  "gate": "G7",
  "journey": "shared",
  "binary": "/home/jesse/bc/bendcad",
- "kernel": "/home/jesse/bc/bendcad-r177",
- "sha256": "d6618aa3c337eea8a28a6490ae048ed79ed5b593628f02f51be67ffdcc286f85",
+ "kernel": "/home/jesse/bc/bendcad-r178",
+ "sha256": "61d299c428a23b615d53e5a6ea35ad48ddd435ff8aaaa0ed4281eac1966e3eb7",
  "design": [
   "(param D 10 10 10.015)",
   "(param T 8.0)",
@@ -226,9 +226,9 @@
    "ok": true,
    "host": {
     "bin": "/home/jesse/bc/bendcad",
-    "kernel": "/home/jesse/bc/bendcad-r177",
-    "stamp": "/home/jesse/bc/bendcad-r177:1797925632675.35:43823784",
-    "pid": 1662953
+    "kernel": "/home/jesse/bc/bendcad-r178",
+    "stamp": "/home/jesse/bc/bendcad-r178:1797941670146.7622:44171264",
+    "pid": 1677030
    },
    "kernels": "1"
   },
@@ -272,8 +272,8 @@
      30,
      8
     ],
-    "volume": 8975.710969548403,
-    "tris": 144
+    "volume": 8971.941840675232,
+    "tris": 520
    },
    "now": {
     "lo": [
@@ -286,8 +286,8 @@
      30,
      8
     ],
-    "volume": 8975.710969548403,
-    "tris": 144
+    "volume": 8971.941840675232,
+    "tris": 520
    }
   },
   {
@@ -306,7 +306,7 @@
   {
    "name": "the history lists each change with its author",
    "ok": true,
-   "text": "  5f368ec2d4e5 2026-12-22T12:03:50.001Z file | opened\n  45891fd9a048 2026-12-22T12:03:52.602Z agent | apply (param T 12.0)\n  4864f7830e61 2026-12-22T12:03:52.910Z person | apply (param D 14 14 14.015)\n  660a6bbd1ef3 2026-12-22T12:03:53.595Z agent | apply (param A125 12.5)\n  7e073f8a1246 2026-12-22T12:03:53.598Z person | apply (param P15 15)\n  5ea125e7dd3d 2026-12-22T12:03:53.600Z agent | apply (param A130 13)\n  5025e9e86524 2026-12-22T12:03:53.604Z agent | apply (param A135 13.5)\n  cabd21925922 2026-12-22T12:03:53.607Z agent | apply (param A140 14)\n  448f5c3443ad 2026-12-22T12:03:53.614Z agent | apply (param A145 14.5)\n  ed34f8dd79c4 2026-12-22T12:03:53.617Z agent | apply (param A150 15)\n  cb437798f826 2026-12-22T12:03:53.621Z agent | apply (param A155 15.5)\n  3e54ff714232 2026-12-22T12:03:53.624Z agent | apply (param A160 16)\n  cf6944bd951e 2026-12-22T12:03:53.671Z person | apply (param P16 16)\n* 9f5489c7adb6 2026-12-22T12:03:53.759Z person | apply (param P17 17)\n  f290deb71381 2026-12-22T12:03:54.210Z file | edited outside the workspace"
+   "text": "  5f368ec2d4e5 2026-12-22T12:39:45.782Z file | opened\n  45891fd9a048 2026-12-22T12:39:48.322Z agent | apply (param T 12.0)\n  4864f7830e61 2026-12-22T12:39:48.679Z person | apply (param D 14 14 14.015)\n  660a6bbd1ef3 2026-12-22T12:39:49.412Z agent | apply (param A125 12.5)\n  7e073f8a1246 2026-12-22T12:39:49.415Z person | apply (param P15 15)\n  5ea125e7dd3d 2026-12-22T12:39:49.418Z agent | apply (param A130 13)\n  5025e9e86524 2026-12-22T12:39:49.421Z agent | apply (param A135 13.5)\n  cabd21925922 2026-12-22T12:39:49.425Z agent | apply (param A140 14)\n  448f5c3443ad 2026-12-22T12:39:49.431Z agent | apply (param A145 14.5)\n  ed34f8dd79c4 2026-12-22T12:39:49.435Z agent | apply (param A150 15)\n  cb437798f826 2026-12-22T12:39:49.439Z agent | apply (param A155 15.5)\n  3e54ff714232 2026-12-22T12:39:49.443Z agent | apply (param A160 16)\n  cf6944bd951e 2026-12-22T12:39:49.501Z person | apply (param P16 16)\n* 9f5489c7adb6 2026-12-22T12:39:49.614Z person | apply (param P17 17)\n  f290deb71381 2026-12-22T12:39:50.182Z file | edited outside the workspace"
   },
   {
    "name": "a named revision can be restored exactly",
@@ -335,7 +335,7 @@
   }
  ],
  "timings": {
-  "agent_edit_to_view_ms": 81
+  "agent_edit_to_view_ms": 104
  },
  "passed": 19,
  "total": 19

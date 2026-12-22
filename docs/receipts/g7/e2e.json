@@ -1,0 +1,128 @@
+{
+ "gate": "G7",
+ "pass": true,
+ "binary": "/home/jesse/bc/bendcad-r178",
+ "sha256": "61d299c428a23b615d53e5a6ea35ad48ddd435ff8aaaa0ed4281eac1966e3eb7",
+ "seconds": 39,
+ "checks": 118,
+ "journeys": [
+  {
+   "journey": "shared",
+   "exit": 0,
+   "passed": 19,
+   "total": 19,
+   "sha256": "61d299c428a23b615d53e5a6ea35ad48ddd435ff8aaaa0ed4281eac1966e3eb7",
+   "clean": true,
+   "shots": [
+    "shared-edited.png",
+    "shared-restored.png"
+   ],
+   "timings": {
+    "agent_edit_to_view_ms": 104
+   }
+  },
+  {
+   "journey": "select",
+   "exit": 0,
+   "passed": 18,
+   "total": 18,
+   "sha256": "61d299c428a23b615d53e5a6ea35ad48ddd435ff8aaaa0ed4281eac1966e3eb7",
+   "clean": true,
+   "shots": [
+    "select-face.png",
+    "select-edge.png"
+   ],
+   "timings": {
+    "click_to_kernel_name_ms": [
+     21,
+     4,
+     4,
+     27,
+     28
+    ],
+    "edit_to_mesh_ms": 79
+   }
+  },
+  {
+   "journey": "tree",
+   "exit": 0,
+   "passed": 15,
+   "total": 15,
+   "sha256": "61d299c428a23b615d53e5a6ea35ad48ddd435ff8aaaa0ed4281eac1966e3eb7",
+   "clean": true,
+   "shots": [
+    "tree-rolled-1.png",
+    "tree-inserted.png",
+    "tree-refused.png"
+   ],
+   "timings": {}
+  },
+  {
+   "journey": "sketch",
+   "exit": 0,
+   "passed": 20,
+   "total": 20,
+   "sha256": "61d299c428a23b615d53e5a6ea35ad48ddd435ff8aaaa0ed4281eac1966e3eb7",
+   "clean": true,
+   "shots": [
+    "sketch-constrained.png",
+    "sketch-conflict.png",
+    "sketch-extruded.png",
+    "sketch-trimmed.png",
+    "sketch-second.png"
+   ],
+   "timings": {
+    "solve_ms": 7
+   }
+  },
+  {
+   "journey": "gizmo",
+   "exit": 0,
+   "passed": 17,
+   "total": 17,
+   "sha256": "61d299c428a23b615d53e5a6ea35ad48ddd435ff8aaaa0ed4281eac1966e3eb7",
+   "clean": true,
+   "shots": [
+    "gizmo-push.png",
+    "gizmo-fillet.png",
+    "gizmo-refused.png",
+    "gizmo-rotate.png"
+   ],
+   "timings": {
+    "frame_ms_median": 11.5,
+    "ghost_ms_max": 0.3
+   }
+  },
+  {
+   "journey": "copilot",
+   "exit": 0,
+   "passed": 16,
+   "total": 16,
+   "sha256": "61d299c428a23b615d53e5a6ea35ad48ddd435ff8aaaa0ed4281eac1966e3eb7",
+   "clean": true,
+   "shots": [
+    "copilot-edit.png",
+    "copilot-panel.png"
+   ],
+   "timings": {
+    "agent_edit_to_screen_ms": 120
+   }
+  },
+  {
+   "journey": "workflow",
+   "exit": 0,
+   "passed": 13,
+   "total": 13,
+   "sha256": "61d299c428a23b615d53e5a6ea35ad48ddd435ff8aaaa0ed4281eac1966e3eb7",
+   "clean": true,
+   "shots": [
+    "workflow-0-empty.png",
+    "workflow-1-assistant.png",
+    "workflow-2-finished.png"
+   ],
+   "timings": {
+    "empty_to_finished_s": 9.1
+   }
+  }
+ ]
+}

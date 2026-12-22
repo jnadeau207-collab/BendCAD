@@ -1609,13 +1609,18 @@ def op_of_feat(+h: String, +xs: List<&2, Sx>, +ns: List<&2, NI>) -> M.Op:
   Bool.pick(M.Op, String.eq(h, "pattern"), pat_op(xs, ns),
   Bool.pick(M.Op, String.eq(h, "pattern-holes"), ph_op(xs, ns), M.O_unk{h}))))))))))
 
+def supp_op(+xs: List<&2, Sx>) -> M.Op:
+  Bool.pick(M.Op, Bool.and(nat_ok(sx_nth(xs, 1n)), Nat.is_eq(List.length(&2, Sx, xs), 4n)),
+    M.O_supp{u64_of(sx_nth(xs, 1n)), sx_show(sx_nth(xs, 2n)) ++ " " ++ sx_show(sx_nth(xs, 3n))}, M.O_unk{"suppressed"})
+
 def op_of_cat(+h: String) -> U64:
   Bool.pick(U64, op_is_sheet(h), 1u64,
     Bool.pick(U64, op_is_surf(h), 2u64,
       Bool.pick(U64, op_is_blade(h), 3u64,
         Bool.pick(U64, op_is_feat(h), 4u64,
           Bool.pick(U64, String.eq(h, "plane"), 5u64,
-            Bool.pick(U64, String.eq(h, "sketch"), 6u64, 0u64))))))
+            Bool.pick(U64, String.eq(h, "sketch"), 6u64,
+              Bool.pick(U64, String.eq(h, "suppressed"), 7u64, 0u64)))))))
 
 def op_of_go(c: U64, +h: String, +xs: List<&2, Sx>, +e1: Sx, +e2: Sx, +e3: Sx, +ns: List<&2, NI>) -> M.Op:
   match c:
@@ -1625,6 +1630,7 @@ def op_of_go(c: U64, +h: String, +xs: List<&2, Sx>, +e1: Sx, +e2: Sx, +e3: Sx, +
     case 4u64: op_of_feat(h, xs, ns)
     case 5u64: plane_op(xs, ns)
     case 6u64: sketch_op(xs, ns)
+    case 7u64: supp_op(xs)
     case _: op_of_core(h, xs, e1, e2, e3, ns)
 
 def op_of(+x: Sx, +ns: List<&2, NI>) -> M.Op:
@@ -1924,6 +1930,7 @@ def op_sx(o: M.Op, +ns: List<&2, NI>) -> Sx:
     case M.O_offset{base, d}: ls([at("offset"), at(U64.show(base)), xp_sx(d, ns)])
     case M.O_shell{base, t, open}: ls(at("shell") <> at(U64.show(base)) <> xp_sx(t, ns) <> open_xs(open))
     case M.O_shell_f{+base, t, fs}: ls(at("shell") <> at(U64.show(base)) <> xp_sx(t, ns) <> face_sxs(base, fs))
+    case M.O_supp{base, txt}: ls([at("suppressed"), at(U64.show(base)), at(txt)])
     case M.O_thicken{base, t}: ls([at("thicken"), at(U64.show(base)), xp_sx(t, ns)])
     case M.O_pat_lin{base, nx, dx, ny, dy, nz, dz}:
       ls([at("pattern"), at(U64.show(base)), ls([at("linear"), at(U64.show(nx)), xp_sx(dx, ns), at(U64.show(ny)), xp_sx(dy, ns), at(U64.show(nz)), xp_sx(dz, ns)])])

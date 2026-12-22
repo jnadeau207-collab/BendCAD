@@ -126,6 +126,7 @@ type Op is Data:
   O_lfillet{ base: U64, nd: U64, n1: String, n2: String, r0: X.Xp, r1: X.Xp }
   O_draft_f{ base: U64, ref: Sel, deg: X.Xp, fs: List<&2, String> }
   O_shell_f{ base: U64, t: X.Xp, fs: List<&2, String> }
+  O_supp{ base: U64, txt: String }
 
 type Mat is Data:
   M_create{}
@@ -1584,6 +1585,7 @@ def op_w(o: Op, +e: X.Env) -> List<&2, U64>:
     case O_lfillet{base, nd, +n1, +n2, r0, r1}: 77u64 <> base <> nd <> str_w(n1, str_w(n2, X.xp_w(r0, e, X.xp_w(r1, e, []))))
     case O_draft_f{base, ref, deg, fs}: 78u64 <> base <> sel_w(ref, X.xp_w(deg, e, strs_w(fs, [])))
     case O_shell_f{base, t, fs}: 79u64 <> base <> X.xp_w(t, e, strs_w(fs, []))
+    case O_supp{base, txt}: 80u64 <> base <> strs_w([txt], [])
 
 def op_base(o: Op) -> U64:
   match o:
@@ -1623,6 +1625,7 @@ def op_base(o: Op) -> U64:
     case O_lfillet{base, nd, n1, n2, r0, r1}: base
     case O_draft_f{base, ref, deg, fs}: base
     case O_shell_f{base, t, fs}: base
+    case O_supp{base, txt}: base
     case _: 0u64
 
 def op_has_base(o: Op) -> Bool:
@@ -1663,6 +1666,7 @@ def op_has_base(o: Op) -> Bool:
     case O_lfillet{base, nd, n1, n2, r0, r1}: True{}
     case O_draft_f{base, ref, deg, fs}: True{}
     case O_shell_f{base, t, fs}: True{}
+    case O_supp{base, txt}: True{}
     case _: False{}
 
 def op_base2(o: Op) -> U64:
@@ -1762,6 +1766,7 @@ def op_name(o: Op) -> String:
     case O_lfillet{base, nd, n1, n2, r0, r1}: "fillet"
     case O_draft_f{base, ref, deg, fs}: "draft"
     case O_shell_f{base, t, fs}: "shell"
+    case O_supp{base, txt}: "suppressed"
 
 def rls_holes(rs: List<&2, F.Rl>) -> List<&2, Bool>:
   match rs:
@@ -3003,6 +3008,7 @@ def fx_of(o: Op, +hasb: Bool, +b: Body, +r: Body) -> Fx:
     case O_rev_sk{sk}: fx_diff(False{}, b, r, body_ms(r))
     case O_move{base, tx, ty, tz, q}: fx_move(True{}, hasb, b, r, body_ms(r))
     case O_rot{base, ax, deg}: fx_move(True{}, hasb, b, r, body_ms(r))
+    case O_supp{base, txt}: fx_move(True{}, hasb, b, r, body_ms(r))
     case _: fx_diff(hasb, b, r, body_ms(r))
 
 def mat_tag(m: Mat) -> U64:
@@ -3567,6 +3573,7 @@ def unwrap_op_go(fuel: Nat, o: Op, +ns: List<&2, Node>) -> Op:
       match o:
         case O_move{base, tx, ty, tz, q}: unwrap_op_go(k, nd_op(ns, base), ns)
         case O_rot{base, ax, deg}: unwrap_op_go(k, nd_op(ns, base), ns)
+        case O_supp{base, txt}: unwrap_op_go(k, nd_op(ns, base), ns)
         case _: o
 
 def unwrap_op(+ns: List<&2, Node>, +id: U64) -> Op:
@@ -4390,6 +4397,7 @@ def sf_code(o: Op) -> U64:
     case O_sheet{t, w, l0, bs}: 1u64
     case O_move{base, tx, ty, tz, q}: 2u64
     case O_rot{base, ax, deg}: 2u64
+    case O_supp{base, txt}: 2u64
     case _: Bool.pick(U64, op_has_base(o), 3u64, 0u64)
 
 type SF is Data:
@@ -7455,6 +7463,7 @@ def op_build(o: Op, +b: Body, +b2: Body, +e: X.Env, +nd: U64, +ns: List<&2, Node
     case O_lfillet{base, sn, n1, n2, r0, r1}: op_lfillet(b, n1, n2, r0, r1, e, nd)
     case O_draft_f{base, ref, deg, fs}: op_draft_f(base, ref, deg, fs, b, b2, e, nd)
     case O_shell_f{base, t, fs}: op_shell_f(base, t, fs, b, e, nd, ns)
+    case O_supp{base, txt}: op_move(b, xk(0.0f64), xk(0.0f64), xk(0.0f64), 0u64, e, nd)
 
 def hx_hand(+u: V.Dir, +v: V.Dir, +a: V.Dir, +c: F64, +pl: Pl) -> String:
   +n = dcross(pl_dir(u, pl), pl_dir(v, pl))
@@ -7559,6 +7568,7 @@ def op_place(o: Op) -> Bool:
   match o:
     case O_move{base, tx, ty, tz, q}: True{}
     case O_rot{base, ax, deg}: True{}
+    case O_supp{base, txt}: True{}
     case _: False{}
 
 def hx_guard(hx: Bool, +o: Op, +b: Body, +b2: Body, +e: X.Env, +nd: U64, +ns: List<&2, Node>) -> NR:
@@ -7583,6 +7593,7 @@ def op_takes_plane(o: Op) -> Bool:
   match o:
     case O_move{base, tx, ty, tz, q}: True{}
     case O_rot{base, ax, deg}: True{}
+    case O_supp{base, txt}: True{}
     case O_plane{kind, base, f, ax, xs}: True{}
     case O_prism_on{f, rs, z0, z1}: True{}
     case O_sketch{hh, host, sk}: True{}
@@ -7597,6 +7608,7 @@ def op_takes_sketch(o: Op) -> Bool:
     case O_lfillet{base, nd, n1, n2, r0, r1}: True{}
     case O_draft_f{base, ref, deg, fs}: True{}
     case O_shell_f{base, t, fs}: True{}
+    case O_supp{base, txt}: True{}
     case _: False{}
 
 def has_pl_if(cond: Bool, +b: Body) -> Bool:

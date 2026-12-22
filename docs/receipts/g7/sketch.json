@@ -1,0 +1,610 @@
+{
+ "gate": "G7",
+ "journey": "sketch",
+ "binary": "/home/jesse/bc/bendcad",
+ "kernel": "/home/jesse/bc/bendcad-r178",
+ "sha256": "61d299c428a23b615d53e5a6ea35ad48ddd435ff8aaaa0ed4281eac1966e3eb7",
+ "design": [
+  "(node 1 (box 60 40 20) (intent create any 0 1 0))",
+  "(node 2 (chamfer 1 (edge 1 n1.c0.top n1.c0.wall.0.0) 12) (intent remove any any 1 0))"
+ ],
+ "checks": [
+  {
+   "name": "the fixture design is committed",
+   "ok": true,
+   "out": "012]x[-1.0658141036401505e-13, 20.000000000000114] vertices=8 edges=12 faces=6 solids=1 genus=0 linear_uncertainty=1.0658141036401503e-13\nnode 2: ok material=remove faces_created=1 faces_modified=2 solids=1 through_holes=0 | volume=[43679.99999995632, 43680.00000004368] area=[8234.233764900395, 8234.233764916864] bbox=[-1.0658141036401507e-13, 60.00000000000013]x[-1.0658141036401507e-13, 40.00000000000013]x[-1.0658141036401507e-13, 20.000000000000117] vertices=10 edges=15 faces=7 solids=1 genus=0 linear_uncertainty=1.3877787807814472e-13 | proof: k1-crossing-certified V10 E15 F7 S1\n\ncommitted\n"
+  },
+  {
+   "name": "Sketch on the angled face looks straight at it",
+   "ok": true,
+   "ang": -1,
+   "cr": [
+    0,
+    -0.7071067811865476,
+    0.7071067811865476
+   ]
+  },
+  {
+   "name": "the sketch plane is square on the screen",
+   "ok": true,
+   "X": [
+    [
+     800.0000000000002,
+     873.4669991726598
+    ],
+    [
+     924.4889997242201,
+     873.4669991726598
+    ],
+    [
+     800.0000000000002,
+     748.9779994484398
+    ]
+   ]
+  },
+  {
+   "name": "the four corners of the face are offered for snapping",
+   "ok": true,
+   "snaps": [
+    {
+     "p": [
+      0,
+      0
+     ],
+     "what": "origin"
+    },
+    {
+     "p": [
+      8.485281374238571,
+      0
+     ],
+     "what": "corner"
+    },
+    {
+     "p": [
+      8.485281374238571,
+      60
+     ],
+     "what": "corner"
+    },
+    {
+     "p": [
+      8.485281374238571,
+      30
+     ],
+     "what": "middle"
+    },
+    {
+     "p": [
+      -8.485281374238571,
+      60
+     ],
+     "what": "corner"
+    },
+    {
+     "p": [
+      -8.485281374238571,
+      0
+     ],
+     "what": "corner"
+    },
+    {
+     "p": [
+      -8.485281374238571,
+      30
+     ],
+     "what": "middle"
+    },
+    {
+     "p": [
+      0,
+      60
+     ],
+     "what": "middle"
+    }
+   ]
+  },
+  {
+   "name": "dragging does not orbit while sketching",
+   "ok": true
+  },
+  {
+   "name": "a rectangle is drawn with its horizontal and vertical rules",
+   "ok": true,
+   "dof": 4,
+   "cons": [
+    {
+     "k": "horizontal",
+     "a": [
+      "p1",
+      "p3"
+     ]
+    },
+    {
+     "k": "vertical",
+     "a": [
+      "p3",
+      "p2"
+     ]
+    },
+    {
+     "k": "horizontal",
+     "a": [
+      "p4",
+      "p2"
+     ]
+    },
+    {
+     "k": "vertical",
+     "a": [
+      "p1",
+      "p4"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "a typed width moves the sketch",
+   "ok": true,
+   "b": {
+    "x0": -5.5,
+    "x1": 4.5,
+    "y0": 16,
+    "y1": 42
+   }
+  },
+  {
+   "name": "dragging a corner moves the rectangle but keeps its size",
+   "ok": true,
+   "b": {
+    "x0": -5.5,
+    "x1": 4.5,
+    "y0": 17,
+    "y1": 41
+   },
+   "c": {
+    "x0": -4.837457378,
+    "x1": 5.162542622,
+    "y0": 18.987626407,
+    "y1": 42.987626407
+   }
+  },
+  {
+   "name": "fixing one corner constrains the outline fully",
+   "ok": true,
+   "dof": 0,
+   "cons": [
+    {
+     "k": "horizontal",
+     "a": [
+      "p1",
+      "p3"
+     ]
+    },
+    {
+     "k": "vertical",
+     "a": [
+      "p3",
+      "p2"
+     ]
+    },
+    {
+     "k": "horizontal",
+     "a": [
+      "p4",
+      "p2"
+     ]
+    },
+    {
+     "k": "vertical",
+     "a": [
+      "p1",
+      "p4"
+     ]
+    },
+    {
+     "k": "dist",
+     "a": [
+      "p1",
+      "p3",
+      "10"
+     ]
+    },
+    {
+     "k": "dist",
+     "a": [
+      "p3",
+      "p2",
+      "24"
+     ]
+    },
+    {
+     "k": "fix",
+     "a": [
+      "p1",
+      "-4.837457378",
+      "18.987626407"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "a dimensioned hole keeps the sketch fully constrained",
+   "ok": true,
+   "dof": 0,
+   "cons": [
+    {
+     "k": "horizontal",
+     "a": [
+      "p1",
+      "p3"
+     ]
+    },
+    {
+     "k": "vertical",
+     "a": [
+      "p3",
+      "p2"
+     ]
+    },
+    {
+     "k": "horizontal",
+     "a": [
+      "p4",
+      "p2"
+     ]
+    },
+    {
+     "k": "vertical",
+     "a": [
+      "p1",
+      "p4"
+     ]
+    },
+    {
+     "k": "dist",
+     "a": [
+      "p1",
+      "p3",
+      "10"
+     ]
+    },
+    {
+     "k": "dist",
+     "a": [
+      "p3",
+      "p2",
+      "24"
+     ]
+    },
+    {
+     "k": "fix",
+     "a": [
+      "p1",
+      "-4.837457378",
+      "18.987626407"
+     ]
+    },
+    {
+     "k": "radius",
+     "a": [
+      "r6",
+      "2.5"
+     ]
+    },
+    {
+     "k": "hdist",
+     "a": [
+      "p1",
+      "p5",
+      "5"
+     ]
+    },
+    {
+     "k": "vdist",
+     "a": [
+      "p1",
+      "p5",
+      "6"
+     ]
+    }
+   ],
+   "msg": ""
+  },
+  {
+   "name": "a contradicting dimension is shown in red with everything it fights",
+   "ok": true,
+   "bad": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    11
+   ],
+   "red": 7,
+   "hot": 4,
+   "msg": "These constraints contradict each other"
+  },
+  {
+   "name": "undo inside the sketch clears the contradiction",
+   "ok": true,
+   "bad": [],
+   "dof": 0,
+   "back": 9,
+   "cons": 10
+  },
+  {
+   "name": "Finish joins the sketch to the part in one edit, with the exact volume",
+   "ok": true,
+   "dv": 1322.1902754903858,
+   "want": 1322.1902754903829,
+   "out": "=0 | proof: sketch dof=0 red=[] regions=1\nnode 4: ok material=add faces_created=8 faces_modified=0 solids=1 through_holes=0 | volume=[45002.190275445384, 45002.19027553539] area=[8736.481544507586, 8736.481544525059] bbox=[-1.0658141036401508e-13, 60.000000000000135]x[-1.6632396028041379, 40.000000000000135]x[-1.0658141036401508e-13, 21.89310958330023] vertices=20 edges=29 faces=14 solids=1 genus=0 linear_uncertainty=1.6643494342407762e-13 | proof: k1-crossing-certified V20 E29 F14 S1\n\ncommitted"
+  },
+  {
+   "name": "the camera is handed back",
+   "ok": true
+  },
+  {
+   "name": "a committed sketch opens again with all its rules",
+   "ok": true,
+   "cons": [
+    {
+     "k": "horizontal",
+     "a": [
+      "p1",
+      "p3"
+     ]
+    },
+    {
+     "k": "vertical",
+     "a": [
+      "p3",
+      "p2"
+     ]
+    },
+    {
+     "k": "horizontal",
+     "a": [
+      "p4",
+      "p2"
+     ]
+    },
+    {
+     "k": "vertical",
+     "a": [
+      "p1",
+      "p4"
+     ]
+    },
+    {
+     "k": "dist",
+     "a": [
+      "p1",
+      "p3",
+      "10"
+     ]
+    },
+    {
+     "k": "dist",
+     "a": [
+      "p3",
+      "p2",
+      "24"
+     ]
+    },
+    {
+     "k": "fix",
+     "a": [
+      "p1",
+      "-4.837457378",
+      "18.987626407"
+     ]
+    },
+    {
+     "k": "radius",
+     "a": [
+      "r6",
+      "2.5"
+     ]
+    },
+    {
+     "k": "hdist",
+     "a": [
+      "p1",
+      "p5",
+      "5"
+     ]
+    },
+    {
+     "k": "vdist",
+     "a": [
+      "p1",
+      "p5",
+      "6"
+     ]
+    }
+   ],
+   "dof": 0
+  },
+  {
+   "name": "changing its width rebuilds the extrusion",
+   "ok": true,
+   "dv": 1082.1902754903858
+  },
+  {
+   "name": "a tangent arc leaves the line smoothly and closes the outline",
+   "ok": true,
+   "open": [],
+   "crv": [
+    {
+     "t": "line",
+     "a": "p1",
+     "b": "p2"
+    },
+    {
+     "t": "line",
+     "a": "p2",
+     "b": "p3"
+    },
+    {
+     "t": "arc",
+     "o": "p5",
+     "r": "r6",
+     "a": "p3",
+     "b": "p4",
+     "ccw": true
+    },
+    {
+     "t": "line",
+     "a": "p4",
+     "b": "p1"
+    }
+   ],
+   "msg": ""
+  },
+  {
+   "name": "trimming cuts the corner back to the circle",
+   "ok": true,
+   "open": [],
+   "crv": [
+    {
+     "t": "line",
+     "a": "p8",
+     "b": "p2"
+    },
+    {
+     "t": "line",
+     "a": "p2",
+     "b": "p3"
+    },
+    {
+     "t": "arc",
+     "o": "p5",
+     "r": "r6",
+     "a": "p3",
+     "b": "p4",
+     "ccw": true
+    },
+    {
+     "t": "line",
+     "a": "p4",
+     "b": "p9"
+    },
+    {
+     "t": "arc",
+     "o": "p1",
+     "r": "r7",
+     "a": "p8",
+     "b": "p9",
+     "ccw": true
+    }
+   ],
+   "cons": [
+    {
+     "k": "horizontal",
+     "a": [
+      "p1",
+      "p2"
+     ]
+    },
+    {
+     "k": "vertical",
+     "a": [
+      "p2",
+      "p3"
+     ]
+    },
+    {
+     "k": "on-circle",
+     "a": [
+      "p3",
+      "p5",
+      "r6"
+     ]
+    },
+    {
+     "k": "on-circle",
+     "a": [
+      "p4",
+      "p5",
+      "r6"
+     ]
+    },
+    {
+     "k": "perp",
+     "a": [
+      "p2",
+      "p3",
+      "p5",
+      "p3"
+     ]
+    },
+    {
+     "k": "on-line",
+     "a": [
+      "p8",
+      "p1",
+      "p2"
+     ]
+    },
+    {
+     "k": "on-circle",
+     "a": [
+      "p8",
+      "p1",
+      "r7"
+     ]
+    },
+    {
+     "k": "on-circle",
+     "a": [
+      "p9",
+      "p1",
+      "r7"
+     ]
+    }
+   ],
+   "msg": ""
+  },
+  {
+   "name": "the plane, sketch and new body land together",
+   "ok": true,
+   "out": "s=0 | volume=[0, 0] area=[0, 0] bbox=[-5e-324, 5e-324]x[-5e-324, 5e-324]x[-5e-324, 5e-324] vertices=0 edges=0 faces=0 solids=0 genus=0 linear_uncertainty=0 | proof: sketch dof=8 red=[] regions=1\nnode 7: ok material=create faces_created=7 faces_modified=0 solids=1 through_holes=0 | volume=[1855.7167543975281, 1855.7167544106997] area=[923.2566008864421, 923.2566008899817] bbox=[29.99999999999991, 46.0000000000001]x[-8.000000000000085, 8.171241461241155e-14]x[-24.00000000000009, -6.9999999999999165] vertices=12 edges=17 faces=7 solids=1 genus=0 linear_uncertainty=8.171241461241152e-14\n\ncommitted",
+   "file": "(bendcad 1)\n(node 1 (box 60 40 20) (intent create any 0 1 0))\n(node 2 (chamfer 1 (edge 1 n1.c0.top n1.c0.wall.0.0) 12) (intent remove any any 1 0))\n(node 3 (sketch (face 2 n2.c0.wall.2.0) (pt p1 -4.837457378 18.987626407) (pt p2 5.162542622 38.987626407) (pt p3 5.162542622 18.987626407) (pt p4 -4.837457378 38.987626407) (pt p5 0.162542622 24.987626407) (var r6 2.5) (horizontal p1 p3) (vertical p3 p2) (horizontal p4 p2) (vertical p1 p4) (dist p1 p3 10) (dist p3 p2 20) (fix p1 -4.837457378 18.987626407) (radius r6 2.5) (hdist p1 p5 5) (vdist p1 p5 6) (region (path p1 (line p3) (line p2) (line p4)) (circle p5 r6))) (intent same 0 0 0 0))\n(node 4 (pad 2 (sketch 3) 6) (intent add any any 1 any))\n(node 5 (plane xz 0) (intent same 0 0 0 0))\n(node 6 (sketch (plane 5) (pt p1 30 -24) (pt p2 46 -24) (pt p3 46 -15) (pt p4 30 -15) (pt p5 38 -15) (pt p8 34 -24) (pt p9 30 -20) (var r6 8) (var r7 4) (horizontal p1 p2) (vertical p2 p3) (on-circle p3 p5 r6) (on-circle p4 p5 r6) (perp p2 p3 p5 p3) (on-line p8 p1 p2) (on-circle p8 p1 r7) (on-circle p9 p1 r7) (region (path p8 (line p2) (line p3) (arc p5 r6 p4 ccw) (line p9) (arc p1 r7 p8 cw)))) (intent same 0 0 0 0))\n(node 7 (prism (sketch 6) 0 8) (intent create any any 1 any))\n"
+  },
+  {
+   "name": "no page or console errors",
+   "ok": true,
+   "errors": []
+  }
+ ],
+ "shots": [
+  {
+   "file": "sketch-constrained.png",
+   "note": "a fully constrained sketch on the 45 degree face: green, square to the screen, with its dimensions"
+  },
+  {
+   "file": "sketch-conflict.png",
+   "note": "the top cannot be 30 when the bottom is 10: the contradicting rules are red and Finish is off"
+  },
+  {
+   "file": "sketch-extruded.png",
+   "note": "the sketch extruded 6 mm square to the angled face"
+  },
+  {
+   "file": "sketch-trimmed.png",
+   "note": "line, tangent arc, circle and trim on the XZ plane; blue because freedom is left"
+  },
+  {
+   "file": "sketch-second.png",
+   "note": "a second body from a sketch on the XZ plane"
+  }
+ ],
+ "timings": {
+  "solve_ms": 7
+ },
+ "passed": 20,
+ "total": 20
+}

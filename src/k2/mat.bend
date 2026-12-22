@@ -55,6 +55,7 @@ def op_mat_mode(o: M.Op) -> U64:
     case M.O_offset{base, d}: 1u64
     case M.O_shell{base, t, open}: 1u64
     case M.O_shell_f{base, t, fs}: 1u64
+    case M.O_supp{base, txt}: 1u64
     case M.O_thicken{base, t}: 1u64
     case M.O_thicken_open{base, t}: 1u64
     case M.O_pat_lin{base, nx, dx, ny, dy, nz, dz}: 1u64

@@ -1,0 +1,195 @@
+{
+ "gate": "G7",
+ "journey": "gizmo",
+ "binary": "/home/jesse/bc/bendcad",
+ "kernel": "/home/jesse/bc/bendcad-r178",
+ "sha256": "61d299c428a23b615d53e5a6ea35ad48ddd435ff8aaaa0ed4281eac1966e3eb7",
+ "design": [
+  "(param H 20)",
+  "(node 1 (box 60 40 H) (intent create any 0 1 0))",
+  "(node 2 (holes 1 (face 1 0 top) through (hole 20 20 5)) (intent remove any any 1 1))"
+ ],
+ "checks": [
+  {
+   "name": "the fixture design is committed",
+   "ok": true,
+   "out": "012]x[-1.0658141036401505e-13, 40.00000000000012]x[-1.0658141036401505e-13, 20.000000000000114] vertices=8 edges=12 faces=6 solids=1 genus=0 linear_uncertainty=1.0658141036401503e-13\nnode 2: ok material=remove faces_created=1 faces_modified=2 solids=1 through_holes=1 | volume=[46429.20367316037, 46429.20367324983] area=[9271.238898031725, 9271.238898045212] bbox=[-1.0658141036401505e-13, 60.00000000000012]x[-1.0658141036401505e-13, 40.00000000000012]x[-1.0658141036401505e-13, 20.000000000000114] vertices=10 edges=14 faces=7 solids=1 genus=1 linear_uncertainty=1.0658141036401503e-13\n\ncommitted\n"
+  },
+  {
+   "name": "dragging the face arrow shows the new height on a ghost",
+   "ok": true,
+   "text": "25 mm"
+  },
+  {
+   "name": "nothing is sent to the kernel while dragging",
+   "ok": true
+  },
+  {
+   "name": "the ghost costs well under a 60 Hz frame",
+   "ok": true,
+   "max": 0.30000007152557373
+  },
+  {
+   "name": "frames keep up at 60 per second while dragging",
+   "ok": true,
+   "median": 11.5,
+   "n": 25
+  },
+  {
+   "name": "letting go commits it through the parameter that sets the height",
+   "ok": true,
+   "v": 58036.50459150638,
+   "H": 25,
+   "file": "(bendcad 1)\n(param 1 H 25 25 25)\n(node 1 (box 60 40 H) (intent create any 0 1 0))\n(node 2 (holes 1 (face 1 0 top) through (hole 20 20 5)) (intent remove any any 1 1))\n"
+  },
+  {
+   "name": "a face no dimension controls is pulled in by an exact cut",
+   "ok": true,
+   "d": 3,
+   "dv": 4500.000000000007,
+   "out": "ed=0 solids=1 through_holes=1 | volume=[53536.50459145284, 53536.50459155991] area=[9918.31853070804, 9918.318530727878] bbox=[-1.0658141036401507e-13, 60.00000000000013]x[2.9999999999998304, 40.00000000000013]x[-1.0658141036401507e-13, 25.000000000000117] vertices=10 edges=14 faces=7 solids=1 genus=1 linear_uncertainty=1.3389289676979403e-13 | proof: k1-crossing-certified V10 E14 F7 S1\n\ncommitted"
+  },
+  {
+   "name": "the hole radius handle resizes the hole",
+   "ok": true,
+   "text": "R 7",
+   "dv": 1884.9555921538704
+  },
+  {
+   "name": "the edge handle makes a fillet, and its ghost lay on the exact kernel surface",
+   "ok": true,
+   "r": 2.5,
+   "off": 0.0000014226530353766975,
+   "dv": 49.62667471434543,
+   "out": "=2 solids=1 through_holes=1 | volume=[51601.92232458656, 51601.92232468976] area=[10039.297485965582, 10039.297485985664] bbox=[-1.0658141036401508e-13, 60.000000000000135]x[2.99999999999983, 40.000000000000135]x[-1.0658141036401508e-13, 25.00000000000012] vertices=12 edges=17 faces=8 solids=1 genus=1 linear_uncertainty=1.6120438317557306e-13 | proof: k1-crossing-certified V12 E17 F8 S1\n\ncommitted"
+  },
+  {
+   "name": "clicking a handle takes an exact typed value",
+   "ok": true,
+   "have": [
+    {
+     "kind": "radius",
+     "label": "fillet 4",
+     "p": [
+      1109.869910663368,
+      443.07524929634917
+     ],
+     "q": [
+      1081.011536875806,
+      462.89286093761694
+     ]
+    }
+   ],
+   "dv": -34.24240555288998,
+   "out": "8, 10025.53614321351] bbox=[-1.0658141036401508e-13, 60.000000000000135]x[2.99999999999983, 40.000000000000135]x[-1.0658141036401508e-13, 25.00000000000012] vertices=12 edges=17 faces=8 solids=1 genus=1 linear_uncertainty=1.6120438317557306e-13 | proof: k1-crossing-certified V12 E17 F8 S1\n\ncommitted"
+  },
+  {
+   "name": "an impossible radius is refused at the handle with why and fix",
+   "ok": true,
+   "hud": {
+    "bad": true,
+    "at": [
+     539.5595597007334,
+     204.76515491207377
+    ],
+    "text": "R 500 refused",
+    "why": "it would remove the whole part",
+    "fix": "use a smaller value"
+   },
+   "out": "0135]x[-1.0658141036401508e-13, 25.00000000000012] vertices=12 edges=17 faces=8 solids=1 genus=1 linear_uncertainty=1.6120438317557306e-13 | proof: k1-crossing-certified V12 E17 F8 S1\nnode 5: error invalid-input | intent @ node 5 | why: declared material=remove faces_created=1 faces_modified=2 solids=1 through_holes=any but measured material=remove faces_created=0 faces_modified=0 solids=0 through_holes=0 | fix: fix the operation or declare the effect it has\n\nrejected: the design was not changed"
+  },
+  {
+   "name": "Escape drops a drag without a change",
+   "ok": true
+  },
+  {
+   "name": "the move arrow moves the part by the value shown",
+   "ok": true,
+   "text": "X +6 mm",
+   "bb": [
+    5.9999999999998925,
+    66.00000000000014,
+    2.99999999999983,
+    40.000000000000135,
+    -1.0658141036401508e-13,
+    25.00000000000012
+   ]
+  },
+  {
+   "name": "a second move edits the same move",
+   "ok": true,
+   "bb": [
+    5.9999999999998925,
+    66.00000000000014,
+    7.4999999999998295,
+    44.500000000000135,
+    -1.0658141036401508e-13,
+    25.00000000000012
+   ],
+   "n": [
+    "(node 1 (box 60 40 H) (intent create any 0 1 0))",
+    "(node 2 (holes 1 (face 1 0 top) through (hole 20 20 7)) (intent remove any any 1 1))",
+    "(node 3 (pocket 2 (face 2 n1.c0.wall.0.0) 3 (region (path 60 0 (line 60 25) (line 0 25) (line 0 0)))) (intent remove any any 1 any))",
+    "(node 4 (fillet 3 (edge 3 n1.c0.top n1.c0.wall.1.0) 3.25 3.25) (intent remove 1 2 1 any))",
+    "(node 5 (move 4 6 4.5 0 0) (intent same any any any any))"
+   ]
+  },
+  {
+   "name": "the ring turns the part a quarter turn about its own centre",
+   "ok": true,
+   "text": "Z +90°",
+   "bb": [
+    17.49999999999987,
+    54.50000000000018,
+    -4.0000000000001075,
+    56.000000000000135,
+    -1.0658141036401508e-13,
+    25.00000000000012
+   ],
+   "c": [
+    36.000000000000014,
+    25.999999999999982
+   ],
+   "q1": [
+    980.291219125594,
+    475.9706752758425
+   ]
+  },
+  {
+   "name": "a form shows its ghost before it is applied",
+   "ok": true,
+   "ghosted": true,
+   "dv": 251.3274122871735,
+   "out": "d=1 solids=1 through_holes=1 | volume=[51819.00733132062, 51819.00733142426] area=[10151.199849336925, 10151.199849357228] bbox=[17.499999999999865, 54.500000000000185]x[-4.000000000000108, 56.00000000000014]x[-1.0658141036401509e-13, 30.000000000000103] vertices=14 edges=19 faces=10 solids=1 genus=1 linear_uncertainty=1.8962609260597724e-13 | proof: k1-crossing-certified V14 E19 F10 S1\n\ncommitted"
+  },
+  {
+   "name": "no page or console errors",
+   "ok": true,
+   "errors": []
+  }
+ ],
+ "shots": [
+  {
+   "file": "gizmo-push.png",
+   "note": "pushing the top face: the ghost and its value while the mouse is down"
+  },
+  {
+   "file": "gizmo-fillet.png",
+   "note": "dragging a new fillet on an edge; the ghost is the finished surface"
+  },
+  {
+   "file": "gizmo-refused.png",
+   "note": "a 500 mm fillet on a 60 mm block: refused beside the handle, with the reason and the fix"
+  },
+  {
+   "file": "gizmo-rotate.png",
+   "note": "turning the part about its own centre"
+  }
+ ],
+ "timings": {
+  "frame_ms_median": 11.5,
+  "ghost_ms_max": 0.3
+ },
+ "passed": 17,
+ "total": 17
+}

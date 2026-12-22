@@ -83,9 +83,11 @@ function open(design) {
   let d = docs.get(file);
   if (!d) {
     const dir = path.join(STATE, sha(file));
-    d = { file, dir, cur: -1, items: [], subs: new Set(), poll: null };
+    d = { file, dir, cur: -1, items: [], subs: new Set(), poll: null, turns: [], heard: 0 };
     const j = read(path.join(dir, 'index.json'));
     if (j) try { const o = JSON.parse(j); d.cur = o.cur; d.items = o.items; } catch {}
+    const t = read(path.join(dir, 'chat.json'));
+    if (t) try { d.turns = JSON.parse(t).map(x => x.state === 'working' ? { ...x, state: 'waiting' } : x); } catch {}
     docs.set(file, d);
   }
   return d;
@@ -140,8 +142,29 @@ const restore = (design, rev, by) => locked(async () => {
   sync(d, `reverted to ${rev}`, by);
   return { ok: true, out: `restored ${rev}`, ...view(d) };
 });
+const waiters = new Set();
+const chatOf = d => ({ turns: d.turns.map(({ context, ...t }) => t), agents: [...waiters].filter(w => !w.d || w.d === d).length || (Date.now() - d.heard < 60000 || d.turns.some(t => t.state === 'working') ? 1 : 0) });
+function gossip(d) {
+  fs.mkdirSync(d.dir, { recursive: true });
+  put(path.join(d.dir, 'chat.json'), JSON.stringify(d.turns.slice(-100)));
+  const m = `data: ${JSON.stringify({ type: 'chat', ...chatOf(d) })}\n\n`;
+  for (const s of d.subs) s.write(m);
+}
+function deal() {
+  for (const w of waiters) for (const d of w.d ? [w.d] : docs.values()) {
+    const t = d.turns.find(x => x.state === 'waiting');
+    if (!t) continue;
+    waiters.delete(w); clearTimeout(w.t);
+    t.state = 'working'; t.rev0 = view(d).rev; d.heard = Date.now();
+    w.done({ design: d.file, id: t.id, prompt: t.prompt, context: t.context });
+    gossip(d);
+    break;
+  }
+}
+const tellAll = w => { for (const d of w.d ? [w.d] : docs.values()) { d.heard = waiters.size ? Date.now() : d.heard; gossip(d); } };
+const turnOf = q => { const d = open(q.design); return [d, d.turns.find(t => t.id === q.id)]; };
 const verbOf = args => { const i = args[1] === '--max-nodes' ? 3 : 1; return args[i]; };
-async function call({ args, timeout = 0, by = 'agent', label, base }) {
+async function call({ args, timeout = 0, by = 'agent', label, base, turn }) {
   const geom = args[0] === 'geom', verb = verbOf(args);
   if (!geom && LONG.has(verb)) { await chain; return direct(args, timeout, false); }
   return locked(async () => {
@@ -151,6 +174,13 @@ async function call({ args, timeout = 0, by = 'agent', label, base }) {
     const plain = geom || verb === 'new' || args[1] === '--max-nodes' || args.some(a => a.includes('\n'));
     const r = await (plain ? direct(args, timeout, false) : served(args, timeout));
     if (d) { r.changed = verb === 'apply' || verb === 'new' ? sync(d, label || [verb, ...args.slice(2)].join(' ').slice(0, 300), by) : sync(d, 'edited outside the workspace', 'file'); Object.assign(r, view(d)); }
+    const t = d && turn && d.turns.find(x => x.id === turn && x.state === 'working');
+    if (t) {
+      const ok = r.status === 0 && !/^error|^node \d+: error|^rejected/m.test(r.out);
+      if (verb === 'apply' || !ok) { t.steps.push({ verb, ok, text: ok ? args.slice(2).join(' ').slice(0, 400) : (r.out.match(/why: ([^|]*)/) || [, r.out])[1].trim().slice(0, 400), rev: r.rev }); }
+      if (r.changed && by === 'agent') { t.rev1 = r.rev; for (const m of args.slice(2).join(' ').matchAll(/\(node (\d+)/g)) if (!t.nodes.includes(+m[1])) t.nodes.push(+m[1]); }
+      gossip(d);
+    }
     return r;
   });
 }
@@ -168,6 +198,7 @@ const server = http.createServer(async (req, res) => {
       await locked(async () => sync(d, 'edited outside the workspace', 'file'));
       res.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-store' });
       res.write(`data: ${JSON.stringify({ type: 'open', ...view(d) })}\n\n`);
+      res.write(`data: ${JSON.stringify({ type: 'chat', ...chatOf(d) })}\n\n`);
       d.subs.add(res);
       if (!d.poll) { d.poll = () => locked(async () => sync(d, 'edited outside the workspace', 'file')); fs.watchFile(d.file, { interval: 200 }, d.poll); }
       res.on('close', () => { d.subs.delete(res); last = Date.now(); if (!d.subs.size) { fs.unwatchFile(d.file, d.poll); d.poll = null; } });
@@ -181,6 +212,26 @@ const server = http.createServer(async (req, res) => {
     if (u.pathname === '/redo') return send(res, 200, await step(q.design, 1, q.by || 'agent'));
     if (u.pathname === '/restore') return send(res, 200, await restore(q.design, String(q.rev), q.by || 'agent'));
     if (u.pathname === '/state') return send(res, 200, await locked(async () => { const d = open(q.design); sync(d, 'edited outside the workspace', 'file'); return view(d); }));
+    if (u.pathname === '/ask') {
+      const d = open(q.design), prompt = String(q.prompt || '').trim().slice(0, 8000);
+      if (!prompt) return send(res, 400, { ok: false, out: 'empty prompt' });
+      const t = { id: Math.max(0, ...d.turns.map(x => x.id)) + 1, at: new Date().toISOString(), prompt, context: q.context || {}, state: 'waiting', steps: [], nodes: [], reply: '', rev0: null, rev1: null, reverted: false };
+      d.turns.push(t); gossip(d); deal();
+      return send(res, 200, { ok: true, id: t.id });
+    }
+    if (u.pathname === '/next') {
+      const w = { d: q.design ? open(q.design) : null, done: o => send(res, 200, o) };
+      w.t = setTimeout(() => { waiters.delete(w); w.done({}); tellAll(w); }, Math.min(600, Math.max(1, +q.seconds || 50)) * 1000);
+      waiters.add(w); res.on('close', () => { if (waiters.delete(w)) { clearTimeout(w.t); tellAll(w); } });
+      tellAll(w); return deal();
+    }
+    if (u.pathname === '/say') {
+      const [d, t] = turnOf(q);
+      if (!t) return send(res, 404, { ok: false, out: `no request ${q.id}` });
+      t.reply = String(q.text || '').slice(0, 20000); d.heard = Date.now(); if (q.done !== false) t.state = 'done';
+      gossip(d); return send(res, 200, { ok: true, out: 'shown' });
+    }
+    if (u.pathname === '/reverted') { const [d, t] = turnOf(q); if (t) { t.reverted = true; gossip(d); } return send(res, 200, { ok: !!t }); }
     if (u.pathname === '/read') {
       const f = path.resolve(q.file);
       if (!f.startsWith('/var/tmp/bcl-live-') && !f.startsWith(path.join(os.tmpdir(), 'bcl-live-'))) return send(res, 403, { ok: false, out: 'outside the mesh cache' });

@@ -119,6 +119,12 @@ def speed_row():
     return (f'{"✅ done" if ok else "open"}', f'briefs missing a budget: {", ".join(miss) or "none"}; G6 manufacturing meshes over 5 min: {", ".join(slow) or "none"} (`summary.md`, `g6/tess.json`)')
 
 
+def g7_row():
+    g = load('g7', 'e2e.json')
+    bad = [j['journey'] for j in g['journeys'] if j['passed'] != j['total'] or not j['total'] or not j['clean']]
+    return (f'{"✅ done" if g.get("pass") else "open"}', f'{sum(j["passed"] for j in g["journeys"])}/{g["checks"]} browser checks in {len(g["journeys"])} journeys on {bn(g.get("binary"))}; failed: {", ".join(bad) or "none"} (`docs/receipts/g7/e2e.json`)')
+
+
 def earlier_row():
     rs = [g1(), g2(), g3(), g4()]
     ok = all(r.startswith('✅') for r in rs)
@@ -126,7 +132,7 @@ def earlier_row():
 
 
 ROWS = [('Brief ladder B1-B14', briefs), ('G5 micro turbojet readiness', g5_row), ('G6 HUMPHREY-1 (graded by a fresh session)', g6_row),
-        ('G6a robustness', g6a_row), ('Speed budgets', speed_row), ('Earlier gates', earlier_row)]
+        ('G6a robustness', g6a_row), ('G7 browser workbench', g7_row), ('Speed budgets', speed_row), ('Earlier gates', earlier_row)]
 
 
 def table():

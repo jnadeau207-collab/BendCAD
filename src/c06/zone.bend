@@ -174,6 +174,7 @@ def z_go(n: Nat, mo: Maybe<&2, M.Op>, +ns: List<&2, M.Node>, +z: ZE) -> ZR:
             case M.O_lfillet{lfb, lfnd, lfn1, lfn2, lfr0, lfr1}: Z_err{"topology-not-certified-over-zone"}
             case M.O_draft_f{dfb, dfr, dfd, dffs}: Z_err{"topology-not-certified-over-zone"}
             case M.O_shell_f{sfb, sft, sffs}: Z_err{"topology-not-certified-over-zone"}
+            case M.O_supp{sub, sut}: Z_err{"topology-not-certified-over-zone"}
             case _: Z_err{"profile-node"}
 
 def z_bool_go(n: Nat, mo: Maybe<&2, M.Op>, +ns: List<&2, M.Node>) -> Bool:
@@ -224,6 +225,7 @@ def z_bool_go(n: Nat, mo: Maybe<&2, M.Op>, +ns: List<&2, M.Node>) -> Bool:
             case M.O_lfillet{lfb, lfnd, lfn1, lfn2, lfr0, lfr1}: False{}
             case M.O_draft_f{dfb, dfr, dfd, dffs}: False{}
             case M.O_shell_f{sfb, sft, sffs}: False{}
+            case M.O_supp{sub, sut}: False{}
             case _: False{}
 
 def z_bool(+p: M.Part, +id: U64) -> Bool:

@@ -1,6 +1,6 @@
 {
- "binary": "/home/jesse/bc/bendcad-p8d",
- "sha256": "fae0ad551d5dd77689404e6705ae632eba876c49b1b45596ce25a843f8c72f9e",
+ "binary": "/home/jesse/bc/bendcad",
+ "sha256": "61d299c428a23b615d53e5a6ea35ad48ddd435ff8aaaa0ed4281eac1966e3eb7",
  "design": [
   "(param D 10 10 10.015)",
   "(param C 0.1)",
@@ -68,7 +68,7 @@
    "ok": true,
    "size": [
     9.799999999999999,
-    9.8,
+    9.796953983607999,
     20
    ]
   },
@@ -82,7 +82,7 @@
    "pin": {
     "node": 4,
     "op": "move",
-    "ms": 147,
+    "ms": 26,
     "kind": "clearance",
     "lo": 0.09999999944968604,
     "hi": 0.10000000000001966,
@@ -153,7 +153,7 @@
   {
    "name": "the properties panel shows kernel values with their provenance, not mesh guesses",
    "ok": true,
-   "panel": "Holes · node 2 kernel node 2 · holes Material 6061-T6 DECLARED Density 2,700 kg/m³ DECLARED Volume 8.972 cm³ CERTIFIED Mass 24.22 g CERTIFIED Surface 36.14 cm² CERTIFIED Size 40.00 × 30.00 × 8.00 mm ENCLOSING Centroid 20.00, 15.00, 4.00 CERTIFIED Mesh 144 tris · 7 faces DISPLAY Isolate Hide Focus"
+   "panel": "Holes · node 2 kernel node 2 · holes Material 6061-T6 DECLARED Density 2,700 kg/m³ DECLARED Volume 8.972 cm³ CERTIFIED Mass 24.22 g CERTIFIED Surface 36.14 cm² CERTIFIED Size 40.00 × 30.00 × 8.00 mm ENCLOSING Centroid 20.00, 15.00, 4.00 CERTIFIED Mesh 520 tris · 7 faces DISPLAY Isolate Hide Focus"
   },
   {
    "name": "the part is drawn (canvas coverage)",
@@ -182,7 +182,7 @@
    "ok": true,
    "size": [
     11.799999999999999,
-    11.8,
+    11.796332347609999,
     20
    ]
   },
@@ -195,7 +195,7 @@
   {
    "name": "the display mesh follows within 1%",
    "ok": true,
-   "dv_mesh": 274.6871733987191
+   "dv_mesh": 276.3455901029156
   },
   {
    "name": "the mass follows the edit",
@@ -212,7 +212,7 @@
   {
    "name": "edit to re-checked view within the 5 s budget",
    "ok": true,
-   "ms": 910
+   "ms": 96
   },
   {
    "name": "the neighbour check re-runs: the pin follows D and keeps its certified 0.1 mm clearance",
@@ -220,7 +220,7 @@
    "pin": {
     "node": 4,
     "op": "move",
-    "ms": 160,
+    "ms": 25,
     "kind": "clearance",
     "lo": 0.09999999950653479,
     "hi": 0.10000000000002018,
@@ -270,7 +270,7 @@
    "pin": {
     "node": 4,
     "op": "move",
-    "ms": 122,
+    "ms": 18,
     "kind": "interference",
     "lo": 0,
     "hi": 0,
@@ -311,8 +311,8 @@
   {
    "name": "edit to neighbour verdict within the 5 s budget",
    "ok": true,
-   "ms": 1268,
-   "clearance_ms": 122
+   "ms": 105,
+   "clearance_ms": 18
   },
   {
    "name": "setting C back restores the design and its 0.1 mm clearance",
@@ -439,10 +439,10 @@
   }
  ],
  "timings": {
-  "open_ms": 1509,
-  "edit_to_checked_ms": 910,
-  "edit_to_neighbours_ms": 1268,
-  "inspect_ms": 3873
+  "open_ms": 1844,
+  "edit_to_checked_ms": 96,
+  "edit_to_neighbours_ms": 105,
+  "inspect_ms": 3939
  },
  "coverage_open": 0.20201388888888888,
  "inspect": [
