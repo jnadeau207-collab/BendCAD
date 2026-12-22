@@ -1,18 +1,15 @@
-import { spawnSync, spawn } from 'node:child_process';
-import { readFileSync, appendFileSync, writeFileSync, mkdtempSync } from 'node:fs';
-import { connect } from 'node:net';
-import { tmpdir } from 'node:os';
+import { spawnSync } from 'node:child_process';
+import { readFileSync, appendFileSync } from 'node:fs';
 import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
+import { workspace } from '../workspace/client.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const BIN = process.env.BENDCAD_BIN || '/home/jesse/bc/bendcad';
 const LOG = process.env.BENDCAD_LOG || '';
 const TIMEOUT = Number(process.env.BENDCAD_TIMEOUT_MS) || 600000;
 const MAXN = process.env.BENDCAD_MAX_NODES || '';
-const PORT = process.env.BENDCAD_PORT === undefined ? 7790 : Number(process.env.BENDCAD_PORT) || 0;
-const REQ = PORT ? mkdtempSync(join(tmpdir(), 'bendcad-')) : '';
 const [WSL, PRE] = process.platform === 'win32' ? ['wsl.exe', ['-e', BIN]] : [BIN, []];
 const REF = readFileSync(join(here, 'language.md'), 'utf8');
 const CODES = {'invalid-input':1,'unsupported-op':2,'numerical-uncertainty':3,'nonconvergence':4,'cancelled':5,'resource-exhausted':6};
@@ -76,56 +73,23 @@ function result(full, status, st, sig, out) {
   return { ok, text: out.trim() || `exit ${status}`, diags: parseErr(out) };
 }
 
-let server = null;
-let seq = 0;
+const WS = process.env.BENDCAD_PORT === '0' ? null : workspace(BIN);
 
-function wslPath(p) {
-  return process.platform === 'win32' ? `/mnt/${p[0].toLowerCase()}${p.slice(2).replace(/\\/g, '/')}` : p;
+async function call(args) {
+  if (!WS) return cli(args);
+  const full = [...PRE, ...withCap(args)];
+  try {
+    const r = await WS.call(withCap(args), { timeout: TIMEOUT, by: 'agent' });
+    return result(full, r.status, r.state, r.signal, r.out);
+  } catch (e) { return result(full, null, 'signal', 'workspace-unreachable: ' + e.message, ''); }
 }
 
-function ask(file) {
-  return new Promise(res => {
-    const s = connect(PORT, '127.0.0.1');
-    let out = '';
-    let up = false;
-    s.setEncoding('utf8');
-    s.on('connect', () => { up = true; s.write(wslPath(file) + '\n'); });
-    s.on('data', d => { out += d; });
-    s.on('error', () => {});
-    s.on('close', () => res({ up, out }));
-  });
+async function travel(verb, a) {
+  if (!WS) return { ok: false, text: 'error unsupported-op | history @ bendcad-mcp | why: BENDCAD_PORT=0 runs without the shared workspace | fix: unset BENDCAD_PORT', diags: [] };
+  const r = verb === 'history' ? { ok: true, ...await WS.state(a.design) } : verb === 'restore' ? await WS.restore(a.design, a.rev, 'agent') : await WS[verb](a.design, 'agent');
+  const rows = r.history.map((h, k) => `${k === r.cur ? '*' : ' '} ${h.rev} ${h.at} ${h.by} | ${h.label}`);
+  return { ok: r.ok, text: [r.out, ...(verb === 'history' ? rows : [`now at ${r.rev}`])].filter(Boolean).join('\n'), diags: [] };
 }
-
-async function serve(args) {
-  if (!server) {
-    server = spawn(WSL, [...PRE, 'serve', String(PORT)], { stdio: 'ignore' });
-    server.on('exit', () => { server = null; });
-  }
-  const file = join(REQ, `${++seq}.req`);
-  writeFileSync(file, [...args, '<<end>>'].join('\n') + '\n');
-  const full = [...PRE, 'serve', String(PORT), ...args];
-  const live = server;
-  let late = false;
-  const timer = setTimeout(() => { late = true; live.kill(); }, TIMEOUT);
-  for (let i = 0; i < 600; i++) {
-    const r = await ask(file);
-    if (r.up) {
-      clearTimeout(timer);
-      if (r.out !== '') return result(full, 0, 'exit', null, r.out);
-      return result(full, null, late ? 'timeout' : 'signal', 'server-closed', '');
-    }
-    if (live.exitCode !== null) break;
-    await new Promise(z => setTimeout(z, 100));
-  }
-  clearTimeout(timer);
-  return result(full, null, 'signal', 'server-unreachable', '');
-}
-
-function call(args) {
-  return PORT && MAXN === '' && args[0] !== 'geom' && args[1] !== 'new' && !args.some(a => String(a).includes('\n')) ? serve(args) : cli(args);
-}
-
-process.on('exit', () => { if (server) server.kill(); });
 
 const design = { type: 'string', description: 'Design file path inside WSL, e.g. /home/jesse/work/bracket.bcd' };
 const node = { type: 'integer', description: 'Node id' };
@@ -407,6 +371,14 @@ const tools = [
   { name: 'edges', description: 'List durable edge identities of a solid node: one line per non-degenerate B-rep edge with index e<N>, canonical (edge NODE FACE_A FACE_B) selector, curve kind (line, circle, bez3, rquad), length, sense (convex, concave, seam, open, smooth), dihedral angle in degrees for linear edges, and world-space endpoints p0, p1.',
     inputSchema: { type: 'object', properties: { design, node }, required: ['design', 'node'] },
     run: a => call([a.design, 'edges', String(a.node)]) },
+  { name: 'undo', description: 'Undo the last change of a design, whoever made it (agent, person in the workbench, or an edit of the file). Restores the exact earlier file; open workbenches follow.',
+    inputSchema: { type: 'object', properties: { design }, required: ['design'] }, run: a => travel('undo', a) },
+  { name: 'redo', description: 'Redo the change that was undone last.',
+    inputSchema: { type: 'object', properties: { design }, required: ['design'] }, run: a => travel('redo', a) },
+  { name: 'history', description: 'Snapshots of a design, oldest first: revision, time, author and edit; * marks the current one.',
+    inputSchema: { type: 'object', properties: { design }, required: ['design'] }, run: a => travel('history', a) },
+  { name: 'restore', description: 'Return a design to a revision listed by history. It is recorded as a new change, so it can be undone.',
+    inputSchema: { type: 'object', properties: { design, rev: { type: 'string', description: 'Revision from history' } }, required: ['design', 'rev'] }, run: a => travel('restore', a) },
 ];
 
 function send(msg) { process.stdout.write(JSON.stringify(msg) + '\n'); }

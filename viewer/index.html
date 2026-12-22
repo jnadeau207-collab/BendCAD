@@ -17,6 +17,10 @@
 <header id="bar">
   <div class="brand"><span class="mark">BendCAD</span><span class="doc" id="name">Viewer</span><span class="kst" id="kstat"></span></div>
   <nav class="tools">
+    <div class="grp" id="hist" hidden>
+      <button id="b-undo" disabled><svg viewBox="0 0 20 20"><path d="M7 4L3 8l4 4M3 8h9a5 5 0 0 1 0 10h-2"/></svg><span>Undo</span></button>
+      <button id="b-redo" disabled><svg viewBox="0 0 20 20"><path d="M13 4l4 4-4 4M17 8H8a5 5 0 0 0 0 10h2"/></svg><span>Redo</span></button>
+    </div>
     <div class="grp">
       <button data-act="fit" title="Fit all (F)"><svg viewBox="0 0 20 20"><path d="M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4"/></svg><span>Fit</span></button>
       <div class="menu">

@@ -1,12 +1,14 @@
 import { spawn } from 'node:child_process';
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const require = createRequire(import.meta.url);
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
-const PW = process.env.PLAYWRIGHT_CORE || 'C:/dev/Aethalgard_CAD/node_modules/.pnpm/playwright-core@1.62.1/node_modules/playwright-core';
+const npx = path.join(process.env.LOCALAPPDATA || path.join(os.homedir(), '.cache'), 'npm-cache', '_npx');
+const PW = [process.env.PLAYWRIGHT_CORE, path.join(ROOT, 'node_modules', 'playwright-core'), ...(fs.existsSync(npx) ? fs.readdirSync(npx).map(d => path.join(npx, d, 'node_modules', 'playwright-core')) : [])].find(d => d && fs.existsSync(d)) || 'playwright-core';
 const CHROME = process.env.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 
 export async function startLive(design, bin, port, proc = 'mill') {

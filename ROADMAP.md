@@ -223,7 +223,7 @@ All gates must pass on **ONE unified release binary** before declaring BendCAD c
 
 *(Implements and supersedes `docs/workbench.md` as a hard completion gate so humans can pilot BendCAD like Fusion/Onshape while retaining 100% of agent guarantees.)*
 
-- [ ] **`CP-5.1` Unified Workspace Daemon, Document Mutex, SSE Push & Undo/Redo**
+- [x] **`CP-5.1` Unified Workspace Daemon, Document Mutex, SSE Push & Undo/Redo**
   - Unify `viewer/live.mjs` and `tools/mcp/bendcad-mcp.mjs` on ONE shared `bendcad serve` daemon.
   - Add `.bcd` write mutex, `fs.watch` + SSE push updates to all connected clients, persistent undo/redo snapshot stack, and `faces -f` durable `faceMeta` (`name`, `kind`, `loops`, `frame`) in `/api/doc`.
   - **Verify:** Concurrent viewer + MCP edit stays consistent; SSE updates viewport live; undo/redo restores exact `.bcd` and mesh state.

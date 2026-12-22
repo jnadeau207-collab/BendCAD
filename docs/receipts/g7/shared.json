@@ -1,0 +1,341 @@
+{
+ "gate": "G7",
+ "journey": "shared",
+ "binary": "/home/jesse/bc/bendcad",
+ "kernel": "/home/jesse/bc/bendcad-r177",
+ "sha256": "d6618aa3c337eea8a28a6490ae048ed79ed5b593628f02f51be67ffdcc286f85",
+ "design": [
+  "(param D 10 10 10.015)",
+  "(param T 8.0)",
+  "(node 1 (box 40 30 T) (intent create any 0 1 0))",
+  "(node 2 (holes 1 (face 1 0 top) through (hole 20 15 (/ D 2))) (intent remove any any 1 1))"
+ ],
+ "checks": [
+  {
+   "name": "the fixture design is committed",
+   "ok": true,
+   "out": "0000085]x[-7.105427357601004e-14, 30.000000000000078]x[-7.105427357601004e-14, 8.000000000000075] vertices=8 edges=12 faces=6 solids=1 genus=0 linear_uncertainty=7.105427357601002e-14\nnode 2: ok material=remove faces_created=1 faces_modified=2 solids=1 through_holes=1 | volume=[8971.681469273037, 8971.681469291048] area=[3614.2477796048743, 3614.2477796105136] bbox=[-7.105427357601004e-14, 40.000000000000085]x[-7.105427357601004e-14, 30.000000000000078]x[-7.105427357601004e-14, 8.000000000000075] vertices=10 edges=14 faces=7 solids=1 genus=1 linear_uncertainty=7.105427357601002e-14\n\ncommitted\n"
+  },
+  {
+   "name": "face metadata comes with the document: durable name, kind, loops and frame",
+   "ok": true,
+   "faces": {
+    "2": [
+     {
+      "name": "n1.c0.top",
+      "kind": "plane",
+      "loops": 2,
+      "frame": {
+       "o": [
+        0,
+        0,
+        8
+       ],
+       "x": [
+        1,
+        0,
+        0
+       ],
+       "y": [
+        0,
+        1,
+        0
+       ],
+       "n": [
+        0,
+        0,
+        1
+       ]
+      }
+     },
+     {
+      "name": "n1.c0.bottom",
+      "kind": "plane",
+      "loops": 2,
+      "frame": {
+       "o": [
+        0,
+        0,
+        0
+       ],
+       "x": [
+        1,
+        0,
+        0
+       ],
+       "y": [
+        0,
+        -1,
+        0
+       ],
+       "n": [
+        0,
+        0,
+        -1
+       ]
+      }
+     },
+     {
+      "name": "n1.c0.wall.0.0",
+      "kind": "plane",
+      "loops": 1,
+      "frame": {
+       "o": [
+        0,
+        0,
+        0
+       ],
+       "x": [
+        1,
+        0,
+        0
+       ],
+       "y": [
+        0,
+        0,
+        1
+       ],
+       "n": [
+        0,
+        -1,
+        0
+       ]
+      }
+     },
+     {
+      "name": "n1.c0.wall.1.0",
+      "kind": "plane",
+      "loops": 1,
+      "frame": {
+       "o": [
+        40,
+        0,
+        0
+       ],
+       "x": [
+        0,
+        1,
+        0
+       ],
+       "y": [
+        0,
+        0,
+        1
+       ],
+       "n": [
+        1,
+        0,
+        0
+       ]
+      }
+     },
+     {
+      "name": "n1.c0.wall.2.0",
+      "kind": "plane",
+      "loops": 1,
+      "frame": {
+       "o": [
+        0,
+        30,
+        0
+       ],
+       "x": [
+        1,
+        0,
+        0
+       ],
+       "y": [
+        0,
+        0,
+        -1
+       ],
+       "n": [
+        0,
+        1,
+        0
+       ]
+      }
+     },
+     {
+      "name": "n1.c0.wall.3.0",
+      "kind": "plane",
+      "loops": 1,
+      "frame": {
+       "o": [
+        0,
+        0,
+        0
+       ],
+       "x": [
+        0,
+        1,
+        0
+       ],
+       "y": [
+        0,
+        0,
+        -1
+       ],
+       "n": [
+        -1,
+        0,
+        0
+       ]
+      }
+     },
+     {
+      "name": "n2.c0.wall.0.0",
+      "kind": "cylinder",
+      "loops": 2,
+      "axis": {
+       "o": [
+        20,
+        15,
+        0
+       ],
+       "d": [
+        0,
+        0,
+        1
+       ]
+      },
+      "radius": [
+       5,
+       5
+      ],
+      "side": "concave"
+     }
+    ]
+   }
+  },
+  {
+   "name": "undo has nothing to undo on a fresh design",
+   "ok": true
+  },
+  {
+   "name": "an agent edit over MCP appears in the open viewer without a reload",
+   "ok": true,
+   "out": "00000000085]x[-7.105427357601004e-14, 30.000000000000078]x[-7.105427357601004e-14, 12.000000000000075] vertices=10 edges=14 faces=7 solids=1 genus=1 linear_uncertainty=7.105427357601002e-14\n\ncommitted"
+  },
+  {
+   "name": "the viewer says who made the change",
+   "ok": true
+  },
+  {
+   "name": "viewer and MCP share one kernel daemon",
+   "ok": true,
+   "host": {
+    "bin": "/home/jesse/bc/bendcad",
+    "kernel": "/home/jesse/bc/bendcad-r177",
+    "pid": 1662446
+   },
+   "kernels": "1"
+  },
+  {
+   "name": "the person edit is what the agent reads next",
+   "ok": true,
+   "text": "(bendcad 1)\n(param 1 D 14 14 14.015)\n(param 2 T 12 12 12)\n(node 1 (box 40 30 T) (intent create any 0 1 0))\n(node 2 (holes 1 (face 1 0 top) through (hole 20 15 (/ D 2))) (intent remove any any 1 1))"
+  },
+  {
+   "name": "concurrent edits from the agent and the viewer all land, none lost",
+   "ok": true,
+   "after": "(bendcad 1)\n(param 1 D 14 14 14.015)\n(param 2 T 12 12 12)\n(param 3 A125 12.5 12.5 12.5)\n(param 4 P15 15 15 15)\n(param 5 A130 13 13 13)\n(param 6 A135 13.5 13.5 13.5)\n(param 7 A140 14 14 14)\n(param 8 A145 14.5 14.5 14.5)\n(param 9 A150 15 15 15)\n(param 10 A155 15.5 15.5 15.5)\n(param 11 A160 16 16 16)\n(param 12 P16 16 16 16)\n(param 13 P17 17 17 17)\n(node 1 (box 40 30 T) (intent create any 0 1 0))\n(node 2 (holes 1 (face 1 0 top) through (hole 20 15 (/ D 2))) (intent remove any any 1 1))\n"
+  },
+  {
+   "name": "an edit based on an outdated document is rejected and changes nothing",
+   "ok": true,
+   "out": "rejected: the design changed to 9f5489c7adb6 after this edit was started"
+  },
+  {
+   "name": "an edit of the file by another program is followed too",
+   "ok": true,
+   "from": "file",
+   "file": "(bendcad 1)\n(param 1 D 14 14 14.015)\n(param 2 T 9.0 12 12)\n(param 3 A125 12.5 12.5 12.5)\n(param 4 P15 15 15 15)\n(param 5 A130 13 13 13)\n(param 6 A135 13.5 13.5 13.5)\n(param 7 A140 14 14 14)\n(param 8 A145 14.5 14.5 14.5)\n(param 9 A150 15 15 15)\n(param 10 A155 15.5 15.5 15.5)\n(param 11 A160 16 16 16)\n(param 12 P16 16 16 16)\n(param 13 P17 17 17 17)\n(node 1 (box 40 30 T) (intent create any 0 1 0))\n(node 2 (holes 1 (face 1 0 top) through (hole 20 15 (/ D 2))) (intent remove any any 1 1))\n"
+  },
+  {
+   "name": "undo walks back through every author to the first state, byte for byte",
+   "ok": true,
+   "steps": 14
+  },
+  {
+   "name": "the mesh is back to the original too",
+   "ok": true,
+   "mesh0": {
+    "lo": [
+     0,
+     0,
+     0
+    ],
+    "hi": [
+     40,
+     30,
+     8
+    ],
+    "volume": 8975.710969548403,
+    "tris": 144
+   },
+   "now": {
+    "lo": [
+     0,
+     0,
+     0
+    ],
+    "hi": [
+     40,
+     30,
+     8
+    ],
+    "volume": 8975.710969548403,
+    "tris": 144
+   }
+  },
+  {
+   "name": "redo replays every state byte for byte",
+   "ok": true
+  },
+  {
+   "name": "history survives a restart of the shared host",
+   "ok": true,
+   "text": "restored 9f5489c7adb6\nnow at 9f5489c7adb6"
+  },
+  {
+   "name": "the open viewer reconnects and follows the agent undo",
+   "ok": true
+  },
+  {
+   "name": "the history lists each change with its author",
+   "ok": true,
+   "text": "  5f368ec2d4e5 2026-12-22T11:56:02.105Z file | opened\n  45891fd9a048 2026-12-22T11:56:03.406Z agent | apply (param T 12.0)\n  4864f7830e61 2026-12-22T11:56:03.669Z person | apply (param D 14 14 14.015)\n  660a6bbd1ef3 2026-12-22T11:56:04.314Z agent | apply (param A125 12.5)\n  7e073f8a1246 2026-12-22T11:56:04.316Z person | apply (param P15 15)\n  5ea125e7dd3d 2026-12-22T11:56:04.318Z agent | apply (param A130 13)\n  5025e9e86524 2026-12-22T11:56:04.321Z agent | apply (param A135 13.5)\n  cabd21925922 2026-12-22T11:56:04.326Z agent | apply (param A140 14)\n  448f5c3443ad 2026-12-22T11:56:04.329Z agent | apply (param A145 14.5)\n  ed34f8dd79c4 2026-12-22T11:56:04.334Z agent | apply (param A150 15)\n  cb437798f826 2026-12-22T11:56:04.338Z agent | apply (param A155 15.5)\n  3e54ff714232 2026-12-22T11:56:04.342Z agent | apply (param A160 16)\n  cf6944bd951e 2026-12-22T11:56:04.352Z person | apply (param P16 16)\n* 9f5489c7adb6 2026-12-22T11:56:04.391Z person | apply (param P17 17)\n  f290deb71381 2026-12-22T11:56:04.724Z file | edited outside the workspace"
+  },
+  {
+   "name": "a named revision can be restored exactly",
+   "ok": true,
+   "text": "restored 5f368ec2d4e5\nnow at 5f368ec2d4e5"
+  },
+  {
+   "name": "a form post from another site cannot edit the design",
+   "ok": true,
+   "status": 415
+  },
+  {
+   "name": "no page or console errors",
+   "ok": true,
+   "errors": []
+  }
+ ],
+ "shots": [
+  {
+   "file": "shared-edited.png",
+   "note": "an agent set T over MCP and a person set D in the viewer; both are in the document"
+  },
+  {
+   "file": "shared-restored.png",
+   "note": "the first revision restored by the agent, shown live"
+  }
+ ],
+ "timings": {
+  "agent_edit_to_view_ms": 67
+ },
+ "passed": 19,
+ "total": 19
+}

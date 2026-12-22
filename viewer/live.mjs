@@ -2,10 +2,8 @@ import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import net from 'node:net';
-import os from 'node:os';
+import { workspace, toWsl } from '../tools/workspace/client.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
@@ -13,63 +11,23 @@ const opt = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args.splice(i
 const PORT = +opt('--port', process.env.BCL_PORT || 8790);
 const BIN = opt('--bin', process.env.BENDCAD_BIN || '/home/jesse/bc/bendcad');
 const PROC = opt('--proc', 'mill');
-const toWsl = p => /^[A-Za-z]:[\\/]/.test(p) ? '/mnt/' + p[0].toLowerCase() + p.slice(2).replace(/\\/g, '/') : p.replace(/\\/g, '/');
 const DESIGN = toWsl(args[0] || '');
 if (!DESIGN) { console.error('usage: node viewer/live.mjs DESIGN.bcd [--port N] [--bin KERNEL] [--proc mill|lathe|fdm|sla]'); process.exit(2); }
 const CACHE = '/var/tmp/bcl-live-' + crypto.createHash('sha1').update(DESIGN + PORT).digest('hex').slice(0, 10);
-const onWin = process.platform === 'win32';
 const PRIM = new Set(['prism', 'box', 'cylinder', 'revolve', 'cone', 'sphere', 'torus', 'import', 'flat', 'naca4', 'blade', 'loft', 'loft-open', 'sweep', 'sweep-open', 'patch']);
 const BOOL = new Set(['union', 'difference', 'intersection']);
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.json': 'application/json' };
 
-function run(argv, stdin) {
-  return new Promise(res => {
-    const cmd = onWin ? 'wsl.exe' : argv[0], a = onWin ? ['-e', ...argv] : argv.slice(1);
-    const p = spawn(cmd, a, { stdio: ['pipe', 'pipe', 'pipe'] });
-    const out = [], err = [];
-    p.stdout.on('data', d => out.push(d)); p.stderr.on('data', d => err.push(d));
-    p.on('close', code => res({ code, out: Buffer.concat(out).toString('utf8') + Buffer.concat(err).toString('utf8') }));
-    if (stdin) p.stdin.end(stdin); else p.stdin.end();
-  });
-}
-let chain = Promise.resolve(), gen = 0;
-const queue = f => (chain = chain.then(f, f));
-const KPORT = +opt('--kport', process.env.BCL_KPORT || PORT + 1000);
-const REQD = fs.mkdtempSync(path.join(os.tmpdir(), 'bcl-'));
-let srv = null, seq = 0;
-function ask(file) {
-  return new Promise(res => {
-    const s = net.connect(KPORT, '127.0.0.1');
-    let out = '', up = false;
-    s.setEncoding('utf8');
-    s.on('connect', () => { up = true; s.write(toWsl(file) + '\n'); });
-    s.on('data', d => { out += d; });
-    s.on('error', () => {});
-    s.on('close', () => res({ up, out }));
-  });
-}
-async function served(a) {
-  if (!srv) {
-    srv = spawn(onWin ? 'wsl.exe' : BIN, onWin ? ['-e', BIN, 'serve', String(KPORT)] : ['serve', String(KPORT)], { stdio: 'ignore' });
-    srv.on('exit', () => { srv = null; });
-  }
-  const file = path.join(REQD, `${++seq}.req`);
-  fs.writeFileSync(file, [DESIGN, ...a, '<<end>>'].join('\n') + '\n');
-  for (let i = 0; i < 600; i++) {
-    const r = await ask(file);
-    if (r.up) return { code: r.out === '' ? 1 : 0, out: r.out };
-    if (!srv) break;
-    await new Promise(z => setTimeout(z, 100));
-  }
-  return run([BIN, DESIGN, ...a]);
-}
-process.on('exit', () => { if (srv) srv.kill(); });
-const kernel = (...a) => queue(async () => { const t0 = Date.now(); const r = await served(a); r.ms = Date.now() - t0; return r; });
+const WS = workspace(BIN);
+let gen = 0, now = null;
+const clients = new Set();
+const kernel = async (args, o) => { const t0 = Date.now(), r = await WS.call([DESIGN, ...args], { by: 'person', ...o }); r.ms = Date.now() - t0; return r; };
 const NEAR = 1, CAP = 20;
-const kernelIf = (g, ...a) => queue(async () => {
+const kernelIf = async (g, ...a) => {
   if (g !== gen) return { skipped: true, out: '', ms: 0 };
-  const t0 = Date.now(); const r = await run(['timeout', String(CAP), BIN, DESIGN, ...a]); r.ms = Date.now() - t0; return r;
-});
+  const t0 = Date.now(), r = await WS.side([DESIGN, ...a], CAP * 1000);
+  return { out: r.out, late: r.state === 'timeout', skipped: r.stale, ms: Date.now() - t0 };
+};
 
 function parseShow(txt) {
   const params = [], nodes = [];
@@ -110,39 +68,63 @@ const segs = out => {
   for (let i = 1; i < p.length; i += 2) r.push(p[i + 1].replace(/^batch done\s*$/m, '').trim());
   return r;
 };
-const batch = (...vs) => kernel('batch', ...vs.flatMap((v, i) => i ? ['::', ...v] : v));
-let doc = null;
+const batch = (...vs) => kernel(['batch', ...vs.flatMap((v, i) => i ? ['::', ...v] : v)]);
+const vec = t => t.slice(1, -1).split(',').map(Number);
+function parseFaces(txt) {
+  const r = [];
+  for (const ln of txt.split('\n')) {
+    const m = ln.match(/^(\S+) (\S+) loops=(\d+)(.*)$/);
+    if (!m) continue;
+    const f = { name: m[1], kind: m[2], loops: +m[3] }, t = m[4];
+    const fr = t.match(/frame o=(\S+) x=(\S+) y=(\S+) n=(\S+)/), ax = t.match(/axis o=(\S+) d=(\S+)/), ra = t.match(/radius=\[(\S+), (\S+)\]/);
+    if (fr) f.frame = { o: vec(fr[1]), x: vec(fr[2]), y: vec(fr[3]), n: vec(fr[4]) };
+    if (ax) f.axis = { o: vec(ax[1]), d: vec(ax[2]) };
+    if (ra) f.radius = [+ra[1], +ra[2]];
+    const side = t.match(/\b(concave|convex)\b/); if (side) f.side = side[1];
+    r.push(f);
+  }
+  return r;
+}
+let doc = null, loading = null;
 const meshes = new Map();
 const objOf = (f, t) => {
   let p = null;
-  return () => p || (p = /^wrote /.test(t) ? run(['cat', f]).then(c => ({ ok: true, obj: c.out, out: t })) : Promise.resolve({ ok: false, out: t }));
+  return () => p || (p = /^wrote /.test(t) ? WS.read(f).then(c => c ? { ok: true, obj: c, out: t } : { ok: false, out: `the mesh file ${f} is gone` }) : Promise.resolve({ ok: false, out: t }));
 };
-async function loadDoc() {
-  const s = await kernel('show');
-  const rev = crypto.createHash('sha1').update(s.out).digest('hex').slice(0, 12);
-  if (doc && doc.rev === rev) return doc;
+async function build() {
+  const s = await kernel(['show']);
+  if (doc && doc.rev === s.rev) return Object.assign(doc, { history: hist(s) });
   const d = parseShow(s.out);
-  d.rev = rev; d.file = DESIGN; d.name = path.basename(DESIGN, '.bcd'); d.proc = PROC;
-  await run(['mkdir', '-p', CACHE]);
-  const files = d.parts.map(id => `${CACHE}/${rev}-${id}.obj`);
-  const b = await batch(['eval'], ...d.parts.map((id, i) => ['tess', String(id), files[i]]));
+  Object.assign(d, { rev: s.rev, file: DESIGN, name: path.basename(DESIGN, '.bcd'), proc: PROC, history: hist(s) });
+  const files = d.parts.map(id => `${CACHE}-${d.rev}-${id}.obj`);
+  const b = await batch(['eval'], ...d.parts.flatMap((id, i) => [['tess', String(id), files[i]], ['faces', String(id), '-f']]));
+  if (b.rev !== d.rev) return build();
   const sg = segs(b.out), ev = parseEval(sg[0] || '');
   d.eval_ms = b.ms;
   for (const n of d.nodes) Object.assign(n, ev[n.id] || { status: 'unknown' });
-  d.parts.forEach((id, i) => meshes.set(rev + ':' + id, objOf(files[i], sg[i + 1] || b.out.trim())));
+  d.faces = {};
+  d.parts.forEach((id, i) => { meshes.set(d.rev + ':' + id, objOf(files[i], sg[2 * i + 1] || b.out.trim())); d.faces[id] = parseFaces(sg[2 * i + 2] || ''); });
+  for (const k of [...meshes.keys()].slice(0, Math.max(0, meshes.size - 400))) meshes.delete(k);
   doc = d;
   return d;
 }
+const loadDoc = () => loading || (loading = build().finally(() => { loading = null; }));
+const hist = s => ({ undo: s.undo, redo: s.redo, cur: s.cur, items: (s.history || []).slice(-60) });
 async function mesh(node, rev) {
   const k = rev + ':' + node;
   if (!meshes.has(k)) {
-    const f = `${CACHE}/${rev}-${node}.obj`;
-    await run(['mkdir', '-p', CACHE]);
-    const t = await kernel('tess', String(node), f);
+    const f = `${CACHE}-${rev}-${node}.obj`, t = await kernel(['tess', String(node), f]);
+    if (t.rev !== rev) return { ok: false, out: `revision ${rev} is no longer current` };
     meshes.set(k, objOf(f, t.out.trim()));
   }
   return meshes.get(k)();
 }
+WS.watch(DESIGN, m => {
+  if (now === m.rev && m.type === 'open') return;
+  now = m.rev; gen++;
+  const t = `data: ${JSON.stringify({ type: m.type, rev: m.rev, label: m.label || '', by: m.by || '', history: hist(m) })}\n\n`;
+  for (const c of clients) c.write(t);
+});
 const statusOf = ln => (ln.match(/status=(pass|fail|not-analyzed)$/) || [])[1];
 const ivs = t => [...t.matchAll(/\[(\S+), (\S+)\]/g)].map(x => [+x[1], +x[2]]);
 function parseMass(txt) {
@@ -163,12 +145,12 @@ async function checks(node, proc) {
     make: { verdict, lines: mk, summary: (m.match(/^make node \d+: .*$/m) || [''])[0], head: mk.length ? '' : m.slice(0, 300) } };
 }
 const boxGap = (a, b) => Math.max(0, b[0] - a[1], a[0] - b[1], b[2] - a[3], a[2] - b[3], b[4] - a[5], a[4] - b[5]);
-function parseClear(out, code) {
+function parseClear(out, late) {
   const m = out.match(/^clearance \[(\S+), (\S+)\] (\S+)(.*)$/m);
   if (m) return { kind: /state=inside/.test(m[4]) ? 'inside' : 'clearance', lo: +m[1], hi: +m[2], status: m[3], text: m[0] };
   const z = out.match(/^clearance 0 status=(\S+) state=(\S+)$/m);
   if (z) return { kind: z[2], lo: 0, hi: 0, status: z[1], text: z[0] };
-  if (code === 124) return { kind: 'timeout', status: 'not-analyzed', text: `no answer in ${CAP} s` };
+  if (late) return { kind: 'timeout', status: 'not-analyzed', text: `no answer in ${CAP} s` };
   return { kind: 'error', status: 'not-analyzed', text: out.trim().split('\n').pop() };
 }
 async function near(node) {
@@ -179,7 +161,7 @@ async function near(node) {
     if (gap > NEAR) { rows.push({ node: id, op: o.op, kind: 'apart', lo: gap, status: 'certified', text: `enclosing boxes ${gap.toFixed(3)} mm apart`, ms: 0 }); continue; }
     const r = await kernelIf(g, 'clearance', String(node), String(id));
     if (r.skipped) return { node, rev: d.rev, stale: true, rows };
-    rows.push(Object.assign({ node: id, op: o.op, ms: r.ms }, parseClear(r.out, r.code)));
+    rows.push(Object.assign({ node: id, op: o.op, ms: r.ms }, parseClear(r.out, r.late)));
   }
   return { node, rev: d.rev, stale: false, rows };
 }
@@ -189,16 +171,29 @@ const body = req => new Promise(r => { const b = []; req.on('data', d => b.push(
 http.createServer(async (req, res) => {
   try {
     const u = new URL(req.url, 'http://x');
+    if (!/^(127\.0\.0\.1|localhost)(:\d+)?$/.test(req.headers.host || '')) return send(res, 403, 'local use only', 'text/plain');
+    if (req.method === 'POST' && !/^application\/json/.test(req.headers['content-type'] || '')) return send(res, 415, 'send application/json', 'text/plain');
     if (u.pathname === '/api/doc') return send(res, 200, await loadDoc());
     if (u.pathname === '/api/edit' && req.method === 'POST') {
-      const { edit } = JSON.parse(await body(req));
+      const { edit, base } = JSON.parse(await body(req));
       if (typeof edit !== 'string' || !edit.startsWith('(')) return send(res, 400, { ok: false, out: 'edit must be one s-expression' });
-      gen++;
-      const r = await kernel('apply', edit);
+      const r = await kernel(['apply', edit], { base });
       const ok = /^committed/m.test(r.out);
       const why = r.out.split('\n').map(l => l.trim()).filter(l => /^node \d+: (error|refused)/.test(l) || /^(rejected|refused|error)\b/.test(l));
       const d = await loadDoc();
-      return send(res, 200, { ok, out: r.out.trim(), why: ok ? [] : why.length ? why : [r.out.trim().split('\n').pop()], ms: r.ms, doc: d });
+      return send(res, 200, { ok, out: r.out.trim(), conflict: !!r.conflict, why: ok ? [] : why.length ? why : [r.out.trim().split('\n').pop()], ms: r.ms, doc: d });
+    }
+    const tm = u.pathname.match(/^\/api\/(undo|redo|restore)$/);
+    if (tm && req.method === 'POST') {
+      const q = JSON.parse(await body(req) || '{}'), t0 = Date.now();
+      const r = tm[1] === 'restore' ? await WS.restore(DESIGN, q.rev, 'person') : await WS[tm[1]](DESIGN, 'person');
+      return send(res, 200, { ok: r.ok, out: r.out, why: r.ok ? [] : [r.out], ms: Date.now() - t0, doc: await loadDoc() });
+    }
+    if (u.pathname === '/api/events') {
+      res.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-store' });
+      res.write(`data: ${JSON.stringify({ type: 'open', rev: now })}\n\n`);
+      clients.add(res); res.on('close', () => clients.delete(res));
+      return;
     }
     let m = u.pathname.match(/^\/api\/mesh\/(\d+)\.obj$/);
     if (m) {
