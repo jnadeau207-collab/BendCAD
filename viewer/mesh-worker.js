@@ -24,7 +24,7 @@ function parse(txt) {
       else if (c0 === 102) { const a = txt.slice(i + 2, e).trim().split(/\s+/); tf[iff / 3] = cur; for (let k = 0; k < 3; k++) f[iff++] = parseInt(a[k], 10) - 1; }
       else if (c0 === 103) {
         const a = txt.slice(i + 2, e).trim().split(/\s+/);
-        if (a[0] && a[0][0] === 'e') edges.push({ id: parseInt(a[0].slice(1), 10), faceA: a[1] || '?', faceB: a[2] || '?', lineIdx: lines.length });
+        if (a[0] && a[0][0] === 'e') edges.push({ id: parseInt(a[0].slice(1), 10), faceA: a[1] || '?', faceB: a[2] || '?', soft: a[3] === 'smooth', of: a[3] === 'smooth' && a.length > 5 ? [+a[4], +a[5]] : null, tan: a[3] === 'tangent', flow: a[3] === 'flow', lineIdx: lines.length });
         else { gtag = a[0][0]; cur = parseInt(a[0].slice(1), 10); kinds[cur] = a[1] || 'other'; }
       }
     }
@@ -172,7 +172,13 @@ function surfaceNormals(v, f, tf, kinds, fn, ca, start, inc, pos, nor, fid, idx,
 }
 
 function build(txt) {
-  const { v: raw, f: rf, tf, kinds, gtag, lines, edges: named } = typeof txt === 'string' ? parse(txt) : decode(txt);
+  const { v: raw, f: rf, tf: own, kinds, gtag, lines, edges: named } = typeof txt === 'string' ? parse(txt) : decode(txt);
+  for (const e of named) if (e.of) kinds.length = Math.max(kinds.length, e.of[0] + 1, e.of[1] + 1);
+  const rep = Array.from(kinds, (_, i) => i), top = i => { while (rep[i] !== i) i = rep[i]; return i; };
+  for (const e of named) if (e.of) { const a = top(e.of[0]), b = top(e.of[1]); rep[Math.max(a, b)] = Math.min(a, b); }
+  rep.forEach((_, i) => { rep[i] = top(i); });
+  for (let i = 0; i < kinds.length; i++) kinds[i] = kinds[i] || kinds[rep[i]] || 'other';
+  const tf = own.map(i => i < 0 ? i : rep[i]);
   const grouped = kinds.length > 0;
   const { w: v, map, find } = weld(raw);
   const nt = rf.length / 3, nv = v.length / 3;
@@ -246,15 +252,16 @@ function build(txt) {
   const edges = [];
   const ents = k => { const m = new Map(); if (k >= 0) for (let i = kStart[k]; i < kStart[k + 1]; i++) m.set(fid[i], i); return m; };
   const bend = (m, g, h) => { const i = m.get(g), j = m.get(h); return nor[3 * i] * nor[3 * j] + nor[3 * i + 1] * nor[3 * j + 1] + nor[3 * i + 2] * nor[3 * j + 2] < TANGENT; };
-  for (const L of grouped ? lines : []) {
-    const n = L.length / 3, E = [];
+  const shade = [], having = p => new Set(named.flatMap((e, k) => p(e) ? Array.from({ length: (k + 1 < named.length ? named[k + 1].lineIdx : lines.length) - e.lineIdx }, (_, i) => lines[e.lineIdx + i]) : [])), hush = having(e => e.soft || e.flow), faint = having(e => e.tan);
+  for (const L of grouped ? lines.filter(l => !hush.has(l)) : []) {
+    const n = L.length / 3, E = [], tan = faint.has(L);
     for (let i = 0; i < n; i++) E.push(ents(find(L[3 * i], L[3 * i + 1], L[3 * i + 2])));
     for (let i = 0; i + 1 < n; i++) {
       const common = [...E[i].keys()].filter(g => E[i + 1].has(g));
-      let draw = common.length < 2;
+      let draw = tan || common.length < 2;
       for (let x = 0; x < common.length && !draw; x++) for (let y = x + 1; y < common.length && !draw; y++)
         draw = bend(E[i], common[x], common[y]) || bend(E[i + 1], common[x], common[y]);
-      if (draw) edges.push(L[3 * i], L[3 * i + 1], L[3 * i + 2], L[3 * i + 3], L[3 * i + 4], L[3 * i + 5]);
+      if (draw) { edges.push(L[3 * i], L[3 * i + 1], L[3 * i + 2], L[3 * i + 3], L[3 * i + 4], L[3 * i + 5]); shade.push(tan ? 0.38 : 1); }
     }
   }
   for (let t = 0; t < (grouped && lines.length ? 0 : nt); t++) {
@@ -275,9 +282,9 @@ function build(txt) {
     }
   }
   return {
-    pos: Float32Array.from(pos), nor: Float32Array.from(nor), fid: Float32Array.from(fid), idx, edges: Float32Array.from(edges),
-    kinds, gtag, farea: Array.from(farea),
-    brep: named.map((e, k) => { const pts = []; for (let i = e.lineIdx; i < (k + 1 < named.length ? named[k + 1].lineIdx : lines.length); i++) pts.push(...lines[i]); return { id: e.id, a: e.faceA, b: e.faceB, pts: Float64Array.from(pts) }; }).filter(e => e.pts.length > 5),
+    pos: Float32Array.from(pos), nor: Float32Array.from(nor), fid: Float32Array.from(fid), idx, edges: Float32Array.from(edges), ink: Float32Array.from({ length: edges.length / 3 * 4 }, (_, i) => i % 4 < 3 ? 1 : shade[i >> 3] ?? 1),
+    kinds, gtag, rep, farea: Array.from(farea),
+    brep: named.map((e, k) => { const pts = []; for (let i = e.lineIdx; i < (k + 1 < named.length ? named[k + 1].lineIdx : lines.length); i++) pts.push(...lines[i]); return { id: e.id, a: e.faceA, b: e.faceB, soft: e.soft, flow: !!e.flow, pts: Float64Array.from(pts) }; }).filter(e => e.pts.length > 5),
     tris: nt, volume: vol, area, centroid: vol ? [cx / vol, cy / vol, cz / vol] : [0, 0, 0], lo, hi
   };
 }
@@ -290,7 +297,7 @@ if (typeof self !== 'undefined') self.onmessage = async e => {
     const r = await fetch(url);
     if (!r.ok) throw new Error(url + ' ' + r.status);
     const m = build(/\.bin(\?|$)/.test(url) ? await r.arrayBuffer() : await r.text());
-    self.postMessage({ id, m }, [m.pos.buffer, m.nor.buffer, m.fid.buffer, m.idx.buffer, m.edges.buffer]);
+    self.postMessage({ id, m }, [m.pos.buffer, m.nor.buffer, m.fid.buffer, m.idx.buffer, m.edges.buffer, m.ink.buffer]);
   } catch (err) {
     self.postMessage({ id, error: String(err) });
   }

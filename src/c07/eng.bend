@@ -8,6 +8,7 @@ import ./im.bend as M
 import ./bp.bend as Q
 import ../base/ex.bend as E
 import ./exc.bend as C
+import ../base/par.bend as B
 
 type Pb is Data:
   P_ci{ c: R.Cv, s: M.Im }
@@ -393,11 +394,32 @@ def resc_e(rs: List<&2, Res>, +p: Pb, +accs: List<&2, Ac>, +dom: List<&2, I.I>, 
           Bool.pick(List<&2, Res>, drop, rest, Bool.pick(List<&2, Res>, acc, R_pt{k} <> rest, R_un{u} <> rest))
         case _: r <> resc_e(t, p, accs, dom, strict)
 
+def res_un(r: Res) -> Nat:
+  match r:
+    case R_un{u}: 1n
+    case _: 0n
+
+def un_count(rs: List<&2, Res>, +n: Nat) -> Nat:
+  match rs:
+    case []: n
+    case +r <> +t: un_count(t, Nat.add(res_un(r), n))
+
+def most(+p: Pb) -> Nat:
+  Bool.pick(Nat, Nat.is_eq(pb_n(p), 1n), 128n, 4096n)
+
+def resc_if(few: Bool, +rs: List<&2, Res>, +p: Pb, +dom: List<&2, I.I>, +strict: Bool) -> List<&2, Res>:
+  match few:
+    case False{}: rs
+    case True{}: resc_e(rs, p, accs_of(rs), dom, strict)
+
+def resc(+rs: List<&2, Res>, +p: Pb, +dom: List<&2, I.I>, +strict: Bool) -> List<&2, Res>:
+  resc_if(Nat.is_lt(un_count(rs, 0n), most(p)), rs, p, dom, strict)
+
 def face_res(+p: Pb, +x: List<&2, I.I>, +j: Nat, +c: F64) -> List<&2, Res>:
   +q = mk_fix(p, j, c)
   +z = X.vdrop(x, j)
   +rs = bbq(40n, 1024u64, code_qw(q, z, 1024u64), q, z)
-  resc_e(rs, q, accs_of(rs), z, True{})
+  resc(rs, q, z, True{})
 
 def ff_add(acc: Ff, +f: Fp) -> Ff:
   Ff{ps, un} = acc
@@ -554,22 +576,88 @@ def code_w(+p: Pb, +x: List<&2, I.I>, +w: U64, +tol: F64) -> U64:
   +c = code_of(p, x, tol, U64.is_lt(w, 16u64))
   Bool.pick(U64, Bool.and(U64.is_eq(c, 9u64), U64.is_lt(w, 2u64)), 8u64, c)
 
-def bb(d: Nat, +w: U64, +c: U64, +tol: F64, +p: Pb, +x: List<&2, I.I>) -> List<&2, Res>:
+type Go is Data:
+  Go_r{ r: Res }
+  Go_n{ d: Nat, w: U64, x: List<&2, I.I> }
+
+type Gc is Data:
+  Gc{ p: Pb, tol: F64 }
+
+def leaf(c: U64, +p: Pb, +x: List<&2, I.I>) -> List<&2, Go>:
+  match c:
+    case 0u64: []
+    case 1u64: [Go_r{R_pt{pt_box(p, x)}}]
+    case 8u64: [Go_r{R_un{x}}]
+    case 9u64: [Go_r{R_un{x}}]
+    case +k: [Go_r{R_pc{x, U64.to_nat(U64.sub(k, 2u64))}}]
+
+def bb(d: Nat, q: Nat, +w: U64, +c: U64, +g: Gc, +x: List<&2, I.I>) -> List<&2, Go>:
   match d:
-    case 0n: Bool.pick(List<&2, Res>, U64.is_eq(c, 0u64), [], [R_un{x}])
+    case 0n: Bool.pick(List<&2, Go>, U64.is_eq(c, 0u64), [], [Go_r{R_un{x}}])
     case 1n+(+e):
-      match c:
-        case 0u64: []
-        case 1u64: [R_pt{pt_box(p, x)}]
-        case 8u64: [R_un{x}]
-        case 9u64:
-          +i = widest(x)
-          +lo = half_lo(x, i)
-          +hi = half_hi(x, i)
-          +h = U64.shr(U64.add(w, 1u64))
-          l r = bb(e, h, code_w(p, lo, h, tol), tol, p, lo) bb(e, h, code_w(p, hi, h, tol), tol, p, hi)
-          List.append(&2, Res, l, r)
-        case _: [R_pc{x, U64.to_nat(U64.sub(c, 2u64))}]
+      match q:
+        case 0n:
+          Gc{+p, tol} = g
+          Bool.pick(List<&2, Go>, U64.is_eq(c, 9u64), [Go_n{Nat.add(e, 1n), w, x}], leaf(c, p, x))
+        case 1n+(+r):
+          match c:
+            case 9u64:
+              Gc{+p, +tol} = g
+              +i = widest(x)
+              +lo = half_lo(x, i)
+              +hi = half_hi(x, i)
+              +h = U64.shr(U64.add(w, 1u64))
+              a b = bb(e, r, h, code_w(p, lo, h, tol), g, lo) bb(e, r, h, code_w(p, hi, h, tol), g, hi)
+              List.append(&2, Go, a, b)
+            case +k:
+              Gc{+p, tol} = g
+              leaf(k, p, x)
+
+def go_at(t: Go, +g: Gc) -> List<&2, Go>:
+  match t:
+    case Go_r{+r}: [Go_r{r}]
+    case Go_n{+d, +w, +x}: bb(d, 6n, w, 9u64, g, x)
+
+def go_on(g: Gc, t: Go) -> List<&2, Go>:
+  go_at(t, g)
+
+def go_left(gs: List<&2, Go>, +n: Nat) -> Nat:
+  match gs:
+    case []: n
+    case h <> t:
+      match h:
+        case Go_r{r}: go_left(t, n)
+        case Go_n{d, w, x}: go_left(t, Nat.add(n, 1n))
+
+def go_res(gs: List<&2, Go>) -> List<&2, Res>:
+  match gs:
+    case []: []
+    case h <> t:
+      match h:
+        case Go_r{r}: r <> go_res(t)
+        case Go_n{d, w, x}: R_un{x} <> go_res(t)
+
+def go_cat(gs: List<&2, List<&2, Go>>) -> List<&2, Go>:
+  match gs:
+    case []: []
+    case h <> t: List.append(&2, Go, h, go_cat(t))
+
+def rounds(n: Nat, more: Bool, +most: Nat, +g: Gc, +gs: List<&2, Go>) -> List<&2, Res>:
+  match n:
+    case 0n: go_res(gs)
+    case 1n+(+m):
+      match more:
+        case False{}: go_res(gs)
+        case True{}:
+          +hs = go_cat(B.pmap_g(~Go, ~Gc, ~List<&2, Go>, ~go_on, 8, g, gs))
+          +k = go_left(hs, 0n)
+          rounds(m, Bool.and(Nat.is_lt(0n, k), Nat.is_le(k, most)), most, g, hs)
+
+def search(+d: Nat, +w: U64, +c: U64, +tol: F64, +p: Pb, +x: List<&2, I.I>) -> List<&2, Res>:
+  +g = {Gc{p, tol} : Gc}
+  +gs = bb(d, 10n, w, c, g, x)
+  +k = go_left(gs, 0n)
+  rounds(40n, Bool.and(Nat.is_lt(0n, k), Nat.is_le(k, most(p))), most(p), g, gs)
 
 def budget(+n: Nat) -> U64:
   Bool.pick(U64, Nat.is_eq(n, 1n), 4194304u64, Bool.pick(U64, Nat.is_eq(n, 2n), 67108864u64, Bool.pick(U64, Nat.is_eq(n, 3n), 1073741824u64, 17179869184u64)))
@@ -583,7 +671,7 @@ def code_top(+p: Pb, +x: List<&2, I.I>, +w: U64, +tol: F64, +fx: List<&2, I.I>) 
   Bool.pick(U64, Bool.and(U64.is_eq(c, 9u64), U64.is_lt(w, 2u64)), 8u64, c)
 
 def solve_f(+d: Nat, +w: U64, +p: Pb, +x: List<&2, I.I>, +fx: List<&2, I.I>, +tol: F64) -> List<&2, Res>:
-  bb(d, w, code_top(p, x, w, tol, fx), tol, p, x)
+  search(d, w, code_top(p, x, w, tol, fx), tol, p, x)
 
 def solve_w(+d: Nat, +w: U64, +p: Pb, +x: List<&2, I.I>, +fx: List<&2, I.I>) -> List<&2, Res>:
   solve_f(d, w, p, x, fx, tol_of(fx))
@@ -593,11 +681,11 @@ def solve(+d: Nat, +p: Pb, +x: List<&2, I.I>) -> List<&2, Res>:
 
 def solve_e(+d: Nat, +p: Pb, +x: List<&2, I.I>) -> List<&2, Res>:
   +rs = solve(d, p, x)
-  resc_e(rs, p, accs_of(rs), x, False{})
+  resc(rs, p, x, False{})
 
 def solve_ew(+d: Nat, +w: U64, +p: Pb, +x: List<&2, I.I>) -> List<&2, Res>:
   +rs = solve_w(d, w, p, x, pb_f(p, x))
-  resc_e(rs, p, accs_of(rs), x, False{})
+  resc(rs, p, x, False{})
 
 def un_n(rs: List<&2, Res>) -> Nat:
   match rs:

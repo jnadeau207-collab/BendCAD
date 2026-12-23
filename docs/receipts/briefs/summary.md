@@ -6,17 +6,17 @@ Refusals are authoring refusals from `friction.json` plus refused probe steps. C
 
 | brief | binary | built | kernel build s | refusals (authoring+probes) | checks p/f/na | OCCT agrees | mesh conforming | triangles | tess s | edit s (warm, cold) | edit 5 s | part 60 s | export 5 min | pass |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| B1 | bendcad-r103 | yes | 0.236 | 2+1 | 8/0/0 | yes | yes | 608 | 0.5 | 0.312, 0.758 | pass | pass | pass | yes |
-| B2 | bendcad-r103 | yes | 0.035 | 0+0 | 9/0/0 | yes | yes | 1176 | 0.12 | 0.1, 0.17 | pass | pass | pass | yes |
-| B3 | bendcad-r103 | yes | 0.284 | 4+1 | 11/0/0 | yes | yes | 1296 | 0.5 | 0.331, 0.879 | pass | pass | pass | yes |
-| B4 | bendcad-r103 | yes | 0.339 | 1+0 | 9/0/0 | yes | yes | 1184 | 0.53 | 0.522, 1.179 | pass | pass | pass | yes |
-| B5 | bendcad-r103 | yes | 1.894 | 4+2 | 7/0/0 | yes | yes | 892 | 3.96 | 1.902, 5.077 | pass | pass | pass | yes |
-| B6 | bendcad-r103 | yes | 2.951 | 0+0 | 11/0/0 | yes | yes | 11912 | 4.69 | 1.954, 5.313 | pass | pass | pass | yes |
-| B7 | bendcad-r103 | yes | 2.351 | 3+2 | 12/0/0 | yes | yes | 4236 | 4.29 | 1.721, 5.341 | pass | pass | pass | yes |
-| B8 | bendcad-r103 | yes | 0.243 | 0+0 | 9/0/0 | yes | yes | 4880 | 0.75 | 0.37, 0.86 | pass | pass | pass | yes |
-| B9 | bendcad-r103 | yes | 0.44 | 1+0 | 11/0/0 | yes | yes | 1518 | 0.9 | 0.058, 1.1 | pass | pass | pass | yes |
-| B10 | bendcad-r103 | yes | 0.11 | 1+1 | 8/0/0 | yes | yes | 5184 | 0.19 | 0.227, 0.454 | pass | pass | pass | yes |
-| B11 | bendcad-r103 | yes | 3.82 | 0+0 | 6/0/0 | yes | yes | 4554 | 5.24 | 4.613, 12.106 | pass | pass | pass | yes |
-| B12 | bendcad-r103 | yes | 0.843 | 1+0 | 7/0/0 | yes | yes | 1404 | 1.22 | 0.876, 2.542 | pass | pass | pass | yes |
-| B13 | bendcad-r103 | yes | 15.797 | 2+0 | 13/0/0 | yes | yes | 35128 | 26.84 | 0.409, 16.656 | pass | pass | pass | yes |
-| B14 | bendcad-r103 | yes | 0.287 | 2+2 | 7/0/0 | yes | yes | 900 | 0.37 | 0.405, 0.975 | pass | pass | pass | yes |
+| B1 | bendcad-r208 | yes | 0.033 | 2+1 | 8/0/0 | yes | yes | 608 | 0.04 | 0.107, 0.107 | pass | pass | pass | yes |
+| B2 | bendcad-r208 | yes | 0.013 | 0+0 | 9/0/0 | yes | yes | 1176 | 0.02 | 0.056, 0.056 | pass | pass | pass | yes |
+| B3 | bendcad-r208 | yes | 0.054 | 4+1 | 11/0/0 | yes | yes | 1296 | 0.05 | 0.161, 0.161 | pass | pass | pass | yes |
+| B4 | bendcad-r208 | yes | 0.068 | 1+0 | 9/0/0 | yes | yes | 1132 | 0.07 | 0.234, 0.234 | pass | pass | pass | yes |
+| B5 | bendcad-r208 | yes | 0.268 | 4+2 | 7/0/0 | yes | yes | 978 | 0.25 | 0.865, 0.865 | pass | pass | pass | yes |
+| B6 | bendcad-r208 | yes | 0.773 | 0+0 | 11/0/0 | yes | yes | 11912 | 1.06 | 1.518, 1.518 | pass | pass | pass | yes |
+| B7 | bendcad-r208 | yes | 0.198 | 3+2 | 12/0/0 | yes | yes | 4236 | 0.25 | 0.581, 0.581 | pass | pass | pass | yes |
+| B8 | bendcad-r208 | yes | 0.044 | 0+0 | 9/0/0 | yes | yes | 4880 | 0.06 | 0.148, 0.148 | pass | pass | pass | yes |
+| B9 | bendcad-r208 | yes | 0.05 | 1+0 | 11/0/0 | yes | yes | 1518 | 0.11 | 0.143, 0.143 | pass | pass | pass | yes |
+| B10 | bendcad-r208 | yes | 0.025 | 1+0 | 8/0/0 | yes | yes | 5184 | 0.15 | 0.098, 0.098 | pass | pass | pass | yes |
+| B11 | bendcad-r208 | yes | 0.898 | 0+0 | 6/0/0 | yes | yes | 4398 | 0.77 | 2.267, 2.267 | pass | pass | pass | yes |
+| B12 | bendcad-r208 | yes | 0.125 | 1+0 | 7/0/0 | yes | yes | 1404 | 0.13 | 0.386, 0.386 | pass | pass | pass | yes |
+| B13 | bendcad-r208 | yes | 0.99 | 2+0 | 13/0/0 | yes | yes | 34600 | 1.16 | 1.106, 1.106 | pass | pass | pass | yes |
+| B14 | bendcad-r208 | yes | 0.072 | 2+0 | 7/0/0 | yes | yes | 900 | 0.07 | 0.243, 0.243 | pass | pass | pass | yes |

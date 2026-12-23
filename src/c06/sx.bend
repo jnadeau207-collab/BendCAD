@@ -36,25 +36,30 @@ def flush(cur: String, +acc: List<&2, Tk>) -> List<&2, Tk>:
     case SNil{}: acc
     case SCon{h, t}: T_a{str_rev(SCon{h, t}, SNil{})} <> acc
 
-def tok_step(+k: U64, +h: Char, +cur: String, +acc: List<&2, Tk>) -> List<&2, Tk>:
-  match k:
-    case 1u64: T_o{} <> flush(cur, acc)
-    case 2u64: T_c{} <> flush(cur, acc)
-    case _: flush(cur, acc)
-
 def chr_code(c: Char) -> U32:
   N.chr_code(c)
 
-def tok_go(s: String, +cur: String, +acc: List<&2, Tk>) -> List<&2, Tk>:
+type TS is Data:
+  TS{ cur: String, acc: List<&2, Tk> }
+
+def tok_at(k: U64, h: Char, +cur: String, +acc: List<&2, Tk>) -> TS:
+  match k:
+    case 0u64: TS{SCon{h, cur}, acc}
+    case 1u64: TS{SNil{}, T_o{} <> flush(cur, acc)}
+    case 2u64: TS{SNil{}, T_c{} <> flush(cur, acc)}
+    case _: TS{SNil{}, flush(cur, acc)}
+
+def tok_go(s: String, ts: TS) -> List<&2, Tk>:
   match s:
-    case SNil{}: List.reverse(&2, Tk, flush(cur, acc))
+    case SNil{}:
+      TS{+cur, +acc} = ts
+      List.reverse(&2, Tk, flush(cur, acc))
     case SCon{+h, t}:
-      +k = ch_kind(chr_code(h))
-      +z = U64.is_eq(k, 0u64)
-      tok_go(t, Bool.pick(String, z, SCon{h, cur}, SNil{}), Bool.pick(List<&2, Tk>, z, acc, tok_step(k, h, cur, acc)))
+      TS{+cur, +acc} = ts
+      tok_go(t, tok_at(ch_kind(chr_code(h)), h, cur, acc))
 
 def tokens(+s: String) -> List<&2, Tk>:
-  tok_go(s, SNil{}, [])
+  tok_go(s, TS{SNil{}, []})
 
 def fr_add(st: List<&2, List<&2, Sx>>, +x: Sx) -> List<&2, List<&2, Sx>>:
   match st:
@@ -443,8 +448,24 @@ def sw_fin(st: SW) -> M.Op:
   SW{+ok, kind, z, deg, +rs, g, gd, tw, gg, tt} = st
   sw_ok(Bool.and(ok, sw_has(rs)), SW{ok, kind, z, deg, rs, g, gd, tw, gg, tt})
 
-def sw_op(+xs: List<&2, Sx>, +ns: List<&2, NI>) -> M.Op:
+def sw_op_ln(+xs: List<&2, Sx>, +ns: List<&2, NI>) -> M.Op:
   sw_fin(sw_walk(sx_drop(xs, 2n), sw_path(sx_nth(xs, 1n), ns), ns))
+
+def sw_sk_id(+xs: List<&2, Sx>, +i: Nat) -> U64:
+  u64_of(sx_nth(sx_xs(sx_nth(xs, i)), 1n))
+
+def sw_sk_to(both: Bool, +xs: List<&2, Sx>, +ns: List<&2, NI>) -> M.Op:
+  match both:
+    case True{}: M.O_sw_sk{sw_sk_id(xs, 1n), sw_sk_id(xs, 2n), []}
+    case False{}: M.O_sw_sk{sw_sk_id(xs, 1n), 0u64, rgs_of(sx_drop(xs, 2n), ns)}
+
+def sw_op_go(sk: Bool, +xs: List<&2, Sx>, +ns: List<&2, NI>) -> M.Op:
+  match sk:
+    case True{}: sw_sk_to(head_is(sx_nth(xs, 2n), "sketch"), xs, ns)
+    case False{}: sw_op_ln(xs, ns)
+
+def sw_op(+xs: List<&2, Sx>, +ns: List<&2, NI>) -> M.Op:
+  sw_op_go(head_is(sx_nth(xs, 1n), "sketch"), xs, ns)
 
 def lf_bad(st: LP) -> LP:
   LP{ok, tw, cont, tt, cc} = st
@@ -495,8 +516,14 @@ def lf_go(ok: Bool, +xs: List<&2, Sx>, +ns: List<&2, NI>) -> M.Op:
     case False{}: M.O_unk{"loft"}
     case True{}: lf_fin(lf_walk(sx_drop(xs, 4n), LP{True{}, 0u64, 0u64, False{}, False{}}), xs, ns)
 
+def lf_sk(sk: Bool, +xs: List<&2, Sx>, +ns: List<&2, NI>) -> M.Op:
+  match sk:
+    case True{}: M.O_loft_sk{u64_of(sx_nth(sx_xs(sx_nth(xs, 1n)), 1n)), u64_of(sx_nth(sx_xs(sx_nth(xs, 2n)), 1n))}
+    case False{}:
+    lf_go(Bool.and(Nat.is_le(4n, List.length(&2, Sx, xs)), Bool.and(head_is(sx_nth(xs, 2n), "region"), head_is(sx_nth(xs, 3n), "region"))), xs, ns)
+
 def lf_op(+xs: List<&2, Sx>, +ns: List<&2, NI>) -> M.Op:
-  lf_go(Bool.and(Nat.is_le(4n, List.length(&2, Sx, xs)), Bool.and(head_is(sx_nth(xs, 2n), "region"), head_is(sx_nth(xs, 3n), "region"))), xs, ns)
+  lf_sk(Bool.and(Nat.is_eq(List.length(&2, Sx, xs), 3n), Bool.and(head_is(sx_nth(xs, 1n), "sketch"), head_is(sx_nth(xs, 2n), "sketch"))), xs, ns)
 
 def len3(+xs: List<&2, Sx>) -> Bool:
   Bool.and(Nat.is_eq(List.length(&2, Sx, xs), 3n), nat_ok(sx_nth(xs, 1n)))
@@ -520,13 +547,27 @@ def lch_of(+xs: List<&2, Sx>, +ns: List<&2, NI>) -> M.Op:
   +es = sx_xs(sx_nth(xs, 2n))
   M.O_lchamf{u64_of(sx_nth(xs, 1n)), u64_of(sx_nth(es, 1n)), sx_s(sx_nth(es, 2n)), sx_s(sx_nth(es, 3n)), to_xp(sx_nth(xs, 3n), ns)}
 
+def rim_of(+xs: List<&2, Sx>, +ns: List<&2, NI>, +fl: Bool) -> M.Op:
+  +es = sx_xs(sx_nth(xs, 2n))
+  M.O_rim{u64_of(sx_nth(xs, 1n)), u64_of(sx_nth(es, 1n)), sx_s(sx_nth(es, 2n)), sx_s(sx_nth(es, 3n)), to_xp(sx_nth(xs, 3n), ns), fl}
+
+def rim_ok(+xs: List<&2, Sx>) -> Bool:
+  +x = sx_nth(xs, 2n)
+  Bool.and(Bool.and(Nat.is_eq(List.length(&2, Sx, xs), 4n), nat_ok(sx_nth(xs, 1n))),
+    Bool.and(head_is(x, "rim"), Bool.and(Nat.is_eq(List.length(&2, Sx, sx_xs(x)), 4n), nat_ok(sx_nth(sx_xs(x), 1n)))))
+
 def lch_go(ok: Bool, +xs: List<&2, Sx>, +ns: List<&2, NI>) -> M.Op:
   match ok:
     case True{}: lch_of(xs, ns)
     case False{}: ech_go(Bool.and(Nat.is_eq(List.length(&2, Sx, xs), 5n), Bool.and(head_is(sx_nth(xs, 2n), "face"), head_is(sx_nth(xs, 3n), "circle"))), xs, ns)
 
+def ch_rim(ok: Bool, +xs: List<&2, Sx>, +ns: List<&2, NI>) -> M.Op:
+  match ok:
+    case True{}: rim_of(xs, ns, False{})
+    case False{}: lch_go(Bool.and(Nat.is_eq(List.length(&2, Sx, xs), 4n), head_is(sx_nth(xs, 2n), "edge")), xs, ns)
+
 def ch_op(+xs: List<&2, Sx>, +ns: List<&2, NI>) -> M.Op:
-  lch_go(Bool.and(Nat.is_eq(List.length(&2, Sx, xs), 4n), head_is(sx_nth(xs, 2n), "edge")), xs, ns)
+  ch_rim(rim_ok(xs), xs, ns)
 
 def fnm_face3(ok: Bool, +ys: List<&2, Sx>) -> String:
   match ok:
@@ -708,9 +749,17 @@ def fil_len(a3: Bool, +a4: Bool, +a5: Bool, +xs: List<&2, Sx>, +ns: List<&2, NI>
     case True{}: fil3(nat_ok(sx_nth(xs, 1n)), xs, ns)
     case False{}: fil5(a5, a4, xs, ns)
 
-def fil_op(+xs: List<&2, Sx>, +ns: List<&2, NI>) -> M.Op:
+def fil_plain(+xs: List<&2, Sx>, +ns: List<&2, NI>) -> M.Op:
   +n = List.length(&2, Sx, xs)
   fil_len(Nat.is_eq(n, 3n), Nat.is_eq(n, 4n), Nat.is_eq(n, 5n), xs, ns)
+
+def fil_rim(ok: Bool, +xs: List<&2, Sx>, +ns: List<&2, NI>) -> M.Op:
+  match ok:
+    case True{}: rim_of(xs, ns, True{})
+    case False{}: fil_plain(xs, ns)
+
+def fil_op(+xs: List<&2, Sx>, +ns: List<&2, NI>) -> M.Op:
+  fil_rim(rim_ok(xs), xs, ns)
 
 def lin_ok(+ys: List<&2, Sx>) -> Bool:
   Bool.and(Nat.is_eq(List.length(&2, Sx, ys), 7n), Bool.and(nat_ok(sx_nth(ys, 1n)), Bool.and(nat_ok(sx_nth(ys, 3n)), nat_ok(sx_nth(ys, 5n)))))
@@ -1168,6 +1217,19 @@ def pl_std_s(+a: U64) -> String:
       Bool.pick(String, U64.is_eq(a, 2u64), "xz",
         Bool.pick(String, U64.is_eq(a, 3u64), "zx", "?"))))
 
+def mir_op_ax(ok: Bool, +a: U64, +b: U64) -> M.Op:
+  match ok:
+    case True{}: M.O_mirror{b, a, M.Sel{0u64, 0n, 0u64, ""}}
+    case False{}: M.O_unk{"mirror"}
+
+def mir_op_go(sel: Bool, +a: U64, +s: M.Sel, +b: U64) -> M.Op:
+  match sel:
+    case True{}: M.O_mirror{b, 9u64, s}
+    case False{}: mir_op_ax(U64.is_lt(a, 4u64), a, b)
+
+def mir_op(+x: Sx, +b: U64) -> M.Op:
+  mir_op_go(Bool.or(head_is(x, "plane"), head_is(x, "face")), pl_std_ax(sx_s(x)), sel_of(x), b)
+
 def pl_ref_nat(ok: Bool, +kind: U64, +id: U64, +ax: U64, +v: X.Xp) -> M.Op:
   match ok:
     case True{}: M.O_plane{kind, id, M.Sel{id, 0n, 2u64, ""}, ax, [v]}
@@ -1317,8 +1379,18 @@ def sk_seg_go(isl: Bool, +xs: List<&2, Sx>, +vns: List<&2, String>, +ns: List<&2
       sk_seg_arc(sk_rad_is_var(r, vns, ns), sx_s(sx_nth(xs, 1n)), r, sx_s(sx_nth(xs, 3n)),
         Bool.not(String.eq(sx_s(sx_nth(xs, 4n)), "cw")), ns)
 
+def sx_names(xs: List<&2, Sx>) -> List<&2, String>:
+  match xs:
+    case []: []
+    case +x <> t: sx_s(x) <> sx_names(t)
+
+def sk_seg_sp(sp: Bool, +x: Sx, +vns: List<&2, String>, +ns: List<&2, NI>) -> SK2.SkSeg:
+  match sp:
+    case True{}: SK2.SG_spl{sx_names(sx_drop(sx_xs(x), 1n))}
+    case False{}: sk_seg_go(head_is(x, "line"), sx_xs(x), vns, ns)
+
 def sk_seg_of(+x: Sx, +vns: List<&2, String>, +ns: List<&2, NI>) -> SK2.SkSeg:
-  sk_seg_go(head_is(x, "line"), sx_xs(x), vns, ns)
+  sk_seg_sp(head_is(x, "spline"), x, vns, ns)
 
 def sk_segs_of(xs: List<&2, Sx>, +vns: List<&2, String>, +ns: List<&2, NI>) -> List<&2, SK2.SkSeg>:
   match xs:
@@ -1337,8 +1409,18 @@ def sk_lp_go(isc: Bool, +xs: List<&2, Sx>, +vns: List<&2, String>, +ns: List<&2,
       sk_circ_mk(sk_rad_is_var(r, vns, ns), sx_s(sx_nth(xs, 1n)), r, ns)
     case False{}: SK2.SL_path{sx_s(sx_nth(xs, 1n)), sk_segs_of(sx_drop(xs, 2n), vns, ns)}
 
+def sk_tr_go(tr: Bool, +x: Sx, +xs: List<&2, Sx>, +vns: List<&2, String>, +ns: List<&2, NI>) -> SK2.SkLp:
+  match tr:
+    case True{}: SK2.SL_open{sx_s(sx_nth(xs, 1n)), sk_segs_of(sx_drop(xs, 2n), vns, ns)}
+    case False{}: sk_lp_go(head_is(x, "circle"), xs, vns, ns)
+
+def sk_el_go(el: Bool, +x: Sx, +xs: List<&2, Sx>, +vns: List<&2, String>, +ns: List<&2, NI>) -> SK2.SkLp:
+  match el:
+    case True{}: SK2.SL_ell{sx_s(sx_nth(xs, 1n)), sx_s(sx_nth(xs, 2n)), sx_s(sx_nth(xs, 3n))}
+    case False{}: sk_tr_go(head_is(x, "trace"), x, xs, vns, ns)
+
 def sk_lp_of(+x: Sx, +vns: List<&2, String>, +ns: List<&2, NI>) -> SK2.SkLp:
-  sk_lp_go(head_is(x, "circle"), sx_xs(x), vns, ns)
+  sk_el_go(head_is(x, "ellipse"), x, sx_xs(x), vns, ns)
 
 def sk_lps_of(xs: List<&2, Sx>, +vns: List<&2, String>, +ns: List<&2, NI>) -> List<&2, SK2.SkLp>:
   match xs:
@@ -1440,7 +1522,7 @@ def sk_cl_tag(+h: String) -> U64:
   Bool.pick(U64, String.eq(h, "pt"), 1u64,
   Bool.pick(U64, String.eq(h, "var"), 2u64,
   Bool.pick(U64, String.eq(h, "region"), 3u64,
-  Bool.pick(U64, Bool.or(String.eq(h, "path"), String.eq(h, "circle")), 4u64,
+  Bool.pick(U64, Bool.or(String.eq(h, "trace"), Bool.or(String.eq(h, "path"), Bool.or(String.eq(h, "circle"), String.eq(h, "ellipse")))), 4u64,
   Bool.pick(U64, String.eq(h, "fully-constrained"), 5u64,
   Bool.pick(U64, U64.is_lt(0u64, sk_cn_code(h)), 6u64, 0u64))))))
 
@@ -1564,9 +1646,14 @@ def prism_op_sk(iss: Bool, +xs: List<&2, Sx>, +e1: Sx, +e2: Sx, +ns: List<&2, NI
 def prism_op(+xs: List<&2, Sx>, +e1: Sx, +e2: Sx, +ns: List<&2, NI>) -> M.Op:
   prism_op_sk(head_is(e1, "sketch"), xs, e1, e2, ns)
 
+def rev_deg(has: Bool, +xs: List<&2, Sx>, +ns: List<&2, NI>) -> X.Xp:
+  match has:
+    case True{}: to_xp(sx_nth(xs, 2n), ns)
+    case False{}: M.xk(360.0f64)
+
 def rev_op_go(iss: Bool, +xs: List<&2, Sx>, +e1: Sx, +ns: List<&2, NI>) -> M.Op:
   match iss:
-    case True{}: M.O_rev_sk{u64_of(sx_nth(sx_xs(e1), 1n))}
+    case True{}: M.O_rev_sk{u64_of(sx_nth(sx_xs(e1), 1n)), rev_deg(Nat.is_lt(2n, List.length(&2, Sx, xs)), xs, ns)}
     case False{}: M.O_revolve{rgs_of(sx_drop(xs, 1n), ns)}
 
 def rev_op(+xs: List<&2, Sx>, +e1: Sx, +ns: List<&2, NI>) -> M.Op:
@@ -1591,11 +1678,12 @@ def op_of_core(+h: String, +xs: List<&2, Sx>, +e1: Sx, +e2: Sx, +e3: Sx, +ns: Li
   Bool.pick(M.Op, String.eq(h, "torus"), M.O_tor{to_xp(e1, ns), to_xp(e2, ns)},
   Bool.pick(M.Op, String.eq(h, "move"), M.O_move{u64_of(e1), to_xp(e2, ns), to_xp(e3, ns), to_xp(sx_nth(xs, 4n), ns), u64_of(sx_nth(xs, 5n))},
   Bool.pick(M.Op, String.eq(h, "rotate"), M.O_rot{u64_of(e1), axis_of(sx_s(e2)), to_xp(e3, ns)},
+  Bool.pick(M.Op, String.eq(h, "mirror"), mir_op(e2, u64_of(e1)),
   Bool.pick(M.Op, String.eq(h, "union"), M.O_union{u64_of(e1), u64_of(e2)},
   Bool.pick(M.Op, String.eq(h, "difference"), M.O_difference{u64_of(e1), u64_of(e2)},
   Bool.pick(M.Op, String.eq(h, "intersection"), M.O_intersection{u64_of(e1), u64_of(e2)},
   Bool.pick(M.Op, String.eq(h, "import"), M.O_blob{u64_of(e1), sx_s(e2)},
-  M.O_unk{h}))))))))))))))))))))))
+  M.O_unk{h})))))))))))))))))))))))
 
 def op_of_feat(+h: String, +xs: List<&2, Sx>, +ns: List<&2, NI>) -> M.Op:
   Bool.pick(M.Op, String.eq(h, "sweep"), sw_op(xs, ns),
@@ -1668,6 +1756,7 @@ def loop_sx(l: F.Loop, +ns: List<&2, NI>) -> Sx:
   match l:
     case F.L_circ{cx, cy, r}: ls([at("circle"), xp_sx(cx, ns), xp_sx(cy, ns), xp_sx(r, ns)])
     case F.L_path{x, y, segs}: ls(at("path") <> xp_sx(x, ns) <> xp_sx(y, ns) <> segs_sx(segs, ns))
+    case F.L_open{x, y, segs}: ls(at("trace") <> xp_sx(x, ns) <> xp_sx(y, ns) <> segs_sx(segs, ns))
 
 def loops_sx(ls0: List<&2, F.Loop>, +ns: List<&2, NI>) -> List<&2, Sx>:
   match ls0:
@@ -1730,6 +1819,9 @@ def sel_sx(s: M.Sel) -> Sx:
       Bool.pick(Sx, String.is_empty(nm),
         ls([at("face"), at(U64.show(nd)), at(Nat.show(k)), at(Bool.pick(String, U64.is_eq(side, 1u64), "bottom", "top"))]),
         ls([at("face"), at(U64.show(nd)), at(nm)]))))
+
+def mir_sx(+ax: U64, +f: M.Sel) -> Sx:
+  Bool.pick(Sx, U64.is_eq(ax, 9u64), sel_sx(f), at(pl_std_s(ax)))
 
 def amt_sx(+thru: Bool, x: X.Xp, +ns: List<&2, NI>) -> Sx:
   Bool.pick(Sx, thru, at("through"), xp_sx(x, ns))
@@ -1834,9 +1926,15 @@ def sk_rad_sx(uv: Bool, +r: String, +rx: X.Xp, +ns: List<&2, NI>) -> Sx:
     case True{}: at(r)
     case False{}: xp_sx(rx, ns)
 
+def ats(ss: List<&2, String>) -> List<&2, Sx>:
+  match ss:
+    case []: []
+    case +s <> t: at(s) <> ats(t)
+
 def sk_seg_sx(s: SK2.SkSeg, +ns: List<&2, NI>) -> Sx:
   match s:
     case SK2.SG_line{to}: ls([at("line"), at(to)])
+    case SK2.SG_spl{via}: ls(at("spline") <> ats(via))
     case SK2.SG_arc{c, r, rx, uv, to, ccw}:
       ls([at("arc"), at(c), sk_rad_sx(uv, r, rx, ns), at(to), at(Bool.pick(String, ccw, "ccw", "cw"))])
 
@@ -1848,7 +1946,9 @@ def sk_segs_sx(ss: List<&2, SK2.SkSeg>, +ns: List<&2, NI>) -> List<&2, Sx>:
 def sk_lp_sx(l: SK2.SkLp, +ns: List<&2, NI>) -> Sx:
   match l:
     case SK2.SL_path{st, ss}: ls(at("path") <> at(st) <> sk_segs_sx(ss, ns))
+    case SK2.SL_open{st, ss}: ls(at("trace") <> at(st) <> sk_segs_sx(ss, ns))
     case SK2.SL_circ{c, r, rx, uv}: ls([at("circle"), at(c), sk_rad_sx(uv, r, rx, ns)])
+    case SK2.SL_ell{c, a, b}: ls([at("ellipse"), at(c), at(a), at(b)])
 
 def sk_lps_sx(ls1: List<&2, SK2.SkLp>, +ns: List<&2, NI>) -> List<&2, Sx>:
   match ls1:
@@ -1875,6 +1975,16 @@ def face_sxs(+base: U64, fs: List<&2, String>) -> List<&2, Sx>:
     case []: []
     case +s <> t: ls([at("face"), at(U64.show(base)), at(s)]) <> face_sxs(base, t)
 
+def sw_to_sx(to: U64, +rs: List<&2, Sx>) -> List<&2, Sx>:
+  match to:
+    case 0u64: rs
+    case +d: [ls([at("sketch"), at(U64.show(d))])]
+
+def rev_deg_sx(deg: X.Xp, +ns: List<&2, NI>) -> List<&2, Sx>:
+  match deg:
+    case X.X_k{+v}: Bool.pick(List<&2, Sx>, F64.is_eq(v, 360.0f64), [], [xp_sx(X.X_k{v}, ns)])
+    case +d: [xp_sx(d, ns)]
+
 def op_sx(o: M.Op, +ns: List<&2, NI>) -> Sx:
   match o:
     case M.O_prism{rs, z0, z1}: ls(at("prism") <> xp_sx(z0, ns) <> xp_sx(z1, ns) <> rgs_sx(rs, ns))
@@ -1882,7 +1992,9 @@ def op_sx(o: M.Op, +ns: List<&2, NI>) -> Sx:
     case M.O_plane{kind, base, f, ax, xs}: plane_sx(kind, base, f, ax, xs, ns)
     case M.O_sketch{hh, host, sk}: sketch_sx(hh, host, sk, ns)
     case M.O_prism_sk{sk, z0, z1}: ls([at("prism"), ls([at("sketch"), at(U64.show(sk))]), xp_sx(z0, ns), xp_sx(z1, ns)])
-    case M.O_rev_sk{sk}: ls([at("revolve"), ls([at("sketch"), at(U64.show(sk))])])
+    case M.O_sw_sk{sk, to, rs}: ls(at("sweep") <> ls([at("sketch"), at(U64.show(sk))]) <> sw_to_sx(to, rgs_sx(rs, ns)))
+    case M.O_loft_sk{sk, to}: ls([at("loft"), ls([at("sketch"), at(U64.show(sk))]), ls([at("sketch"), at(U64.show(to))])])
+    case M.O_rev_sk{sk, deg}: ls(at("revolve") <> ls([at("sketch"), at(U64.show(sk))]) <> rev_deg_sx(deg, ns))
     case M.O_box{x, y, z}: ls([at("box"), xp_sx(x, ns), xp_sx(y, ns), xp_sx(z, ns)])
     case M.O_cyl{r, h}: ls([at("cylinder"), xp_sx(r, ns), xp_sx(h, ns)])
     case M.O_pad{base, f, rs, h}: ls(at("pad") <> at(U64.show(base)) <> sel_sx(f) <> xp_sx(h, ns) <> rgs_sx(rs, ns))
@@ -1925,11 +2037,14 @@ def op_sx(o: M.Op, +ns: List<&2, NI>) -> Sx:
       ls([at("fillet"), at(U64.show(base)), ls([at("edge"), at(U64.show(n))]), xp_sx(r0, ns), xp_sx(r1, ns)])
     case M.O_lfillet{base, nd, n1, n2, r0, r1}:
       ls([at("fillet"), at(U64.show(base)), ls([at("edge"), at(U64.show(nd)), at(n1), at(n2)]), xp_sx(r0, ns), xp_sx(r1, ns)])
+    case M.O_rim{base, nd, n1, n2, r, fl}:
+      ls([at(Bool.pick(String, fl, "fillet", "chamfer")), at(U64.show(base)), ls([at("rim"), at(U64.show(nd)), at(n1), at(n2)]), xp_sx(r, ns)])
     case M.O_draft{base, inset}: ls([at("draft"), at(U64.show(base)), xp_sx(inset, ns)])
     case M.O_draft_f{+base, ref, deg, fs}: ls(at("draft") <> at(U64.show(base)) <> sel_sx(ref) <> xp_sx(deg, ns) <> face_sxs(base, fs))
     case M.O_offset{base, d}: ls([at("offset"), at(U64.show(base)), xp_sx(d, ns)])
     case M.O_shell{base, t, open}: ls(at("shell") <> at(U64.show(base)) <> xp_sx(t, ns) <> open_xs(open))
     case M.O_shell_f{+base, t, fs}: ls(at("shell") <> at(U64.show(base)) <> xp_sx(t, ns) <> face_sxs(base, fs))
+    case M.O_mirror{base, +ax, +f}: ls([at("mirror"), at(U64.show(base)), mir_sx(ax, f)])
     case M.O_supp{base, txt}: ls([at("suppressed"), at(U64.show(base)), at(txt)])
     case M.O_thicken{base, t}: ls([at("thicken"), at(U64.show(base)), xp_sx(t, ns)])
     case M.O_pat_lin{base, nx, dx, ny, dy, nz, dz}:
@@ -2047,11 +2162,20 @@ def ads_sx(xs: List<&2, M.AsmDef>) -> List<&2, Sx>:
     case []: []
     case h <> t: ad_sx(h) <> ads_sx(t)
 
+def tg_sx(t: M.Tag) -> Sx:
+  M.Tg{n, k, v} = t
+  ls([at("tag"), at(U64.show(n)), at(k), at(v)])
+
+def tgs_sx(xs: List<&2, M.Tag>) -> List<&2, Sx>:
+  match xs:
+    case []: []
+    case h <> t: tg_sx(h) <> tgs_sx(t)
+
 def part_show(+p: M.Part) -> String:
-  M.Pt{+ps, ns, +ms, +ts, +pts, +asms} = p
+  M.Pt{+ps, ns, +ms, +ts, +pts, +asms, +tgs} = p
   "(bendcad 1)\n" ++ part_lines(List.append(&2, Sx, pms_sx(ps), List.append(&2, Sx, nds_sx(ns, nis_of(ps)),
     List.append(&2, Sx, mts_sx(ms), List.append(&2, Sx, ths_sx(ts),
-      List.append(&2, Sx, prs_sx(pts), ads_sx(asms)))))))
+      List.append(&2, Sx, prs_sx(pts), List.append(&2, Sx, ads_sx(asms), tgs_sx(tgs))))))))
 
 def pm_of(+x: Sx) -> M.Param:
   +xs = sx_xs(x)
@@ -2144,9 +2268,20 @@ def ads_of(xs: List<&2, Sx>) -> List<&2, M.AsmDef>:
     case []: []
     case +x <> t: List.append(&2, M.AsmDef, ad_one(head_is(x, "assembly"), x), ads_of(t))
 
+def tg_of(+x: Sx) -> M.Tag:
+  +xs = sx_xs(x)
+  M.Tg{u64_of(sx_nth(xs, 1n)), sx_s(sx_nth(xs, 2n)), sx_s(sx_nth(xs, 3n))}
+
+def tgs_of(xs: List<&2, Sx>) -> List<&2, M.Tag>:
+  match xs:
+    case []: []
+    case +x <> t:
+      +r = tgs_of(t)
+      Bool.pick(List<&2, M.Tag>, head_is(x, "tag"), tg_of(x) <> r, r)
+
 def part_of(+xs: List<&2, Sx>) -> M.Part:
   +ps = pms_of(xs)
-  M.Pt{ps, nds_of(xs, nis_of(ps)), mts_of(xs), ths_of(xs), prs_of(xs), ads_of(xs)}
+  M.Pt{ps, nds_of(xs, nis_of(ps)), mts_of(xs), ths_of(xs), prs_of(xs), ads_of(xs), tgs_of(xs)}
 
 def arg_at(xs: List<&2, String>, +i: Nat) -> String:
   match xs:

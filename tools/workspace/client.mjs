@@ -1,5 +1,6 @@
 import http from 'node:http';
 import crypto from 'node:crypto';
+import fs from 'node:fs';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -28,6 +29,12 @@ export function workspace(bin) {
   const hello = async () => { try { return JSON.parse((await send('GET', '/id')).buf.toString()); } catch { return null; } };
   async function boot() {
     let id = await hello();
+    const code = crypto.createHash('sha1').update(fs.readFileSync(HOST)).digest('hex').slice(0, 12);
+    if (id && id.bin === bin && id.code !== code) {
+      try { await send('POST', '/quit', {}); } catch {}
+      for (let i = 0; i < 50 && await hello(); i++) await new Promise(z => setTimeout(z, 100));
+      id = await hello();
+    }
     if (!id) {
       const a = [inWsl(bin) ? toWsl(HOST) : HOST, bin, String(port), String(kport)];
       const p = inWsl(bin) ? spawn('wsl.exe', ['--cd', '/', '-e', 'node', ...a], { stdio: 'ignore', detached: true, windowsHide: true }) : spawn(process.execPath, a, { stdio: 'ignore', detached: true });
@@ -60,6 +67,7 @@ export function workspace(bin) {
     next: (design, seconds) => json('/next', { design, seconds }),
     say: (design, id, text, done) => json('/say', { design, id, text, done }),
     reverted: (design, id) => json('/reverted', { design, id }),
+    files: (op, o) => json('/files/' + op, o),
     state: design => json('/state', { design }),
     read: async file => { const r = await post('/read', { file }); return r.code === 200 ? r.buf : null; },
     watch(design, fn) {

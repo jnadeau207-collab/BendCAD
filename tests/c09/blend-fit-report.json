@@ -1,0 +1,325 @@
+{
+ "binary": "/home/jesse/bc/bendcad-r209",
+ "sha256": "b889713633aa8fc5bb987139da13b923a91ea0f644a8ce8b23e3c5429ccb7f7e",
+ "passed": 28,
+ "total": 28,
+ "rows": [
+  {
+   "name": "a 55 mm fillet on a 25 mm wall is refused",
+   "op": "(fillet 1 (edge 1 n1.c0.top n1.c0.wall.0.0) 55)",
+   "want": "refused",
+   "committed": false,
+   "why": "blend-wider-than-face: n1.c0.top reaches 30 mm from the edge and the fillet needs 55",
+   "fix": "use at most 25 on this edge",
+   "limit": 25.0,
+   "retry": true,
+   "ok": true
+  },
+  {
+   "name": "a 2 mm fillet on a 1 mm plate is refused",
+   "op": "(fillet 1 (edge 1 n1.c0.top n1.c0.wall.0.0) 2)",
+   "want": "refused",
+   "committed": false,
+   "why": "blend-wider-than-face: n1.c0.wall.0.0 reaches 1 mm from the edge and the fillet needs 2",
+   "fix": "use at most 1 on this edge",
+   "limit": 1.0,
+   "retry": true,
+   "ok": true
+  },
+  {
+   "name": "a 2 mm chamfer on a 1 mm plate is refused",
+   "op": "(chamfer 1 (edge 1 n1.c0.top n1.c0.wall.0.0) 2)",
+   "want": "refused",
+   "committed": false,
+   "why": "blend-wider-than-face: n1.c0.wall.0.0 reaches 1 mm from the edge and the chamfer needs 2",
+   "fix": "use at most 1 on this edge",
+   "limit": 1.0,
+   "retry": true,
+   "ok": true
+  },
+  {
+   "name": "a variable fillet is judged by its larger end",
+   "op": "(fillet 1 (edge 1 n1.c0.top n1.c0.wall.0.0) 5 40)",
+   "want": "refused",
+   "committed": false,
+   "why": "blend-wider-than-face: n1.c0.top reaches 30 mm from the edge and the fillet needs 40",
+   "fix": "use at most 25 on this edge",
+   "ok": true
+  },
+  {
+   "name": "a rim fillet taller than its cylinder is refused",
+   "op": "(fillet 1 (edge 1 n1.c0.top n1.c0.wall.0.0) 6)",
+   "want": "refused",
+   "committed": false,
+   "why": "blend-wider-than-face: n1.c0.wall.0.0 reaches 4 mm from the edge and the fillet needs 6",
+   "fix": "use at most 4 on this edge",
+   "limit": 4.0,
+   "retry": true,
+   "ok": true
+  },
+  {
+   "name": "a full round that ends exactly on the far edge commits",
+   "op": "(fillet 1 (edge 1 n1.c0.top n1.c0.wall.0.0) 25)",
+   "want": "committed",
+   "committed": true,
+   "why": "",
+   "fix": "",
+   "volume": [
+    24634.954084911566,
+    24634.95408496084
+   ],
+   "expected_volume": 24634.95408493621,
+   "ok": true
+  },
+  {
+   "name": "an ordinary fillet commits with its exact volume",
+   "op": "(fillet 1 (edge 1 n1.c0.top n1.c0.wall.0.0) 3)",
+   "want": "committed",
+   "committed": true,
+   "why": "",
+   "fix": "",
+   "volume": [
+    29922.74333879316,
+    29922.743338853004
+   ],
+   "expected_volume": 29922.743338823082,
+   "ok": true
+  },
+  {
+   "name": "an ordinary chamfer commits with its exact volume",
+   "op": "(chamfer 1 (edge 1 n1.c0.top n1.c0.wall.0.0) 3)",
+   "want": "committed",
+   "committed": true,
+   "why": "",
+   "fix": "",
+   "volume": [
+    29819.99999997018,
+    29820.00000002982
+   ],
+   "expected_volume": 29820.0,
+   "ok": true
+  },
+  {
+   "name": "tag, rename and expression commit",
+   "edits": [
+    "(param W 40)",
+    "(node 1 (box W (/ W 2) 10) (intent create any 0 1 0))",
+    "(node 2 (cylinder 3 5) (intent create any 0 1 0))",
+    "(tag 1 name Base%20plate)",
+    "(tag 2 name Pin)",
+    "(tag 2 color ff8800)"
+   ],
+   "committed": true,
+   "ok": true,
+   "out": ""
+  },
+  {
+   "name": "a second tag replaces the first",
+   "edits": [
+    "(tag 1 name Plate)"
+   ],
+   "committed": true,
+   "ok": true,
+   "out": ""
+  },
+  {
+   "name": "renaming a parameter keeps every use",
+   "edits": [
+    "(rename-param W Width)"
+   ],
+   "committed": true,
+   "ok": true,
+   "out": ""
+  },
+  {
+   "name": "a tag on a missing node is refused",
+   "edits": [
+    "(tag 77 name x)"
+   ],
+   "committed": false,
+   "ok": true,
+   "out": ""
+  },
+  {
+   "name": "a used parameter cannot be deleted",
+   "edits": [
+    "(delete-param Width)"
+   ],
+   "committed": false,
+   "ok": true,
+   "out": ""
+  },
+  {
+   "name": "renaming onto an existing name is refused",
+   "edits": [
+    "(param H 3)",
+    "(rename-param H Width)"
+   ],
+   "committed": false,
+   "ok": true,
+   "out": ""
+  },
+  {
+   "name": "deleting a node drops its tags",
+   "edits": [
+    "(delete 2)"
+   ],
+   "committed": true,
+   "ok": true,
+   "out": ""
+  },
+  {
+   "name": "delete-tag removes one tag",
+   "edits": [
+    "(delete-tag 1 name)"
+   ],
+   "committed": true,
+   "ok": true,
+   "out": ""
+  },
+  {
+   "name": "an unused parameter is deleted",
+   "edits": [
+    "(param Spare 3)",
+    "(delete-param Spare)"
+   ],
+   "committed": true,
+   "ok": true,
+   "out": ""
+  },
+  {
+   "name": "a saved design reopens identically",
+   "ok": true
+  },
+  {
+   "name": "zone of a through hole on the top face by cell",
+   "zone_volume": [
+    11698.092945989996,
+    11735.792057833123
+   ],
+   "exact": [
+    11698.092945990022,
+    11735.792057833098
+   ],
+   "ok": true,
+   "out": ""
+  },
+  {
+   "name": "zone of a through hole on the top face by name",
+   "zone_volume": [
+    11698.092945989996,
+    11735.792057833123
+   ],
+   "exact": [
+    11698.092945990022,
+    11735.792057833098
+   ],
+   "ok": true,
+   "out": ""
+  },
+  {
+   "name": "zone of a blind hole on the top face by cell",
+   "zone_volume": [
+    11879.237178395984,
+    11894.316823133264
+   ],
+   "exact": [
+    11879.237178396008,
+    11894.31682313324
+   ],
+   "ok": true,
+   "out": ""
+  },
+  {
+   "name": "zone of a blind hole on the top face by name",
+   "zone_volume": [
+    11879.237178395984,
+    11894.316823133264
+   ],
+   "exact": [
+    11879.237178396008,
+    11894.31682313324
+   ],
+   "ok": true,
+   "out": ""
+  },
+  {
+   "name": "zone of a through pocket on the top face by cell",
+   "zone_volume": [
+    11698.092945989996,
+    11735.792057833123
+   ],
+   "exact": [
+    11698.092945990022,
+    11735.792057833098
+   ],
+   "ok": true,
+   "out": ""
+  },
+  {
+   "name": "zone of a through pocket on the top face by name",
+   "zone_volume": [
+    11698.092945989996,
+    11735.792057833123
+   ],
+   "exact": [
+    11698.092945990022,
+    11735.792057833098
+   ],
+   "ok": true,
+   "out": ""
+  },
+  {
+   "name": "zone of a blind pocket on the top face by cell",
+   "zone_volume": [
+    11879.237178395984,
+    11894.316823133264
+   ],
+   "exact": [
+    11879.237178396008,
+    11894.31682313324
+   ],
+   "ok": true,
+   "out": ""
+  },
+  {
+   "name": "zone of a blind pocket on the top face by name",
+   "zone_volume": [
+    11879.237178395984,
+    11894.316823133264
+   ],
+   "exact": [
+    11879.237178396008,
+    11894.31682313324
+   ],
+   "ok": true,
+   "out": ""
+  },
+  {
+   "name": "zone of a pad on the top face by cell",
+   "zone_volume": [
+    12105.683176866736,
+    12120.762821604016
+   ],
+   "exact": [
+    12105.68317686676,
+    12120.762821603992
+   ],
+   "ok": true,
+   "out": ""
+  },
+  {
+   "name": "zone of a pad on the top face by name",
+   "zone_volume": [
+    12105.683176866736,
+    12120.762821604016
+   ],
+   "exact": [
+    12105.68317686676,
+    12120.762821603992
+   ],
+   "ok": true,
+   "out": ""
+  }
+ ]
+}

@@ -1,5 +1,5 @@
 {
- "binary_sha256": "a32316b30607b62899ab95c378101ac6746f944a6f9a9dd203ac3cfb2d048964",
+ "binary_sha256": "c5236b4709eb4bd9e15569d02cda15835272844fe8687d2d438dc0b6df2e1350",
  "passed": 24,
  "total": 24,
  "results": [
@@ -54,9 +54,9 @@
    "detail": "imported /tmp/bc-neg-c12/open.step | error invalid-input | import @ step data | why: step-open-shell-not-in-profile | fix: re-import the STEP file"
   },
   {
-   "name": "import.inch",
+   "name": "ok.import_metres",
    "ok": true,
-   "detail": "imported /tmp/bc-neg-c12/inch.step | error invalid-input | import @ step data | why: step-units-not-supported | fix: re-import the STEP file"
+   "detail": "imported /tmp/bc-neg-c12/metre.step | ok material=same faces_created=0 faces_modified=0 solids=0 through_holes=0 | volume=[999999999998.989, 1000000000001.0112] area=[599999999.9993984, 600000000.0006"
   },
   {
    "name": "import.nosolid",
@@ -84,14 +84,14 @@
    "detail": "imported /tmp/bc-neg-c12/assembly.step | error invalid-input | import @ step data | why: step-assembly-not-in-profile | fix: re-import the STEP file"
   },
   {
-   "name": "import.sphere_vloop",
+   "name": "ok.import_sphere_vertex_loop",
    "ok": true,
-   "detail": "imported /tmp/oracle_sphere.step | error invalid-input | import @ step data | why: step-vertex-loop-not-in-profile face #17 | fix: re-import the STEP file"
+   "detail": "imported /tmp/bc-neg-c12/sploop.step | ok material=same faces_created=0 faces_modified=0 solids=0 through_holes=0 | volume=[4188.790109265676, 4188.79030030711] area=[1256.6370614346588, 1256.63706143"
   },
   {
    "name": "import.torus_dust_certified",
    "ok": true,
-   "detail": "imported /tmp/oracle_torus.step | ok material=same faces_created=0 faces_modified=0 solids=0 through_holes=0 | volume=[0, 128000.00000000023] area=[0, 11843.52528130728] bbox=[-40.00000000000001, 40.0"
+   "detail": "imported /tmp/oracle_torus.step | ok material=same faces_created=0 faces_modified=0 solids=0 through_holes=0 | volume=[59217.62611987918, 59217.62669319318] area=[11843.52528129102, 11843.52528132345]"
   },
   {
    "name": "reopen.garbage",

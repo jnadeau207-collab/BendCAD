@@ -1,0 +1,344 @@
+{
+ "corner fillet: hole on the face": {
+  "want": 22840.177028497397,
+  "low": 22840.177028474587,
+  "high": 22840.177028520273,
+  "other kernel": 22840.177020629642,
+  "valid there": true,
+  "ms": 30,
+  "ok": true
+ },
+ "tapered fillet: hole on the face": {
+  "want": 22836.526223645087,
+  "low": 22836.526215164475,
+  "high": 22836.526215210153,
+  "other kernel": 22836.5262161803,
+  "valid there": true,
+  "ms": 30,
+  "ok": true
+ },
+ "top edge fillet: hole on the face": {
+  "want": 22685.66370614359,
+  "low": 22685.663706120908,
+  "high": 22685.66370616628,
+  "other kernel": 22685.66370251232,
+  "valid there": true,
+  "ms": 28,
+  "ok": true
+ },
+ "corner chamfer: hole on the face": {
+  "want": 22634.690350851266,
+  "low": 22634.69035082863,
+  "high": 22634.6903508739,
+  "other kernel": 22634.690342983515,
+  "valid there": true,
+  "ms": 28,
+  "ok": true
+ },
+ "draft: hole on the face": {
+  "want": 20626.653278744616,
+  "low": 20626.653278723992,
+  "high": 20626.653278765247,
+  "other kernel": 20626.653272934585,
+  "valid there": true,
+  "ms": 31,
+  "ok": true
+ },
+ "corner fillet: pad on the face": {
+  "want": 24096.81408993331,
+  "low": 24096.814089909247,
+  "high": 24096.814089957443,
+  "other kernel": 24096.814091900247,
+  "valid there": true,
+  "ms": 28,
+  "ok": true
+ },
+ "tapered fillet: pad on the face": {
+  "want": 24093.16328501073,
+  "low": 24093.163276599134,
+  "high": 24093.163276647323,
+  "other kernel": 24093.16328738063,
+  "valid there": true,
+  "ms": 33,
+  "ok": true
+ },
+ "top edge fillet: pad on the face": {
+  "want": 23942.300767579505,
+  "low": 23942.300767555567,
+  "high": 23942.30076760345,
+  "other kernel": 23942.300768487326,
+  "valid there": true,
+  "ms": 32,
+  "ok": true
+ },
+ "corner chamfer: pad on the face": {
+  "want": 23891.327412287188,
+  "low": 23891.327412263297,
+  "high": 23891.32741231108,
+  "other kernel": 23891.327414254123,
+  "valid there": true,
+  "ms": 23,
+  "ok": true
+ },
+ "draft: pad on the face": {
+  "want": 21883.290340180534,
+  "low": 21883.29034015865,
+  "high": 21883.290340202424,
+  "other kernel": 21883.29034163304,
+  "valid there": true,
+  "ms": 27,
+  "ok": true
+ },
+ "corner fillet: pocket in the face": {
+  "want": 23594.159265358943,
+  "low": 23594.15926533538,
+  "high": 23594.159265382572,
+  "other kernel": 23594.159263392,
+  "valid there": true,
+  "ms": 24,
+  "ok": true
+ },
+ "tapered fillet: pocket in the face": {
+  "want": 23590.508460464473,
+  "low": 23590.508452025275,
+  "high": 23590.50845207246,
+  "other kernel": 23590.5084589005,
+  "valid there": true,
+  "ms": 26,
+  "ok": true
+ },
+ "top edge fillet: pocket in the face": {
+  "want": 23439.64594300514,
+  "low": 23439.6459429817,
+  "high": 23439.64594302858,
+  "other kernel": 23439.645942097322,
+  "valid there": true,
+  "ms": 27,
+  "ok": true
+ },
+ "corner chamfer: pocket in the face": {
+  "want": 23388.67258771282,
+  "low": 23388.67258768943,
+  "high": 23388.672587736208,
+  "other kernel": 23388.672585745877,
+  "valid there": true,
+  "ms": 27,
+  "ok": true
+ },
+ "draft: pocket in the face": {
+  "want": 21380.635515606173,
+  "low": 21380.63551558479,
+  "high": 21380.63551562755,
+  "other kernel": 21380.635514153662,
+  "valid there": true,
+  "ms": 46,
+  "ok": true
+ },
+ "corner fillet: hole across the blend": {
+  "want": 22999.997503364983,
+  "low": 22999.997017477668,
+  "high": 22999.99795597815,
+  "other kernel": 22999.997499234363,
+  "valid there": true,
+  "ms": 78,
+  "ok": true
+ },
+ "tapered fillet: hole across the blend": {
+  "want": 22996.34787407812,
+  "low": 22996.346528330443,
+  "high": 22996.349185091178,
+  "other kernel": 22996.347866414504,
+  "valid there": true,
+  "ms": 59,
+  "ok": true
+ },
+ "top edge fillet: hole across the blend": {
+  "want": 23128.227519866494,
+  "low": 23128.227190654965,
+  "high": 23128.2278275215,
+  "other kernel": 23128.227515773073,
+  "valid there": true,
+  "ms": 47,
+  "ok": true
+ },
+ "corner chamfer: hole across the blend": {
+  "want": 22809.769983520742,
+  "low": 22809.76995137989,
+  "high": 22809.77001644274,
+  "other kernel": 22809.769983652037,
+  "valid there": true,
+  "ms": 43,
+  "ok": true
+ },
+ "draft: hole across the blend": {
+  "want": 20624.195562676083,
+  "low": 20624.1954566102,
+  "high": 20624.195654477408,
+  "other kernel": 20624.195555624883,
+  "valid there": true,
+  "ms": 50,
+  "ok": true
+ },
+ "shell: hole across the blend": {
+  "want": 9958.35399670615,
+  "low": 9958.353996696193,
+  "high": 9958.35399671611,
+  "other kernel": 9958.35399670615,
+  "valid there": true,
+  "ms": 36,
+  "ok": true
+ },
+ "round rim fillet: hole across the blend": {
+  "want": 12997.537550946017,
+  "low": 12997.535068052357,
+  "high": 12997.539985250563,
+  "other kernel": 12997.537534161798,
+  "valid there": true,
+  "ms": 145,
+  "ok": true
+ },
+ "round rim fillet: hole across the blend from above": {
+  "want": 13582.364878689945,
+  "low": 13582.364628608138,
+  "high": 13582.365133911328,
+  "other kernel": 13582.364930399477,
+  "valid there": true,
+  "ms": 105,
+  "ok": true
+ },
+ "round rim chamfer: hole across the blend": {
+  "want": 12642.400254705844,
+  "low": 12642.398412063338,
+  "high": 12642.402093003422,
+  "other kernel": 12642.400261368544,
+  "valid there": true,
+  "ms": 92,
+  "ok": true
+ },
+ "round rim chamfer: hole across the blend from above": {
+  "want": 13204.492841177205,
+  "low": 13204.492597335739,
+  "high": 13204.493065406405,
+  "other kernel": 13204.492878497485,
+  "valid there": true,
+  "ms": 59,
+  "ok": true
+ },
+ "corner fillet: slot across the blend": {
+  "want": 22976.389342116916,
+  "low": 22976.38934209396,
+  "high": 22976.389342139915,
+  "other kernel": 22976.389342116912,
+  "valid there": true,
+  "ms": 47,
+  "ok": true
+ },
+ "tapered fillet: slot across the blend": {
+  "want": 22972.38414315398,
+  "low": 22972.380278906094,
+  "high": 22972.387993950542,
+  "other kernel": 22972.38414145445,
+  "valid there": true,
+  "ms": 37,
+  "ok": true
+ },
+ "top edge fillet: slot across the blend": {
+  "want": 22552.77868423386,
+  "low": 22552.778684211306,
+  "high": 22552.778684256416,
+  "other kernel": 22552.77868423386,
+  "valid there": true,
+  "ms": 46,
+  "ok": true
+ },
+ "corner chamfer: slot across the blend": {
+  "want": 22812.0,
+  "low": 22811.999999977186,
+  "high": 22812.000000022814,
+  "other kernel": 22812.0,
+  "valid there": true,
+  "ms": 54,
+  "ok": true
+ },
+ "draft: slot across the blend": {
+  "want": 20536.94932412446,
+  "low": 20536.949324103927,
+  "high": 20536.949324145,
+  "other kernel": 20536.949324124456,
+  "valid there": true,
+  "ms": 34,
+  "ok": true
+ },
+ "shell: slot across the blend": {
+  "want": 9888.000000000002,
+  "low": 9887.99999999011,
+  "high": 9888.00000000989,
+  "other kernel": 9888.000000000004,
+  "valid there": true,
+  "ms": 36,
+  "ok": true
+ },
+ "round rim fillet: slot across the blend": {
+  "want": 12801.598425510818,
+  "low": 12801.597107355039,
+  "high": 12801.599756226417,
+  "other kernel": 12801.598431646258,
+  "valid there": true,
+  "ms": 83,
+  "ok": true
+ },
+ "round rim chamfer: slot across the blend": {
+  "want": 12474.250129101709,
+  "low": 12474.244437158462,
+  "high": 12474.255833890818,
+  "other kernel": 12474.250133950263,
+  "valid there": true,
+  "ms": 49,
+  "ok": true
+ },
+ "corner fillet: rib over the blend": {
+  "want": 24576.38934211692,
+  "low": 24576.389342092352,
+  "high": 24576.38934214151,
+  "other kernel": 24576.38934211692,
+  "valid there": true,
+  "ms": 34,
+  "ok": true
+ },
+ "top edge fillet: rib over the blend": {
+  "want": 24952.778684233857,
+  "low": 24952.778684208908,
+  "high": 24952.778684258814,
+  "other kernel": 24952.778684233854,
+  "valid there": true,
+  "ms": 64,
+  "ok": true
+ },
+ "round rim fillet: rib over the blend": {
+  "want": 15686.427647122608,
+  "low": 15686.426416127339,
+  "high": 15686.428886681664,
+  "other kernel": 15686.427651292539,
+  "valid there": true,
+  "ms": 75,
+  "ok": true
+ },
+ "draft: rib over the blend": {
+  "want": 22936.94932412446,
+  "low": 22936.949324101523,
+  "high": 22936.949324147397,
+  "other kernel": 22936.949324124464,
+  "valid there": true,
+  "ms": 56,
+  "ok": true
+ },
+ "shell: rib over the blend": {
+  "want": 11664.0,
+  "low": 11663.999999988335,
+  "high": 11664.000000011665,
+  "other kernel": 11663.999999999998,
+  "valid there": true,
+  "ms": 26,
+  "ok": true
+ }
+}

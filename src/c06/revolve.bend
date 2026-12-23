@@ -310,7 +310,7 @@ def ss_of(s: F.Sg) -> SS:
         case F.P_ar{ax, ay, px, py, w, bx, by}: SS{False{}, G.GV_f{0.0f64}, True{}, False{}}
     case F.G_ar{+cx, +cy, +r, +ccw, ps}:
       Bool.pick(SS, F64.is_eq(cx, 0.0f64), SS{True{}, G.GV_sp{G.Sp{V.Pt{0.0f64, 0.0f64, cy}, r}}, ccw, False{}},
-        SS{F64.is_lt(0.0f64, cx), G.GV_to{G.To{V.Pt{0.0f64, 0.0f64, cy}, V.Dr{0.0f64, 0.0f64, 1.0f64}, cx, r}}, ccw, False{}})
+        SS{F64.is_lt(0.0f64, F64.add(cx, r)), G.GV_to{G.To{V.Pt{0.0f64, 0.0f64, cy}, V.Dr{0.0f64, 0.0f64, 1.0f64}, cx, r}}, ccw, False{}})
 
 def ss_s(x: SS) -> G.GVal:
   SS{ok, s, same, plane} = x
@@ -513,33 +513,6 @@ def sec_sin(+m: Nat) -> F64:
 
 def sec_bad(+c: U64) -> RR:
   RR{c, 0n, BD.Bt{Ty.brep_empty(), []}}
-
-def sec_arc(ss: List<&2, F.Sg>) -> Bool:
-  match ss:
-    case []: False{}
-    case s <> t:
-      match s:
-        case F.G_ar{cx, cy, r, ccw, ps}: True{}
-        case F.G_ln{p}: sec_arc(t)
-
-def sec_one(ls: List<&2, F.Lp>, hs: List<&2, Bool>) -> Bool:
-  match ls:
-    case []: False{}
-    case l <> t:
-      match t:
-        case []:
-          match hs:
-            case []: False{}
-            case h <> u:
-              match u:
-                case []: Bool.and(Bool.not(h), Bool.not(sec_arc(lp_sgs(l))))
-                case _: False{}
-        case _: False{}
-
-def sec_lp0(ls: List<&2, F.Lp>) -> F.Lp:
-  match ls:
-    case []: F.K_circ{0.0f64, 0.0f64, 0.0f64}
-    case l <> t: l
 
 def pc_nth(ps: List<&2, F.Pc>, +i: Nat) -> F.Pc:
   match ps:
@@ -797,31 +770,6 @@ def side_loop(+s: Nat, +i: Nat, +n: Nat, +quads: Nat, +plane: Bool, +surf: G.GVa
     sec_use(a_at(s, j, n), False{}, v_at(s, j, n), v_at(Nat.add(s, 1n), j, n), plane, surf, ps, n),
     sec_use(p_at(s, i, n, quads), False{}, v_at(s, i, n), v_at(s, j, n), plane, surf, ps, n)]
 
-def cap0_row(left: Nat, +k: Nat, +n: Nat, +quads: Nat, +surf: G.GVal, +ps: List<&2, F.Pc>) -> List<&2, BD.Use>:
-  match left:
-    case 0n: []
-    case 1n+j:
-      sec_use(p_at(0n, k, n, quads), True{}, v_at(0n, k, n), v_at(0n, sec_imod(k, n), n), True{}, surf, ps, n) <>
-        cap0_row(j, Nat.add(k, 1n), n, quads, surf, ps)
-
-def cap0_loop(+i: Nat, +n: Nat, +quads: Nat, +surf: G.GVal, +ps: List<&2, F.Pc>) -> List<&2, BD.Use>:
-  cap0_row(i, Nat.sub(n, i), n, quads, surf, ps)
-
-def cap1_row(left: Nat, +k: Nat, +n: Nat, +s: Nat, +quads: Nat, +surf: G.GVal, +ps: List<&2, F.Pc>) -> List<&2, BD.Use>:
-  match left:
-    case 0n: []
-    case 1n+j:
-      sec_use(p_at(s, k, n, quads), False{}, v_at(s, k, n), v_at(s, sec_imod(k, n), n), True{}, surf, ps, n) <>
-        cap1_row(j, Nat.sub(k, 1n), n, s, quads, surf, ps)
-
-def cap1_go(z: Bool, +i: Nat, +n: Nat, +s: Nat, +quads: Nat, +surf: G.GVal, +ps: List<&2, F.Pc>) -> List<&2, BD.Use>:
-  match z:
-    case True{}: []
-    case False{}: cap1_row(i, Nat.sub(i, 1n), n, s, quads, surf, ps)
-
-def cap1_loop(+i: Nat, +n: Nat, +s: Nat, +quads: Nat, +surf: G.GVal, +ps: List<&2, F.Pc>) -> List<&2, BD.Use>:
-  cap1_go(Nat.is_eq(i, 0n), i, n, s, quads, surf, ps)
-
 def sides_row(left: Nat, +ps: List<&2, F.Pc>, +n: Nat, +s: Nat, +i: Nat, +quads: Nat, +nd: U64, +fi: Nat) -> List<&2, BD.FS>:
   match left:
     case 0n: []
@@ -838,37 +786,9 @@ def sides_all(left: Nat, +ps: List<&2, F.Pc>, +n: Nat, +s: Nat, +quads: Nat, +nd
     case 1n+k:
       List.append(&2, BD.FS, sides_row(n, ps, n, s, 0n, quads, nd, fi), sides_all(k, ps, n, Nat.add(s, 1n), quads, nd, Nat.add(fi, n)))
 
-def sec_fs(+ps: List<&2, F.Pc>, +n: Nat, +quads: Nat, +nd: U64) -> List<&2, BD.FS>:
-  +s0 = cap_start()
-  +s1 = cap_end(quads)
-  +p0 = pts_start(ps, n)
-  +p1 = pts_end(ps, n, quads)
-  List.append(&2, BD.FS, sides_all(quads, ps, n, 0n, quads, nd, 0n),
-    [BD.FS{0n, s0, cap_same(p0, s0), [cap0_loop(n, n, quads, s0, ps)], BD.Fn{nd, 0n, 0u64, 0n, 0n}},
-      BD.FS{0n, s1, cap_same(p1, s1), [cap1_loop(n, n, quads, quads, s1, ps)], BD.Fn{nd, 0n, 1u64, 0n, 0n}}])
-
 def sec_bt(+vs: List<&2, Ty.Vertex>, +es: List<&2, Ty.Edge>, +fs: List<&2, BD.FS>) -> BD.Bt:
   +st = BD.fs_emit(fs, BD.St{0n, 0n, [], [], []}, 0n)
   +runs = BD.sol_runs(fs, 0n, 0n, [])
   +ns = List.length(&2, List<&2, Ty.HFace>, runs)
   BD.Bt{BD.st_br(st, vx_gen(vs, 0n), BD.ed_gen(es, 0n), BD.shs_of_runs(fs, runs), BD.sos_of(ns, 0n), Ty.Cp{BD.hsos_of(ns, 0n), []}),
     BD.fs_names(fs)}
-
-def sec_build(ok: Bool, +ps: List<&2, F.Pc>, +n: Nat, +quads: Nat, +nd: U64) -> RR:
-  match ok:
-    case False{}: sec_bad(24u64)
-    case True{}:
-      +stations = Nat.add(quads, 1n)
-      RR{0u64, 0n, sec_bt(sec_vs(ps, n, stations), sec_es(ps, n, quads), sec_fs(ps, n, quads, nd))}
-
-def sec_go(ok: Bool, +ps: List<&2, F.Pc>, +n: Nat, +quads: Nat, +nd: U64) -> RR:
-  match ok:
-    case False{}: sec_bad(24u64)
-    case True{}: sec_build(True{}, ps, n, quads, nd)
-
-def sec_rr(+ls: List<&2, F.Lp>, +hs: List<&2, Bool>, +nd: U64, +quads: Nat) -> RR:
-  +ok = Bool.and(sec_one(ls, hs), Bool.not(Nat.is_eq(quads, 0n)))
-  +lp = sec_lp0(ls)
-  +ps = F.lp_pcs(lp)
-  +n = List.length(&2, F.Pc, ps)
-  sec_go(Bool.and(ok, Bool.and(Bool.not(Nat.is_eq(n, 0n)), pcs_ssok(ps))), ps, n, quads, nd)

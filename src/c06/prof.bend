@@ -17,6 +17,7 @@ type Seg is Data:
 type Loop is Data:
   L_path{ x: X.Xp, y: X.Xp, segs: List<&2, Seg> }
   L_circ{ cx: X.Xp, cy: X.Xp, r: X.Xp }
+  L_open{ x: X.Xp, y: X.Xp, segs: List<&2, Seg> }
 
 type Region is Data:
   Rg{ outer: Loop, holes: List<&2, Loop> }
@@ -121,8 +122,9 @@ def sq_ex(+r: F64) -> E.Ex:
   E.ex_mul(E.ex_of(r), E.ex_of(r))
 
 def on_circ(+cx: F64, +cy: F64, +r: F64, +x: F64, +y: F64) -> Bool:
-  GO.q_on_r(G.GV_cy{G.Cy{V.Pt{cx, cy, 0.0f64}, V.Dr{0.0f64, 0.0f64, 1.0f64}, r}},
-    V.Pt{x, y, 0.0f64})
+  +h = GO.ulp_of(F64.max(F64.max(F64.abs(cx), F64.abs(cy)), F64.max(r, F64.max(F64.abs(x), F64.abs(y)))))
+  GO.q_on_at(G.GV_cy{G.Cy{V.Pt{cx, cy, 0.0f64}, V.Dr{0.0f64, 0.0f64, 1.0f64}, r}},
+    V.Pt{x, y, 0.0f64}, h)
 
 def fsg(+a: F64, +b: F64) -> B.Sgn:
   B.sgn_pick(F64.is_lt(a, b), F64.is_lt(b, a))
@@ -145,6 +147,8 @@ def loop_miss(l: Loop, +e: X.Env) -> U64:
       X.miss_pick(X.xp_miss(x, e), X.miss_pick(X.xp_miss(y, e), segs_miss(segs, e)))
     case L_circ{cx, cy, r}:
       X.miss_pick(X.xp_miss(cx, e), X.miss_pick(X.xp_miss(cy, e), X.xp_miss(r, e)))
+    case L_open{x, y, segs}:
+      X.miss_pick(X.xp_miss(x, e), X.miss_pick(X.xp_miss(y, e), segs_miss(segs, e)))
 
 def rs_ev(s: Seg, +e: X.Env) -> RS:
   match s:
@@ -284,6 +288,19 @@ def arc_pcs(js: List<&2, U64>, +cx: F64, +cy: F64, +r: F64, +ax: F64, +ay: F64,
       pr_cons(on_circ(cx, cy, r, mx, my), mk_ar(cx, cy, ax, ay, mx, my),
         arc_pcs(t, cx, cy, r, mx, my, bx, by))
 
+def apart2(+ax: F64, +ay: F64, +bx: F64, +by: F64, +d: F64) -> Bool:
+  Bool.or(F64.is_lt(d, F64.abs(F64.sub(ax, bx))), F64.is_lt(d, F64.abs(F64.sub(ay, by))))
+
+def no_slivers(js: List<&2, U64>, +cx: F64, +cy: F64, +r: F64, +ax: F64, +ay: F64, +bx: F64, +by: F64) -> List<&2, U64>:
+  match js:
+    case []: []
+    case +j <> t:
+      +mx = ax_x(cx, r, j)
+      +my = ax_y(cy, r, j)
+      +d = F64.mul(r, 1.0e-8f64)
+      +rest = no_slivers(t, cx, cy, r, ax, ay, bx, by)
+      Bool.pick(List<&2, U64>, Bool.and(apart2(mx, my, ax, ay, d), apart2(mx, my, bx, by, d)), j <> rest, rest)
+
 def pr_same(same: Bool, js: List<&2, U64>, +cx: F64, +cy: F64, +r: F64, +ax: F64, +ay: F64,
     +bx: F64, +by: F64) -> PR:
   match same:
@@ -299,7 +316,7 @@ def arc_ccw(+cx: F64, +cy: F64, +r: F64, +ax: F64, +ay: F64, +bx: F64, +by: F64)
   +dt = E.ex_sign(dot_ex(cx, cy, ax, ay, bx, by))
   +same = Bool.and(sgn_zero(cr), sgn_pos(dt))
   +hw = half_of(cr, dt)
-  pr_same(same, splits_go(4n, first_ax(ux, uy), ux, uy, wx, wy, hw), cx, cy, r, ax, ay, bx, by)
+  pr_same(same, no_slivers(splits_go(4n, first_ax(ux, uy), ux, uy, wx, wy, hw), cx, cy, r, ax, ay, bx, by), cx, cy, r, ax, ay, bx, by)
 
 def pr_rev(r: PR) -> PR:
   match r:
@@ -412,6 +429,29 @@ def loop_go(l: Loop, +e: X.Env, +li: Nat) -> LR:
       +fin0 = Bool.and(T.is_finite(sx), T.is_finite(sy))
       path_go(Bool.pick(Nat, fin0, rs_all_fin(rs, 0n), 1n), rs, sx, sy, li)
     case L_circ{cx, cy, r}: circ_go(X.xp_ev(cx, e), X.xp_ev(cy, e), X.xp_ev(r, e), li)
+    case L_open{x, y, segs}: LR_err{er(31u64, li, 0n)}
+
+def open_sr(rs: List<&2, RS>, +ax: F64, +ay: F64, +si: Nat) -> SR:
+  match rs:
+    case []: SR_ok{[]}
+    case +r <> t: sr_cat(sg_of(r, ax, ay, 0n, si), open_sr(t, rs_x(r), rs_y(r), Nat.add(si, 1n)))
+
+def open_fin(fin: Bool, +rs: List<&2, RS>, +sx: F64, +sy: F64) -> SR:
+  match fin:
+    case True{}: open_sr(rs, sx, sy, 0n)
+    case False{}: SR_err{er(1u64, 0n, 0n)}
+
+def open_ok(ok: Bool, +x: X.Xp, +y: X.Xp, +segs: List<&2, Seg>, +e: X.Env) -> SR:
+  match ok:
+    case False{}: SR_err{er(17u64, 0n, 0n)}
+    case True{}:
+      +sx = X.xp_ev(x, e)
+      +sy = X.xp_ev(y, e)
+      +rs = rs_list(segs, e)
+      open_fin(Bool.and(Bool.and(T.is_finite(sx), T.is_finite(sy)), Nat.is_eq(rs_all_fin(rs, 0n), 0n)), rs, sx, sy)
+
+def open_ev(+x: X.Xp, +y: X.Xp, +segs: List<&2, Seg>, +e: X.Env) -> SR:
+  open_ok(U64.is_eq(loop_miss(L_open{x, y, segs}, e), 0u64), x, y, segs, e)
 
 def loop_ev_go(ok: Bool, +l: Loop, +e: X.Env, +li: Nat, +m: U64) -> LR:
   match ok:

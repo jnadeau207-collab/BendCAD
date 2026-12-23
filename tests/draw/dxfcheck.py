@@ -56,3 +56,14 @@ def check(path, bb):
     rec = dict(audit_errors=[str(e.message) for e in aud.errors], layers=layers, lines=len(lines), edge_lines=len(edges), placed=placed, zero_length=zero,
                views=views, texts=[e.dxf.text for e in msp if e.dxftype() == 'TEXT'])
     return rec, checks, segs
+
+
+def table(path):
+    from ezdxf import recover
+    ts = [(round(e.dxf.insert.y, 4), e.dxf.insert.x, e.dxf.text) for e in recover.readfile(path)[0].modelspace() if e.dxftype() == 'TEXT']
+    head = [t for t in ts if t[2] == 'HOLES AND DIAMETERS']
+    if not head:
+        return []
+    y0, x0, _ = head[0]
+    ys = sorted({t[0] for t in ts if t[0] < y0 - 10 and abs(t[1] - x0) < 1e-6}, reverse=True)
+    return [[t[2] for t in sorted((u for u in ts if u[0] == y and u[1] >= x0 - 1e-6), key=lambda u: u[1])] for y in ys]

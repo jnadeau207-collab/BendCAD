@@ -161,6 +161,13 @@ def bz_line(+p0: V.Point, +p1: V.Point, +p2: V.Point, +p3: V.Point) -> Bool:
   +mon = Bool.and(F64.is_le(F64.neg(1.0e-12f64), u1), Bool.and(F64.is_le(u1, F64.add(u2, 1.0e-12f64)), F64.is_le(u2, F64.add(1.0f64, 1.0e-12f64))))
   Bool.and(F64.is_lt(1.0e-12f64, dl), Bool.and(col, mon))
 
+def rq_wall(+w: G.RQBez, +n: V.Dir) -> List<&2, G.GVal>:
+  G.Rq{+p0, +p1, +p2, +w0, +w1, +w2} = w
+  +m = S.padd(p0, 0.5f64, S.psub(p2, p0))
+  +kk = F64.div(F64.mul(w1, w1), F64.sub(1.0f64, F64.mul(w1, w1)))
+  +c0 = S.padd(m, kk, S.psub(m, p1))
+  [G.GV_cy{G.Cy{c0, n, S.dist(p0, c0)}}]
+
 def extr_go(+c: G.GVal, +n: V.Dir) -> List<&2, G.GVal>:
   match c:
     case G.GV_ln{w}:
@@ -169,12 +176,7 @@ def extr_go(+c: G.GVal, +n: V.Dir) -> List<&2, G.GVal>:
     case G.GV_cc{w}:
       G.Cc{+c0, +u, +v, +r} = w
       [G.GV_cy{G.Cy{c0, n, r}}]
-    case G.GV_rq{w}:
-      G.Rq{+p0, +p1, +p2, +w0, +w1, +w2} = w
-      +m = S.padd(p0, 0.5f64, S.psub(p2, p0))
-      +kk = F64.div(F64.mul(w1, w1), F64.sub(1.0f64, F64.mul(w1, w1)))
-      +c0 = S.padd(m, kk, S.psub(m, p1))
-      [G.GV_cy{G.Cy{c0, n, S.dist(p0, c0)}}]
+    case G.GV_rq{+w}: Bool.pick(List<&2, G.GVal>, EF.rq_round(w), rq_wall(w, n), [])
     case G.GV_bz{w}:
       G.Bz{+p0, +p1, +p2, +p3} = w
       +d = S.psub(p3, p0)
@@ -238,6 +240,13 @@ def ta_bz(ok: Bool, +p0: V.Point, +p1: V.Point, +p2: V.Point, +p3: V.Point, +p: 
       +u2 = F64.max(0.0f64, F64.min(1.0f64, F64.div(S.dot(S.psub(p2, p0), d), l2)))
       ta_bz_inv(Bool.and(F64.is_le(0.0f64, s), F64.is_le(s, 1.0f64)), u1, u2, s)
 
+def rq_ta(round: Bool, w: G.RQBez, +p: V.Point) -> F64:
+  match round:
+    case False{}: EF.cn_t(w, p)
+    case True{}:
+      G.Rq{+p0, +p1, +p2, +w0, +w1, +w2} = w
+      rq_t(p0, p1, p2, w1, p)
+
 def ta_go(+c: G.GVal, +p: V.Point) -> F64:
   match c:
     case G.GV_ln{w}:
@@ -249,9 +258,7 @@ def ta_go(+c: G.GVal, +p: V.Point) -> F64:
       +phi = S.fatan2(S.dot(q, v), S.dot(q, u))
       +h = F64.mul(0.25f64, phi)
       F64.div(S.fsin(h), S.fcos(h))
-    case G.GV_rq{w}:
-      G.Rq{+p0, +p1, +p2, +w0, +w1, +w2} = w
-      rq_t(p0, p1, p2, w1, p)
+    case G.GV_rq{+w}: rq_ta(EF.rq_round(w), w, p)
     case G.GV_bz{w}:
       G.Bz{+p0, +p1, +p2, +p3} = w
       ta_bz(bz_line(p0, p1, p2, p3), p0, p1, p2, p3, p)

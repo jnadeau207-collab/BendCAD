@@ -170,11 +170,15 @@ def z_go(n: Nat, mo: Maybe<&2, M.Op>, +ns: List<&2, M.Node>, +z: ZE) -> ZR:
             case M.O_prism_on{pf, prs, pz0, pz1}: Z_err{"topology-not-certified-over-zone"}
             case M.O_sketch{shh, shost, ssk}: Z_err{"sketch-has-no-volume"}
             case M.O_prism_sk{ssk, sz0, sz1}: Z_err{"topology-not-certified-over-zone"}
-            case M.O_rev_sk{ssk}: Z_err{"topology-not-certified-over-zone"}
+            case M.O_rev_sk{ssk, sdeg}: Z_err{"topology-not-certified-over-zone"}
+            case M.O_loft_sk{ssk, sto}: Z_err{"topology-not-certified-over-zone"}
+            case M.O_sw_sk{ssk, sto, srs}: Z_err{"topology-not-certified-over-zone"}
             case M.O_lfillet{lfb, lfnd, lfn1, lfn2, lfr0, lfr1}: Z_err{"topology-not-certified-over-zone"}
+            case M.O_rim{rmb, rmnd, rmn1, rmn2, rmr, rmf}: Z_err{"topology-not-certified-over-zone"}
             case M.O_draft_f{dfb, dfr, dfd, dffs}: Z_err{"topology-not-certified-over-zone"}
             case M.O_shell_f{sfb, sft, sffs}: Z_err{"topology-not-certified-over-zone"}
             case M.O_supp{sub, sut}: Z_err{"topology-not-certified-over-zone"}
+            case M.O_mirror{mib, mia, mif}: Z_err{"topology-not-certified-over-zone"}
             case _: Z_err{"profile-node"}
 
 def z_bool_go(n: Nat, mo: Maybe<&2, M.Op>, +ns: List<&2, M.Node>) -> Bool:
@@ -221,15 +225,19 @@ def z_bool_go(n: Nat, mo: Maybe<&2, M.Op>, +ns: List<&2, M.Node>) -> Bool:
             case M.O_prism_on{pf, prs, pz0, pz1}: False{}
             case M.O_sketch{shh, shost, ssk}: False{}
             case M.O_prism_sk{ssk, sz0, sz1}: False{}
-            case M.O_rev_sk{ssk}: False{}
+            case M.O_rev_sk{ssk, sdeg}: False{}
+            case M.O_loft_sk{ssk, sto}: False{}
+            case M.O_sw_sk{ssk, sto, srs}: False{}
             case M.O_lfillet{lfb, lfnd, lfn1, lfn2, lfr0, lfr1}: False{}
+            case M.O_rim{rmb, rmnd, rmn1, rmn2, rmr, rmf}: False{}
             case M.O_draft_f{dfb, dfr, dfd, dffs}: False{}
             case M.O_shell_f{sfb, sft, sffs}: False{}
             case M.O_supp{sub, sut}: False{}
+            case M.O_mirror{mib, mia, mif}: False{}
             case _: False{}
 
 def z_bool(+p: M.Part, +id: U64) -> Bool:
-  M.Pt{+ps, +ns, +ms, +ts, +pts, +asms} = p
+  M.Pt{+ps, +ns, +ms, +ts, +pts, +asms, +tgs} = p
   z_bool_go(Nat.add(1n, List.length(&2, M.Node, ns)), nd_find(ns, id), ns)
 
 def zone_pm_ok(p: M.Param) -> Bool:
@@ -465,7 +473,7 @@ def feat_ok(+o: Sc, +rs: List<&2, F.Region>, +kind: U64, +side: U64, +a: X.Xp, +
 def feat_node(+m: Nat, +f: M.Sel, +rs: List<&2, F.Region>, +kind: U64, +a: X.Xp, +thru: Bool, +ns: List<&2, M.Node>, +cs: List<&2, BD.Cl>, +nd: U64, +z: ZT.Zb) -> Bool:
   +sn = sel_nd(f)
   +sk = sel_k(f)
-  feat_ok(sc_op(m, nd_find(ns, sn), ns, sk), rs, kind, sel_side(f), a, thru, kid_lzs(cs, False{}, cell_id(cs, sn, sk), nd, ns, z, m), z)
+  Bool.and(Bool.and(String.eq(M.sel_nm(f), ""), U64.is_lt(sel_side(f), 2u64)), feat_ok(sc_op(m, nd_find(ns, sn), ns, sk), rs, kind, sel_side(f), a, thru, kid_lzs(cs, False{}, cell_id(cs, sn, sk), nd, ns, z, m), z))
 
 def nd_find_if(ok: Bool, +ns: List<&2, M.Node>, +base: U64) -> Maybe<&2, M.Op>:
   match ok:
@@ -1104,6 +1112,7 @@ def loop_clear(l: F.Loop, +f: M.Fp, +z: ZT.Zb) -> Bool:
   match l:
     case F.L_path{+x0, +y0, segs}: segs_clear(segs, x0, y0, x0, y0, f, z)
     case F.L_circ{+cx, +cy, +r}: arc_clear(cx, cy, cx, cy, r, cx, cy, f, z)
+    case F.L_open{x, y, segs}: False{}
 
 def loops_clear_zz(ls: List<&2, F.Loop>, zz: Bool, +f: M.Fp, +z: ZT.Zb) -> Bool:
   match ls:
@@ -1193,10 +1202,52 @@ def nr_ok(r: M.NR) -> Bool:
     case M.NR_err{k, d}: False{}
     case M.NR_ok{b, fx}: True{}
 
+def imeet(+a: I.I, +b: I.I) -> Bool:
+  Bool.and(F64.is_le(I.i_lo(a), I.i_hi(b)), F64.is_le(I.i_lo(b), I.i_hi(a)))
+
+def zr_nom(r: ZR, +v0: I.I, +a0: I.I) -> ZR:
+  match r:
+    case Z_err{+w}: Z_err{w}
+    case Z_ok{+v, +a}: Bool.pick(ZR, Bool.and(imeet(v, v0), imeet(a, a0)), Z_ok{v, a}, Z_err{"topology-not-certified-over-zone"})
+
+def cap_hit(hit: Bool, +nd: U64, +k: Nat, rest: M.Sel) -> M.Sel:
+  match hit:
+    case True{}: M.Sel{nd, k, 0u64, ""}
+    case False{}: rest
+
+def cap_k(n: Nat, +k: Nat, +nd: U64, +nm: String, +s: M.Sel) -> M.Sel:
+  match n:
+    case 0n: s
+    case 1n+m: cap_hit(String.eq(BD.fn_name(BD.Fn{nd, k, 0u64, 0n, 0n}), nm), nd, k, cap_k(m, Nat.add(k, 1n), nd, nm, s))
+
+def cap_ns(ns: List<&2, M.Node>, +nm: String, +s: M.Sel) -> M.Sel:
+  match ns:
+    case []: s
+    case +n <> t: cap_k(16n, 0n, M.nd_id(n), nm, cap_ns(t, nm, s))
+
+def sel_cap(+s: M.Sel, +ns: List<&2, M.Node>) -> M.Sel:
+  Bool.pick(M.Sel, String.eq(M.sel_nm(s), ""), s, cap_ns(ns, M.sel_nm(s), s))
+
+def op_cap(o: M.Op, +ns: List<&2, M.Node>) -> M.Op:
+  match o:
+    case M.O_pad{+base, f, +rs, +h}: M.O_pad{base, sel_cap(f, ns), rs, h}
+    case M.O_pocket{+base, f, +rs, +d, +thru}: M.O_pocket{base, sel_cap(f, ns), rs, d, thru}
+    case M.O_holes{+base, f, +hs, +d, +thru}: M.O_holes{base, sel_cap(f, ns), hs, d, thru}
+    case x: x
+
+def ns_cap(xs: List<&2, M.Node>, +ns: List<&2, M.Node>) -> List<&2, M.Node>:
+  match xs:
+    case []: []
+    case n <> t:
+      M.Nd{id, op, it} = n
+      M.Nd{id, op_cap(op, ns), it} <> ns_cap(t, ns)
+
 def zone_prof(+p: M.Part, +id: U64) -> ZR:
-  M.Pt{+ps, +ns, +ms, +ts, +pts, +asms} = p
-  +cs = M.ev_for(M.Pt{ps, ns, ms, ts, pts, asms}, [id], [])
-  zone_nom(nr_ok(M.ce_r(M.ce_find(cs, id))), ps, ns, cs, id)
+  M.Pt{+ps, +ns0, +ms, +ts, +pts, +asms, +tgs} = p
+  +ns = ns_cap(ns0, ns0)
+  +cs = M.ev_for(M.Pt{ps, ns, ms, ts, pts, asms, tgs}, [id], [])
+  +r0 = M.ce_r(M.ce_find(M.ev_for(p, [id], []), id))
+  zr_nom(zone_nom(nr_ok(M.ce_r(M.ce_find(cs, id))), ps, ns, cs, id), nr_iv(r0, True{}), nr_iv(r0, False{}))
 
 def zone_pick(prof: Bool, +w: String, +p: M.Part, +id: U64) -> ZR:
   match prof:
@@ -1209,5 +1260,5 @@ def zone_k(r: ZR, +p: M.Part, +id: U64) -> ZR:
     case Z_ok{v, a}: Z_ok{v, a}
 
 def zone(+p: M.Part, +id: U64) -> ZR:
-  M.Pt{+ps, +ns, +ms, +ts, +pts, +asms} = p
-  zone_k(Bool.pick(ZR, zones_ok(ps), z_go(Nat.add(1n, List.length(&2, M.Node, ns)), nd_find(ns, id), ns, ze_of(ps)), Z_err{"zone-not-ordered"}), M.Pt{ps, ns, ms, ts, pts, asms}, id)
+  M.Pt{+ps, +ns, +ms, +ts, +pts, +asms, +tgs} = p
+  zone_k(Bool.pick(ZR, zones_ok(ps), z_go(Nat.add(1n, List.length(&2, M.Node, ns)), nd_find(ns, id), ns, ze_of(ps)), Z_err{"zone-not-ordered"}), M.Pt{ps, ns, ms, ts, pts, asms, tgs}, id)

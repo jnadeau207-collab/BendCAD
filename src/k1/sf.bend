@@ -578,6 +578,26 @@ def sf_grad(+s: SF, +p: V.Point) -> V.Dir:
 def sf_normal(+s: SF, +p: V.Point) -> V.Dir:
   dunit(sf_grad(s, p))
 
+def sf_near(+x: F64, +y: F64) -> Bool:
+  F64.is_le(F64.abs(F64.sub(x, y)), F64.mul(1.0e-9f64, F64.add(1.0f64, F64.abs(x))))
+
+def sf_twin(+a: SF, +b: SF) -> Bool:
+  Bool.and(U64.is_eq(sf_kind(a), sf_kind(b)), Bool.or(U64.is_eq(sf_kind(a), 6u64), Bool.and(sf_near(sf_r(a), sf_r(b)), sf_near(sf_r2(a), sf_r2(b)))))
+
+def sf_level(+a: SF, +b: SF, +p: V.Point) -> Bool:
+  F64.is_lt(0.999999999f64, F64.abs(dot(sf_normal(a, p), sf_normal(b, p))))
+
+def sf_gauged(+s: SF) -> Bool:
+  Bool.and(U64.is_le(1u64, sf_kind(s)), U64.is_le(sf_kind(s), 6u64))
+
+def sf_join_go(on: Bool, +a: SF, +b: SF, +p: V.Point, +q: V.Point) -> Nat:
+  match on:
+    case False{}: 0n
+    case True{}: Bool.pick(Nat, Bool.and(sf_level(a, b, p), sf_level(a, b, q)), Bool.pick(Nat, sf_twin(a, b), 1n, 2n), 0n)
+
+def sf_join(+a: SF, +b: SF, +p: V.Point, +q: V.Point) -> Nat:
+  sf_join_go(Bool.and(sf_gauged(a), sf_gauged(b)), a, b, p, q)
+
 def sf_f_a(+s: SF, +p: V.Point) -> F64:
   +d = psub(p, sf_o(s))
   +h = dot(d, sf_a(s))

@@ -17,9 +17,16 @@ failure is reported as `error KIND | what @ where | why: ... | fix: ...`.
 - `(material NODE GRADE [RHO CTE [E NU]])` — bind a material grade to `NODE`
   (table grade or explicit density/CTE/elastic constants). Automatically
   propagates down feature chains (`pad`, `pocket`, `holes`, `fillet`, `chamfer`,
-  `draft`, `shell`, `xthread`, `move`, `rotate`, `difference`, and same-grade
+  `draft`, `shell`, `xthread`, `move`, `rotate`, `mirror`, `difference`, and same-grade
   `union`/`intersection`; overrideable per node; conflicting mixed-grade unions
   leave the result unbound).
+- `(delete-material NODE)` — remove the material bound to `NODE`; a node with no
+  material of its own takes the one its base has.
+- `(tag NODE KEY VALUE)` / `(delete-tag NODE KEY)` — keep a note on a node (a
+  name, a finish, sketch helpers). `VALUE` has no spaces; percent-encode them.
+  Tags change no geometry and go when the node is deleted.
+- `(rename-param OLD NEW)` / `(delete-param NAME)` — rename a parameter
+  everywhere it is used, or remove one that nothing uses.
 - `(thread NODE NAME FACE DESIG CLASS Z0 Z1)` — bind a semantic ISO metric
   thread callout to `NODE`.
 - `(part NAME NODE)` / `(delete-part NAME)` — declare or remove a named part
@@ -139,8 +146,19 @@ parameter names (`W`), and `(+ a b)`, `(- a b)`, `(- a)`, `(* a b)`, `(/ a b)`.
   Volume and area are unchanged; the bounding box is a certified enclosure
   (exact to rounding for boxes, cylinders, spheres and tori; arcs inside
   profiles are enclosed by their full circles).
-- `(revolve REGION ...)` / `(revolve (sketch S))` — a full turn about the z axis
-  (or the sketch's local y axis in `S`'s 3D frame). Profile x is the
+- `(mirror BASE xy|yz|xz)` / `(mirror BASE (plane P))` /
+  `(mirror BASE (face N NAME))` — the solid reflected in a world plane, a datum
+  plane or a planar face. BASE is kept as it was, so `(union BASE MIRROR)`
+  gives the symmetric whole. The reflection is a change of sign in BASE's own
+  coordinates, so volume, area and radii are unchanged, face names carry over
+  and the plane's own position is the only enclosure added. A body with
+  modelled threads is refused (`mirrored-thread-is-left-handed`): mirror first,
+  then cut the threads.
+- `(revolve REGION ...)` / `(revolve (sketch S) [DEG])` — a full turn about the z
+  axis, or a turn of the sketch's outline, where it is drawn, about the sketch's
+  local y axis. DEG is any angle over 0 and up to 360 (the default) and may be
+  an expression; a part turn starts at the sketch and goes to the side its
+  normal points away from. Outside that range: `revolve-angle-out-of-range`. Profile x is the
   radius and profile y is the height (z). The profile must lie in x >= 0; it
   may run along the axis (x = 0) but not cross it, a hole may not touch it,
   and the profile may not meet the axis at a single point between two
@@ -208,9 +226,28 @@ expressions. A combination that is not in this list is `unknown-op` or
   `(union PLATE WALL)` certifies. Volume and area come from the
   divergence theorem over the exact faces. Refusal:
   `wall-profile-not-closed-by-line`, plus those of `along`.
+- `(sweep (sketch PATH) (sketch SECTION))` / `(sweep (sketch PATH) REGION)` —
+  one section, with or without holes, carried along the path of a sketch. The
+  path sketch holds one open `(trace START SEG...)` clause, written like a
+  `path` with `(line PT)` and `(arc CENTRE R PT ccw|cw)` but not closed, or one
+  closed outline, which gives a ring. The section's origin rides on the path,
+  its x points to the right of travel and its y along the path sketch's normal.
+  Bars, tubes, strips and rails: `(sweep (sketch 1) (region (circle 0 0 5)
+  (circle 0 0 4)))`. Volume and area are certified. Refusals:
+  `path-not-tangent-continuous`, `profile-reaches-path-turn-axis` (the section
+  is wider than a bend allows), `path-too-close-to-itself`,
+  `sweep-needs-one-path`, `sweep-needs-one-outline`, `sketch-has-no-path`. A
+  traced sketch used where a closed profile is needed: `outline-is-open`.
 - `(loft Z REGION_BOT REGION_TOP)` — bottom at z = 0, top at z = Z.
   Optional `(twist K)` rotates the top loop by K segments. Optional
   `(continuity g0)` or `(continuity g1)`.
+- `(loft (sketch A) (sketch B))` — the solid blended from the one closed outline
+  of sketch A to that of sketch B, on any two planes. Both need the same number
+  of lines and arcs, or one of them is a circle, which is divided to match.
+  Corners are paired so that they turn least. Lines stay exact; an arc is a
+  cubic through 13 points on it, within 4e-6 of its radius for a quarter turn.
+  Refusals: `loft-outlines-differ`, `loft-needs-one-outline`,
+  `skin-self-intersection-uncertain`.
 - `(chamfer BASE D)` — equal setback on the four vertical edges of a box
   (including moved/rotated boxes), both rims of a cylinder, or all convex
   edges of an arbitrary B-rep solid.
@@ -231,25 +268,37 @@ expressions. A combination that is not in this list is `unknown-op` or
   straight edges at arbitrary dihedral angles (constant or variable radius
   `R0 != R1`), and convex or concave circular edges (rims, hole mouths, boss
   bases, blind-hole floors).
-- `(draft BASE INSET)` — box (including moved/rotated), cylinder (exact cone
-  frustum), or any single-loop polygonal prism (including `prism (plane ...)`
-  and `prism (sketch ...)`). The top loop is inset by INSET on every side.
-- `(draft BASE REF DEG (face ND FACE1) ...)` — multi-face planar draft on any
-  solid: tilts each listed planar face inward by `DEG` degrees (`0 < DEG < 89`)
-  pivoting about its intersection with neutral reference `REF` (`(plane P)` or
-  `(face ND REF_NAME)`).
-- `(offset BASE D)` — sharp normal offset, not a rolling-ball. Box becomes
-  `[−D, X+D] × [−D, Y+D] × [−D, Z+D]`. Cylinder radius becomes `R+D` and
-  the height grows by D at each end. Edges stay sharp.
+- `(fillet BASE (rim ND FACE WALL) R)` / `(chamfer BASE (rim ND FACE WALL) C)`
+  — blend the whole smooth run of edges around flat face FACE that passes
+  through the edge it shares with WALL: every line and arc that joins on
+  tangentially, all round a closed outline or up to a corner. WALL may be any
+  wall of the run. Walls may be flat (at any lean), or round about the face
+  normal. The base of a cone and the mouth of a countersink work the same way.
+  Outer rims, hole mouths and slots are cut; a pocket floor or the foot
+  of a boss is filled (use `(intent add ...)` there). Radius R rolls in the
+  face and wall; C is the setback on both. Refusals name the largest size that
+  fits: `rim-taller-than-wall`, `rim-meets-another-edge`,
+  `rim-corner-too-tight`; or the reason: `rim-needs-a-flat-face`,
+  `rim-wall-not-straight`, `rim-ends-against-wall`, `edge-not-convex` (chamfer
+  on an inside edge).
+- `(draft BASE INSET)` — leans every wall that stands along z so that a flat
+  wall is inset by INSET at the top. Round walls become exact cones.
+- `(draft BASE REF DEG (face ND FACE1) ...)` — leans the listed walls inward by
+  `DEG` degrees (`0 < DEG < 89`) about their intersection with the neutral
+  reference `REF` (`(plane P)` or `(face ND REF_NAME)`). Flat, cylindrical and
+  conical walls are taken; walls that run smoothly into a listed one (rounded
+  corners) lean with it.
+- `(offset BASE D)` — moves every face outward by D (inward for D < 0) on any
+  body made of planes, cylinders, cones, spheres and tori. Radii change by D,
+  so outside fillets grow and holes shrink; sharp edges stay sharp.
 - `(shell BASE T)` / `(shell BASE T open)` / `(shell BASE T (face ND F1) ...)`
   — hollow a solid to wall thickness `T`. Closed `(shell BASE T)` leaves an
   internal cavity; `open` removes the top face; explicit `(face ND F1) ...`
-  removes any subset of faces (e.g. open cups, pipes/tubes with both ends
-  open, shelled non-convex L-brackets/prisms, and 3D half-space shelling of
-  convex drafted/chamfered planar B-reps).
-- `(thicken BASE T)` — outward layer. For T > 0 on a box or cylinder the
-  solid equals `(offset BASE T)`. Thicken does not take a negative
-  distance. Offset and thicken are sharp normal offsets, not rolling-ball.
+  removes any subset of faces. Any body made of planes, cylinders, cones,
+  spheres and tori is taken, with its holes, bosses, pockets, fillets and
+  chamfers; the wall is T everywhere, measured square to the surface.
+- `(thicken BASE T)` — outward layer; for T > 0 the solid equals
+  `(offset BASE T)`. Thicken does not take a negative distance.
 - `(pattern BASE (linear NX DX NY DY NZ DZ))` — NX, NY, NZ copies translated
   by multiples of (DX, DY, DZ). Copies must be strictly box-disjoint.
   `1×1×1` carries the base (`pattern-identity`).
@@ -267,7 +316,9 @@ Querying durable edges:
 - `edges NODE`: lists every non-degenerate B-rep edge of a solid node as
   `e<I> (edge NODE FACE_A FACE_B) <kind> len=<L> <sense> [deg=<D>] p0=(...) p1=(...)`
   where `(FACE_A, FACE_B)` is lexicographically ordered and matches the
-  `g e<I> FACE_A FACE_B` edge groups emitted by `tess`. Refuses on datum planes
+  `g e<I> FACE_A FACE_B` edge groups emitted by `tess` (a trailing
+  `smooth A B` marks a seam inside one surface, between faces A and B, and
+  `tangent` an edge where two surfaces meet without a corner). Refuses on datum planes
   and sketches (`datum-plane-not-a-solid`, `sketch-not-a-solid`).
 
 `zone` on every feature above answers `topology-not-certified-over-zone`.
@@ -279,13 +330,18 @@ Refusals, with the `why:` text verbatim:
   `fillet-base-not-admitted`, `fillet-edge-not-admitted`,
   `fillet-cone-not-certified`,
   `draft-base-not-admitted`, `offset-base-not-admitted`,
-  `shell-base-not-admitted`, `pattern-copies-overlap`,
+  `shell-base-not-admitted`, `shell-surface-not-supported`,
+  `offset-surface-not-supported`, `draft-surface-not-supported` (a free-form
+  face), `pattern-copies-overlap`,
   `pattern-angle-not-certified`, `pattern-count-not-admitted`
   (unsupported-op).
 - `degenerate-feature`, `loft-face-not-planar`, `loft-self-intersection`,
   `loft-topology-mismatch`, `chamfer-consumes-face`, `fillet-consumes-face`,
   `draft-consumes-face`, `offset-self-intersection`, `shell-consumes-solid`
-  (invalid-input).
+  (the size uses up a face, a rounding or a hole),
+  `draft-face-not-a-straight-wall`, `draft-smooth-neighbour-left-behind`,
+  `shell-smooth-neighbour-left-behind` (also choose the faces that run
+  smoothly into the chosen one) (invalid-input).
 - `features-need-an-extruded-body` (unsupported-op): pad, pocket and holes
   on a fillet, chamfer, loft, arc sweep, draft, offset, shell or pattern.
 - `loft-not-certified` (numerical-uncertainty): a loft the rectangle
@@ -433,7 +489,10 @@ Any count may be `any`. The kernel measures every field from the result
   nearer than the face boxes), the upper bound is the nearest evaluated
   sample (`nearest=X,Y,Z`, `samples=N`).
 - `extrema NODE`: the certified world-coordinate bounds of the node's
-  solid (`status=certified`), plus the nearest vertex witness per bound
+  solid (`status=certified`). `eval` prints the same box as `bbox`. It follows
+  the edges, spheres and tori exactly, also when the part is turned; faces cut
+  from freeform patches are bounded by their control points. Each bound also names
+  its nearest vertex or edge midpoint
   (`status=sampled`: a witness need not attain the bound on curved faces).
 - `mass NODE [DEPTH]`: mass properties at unit density. `volume` and
   `area` are the certified measure intervals; `centroid` and the
@@ -683,11 +742,14 @@ evaluated fresh on every call, so design edits propagate through it.
 
 Two more edits go through `apply` with the nodes and persist in `show`:
 
-- `(material NODE GRADE [RHO CTE [E NU]])` — named grade (`6082-T6`, `16MnCr5`,
-  `NBR70`, etc. from the built-in table or explicit density in kg/m3, linear
-  expansion in 1/K, and optional `E`/`NU`). Materials automatically propagate
+- `(material NODE GRADE [RHO CTE [E NU]])` — a held grade by name
+  (`AL2618-T61`, `AL-A356.0-T6`, `IN718-AMS5663`, `IN718-AMS5383`,
+  `HASTELLOY-X`, `INCONEL-625`, `A286-AMS5732`, `17-4PH-H1075`,
+  `AISI304-ANN`, `TI-6AL-4V-ANN`, `WASPALOY-AMS5704`; `docs/std.md` lists
+  the records), or any other name with its density in kg/m3, linear expansion in
+  1/K, and optional `E`/`NU`. Materials automatically propagate
   down feature chains (`pad`, `pocket`, `holes`, `fillet`, `chamfer`, `draft`,
-  `shell`, `xthread`, `move`, `rotate`, `difference`, and same-grade
+  `shell`, `xthread`, `move`, `rotate`, `mirror`, `difference`, and same-grade
   `union`/`intersection`) across `mass`, `balance`, `modes`, `forced`, `load`,
   `spin`, `step`, `asm mass`, `fasten`, and `pmi fits`, and can be overridden on
   any downstream node.
@@ -898,10 +960,18 @@ them.
   size (e.g. `M8`) prints ISO 273 / ISO 4762 / ISO 10642 fastener data; with a
   node id checks standard features on that solid.
 - `make NODE mill|lathe|fdm|sla`: design-for-manufacturability (DFM) check for
-  the chosen manufacturing process.
+  the chosen manufacturing process. A sealed cavity cannot be drained, so `sla`
+  answers not-makeable; `fdm` answers not-analyzed when its roof needs support.
+  Tools held only for non-ferrous metals (the extra-long taps, some long-reach
+  end mills) count only when the part's bound material is lighter than 3000
+  kg/m3; with no `(material NODE GRADE)` or a heavier one the face answers
+  not-analyzed and says why.
 - `drawing NODE OUT`: writes an ISO first-angle 3-view (FRONT, TOP, LEFT) DXF
-  R12 technical drawing (layers VISIBLE, HIDDEN, THIN, DIM, TEXT; ISO 6410-1
-  conventional threads).
+  R12 technical drawing (layers VISIBLE, HIDDEN, THIN, CENTER, DIM, TEXT; ISO
+  6410-1 conventional threads). Holes and round bosses carry centre marks and a
+  letter tag per size (`A1`, `A2`, `B1`); the table HOLES AND DIAMETERS below
+  the views gives each tag's view, position and size with depth or THRU, and
+  names standard holes and threads.
 - `fasten SCREW PART...`: checks a placed `(screw ISO4762 SIZE L)` through one
   or more parts (head seat, bore clearance, ISO 273 clearance holes, thread
   engagement, split-clamp preload/torque).
@@ -924,3 +994,12 @@ them.
 - `forced NODE K H CLAMP...` / `load NODE H FX FY FZ X0 Y0 Z0 X1 Y1 Z1 CLAMP...`:
   curved T10 FE resonant pressure-response bounds (`forced`) and static traction
   stress (`load`) with three-level refinement bounds.
+- `field load ...` / `field modes ...`: the arguments of `load` or `modes`; prints
+  the same report, then the result over the surface of the finest mesh. The line
+  `field nodes= faces= shapes= stress=` is followed by one `n ID X Y Z` line per
+  surface node with its displacement (one triple per mode for `modes`) and, for
+  `load`, the von Mises stress in MPa averaged over the elements at that node
+  (leaving out elements that touch the clamp wherever others meet the node; a
+  node met by no others is marked `clamp`),
+  then one `t A B C AB BC CA` line per six-node surface triangle. The nodal
+  average draws the pattern; quote the bounded peaks of the report.

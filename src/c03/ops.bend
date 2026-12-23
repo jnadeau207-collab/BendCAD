@@ -1679,6 +1679,23 @@ def rep_h(s0: P.Sgn, +s: G.GVal, +q: V.Point) -> Bool:
     case P.Su{}: False{}
     case _: opp_go(corners_h(q, h_of(q)), s, s0, False{})
 
+def rep_at(s0: P.Sgn, +s: G.GVal, +q: V.Point, +h: F64) -> Bool:
+  match s0:
+    case P.Sz{}: True{}
+    case P.Su{}: False{}
+    case _: opp_go(corners_h(q, h), s, s0, False{})
+
+def ulp_of(+m: F64) -> F64:
+  F64.sub(E.f64_next_up(m), m)
+
+def q_on_at_go(ok: Bool, +s: G.GVal, +q: V.Point, +h: F64) -> Bool:
+  match ok:
+    case True{}: rep_at(E.ex_sign(q_ex(s, q)), s, q, h)
+    case False{}: False{}
+
+def q_on_at(+s: G.GVal, +q: V.Point, +h: F64) -> Bool:
+  q_on_at_go(Bool.and(q_valid(s), V.pt_fin(q)), s, q, h)
+
 def q_on_s_go(ok: Bool, +s: G.GVal, +q: V.Point) -> Bool:
   match ok:
     case True{}: rep_h(E.ex_sign(q_ex(s, q)), s, q)

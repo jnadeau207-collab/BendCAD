@@ -178,11 +178,11 @@ def eng_go(ma: Maybe<&2, A4.IN>, mb: Maybe<&2, A4.IN>, +ts: List<&2, M.Thr>, +xs
         case Some{+b}: eng_th(th_find(ts, in_node(a), S.arg_at(xs, 2n)), th_find(ts, in_node(b), S.arg_at(xs, 4n)), a, b)
 
 def part_ms(+p: M.Part) -> List<&2, M.Grade>:
-  M.Pt{+ps, +ns, +ms, +ts, pts, asms} = p
+  M.Pt{+ps, +ns, +ms, +ts, pts, asms, tgs} = p
   ms
 
 def part_ts(+p: M.Part) -> List<&2, M.Thr>:
-  M.Pt{+ps, +ns, +ms, +ts, pts, asms} = p
+  M.Pt{+ps, +ns, +ms, +ts, pts, asms, tgs} = p
   ts
 
 def sel_take_zz(xs: List<&2, String>, done: Bool, +rev: List<&2, String>) -> List<&2, String>:

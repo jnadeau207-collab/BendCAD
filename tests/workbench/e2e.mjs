@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { ROOT, BIN, sh } from './lib.mjs';
 
-const NAMES = ['shared', 'select', 'tree', 'sketch', 'gizmo', 'copilot', 'workflow'], OUT = path.join(ROOT, 'docs', 'receipts', 'g7'), TIMED = ['select', 'gizmo'], todo = NAMES.filter(n => !TIMED.includes(n)), t0 = Date.now();
+const NAMES = ['shared', 'select', 'tree', 'sketch', 'gizmo', 'copilot', 'workflow', 'draw', 'mirror', 'loft', 'sweep', 'desk'], OUT = path.join(ROOT, 'docs', 'receipts', 'g7'), TIMED = ['select', 'gizmo'], todo = NAMES.filter(n => !TIMED.includes(n)), t0 = Date.now();
 const run = name => new Promise(res => {
   const p = spawn(process.execPath, [path.join(ROOT, 'tests', 'workbench', name + '.mjs')], { env: { ...process.env, BENDCAD_BIN: BIN } }), out = [];
   p.stdout.on('data', d => out.push(d)); p.stderr.on('data', d => out.push(d));

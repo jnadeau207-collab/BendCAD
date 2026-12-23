@@ -81,6 +81,15 @@ def imp_refused(name, text, why):
     return ok, out.strip()[:200]
 
 
+def imp_taken(name, text, want):
+    p = f'{WORK}/{name}.step'
+    open(p, 'w').write(text)
+    out, _ = geom('step_import', p, f'{WORK}/{name}.bca')
+    m = re.search(r'volume=\[([0-9.e+-]+), ([0-9.e+-]+)\]', out)
+    ok = m is not None and 'error' not in out and os.path.exists(f'{WORK}/{name}.bca') and all(abs(float(v) - want) < 1e-6 * want for v in m.groups())
+    return ok, out.strip()[:200]
+
+
 @case('step.node_failed')
 def c_step_nf():
     return node_failed('step', ['99', f'{WORK}/x.step'], 'error: node failed; nothing exported')
@@ -140,10 +149,10 @@ def c_imp_o():
     return imp_refused('open', txt, 'step-open-shell-not-in-profile')
 
 
-@case('import.inch')
+@case('ok.import_metres')
 def c_imp_u():
     txt = setup_box_step().replace('SI_UNIT(.MILLI.,.METRE.)', 'SI_UNIT($,.METRE.)')
-    return imp_refused('inch', txt, 'step-units-not-supported')
+    return imp_taken('metre', txt, 1e12)
 
 
 @case('import.nosolid')
@@ -179,11 +188,9 @@ def c_imp_a():
     return imp_refused('assembly', txt.replace('DATA;\n', 'DATA;\n' + asm, 1), 'step-assembly-not-in-profile')
 
 
-@case('import.sphere_vloop')
+@case('ok.import_sphere_vertex_loop')
 def c_imp_sv():
-    out, _ = geom('step_import', ORACLE_SPHERE, f'{WORK}/sploop.bca')
-    ok = ('step-vertex-loop-not-in-profile' in out and not os.path.exists(f'{WORK}/sploop.bca'))
-    return ok, out.strip()[:200]
+    return imp_taken('sploop', open(ORACLE_SPHERE).read(), 4000 * math.pi / 3)
 
 
 @case('import.torus_dust_certified')

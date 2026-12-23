@@ -787,13 +787,96 @@ def sample_long(ok: Bool, +x: SP, +h: V.Vec2, +t: List<&2, V.Vec2>, +s: S.SF, +r
     case True{}: x
     case False{}: try_segs(t, False{}, s, r, h, 0.0f64, SP{h, False{}})
 
+def deep_pt(+a: V.Vec2, +b: V.Vec2, +d: F64) -> V.Vec2:
+  cand(a, b, F64.div(d, F64.max(seg_len(a, b), 1.0e-300f64)))
+
+def deep_in(clear: Bool, +s: S.SF, +r: RG, +q: V.Vec2) -> Bool:
+  match clear:
+    case False{}: False{}
+    case True{}: rg_inside(s, r, q)
+
+def seg_far(+a: V.Vec2, +b: V.Vec2, +q: V.Vec2, +f2: F64) -> Bool:
+  +dx = F64.sub(V.v2_x(b), V.v2_x(a))
+  +dy = F64.sub(V.v2_y(b), V.v2_y(a))
+  +qx = F64.sub(V.v2_x(q), V.v2_x(a))
+  +qy = F64.sub(V.v2_y(q), V.v2_y(a))
+  +t = F64.max(0.0f64, F64.min(1.0f64, F64.div(F64.add(F64.mul(qx, dx), F64.mul(qy, dy)), F64.max(F64.add(F64.mul(dx, dx), F64.mul(dy, dy)), 1.0e-300f64))))
+  +ex = F64.sub(qx, F64.mul(t, dx))
+  +ey = F64.sub(qy, F64.mul(t, dy))
+  F64.is_lt(f2, F64.add(F64.mul(ex, ex), F64.mul(ey, ey)))
+
+def poly_far(ps: List<&2, V.Vec2>, far: Bool, +prev: V.Vec2, +q: V.Vec2, +f2: F64) -> Bool:
+  match ps:
+    case []: far
+    case +h <> +t:
+      match far:
+        case False{}: False{}
+        case True{}: poly_far(t, seg_far(prev, h, q, f2), h, q, f2)
+
+def poly_farq(+ps: List<&2, V.Vec2>, ok: Bool, +q: V.Vec2, +f2: F64) -> Bool:
+  match ok:
+    case False{}: False{}
+    case True{}: poly_far(ps, True{}, L.nth_v2(ps, 0n), q, f2)
+
+def cy_far(per: Bool, +p: List<&2, V.Vec2>, +q: V.Vec2, +f2: F64) -> Bool:
+  match per:
+    case False{}: poly_farq(p, True{}, q, f2)
+    case True{}: poly_farq(p, poly_farq(p, poly_farq(p, True{}, q, f2), V.V2{F64.add(V.v2_x(q), S.two_pi()), V.v2_y(q)}, f2),
+      V.V2{F64.sub(V.v2_x(q), S.two_pi()), V.v2_y(q)}, f2)
+
+def cys_far(cs: List<&2, CY>, far: Bool, +per: Bool, +q: V.Vec2, +f2: F64) -> Bool:
+  match cs:
+    case []: far
+    case +h <> +t:
+      match far:
+        case False{}: False{}
+        case True{}: cys_far(t, cy_far(per, cy_poly(h), q, f2), per, q, f2)
+
+def deep_ok(+s: S.SF, +r: RG, +q: V.Vec2, +fl: F64) -> Bool:
+  deep_in(cys_far(rg_cys(r), True{}, S.sf_periodic(s), q, F64.mul(fl, fl)), s, r, q)
+
+def deep_try(short: Bool, +s: S.SF, +r: RG, +a: V.Vec2, +b: V.Vec2, +fl: F64) -> SP:
+  match short:
+    case True{}: SP{a, False{}}
+    case False{}:
+      +q = deep_pt(a, b, F64.mul(1.5f64, fl))
+      SP{q, deep_ok(s, r, q, fl)}
+
+def deep_segs(ps: List<&2, V.Vec2>, done: Bool, +s: S.SF, +r: RG, +prev: V.Vec2, +minl: F64, +fl: F64, +ev: Nat, +k: Nat, +acc: SP) -> SP:
+  match ps:
+    case []: acc
+    case +h <> +t:
+      match done:
+        case True{}: acc
+        case False{}:
+          +due = Nat.is_eq(k, 0n)
+          +x = deep_try(Bool.or(Bool.not(due), F64.is_lt(seg_len(prev, h), minl)), s, r, prev, h, fl)
+          deep_segs(t, sp_ok(x), s, r, h, minl, fl, ev, Bool.pick(Nat, due, ev, Nat.sub(k, 1n)), x)
+
+def deep_go(fs: List<&2, F64>, done: Bool, +s: S.SF, +r: RG, +h: V.Vec2, +t: List<&2, V.Vec2>, +ext: F64, +acc: SP) -> SP:
+  match fs:
+    case []: acc
+    case +f <> +u:
+      match done:
+        case True{}: acc
+        case False{}:
+          +x = deep_segs(t, False{}, s, r, h, F64.mul(1.0e-6f64, ext), F64.mul(f, ext), Nat.div(List.length(&2, V.Vec2, t), 16n), 0n, SP{h, False{}})
+          deep_go(u, sp_ok(x), s, r, h, t, ext, x)
+
+def sample_thin(ok: Bool, +y: SP, +h: V.Vec2, +t: List<&2, V.Vec2>, +ext: F64, +s: S.SF, +r: RG) -> SP:
+  match ok:
+    case True{}: y
+    case False{}:
+      +x = try_segs(t, False{}, s, r, h, F64.mul(1.0e-6f64, ext), SP{h, False{}})
+      sample_long(sp_ok(x), x, h, t, s, r)
+
 def sample_go(+p: List<&2, V.Vec2>, +s: S.SF, +r: RG) -> SP:
   match p:
     case []: SP{V.V2{0.0f64, 0.0f64}, False{}}
     case +h <> +t:
-      +minl = F64.mul(1.0e-6f64, ext_go(t, V.v2_x(h), V.v2_x(h), V.v2_y(h), V.v2_y(h)))
-      +x = try_segs(t, False{}, s, r, h, minl, SP{h, False{}})
-      sample_long(sp_ok(x), x, h, t, s, r)
+      +ext = ext_go(t, V.v2_x(h), V.v2_x(h), V.v2_y(h), V.v2_y(h))
+      +y = deep_go([0.05f64, 0.0125f64, 0.003f64], False{}, s, r, h, t, ext, SP{h, False{}})
+      sample_thin(sp_ok(y), y, h, t, ext, s, r)
 
 def sample_pt(+s: S.SF, +r: RG) -> SP:
   sample_go(cy_poly(L_cy0(rg_cys(r))), s, r)

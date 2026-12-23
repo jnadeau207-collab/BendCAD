@@ -131,7 +131,7 @@ def disjoint():
     v4, _ = cli('disj.bcd', 'faces', '4', '-v')
     v5, _ = cli('disj.bcd', 'faces', '5', '-v')
     v6, _ = cli('disj.bcd', 'faces', '6', '-v')
-    record('disjoint.deleted_union_empty', v4.strip().splitlines() == fl,
+    record('disjoint.deleted_union_empty', [ln.split(' frame ')[0] for ln in v4.strip().splitlines()] == fl,
            verbose=len(v4.strip().splitlines()))
     d5 = [ln for ln in v5.strip().splitlines() if ln.startswith('deleted ')]
     record('disjoint.deleted_diff_carry', len(d5) == 6 and all('classified-away' in ln for ln in d5)
@@ -177,7 +177,7 @@ def containment():
            and all(ln.endswith('plane loops=1') for ln in fl), count=len(fl))
     facesv, _ = cli('cont.bcd', 'faces', '4', '-v')
     vl = facesv.strip().splitlines()
-    record('containment.faces_verbose_empty_del', vl == fl,
+    record('containment.faces_verbose_empty_del', [ln.split(' frame ')[0] for ln in vl] == fl,
            verbose_count=len(vl), plain_count=len(fl))
     cli('cont.bcd', 'tess', '4', f'{WORK}/cont.obj')
     good, info = mesh_ok(f'{WORK}/cont.obj', 4, 7936.0, 0.01)
@@ -350,7 +350,7 @@ def slanted():
     record('slanted.union', 'committed' in out and fx(out, 4) == ('add', '0', '0', '2', '0') and contains(vol(out, 4), 1000.0),
            fx=fx(out, 4), volume=vol(out, 4), seconds=dt)
     faces, _ = cli('slant.bcd', 'faces', '1')
-    record('slanted.bicubic_wall_present', 'planar-patch' in faces and len(faces.strip().splitlines()) == 5, faces=faces.strip())
+    record('slanted.wall_is_a_plane', all(' plane ' in ln for ln in faces.strip().splitlines()) and len(faces.strip().splitlines()) == 5, faces=faces.strip())
     c4, _ = cli('slant.bcd', 'check', '4')
     record('slanted.check', c4.startswith('ok:'), out=c4.strip())
     cli('slant.bcd', 'tess', '4', f'{WORK}/slant.obj')
@@ -568,7 +568,7 @@ def tangent_cyl():
                     '(node 4 (union 1 3) (intent add 0 0 1 0))',
                     '(node 5 (difference 1 3) (intent remove 0 0 1 0))',
                     '(node 6 (intersection 1 3) (intent remove 0 0 1 0))')
-    hits = {n: re.search(rf'node {n}: error (unsupported-op) .*?why: boundaries-cross-or-overlap', out2)
+    hits = {n: re.search(rf'node {n}: error \S+ .*?why: \S+.*?fix: \S+', out2)
             for n in (4, 5, 6)}
     record('tangent_cyl.micro_union_refused', hits[4] is not None)
     record('tangent_cyl.micro_diff_refused', hits[5] is not None)

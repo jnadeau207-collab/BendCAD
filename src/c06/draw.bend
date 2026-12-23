@@ -621,32 +621,25 @@ type Ec is Data:
 type Ecl is Data:
   Ecl{ sk: List<&2, Nat>, tn: List<&2, Nat>, fp: List<&2, U64> }
 
-def f_eq(+x: F64, +y: F64) -> Bool:
-  F64.is_le(F64.abs(F64.sub(x, y)), F64.mul(1.0e-9f64, F64.add(1.0f64, F64.abs(x))))
-
-def an_k(+k: U64) -> Bool:
-  Bool.and(U64.is_le(1u64, k), U64.is_le(k, 5u64))
-
-def ec_same(+a: KS.SF, +b: KS.SF) -> Bool:
-  Bool.and(U64.is_eq(KS.sf_kind(a), KS.sf_kind(b)), Bool.and(f_eq(KS.sf_r(a), KS.sf_r(b)), f_eq(KS.sf_r2(a), KS.sf_r2(b))))
-
-def ec_smooth(+a: KS.SF, +b: KS.SF, +p: V.Point) -> Bool:
-  F64.is_lt(0.999999999f64, F64.abs(KS.dot(KS.sf_normal(a, p), KS.sf_normal(b, p))))
-
-def ec_c4(an: Bool, +a: KS.SF, +b: KS.SF, +p: V.Point) -> Nat:
-  match an:
-    case False{}: 0n
-    case True{}: Bool.pick(Nat, ec_smooth(a, b, p), Bool.pick(Nat, ec_same(a, b), 1n, 2n), 0n)
-
-def ec_c3(+a: KS.SF, +b: KS.SF, +p: V.Point) -> Nat:
-  ec_c4(Bool.and(an_k(KS.sf_kind(a)), an_k(KS.sf_kind(b))), a, b, p)
-
 def fsf(+ft: B.Tb<&2, Ty.Face>, +f: Nat) -> KS.SF:
   KS.sf_of(Ty.fa_surf(B.tb_get(Ty.Face, ft, U32.from_nat(f))))
 
+def ec_v(+vt: B.Tb<&2, V.Point>, +h: Ty.HVertex) -> V.Point:
+  B.tb_get(V.Point, vt, U32.from_nat(Ty.hv_idx(h)))
+
+def ec_two(same: Bool, +e: Ty.Edge, +fa: Nat, +fb: Nat, +c: Ec) -> Nat:
+  match same:
+    case True{}: 1n
+    case False{}:
+      Ec{et, +ft, +vt} = c
+      KS.sf_join(fsf(ft, fa), fsf(ft, fb), ec_v(vt, Ty.ed_v0(e)), ec_v(vt, Ty.ed_v1(e)))
+
+def ec_ed(+c: Ec, +e: Nat) -> Ty.Edge:
+  Ec{+et, ft, vt} = c
+  B.tb_get(Ty.Edge, et, U32.from_nat(e))
+
 def ec_cls(+e: Nat, +fa: Nat, +fb: Nat, +c: Ec) -> Nat:
-  Ec{+et, +ft, +vt} = c
-  Bool.pick(Nat, Nat.is_eq(fa, fb), 1n, ec_c3(fsf(ft, fa), fsf(ft, fb), B.tb_get(V.Point, vt, U32.from_nat(Ty.hv_idx(Ty.ed_v0(B.tb_get(Ty.Edge, et, U32.from_nat(e))))))))
+  ec_two(Nat.is_eq(fa, fb), ec_ed(c, e), fa, fb, c)
 
 def fkey(+a: Nat, +b: Nat) -> U64:
   U64.add(U64.shln(U64.from_nat(a), 32n), U64.from_nat(b))
@@ -826,8 +819,11 @@ def fid_go(ns: List<&2, Nat>, +f: Nat, +acc: List<&2, Nat>) -> List<&2, Nat>:
     case []: List.reverse(&2, Nat, acc)
     case +n <> t: fid_go(t, Nat.add(f, 1n), rep_n(n, f, acc))
 
+type Gl is Data:
+  Gl{ tg: String, sg: String, o: V.Point, a: V.Dir, r: F64, cc: Bool }
+
 type Sx is Data:
-  Sx{ wt: B.Tb<&2, V.Point>, tt: B.Tb<&2, TS.Tri>, ft: B.Tb<&2, Nat>, hx: B.Tb<&2, Bool>, th: List<&2, Th>, bc: List<&2, V.Point>, pos: Bool, sm: Ecl, fj: B.Tb<&2, List<&2, Nat>> }
+  Sx{ wt: B.Tb<&2, V.Point>, tt: B.Tb<&2, TS.Tri>, ft: B.Tb<&2, Nat>, hx: B.Tb<&2, Bool>, th: List<&2, Th>, bc: List<&2, V.Point>, pos: Bool, sm: Ecl, fj: B.Tb<&2, List<&2, Nat>>, hl: List<&2, Gl> }
 
 def tnorm3(+a: V.Point, +b: V.Point, +c: V.Point) -> V.Dir:
   KS.cross(KS.psub(b, a), KS.psub(c, a))
@@ -836,11 +832,11 @@ def tnorm_t(+t: TS.Tri, +wt: B.Tb<&2, V.Point>) -> V.Dir:
   tnorm3(pt2(wt, TS.ta(t)), pt2(wt, TS.tb(t)), pt2(wt, TS.tc(t)))
 
 def tnorm(+x: Sx, +ti: Nat) -> V.Dir:
-  Sx{+wt, +tt, ft, hx, th, bc, pos, sm, fj} = x
+  Sx{+wt, +tt, ft, hx, th, bc, pos, sm, fj, hl} = x
   tnorm_t(B.tb_get(TS.Tri, tt, U32.from_nat(ti)), wt)
 
 def silh(+x: Sx, +t1: Nat, +t2: Nat, +d: V.Dir) -> Bool:
-  Sx{wt, tt, +ft, +hx, th, bc, pos, sm, +fj} = x
+  Sx{wt, tt, +ft, +hx, th, bc, pos, sm, +fj, hl} = x
   Bool.and(Bool.and(Bool.not(B.tb_get(Bool, hx, U32.from_nat(t1))), f_join(fj, B.tb_get(Nat, ft, U32.from_nat(t1)), B.tb_get(Nat, ft, U32.from_nat(t2)))),
     Bool.xor(F64.is_lt(0.0f64, dd(tnorm(x, t1), d)), F64.is_lt(0.0f64, dd(tnorm(x, t2), d))))
 
@@ -1118,52 +1114,136 @@ def dims(+b: Bx, +ox: F64, +oy: F64, +w: F64, +h: F64) -> String:
 type Vr is Data:
   Vr{ s: String, nv: Nat, nh: Nat }
 
+def sx_hl(+x: Sx) -> List<&2, Gl>:
+  Sx{wt, tt, ft, hx, th, bc, pos, sm, fj, +hl} = x
+  hl
+
 def sx_tt(+x: Sx) -> B.Tb<&2, TS.Tri>:
-  Sx{wt, +tt, ft, hx, th, bc, pos, sm, fj} = x
+  Sx{wt, +tt, ft, hx, th, bc, pos, sm, fj, hl} = x
   tt
 
 def sx_hx(+x: Sx) -> B.Tb<&2, Bool>:
-  Sx{wt, tt, ft, +hx, th, bc, pos, sm, fj} = x
+  Sx{wt, tt, ft, +hx, th, bc, pos, sm, fj, hl} = x
   hx
 
 def sx_th(+x: Sx) -> List<&2, Th>:
-  Sx{wt, tt, ft, hx, +th, bc, pos, sm, fj} = x
+  Sx{wt, tt, ft, hx, +th, bc, pos, sm, fj, hl} = x
   th
 
 def sx_bc(+x: Sx) -> List<&2, V.Point>:
-  Sx{wt, tt, ft, hx, th, +bc, pos, sm, fj} = x
+  Sx{wt, tt, ft, hx, th, +bc, pos, sm, fj, hl} = x
   bc
 
 def sx_pos(+x: Sx) -> Bool:
-  Sx{wt, tt, ft, hx, th, bc, +pos, sm, fj} = x
+  Sx{wt, tt, ft, hx, th, bc, +pos, sm, fj, hl} = x
   pos
 
 def sx_sm(+x: Sx) -> List<&2, Nat>:
-  Sx{wt, tt, ft, hx, th, bc, pos, +sm, fj} = x
+  Sx{wt, tt, ft, hx, th, bc, pos, +sm, fj, hl} = x
   ecl_sk(sm)
 
 def sx_tn(+x: Sx) -> List<&2, Nat>:
-  Sx{wt, tt, ft, hx, th, bc, pos, +sm, fj} = x
+  Sx{wt, tt, ft, hx, th, bc, pos, +sm, fj, hl} = x
   ecl_tn(sm)
 
 type Vq is Data:
-  Vq{ v: Vw, nm: String, ox: F64, oy: F64, w: F64, h: F64 }
+  Vq{ v: Vw, nm: String, ox: F64, oy: F64, w: F64, h: F64, hl: List<&2, Gl> }
+
+def gl_par(+a: V.Dir, +v: Vw) -> Bool:
+  F64.is_lt(0.999999f64, F64.abs(dd(a, vw_d(v))))
+
+def gl_mk(+x: F64, +y: F64, +h: F64) -> String:
+  dx_line("CENTER", F64.sub(x, h), y, F64.add(x, h), y) ++ dx_line("CENTER", x, F64.sub(y, h), x, F64.add(y, h))
+
+def gl_at(+p: V.Point, +tg: String, +r: F64, +cc: Bool, +sx: F64, +sy: F64) -> String:
+  +x = F64.add(V.pt_x(p), sx)
+  +y = F64.add(V.pt_y(p), sy)
+  +k = F64.add(F64.mul(0.70711f64, r), 0.7f64)
+  gl_mk(x, y, F64.add(r, F64.min(2.0f64, F64.mul(0.5f64, r)))) ++ dx_text(F64.add(x, k), Bool.pick(F64, cc, F64.add(y, k), F64.sub(F64.sub(y, k), 2.5f64)), 2.5f64, tg)
+
+def gl_dx(on: Bool, +g: Gl, +v: Vw, +sx: F64, +sy: F64) -> String:
+  match on:
+    case False{}: ""
+    case True{}:
+      Gl{+tg, sg, +o, a, +r, +cc} = g
+      gl_at(prj(v, o), tg, r, cc, sx, sy)
+
+def gl_a(+g: Gl) -> V.Dir:
+  Gl{tg, sg, o, +a, r, cc} = g
+  a
+
+def gls_dx(gs: List<&2, Gl>, +v: Vw, +sx: F64, +sy: F64) -> String:
+  match gs:
+    case []: ""
+    case +g <> t: gl_dx(gl_par(gl_a(g), v), g, v, sx, sy) ++ gls_dx(t, v, sx, sy)
+
+def p3_s(+x: F64, +y: F64, +z: F64) -> String:
+  "(" ++ f3(x) ++ ", " ++ f3(y) ++ ", " ++ f3(z) ++ ")"
+
+def rw_dx(+x: F64, +y: F64, +a: String, +b: String, +c: String, +d: String, +e: String) -> String:
+  dx_text(x, y, 2.5f64, a) ++ dx_text(F64.add(x, 10.0f64), y, 2.5f64, b) ++ dx_text(F64.add(x, 24.0f64), y, 2.5f64, c) ++
+    dx_text(F64.add(x, 42.0f64), y, 2.5f64, d) ++ dx_text(F64.add(x, 60.0f64), y, 2.5f64, e)
+
+def rw_in(+nm: String, +v: Vw, +g: Gl, +bc: List<&2, V.Point>, +x: F64, +y: F64) -> String:
+  Gl{+tg, +sg, +o, a, r, cc} = g
+  +b = bx_ps(prjs(bc, v), bx0())
+  +p = prj(v, o)
+  rw_dx(x, y, tg, nm, f3(F64.sub(V.pt_x(p), bx_x0(b))), f3(F64.sub(V.pt_y(p), bx_y0(b))), sg)
+
+def rw_off(+g: Gl, +x: F64, +y: F64) -> String:
+  Gl{+tg, +sg, +o, +a, r, cc} = g
+  dx_text(x, y, 2.5f64, tg) ++ dx_text(F64.add(x, 10.0f64), y, 2.5f64,
+    sg ++ "  axis " ++ p3_s(V.dr_x(a), V.dr_y(a), V.dr_z(a)) ++ " through model point " ++ p3_s(V.pt_x(o), V.pt_y(o), V.pt_z(o)))
+
+def rw_go(k: Nat, +g: Gl, +bc: List<&2, V.Point>, +x: F64, +y: F64) -> String:
+  match k:
+    case 0n: rw_in("TOP", vw_top(), g, bc, x, y)
+    case 1n: rw_in("FRONT", vw_front(), g, bc, x, y)
+    case 2n: rw_in("LEFT", vw_left(), g, bc, x, y)
+    case _: rw_off(g, x, y)
+
+def gl_vk(+a: V.Dir) -> Nat:
+  Bool.pick(Nat, gl_par(a, vw_top()), 0n, Bool.pick(Nat, gl_par(a, vw_front()), 1n, Bool.pick(Nat, gl_par(a, vw_left()), 2n, 3n)))
+
+def rws(gs: List<&2, Gl>, +bc: List<&2, V.Point>, +x: F64, +y: F64) -> String:
+  match gs:
+    case []: ""
+    case +g <> t: rw_go(gl_vk(gl_a(g)), g, bc, x, y) ++ rws(t, bc, x, F64.sub(y, 4.5f64))
+
+def tab_dx(gs: List<&2, Gl>, +bc: List<&2, V.Point>, +x: F64, +y: F64) -> String:
+  match gs:
+    case []: ""
+    case +g <> +t:
+      dx_text(x, y, 3.5f64, "HOLES AND DIAMETERS") ++ rw_dx(x, F64.sub(y, 6.0f64), "TAG", "VIEW", "X", "Y", "SIZE   (X and Y from the lower left corner of the view)") ++
+        rws(g <> t, bc, x, F64.sub(y, 11.0f64))
+
+def held(+x: F64, +o: F64, +w: F64) -> F64:
+  F64.min(F64.max(x, o), F64.add(o, w))
+
+def sgs_in(gs: List<&2, Sg>, +ox: F64, +oy: F64, +w: F64, +h: F64) -> List<&2, Sg>:
+  match gs:
+    case []: []
+    case +g <> +t:
+      Sg{+ax, +ay, +bx, +by, +hd} = g
+      Sg{held(ax, ox, w), held(ay, oy, h), held(bx, ox, w), held(by, oy, h), hd} <> sgs_in(t, ox, oy, w, h)
 
 def view_f3(+gs: List<&2, Sg>, +tn: List<&2, Sg>, +b: Bx, +q: Vq, +sx: F64, +sy: F64, +nh: Nat) -> Vr:
-  Vq{v, +nm, +ox, +oy, +w, +h} = q
-  Vr{sgs_dx(gs, sx, sy, "VISIBLE") ++ sgs_dx(tn, sx, sy, "THIN") ++ dims(b, sx, sy, w, h) ++ dx_text(ox, F64.sub(oy, 14.0f64), 3.5f64, nm),
+  Vq{+v, +nm, +ox, +oy, +w, +h, +hl} = q
+  +lx = F64.sub(ox, sx)
+  +ly = F64.sub(oy, sy)
+  Vr{sgs_dx(sgs_in(gs, lx, ly, w, h), sx, sy, "VISIBLE") ++ sgs_dx(sgs_in(tn, lx, ly, w, h), sx, sy, "THIN") ++ dims(b, sx, sy, w, h) ++ gls_dx(hl, v, sx, sy) ++ dx_text(ox, F64.sub(oy, 14.0f64), 3.5f64, nm),
     Nat.sub(Nat.add(List.length(&2, Sg, gs), List.length(&2, Sg, tn)), nh), nh}
 
 def vq_ox(+q: Vq) -> F64:
-  Vq{v, nm, +ox, oy, w, h} = q
+  Vq{v, nm, +ox, oy, w, h, hl} = q
   ox
 
 def vq_oy(+q: Vq) -> F64:
-  Vq{v, nm, ox, +oy, w, h} = q
+  Vq{v, nm, ox, +oy, w, h, hl} = q
   oy
 
 def vq_v(+q: Vq) -> Vw:
-  Vq{+v, nm, ox, oy, w, h} = q
+  Vq{+v, nm, ox, oy, w, h, hl} = q
   v
 
 def view_m(+gs: List<&2, Sg>, +tn: List<&2, Sg>, +b: Bx, +q: Vq) -> Vr:
@@ -1195,11 +1275,12 @@ def view_go(+q: Vq, +m: TS.Mp, +wp: List<&2, V.Point>, +x: Sx, +ks: List<&2, Ek>
   view_g1(prjs(wp, vq_v(q)), q, m, x, ks, tv, pl, eps)
 
 def dx_head() -> String:
-  "0\nSECTION\n2\nHEADER\n9\n$ACADVER\n1\nAC1009\n0\nENDSEC\n0\nSECTION\n2\nTABLES\n0\nTABLE\n2\nLTYPE\n70\n2\n" ++
+  "0\nSECTION\n2\nHEADER\n9\n$ACADVER\n1\nAC1009\n0\nENDSEC\n0\nSECTION\n2\nTABLES\n0\nTABLE\n2\nLTYPE\n70\n3\n" ++
   "0\nLTYPE\n2\nCONTINUOUS\n70\n0\n3\nSolid line\n72\n65\n73\n0\n40\n0.0\n" ++
-  "0\nLTYPE\n2\nHIDDEN\n70\n0\n3\nHidden __ __ __\n72\n65\n73\n2\n40\n4.5\n49\n3.0\n49\n-1.5\n0\nENDTAB\n" ++
-  "0\nTABLE\n2\nLAYER\n70\n5\n0\nLAYER\n2\nVISIBLE\n70\n0\n62\n7\n6\nCONTINUOUS\n0\nLAYER\n2\nHIDDEN\n70\n0\n62\n8\n6\nHIDDEN\n" ++
-  "0\nLAYER\n2\nTHIN\n70\n0\n62\n4\n6\nCONTINUOUS\n0\nLAYER\n2\nDIM\n70\n0\n62\n3\n6\nCONTINUOUS\n0\nLAYER\n2\nTEXT\n70\n0\n62\n7\n6\nCONTINUOUS\n0\nENDTAB\n0\nENDSEC\n0\nSECTION\n2\nENTITIES\n"
+  "0\nLTYPE\n2\nHIDDEN\n70\n0\n3\nHidden __ __ __\n72\n65\n73\n2\n40\n4.5\n49\n3.0\n49\n-1.5\n" ++
+  "0\nLTYPE\n2\nCENTER\n70\n0\n3\nCenter ____ _ ____\n72\n65\n73\n4\n40\n8.0\n49\n5.0\n49\n-1.0\n49\n1.0\n49\n-1.0\n0\nENDTAB\n" ++
+  "0\nTABLE\n2\nLAYER\n70\n6\n0\nLAYER\n2\nVISIBLE\n70\n0\n62\n7\n6\nCONTINUOUS\n0\nLAYER\n2\nHIDDEN\n70\n0\n62\n8\n6\nHIDDEN\n" ++
+  "0\nLAYER\n2\nTHIN\n70\n0\n62\n4\n6\nCONTINUOUS\n0\nLAYER\n2\nDIM\n70\n0\n62\n3\n6\nCONTINUOUS\n0\nLAYER\n2\nTEXT\n70\n0\n62\n7\n6\nCONTINUOUS\n0\nLAYER\n2\nCENTER\n70\n0\n62\n1\n6\nCENTER\n0\nENDTAB\n0\nENDSEC\n0\nSECTION\n2\nENTITIES\n"
 
 def dx_tail() -> String:
   "0\nENDSEC\n0\nEOF\n"
@@ -1280,10 +1361,10 @@ def views2(+qa: Vq, +qb: Vq, +m: TS.Mp, +wp: List<&2, V.Point>, +x: Sx, +ks: Lis
   Vp{ra, rb}
 
 def draw3p(+fr: Vr, +tl: Vp, +wx: F64, +wy: F64, +g: F64, +x: Sx, +nd: U64) -> Dw:
-  draw4(fr, vp_a(tl), vp_b(tl), title(nd, F64.add(wx, g), F64.sub(wy, 4.0f64), List.length(&2, Th, sx_th(x))), List.length(&2, Th, sx_th(x)))
+  draw4(fr, vp_a(tl), vp_b(tl), title(nd, F64.add(wx, g), F64.sub(wy, 4.0f64), List.length(&2, Th, sx_th(x))) ++ tab_dx(sx_hl(x), sx_bc(x), F64.add(wx, g), F64.sub(wy, 25.0f64)), List.length(&2, Th, sx_th(x)))
 
 def draw3g(+wx: F64, +wy: F64, +wz: F64, +g: F64, +m: TS.Mp, +wp: List<&2, V.Point>, +x: Sx, +ks: List<&2, Ek>, +tv: B.Tb<&2, V.Point>, +pl: M.Pl, +eps: F64, +nd: U64) -> Dw:
-  fr tl = view_go(Vq{vw_front(), "FRONT", 0.0f64, F64.add(wy, g), wx, wz}, m, wp, x, ks, tv, pl, eps) views2(Vq{vw_top(), "TOP", 0.0f64, 0.0f64, wx, wy}, Vq{vw_left(), "LEFT", F64.add(wx, g), F64.add(wy, g), wy, wz}, m, wp, x, ks, tv, pl, eps)
+  fr tl = view_go(Vq{vw_front(), "FRONT", 0.0f64, F64.add(wy, g), wx, wz, sx_hl(x)}, m, wp, x, ks, tv, pl, eps) views2(Vq{vw_top(), "TOP", 0.0f64, 0.0f64, wx, wy, sx_hl(x)}, Vq{vw_left(), "LEFT", F64.add(wx, g), F64.add(wy, g), wy, wz, sx_hl(x)}, m, wp, x, ks, tv, pl, eps)
   draw3p(fr, tl, wx, wy, g, x, nd)
 
 def draw3(+ex: Ex, +m: TS.Mp, +wp: List<&2, V.Point>, +x: Sx, +ks: List<&2, Ek>, +tv: B.Tb<&2, V.Point>, +pl: M.Pl, +eps: F64, +nd: U64) -> Dw:
@@ -1311,28 +1392,25 @@ def vol_go(ts: List<&2, TS.Tri>, +wt: B.Tb<&2, V.Point>, +o: V.Point, +acc: F64)
     case []: acc
     case +t <> r: vol_go(r, wt, o, F64.add(acc, vol_t(t, wt, o)))
 
-def draw_w4r(+b: M.Body, +m: TS.Mp, +q: M10.Q, +nd: U64, +pl: M.Pl, +wp: List<&2, V.Point>, +wt: B.Tb<&2, V.Point>, +tt: B.Tb<&2, TS.Tri>, +hs: List<&2, Hr>, +r: Ecl) -> Dw:
-  draw_w5(hrs_ok(hs), b, m, q, nd, pl, wp, Sx{wt, tt, B.tb_of(Nat, fid_go(TS.mp_ns(m), 0n, []), 0n), B.tb_of(Bool, fhx_go(Ty.brep_fas(M.bd_brep(b)), TS.mp_ns(m), []), False{}), hrs_th(hs), ms_bc(M.body_ms(b)), F64.is_lt(0.0f64, vol_go(TS.mp_ts(m), wt, pt2(wt, 0n), 0.0f64)), r, fj_of(ecl_fp(r), List.length(&2, Ty.Face, Ty.brep_fas(M.bd_brep(b))))})
+def draw_w4r(+b: M.Body, +m: TS.Mp, +q: M10.Q, +nd: U64, +pl: M.Pl, +wp: List<&2, V.Point>, +wt: B.Tb<&2, V.Point>, +tt: B.Tb<&2, TS.Tri>, +hs: List<&2, Hr>, +r: Ecl, +hl: List<&2, Gl>) -> Dw:
+  draw_w5(hrs_ok(hs), b, m, q, nd, pl, wp, Sx{wt, tt, B.tb_of(Nat, fid_go(TS.mp_ns(m), 0n, []), 0n), B.tb_of(Bool, fhx_go(Ty.brep_fas(M.bd_brep(b)), TS.mp_ns(m), []), False{}), hrs_th(hs), ms_bc(M.body_ms(b)), F64.is_lt(0.0f64, vol_go(TS.mp_ts(m), wt, pt2(wt, 0n), 0.0f64)), r, fj_of(ecl_fp(r), List.length(&2, Ty.Face, Ty.brep_fas(M.bd_brep(b)))), hl})
 
-def draw_w4(+b: M.Body, +m: TS.Mp, +q: M10.Q, +nd: U64, +pl: M.Pl, +wp: List<&2, V.Point>, +wt: B.Tb<&2, V.Point>, +tt: B.Tb<&2, TS.Tri>, +hs: List<&2, Hr>) -> Dw:
-  draw_w4r(b, m, q, nd, pl, wp, wt, tt, hs, ecl_of(M.bd_brep(b)))
+def draw_w4(+b: M.Body, +m: TS.Mp, +q: M10.Q, +nd: U64, +pl: M.Pl, +wp: List<&2, V.Point>, +wt: B.Tb<&2, V.Point>, +tt: B.Tb<&2, TS.Tri>, +hs: List<&2, Hr>, +hl: List<&2, Gl>) -> Dw:
+  draw_w4r(b, m, q, nd, pl, wp, wt, tt, hs, ecl_of(M.bd_brep(b)), hl)
 
-def draw_w3(+b: M.Body, +m: TS.Mp, +q: M10.Q, +nd: U64, +pl: M.Pl, +wp: List<&2, V.Point>, +wt: B.Tb<&2, V.Point>, +tt: B.Tb<&2, TS.Tri>) -> Dw:
-  draw_w4(b, m, q, nd, pl, wp, wt, tt, hr_groups(so_hr(B.msort(~Hr, ~hr_cmp, hr_walk(Ty.brep_fas(M.bd_brep(b)), TS.mp_ns(m), 0n, Hz{tt, wt, pl}, [])))))
+def draw_w3(+b: M.Body, +m: TS.Mp, +q: M10.Q, +nd: U64, +pl: M.Pl, +wp: List<&2, V.Point>, +wt: B.Tb<&2, V.Point>, +tt: B.Tb<&2, TS.Tri>, +hl: List<&2, Gl>) -> Dw:
+  draw_w4(b, m, q, nd, pl, wp, wt, tt, hr_groups(so_hr(B.msort(~Hr, ~hr_cmp, hr_walk(Ty.brep_fas(M.bd_brep(b)), TS.mp_ns(m), 0n, Hz{tt, wt, pl}, [])))), hl)
 
-def draw_w2(+b: M.Body, +m: TS.Mp, +q: M10.Q, +nd: U64, +pl: M.Pl, +wp: List<&2, V.Point>) -> Dw:
-  draw_w3(b, m, q, nd, pl, wp, B.tb_of(V.Point, wp, V.Pt{0.0f64, 0.0f64, 0.0f64}), B.tb_of(TS.Tri, TS.mp_ts(m), TS.Tri{0n, 0n, 0n}))
+def draw_w2(+b: M.Body, +m: TS.Mp, +q: M10.Q, +nd: U64, +pl: M.Pl, +wp: List<&2, V.Point>, +hl: List<&2, Gl>) -> Dw:
+  draw_w3(b, m, q, nd, pl, wp, B.tb_of(V.Point, wp, V.Pt{0.0f64, 0.0f64, 0.0f64}), B.tb_of(TS.Tri, TS.mp_ts(m), TS.Tri{0n, 0n, 0n}), hl)
 
-def draw_w(+b: M.Body, +m: TS.Mp, +q: M10.Q, +nd: U64, +pl: M.Pl) -> Dw:
-  draw_w2(b, m, q, nd, pl, wpts(TS.mp_ps(m), pl))
+def draw_w(+b: M.Body, +m: TS.Mp, +q: M10.Q, +nd: U64, +pl: M.Pl, +hl: List<&2, Gl>) -> Dw:
+  draw_w2(b, m, q, nd, pl, wpts(TS.mp_ps(m), pl), hl)
 
-def draw_m(ok: Bool, +b: M.Body, +m: TS.Mp, +q: M10.Q, +nd: U64) -> Dw:
+def draw_m(ok: Bool, +b: M.Body, +m: TS.Mp, +q: M10.Q, +nd: U64, +hl: List<&2, Gl>) -> Dw:
   match ok:
     case False{}: Dw{False{}, "", "drawing-mesh-not-closed: the part's mesh did not close, so hidden lines cannot be certain", 0n, 0n, 0n}
-    case True{}: draw_w(b, m, q, nd, M.bd_pl(b))
+    case True{}: draw_w(b, m, q, nd, M.bd_pl(b), hl)
 
-def draw_b2(+b: M.Body, +m: TS.Mp, +q: M10.Q, +nd: U64) -> Dw:
-  draw_m(TS.mp_ok(m), b, m, q, nd)
-
-def draw_body(+b: M.Body, +nd: U64) -> Dw:
-  draw_b2(b, TS.mesh_of(b, M10.q_mk(0.05f64, 0.05f64, 10000000n, 0u64)), M10.q_mk(0.05f64, 0.05f64, 10000000n, 0u64), nd)
+def draw_b2(+b: M.Body, +m: TS.Mp, +q: M10.Q, +nd: U64, +hl: List<&2, Gl>) -> Dw:
+  draw_m(TS.mp_ok(m), b, m, q, nd, hl)

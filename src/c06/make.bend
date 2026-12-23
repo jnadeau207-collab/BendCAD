@@ -26,34 +26,38 @@ def fs(+x: F64) -> String:
   DW.f3(x)
 
 type Mc is Data:
-  Mc{ wp: List<&2, V.Point>, wt: B.Tb<&2, V.Point>, ts: List<&2, TS.Tri>, tt: B.Tb<&2, TS.Tri>, hx: B.Tb<&2, Bool>, pos: Bool, eps: F64 }
+  Mc{ wp: List<&2, V.Point>, wt: B.Tb<&2, V.Point>, ts: List<&2, TS.Tri>, tt: B.Tb<&2, TS.Tri>, hx: B.Tb<&2, Bool>, pos: Bool, eps: F64, mw: String }
+
+def mc_mw(+c: Mc) -> String:
+  Mc{wp, wt, ts, tt, hx, pos, eps, +mw} = c
+  mw
 
 def mc_wp(+c: Mc) -> List<&2, V.Point>:
-  Mc{+wp, wt, ts, tt, hx, pos, eps} = c
+  Mc{+wp, wt, ts, tt, hx, pos, eps, mw} = c
   wp
 
 def mc_wt(+c: Mc) -> B.Tb<&2, V.Point>:
-  Mc{wp, +wt, ts, tt, hx, pos, eps} = c
+  Mc{wp, +wt, ts, tt, hx, pos, eps, mw} = c
   wt
 
 def mc_ts(+c: Mc) -> List<&2, TS.Tri>:
-  Mc{wp, wt, +ts, tt, hx, pos, eps} = c
+  Mc{wp, wt, +ts, tt, hx, pos, eps, mw} = c
   ts
 
 def mc_tt(+c: Mc) -> B.Tb<&2, TS.Tri>:
-  Mc{wp, wt, ts, +tt, hx, pos, eps} = c
+  Mc{wp, wt, ts, +tt, hx, pos, eps, mw} = c
   tt
 
 def mc_hx(+c: Mc) -> B.Tb<&2, Bool>:
-  Mc{wp, wt, ts, tt, +hx, pos, eps} = c
+  Mc{wp, wt, ts, tt, +hx, pos, eps, mw} = c
   hx
 
 def mc_pos(+c: Mc) -> Bool:
-  Mc{wp, wt, ts, tt, hx, +pos, eps} = c
+  Mc{wp, wt, ts, tt, hx, +pos, eps, mw} = c
   pos
 
 def mc_eps(+c: Mc) -> F64:
-  Mc{wp, wt, ts, tt, hx, pos, +eps} = c
+  Mc{wp, wt, ts, tt, hx, pos, +eps, mw} = c
   eps
 
 type Su is Data:
@@ -225,14 +229,18 @@ def fx_dlo(+x: Fx) -> F64:
   dlo
 
 type Rl is Data:
-  Rl{ st: Nat, s: String }
+  Rl{ st: Nat, s: String, nf: Bool }
 
 def rl_st(+r: Rl) -> Nat:
-  Rl{+st, s} = r
+  Rl{+st, s, nf} = r
   st
 
+def rl_nf(+r: Rl) -> Bool:
+  Rl{st, s, +nf} = r
+  nf
+
 def rl_s(+r: Rl) -> String:
-  Rl{st, +s} = r
+  Rl{st, +s, nf} = r
   s
 
 def rl_best(+a: Rl, +b: Rl) -> Rl:
@@ -255,10 +263,10 @@ def er_s(+r: List<&2, F64>) -> String:
     Bool.pick(String, F64.is_lt(1.5f64, SD.fv_go(r, 5n)), " (GARANT 205556, steel P M K)", " (GARANT 202247, non-ferrous N)")
 
 def em_rl(+r: List<&2, F64>, +q: List<&2, F64>, +what: String, +dmax: F64, +depth: F64) -> Rl:
-  Bool.pick(Rl, SD.row_ok(r), Rl{0n, what ++ " tool=\"" ++ em_s(r) ++ "\""},
-    Bool.pick(Rl, SD.row_ok(q), Rl{0n, what ++ " tool=\"" ++ er_s(q) ++ "\""},
+  Bool.pick(Rl, SD.row_ok(r), Rl{0n, what ++ " tool=\"" ++ em_s(r) ++ "\"", False{}},
+    Bool.pick(Rl, SD.row_ok(q), Rl{0n, what ++ " tool=\"" ++ er_s(q) ++ "\"", F64.is_lt(SD.fv_go(q, 5n), 1.5f64)},
       Rl{1n, what ++ " why=no-held-end-mill: none" ++ Bool.pick(String, F64.is_lt(dmax, 1.0e299f64), " of diameter <= " ++ fs(dmax), "") ++ " cuts " ++ fs(depth) ++
-        " deep (held: DIN 6527 L, 1 to 20 mm, lc up to 38; long-reach 4 to 20 mm, reach up to 100)"}))
+        " deep (held: DIN 6527 L, 1 to 20 mm, lc up to 38; long-reach 4 to 20 mm, reach up to 100)", False{}}))
 
 def mill_side(+what: String, +dmax: F64, +depth: F64) -> Rl:
   em_rl(em_big(SD.tab("endmill"), 1n, dmax, depth, []), em_big(SD.tab("endmill_reach"), 2n, dmax, depth, []), what, dmax, depth)
@@ -271,7 +279,7 @@ def dr_ser(+d: F64) -> Bool:
     Bool.and(Bool.and(F64.is_le(13.999999f64, d), F64.is_le(d, 16.000001f64)), fr(d, 4.0f64)))
 
 def drill_rl2(+r: List<&2, F64>, +d: F64, +depth: F64, +what: String) -> Rl:
-  Bool.pick(Rl, F64.is_le(depth, F64.add(SD.fv_go(r, 2n), 1.0e-9f64)), Rl{0n, what ++ " tool=\"drill " ++ fs(d) ++ " jobber l2=" ++ fs(SD.fv_go(r, 2n)) ++ " (ISO 235)\""},
+  Bool.pick(Rl, F64.is_le(depth, F64.add(SD.fv_go(r, 2n), 1.0e-9f64)), Rl{0n, what ++ " tool=\"drill " ++ fs(d) ++ " jobber l2=" ++ fs(SD.fv_go(r, 2n)) ++ " (ISO 235)\"", False{}},
     mill_side(what ++ " drill-too-short(l2=" ++ fs(SD.fv_go(r, 2n)) ++ ")", F64.mul(0.8f64, d), depth))
 
 def hole_rl(+ser: Bool, +d: F64, +depth: F64, +what: String) -> Rl:
@@ -292,8 +300,8 @@ def cs_go(rs: List<&2, List<&2, F64>>, +d: F64) -> List<&2, F64>:
   cs_go_zz(rs, False{}, [], d)
 
 def csk_rl(+d: F64, +what: String) -> Rl:
-  Bool.pick(Rl, SD.row_ok(cs_go(SD.tab("csink"), d)), Rl{0n, what ++ " tool=\"countersink 90 " ++ fs(SD.fv_go(cs_go(SD.tab("csink"), d), 0n)) ++ " (DIN 335 C)\""},
-    Rl{1n, what ++ " why=no-held-countersink: seat " ++ fs(d) ++ " is larger than 40"})
+  Bool.pick(Rl, SD.row_ok(cs_go(SD.tab("csink"), d)), Rl{0n, what ++ " tool=\"countersink 90 " ++ fs(SD.fv_go(cs_go(SD.tab("csink"), d), 0n)) ++ " (DIN 335 C)\"", False{}},
+    Rl{1n, what ++ " why=no-held-countersink: seat " ++ fs(d) ++ " is larger than 40", False{}})
 
 def f_lt2(+a: F64, +b: F64) -> B.Sgn:
   B.sgn_pick(F64.is_lt(a, b), F64.is_lt(b, a))
@@ -435,10 +443,10 @@ def sw_tool(+r: List<&2, F64>, +sw: F64) -> String:
 
 def saw_rl(+sw: F64, +depth: F64, +what: String) -> Rl:
   +r = saw_go(SD.tab("slitting_saw"), sw, depth, [])
-  Bool.pick(Rl, F64.is_le(sw, 0.0f64), Rl{3n, ""},
-    Bool.pick(Rl, SD.row_ok(r), Rl{0n, what ++ " tool=\"" ++ sw_tool(r, sw) ++ "\""},
+  Bool.pick(Rl, F64.is_le(sw, 0.0f64), Rl{3n, "", False{}},
+    Bool.pick(Rl, SD.row_ok(r), Rl{0n, what ++ " tool=\"" ++ sw_tool(r, sw) ++ "\"", False{}},
       Rl{1n, what ++ " why=no-held-tool: no end mill of diameter <= " ++ fs(sw) ++ " cuts " ++ fs(depth) ++ " deep, and no held slitting saw is " ++ fs(sw) ++
-        " or thinner with that reach (held: DIN 1837 40 to 100 x 1, 63 x 2.5, cutting up to 30.25)"}))
+        " or thinner with that reach (held: DIN 1837 40 to 100 x 1, 63 x 2.5, cutting up to 30.25)", False{}}))
 
 def wall_rl(+m: Rl, +w: Rl) -> Rl:
   Bool.pick(Rl, Nat.is_eq(rl_st(m), 0n), m, Bool.pick(Rl, Nat.is_lt(rl_st(w), 2n), w, m))
@@ -446,8 +454,8 @@ def wall_rl(+m: Rl, +w: Rl) -> Rl:
 def pl_rule(+c: F64, +dmax: F64, +sw: F64, +sf: F64, +x: Fx, +nm: String) -> Rl:
   Bool.pick(Rl, near1(c), wall_rl(mill_side("plane floor" ++ dep_s(nm, x), dmax, fx_dhi(x)), saw_rl(sf, fx_dhi(x), "plane floor" ++ dep_s(nm, x))),
     Bool.pick(Rl, near0(c), wall_rl(mill_side("plane wall" ++ dep_s(nm, x), dmax, fx_dhi(x)), saw_rl(sw, fx_dhi(x), "plane wall" ++ dep_s(nm, x))),
-      Bool.pick(Rl, F64.is_lt(c, 0.0f64), Rl{2n, "plane faces away from " ++ nm},
-        Rl{1n, "plane inclined to " ++ nm ++ " why=needs 3D surfacing with a ball end mill (not held)"})))
+      Bool.pick(Rl, F64.is_lt(c, 0.0f64), Rl{2n, "plane faces away from " ++ nm, False{}},
+        Rl{1n, "plane inclined to " ++ nm ++ " why=needs 3D surfacing with a ball end mill (not held)", False{}})))
 
 def cy_ax(+cc: Bool, +full: Bool, +d: F64, +dmax: F64, +x: Fx, +nm: String) -> Rl:
   Bool.pick(Rl, Bool.and(cc, full), hole_rl(dr_ser(d), d, fx_dhi(x), "cylinder hole d=" ++ fs(d) ++ dep_s(nm, x)),
@@ -456,27 +464,27 @@ def cy_ax(+cc: Bool, +full: Bool, +d: F64, +dmax: F64, +x: Fx, +nm: String) -> R
 
 def cy_rule(+ax: F64, +fi: Fi, +dmax: F64, +x: Fx, +nm: String) -> Rl:
   Bool.pick(Rl, near1(ax), cy_ax(fi_cc(fi), fi_full(fi), F64.mul(2.0f64, fi_r(fi)), dmax, x, nm),
-    Rl{1n, "cylinder across " ++ nm ++ " why=needs 3D surfacing with a ball end mill (not held)"})
+    Rl{1n, "cylinder across " ++ nm ++ " why=needs 3D surfacing with a ball end mill (not held)", False{}})
 
 def co_cc(+k: F64, +d: F64, +nm: String) -> Rl:
   Bool.pick(Rl, F64.is_lt(F64.abs(F64.sub(k, 1.0f64)), 1.0e-6f64), csk_rl(d, "cone countersink-90 d=" ++ fs(d) ++ " setup=" ++ nm),
-    Bool.pick(Rl, F64.is_lt(F64.abs(F64.sub(k, 1.6642794823505182f64)), 0.01f64), Rl{0n, "cone drill-point-118 setup=" ++ nm ++ " tool=\"drill (118 degree point)\""},
-      Rl{1n, "cone tan-half-angle=" ++ fs(k) ++ " setup=" ++ nm ++ " why=no held tool for this angle"}))
+    Bool.pick(Rl, F64.is_lt(F64.abs(F64.sub(k, 1.6642794823505182f64)), 0.01f64), Rl{0n, "cone drill-point-118 setup=" ++ nm ++ " tool=\"drill (118 degree point)\"", False{}},
+      Rl{1n, "cone tan-half-angle=" ++ fs(k) ++ " setup=" ++ nm ++ " why=no held tool for this angle", False{}}))
 
 def co_rule(+ax: F64, +fi: Fi, +nm: String) -> Rl:
   Bool.pick(Rl, Bool.and(near1(ax), fi_cc(fi)), co_cc(fi_r(fi), F64.mul(2.0f64, fi_rmax(fi)), nm),
-    Rl{1n, "cone setup=" ++ nm ++ " why=an outside or tilted cone needs a chamfer mill or 3D surfacing (not held)"})
+    Rl{1n, "cone setup=" ++ nm ++ " why=an outside or tilted cone needs a chamfer mill or 3D surfacing (not held)", False{}})
 
 def tap_r3(+what: String, +k: F64, +ok: Bool, +d: F64, +l: F64) -> Rl:
   Bool.pick(Rl, Bool.and(ok, F64.is_lt(0.0f64, k)),
-    Bool.pick(Rl, F64.is_le(l, F64.add(F64.mul(k, d), 1.0e-9f64)), Rl{0n, what ++ " tool=\"tap M" ++ fs(d) ++ " rated " ++ fs(k) ++ "xD (DIN 371/376)\""},
-      Rl{1n, what ++ " why=deeper than the held taps' rated " ++ fs(k) ++ "xD = " ++ fs(F64.mul(k, d)) ++ "; shorten the thread or tap it from both ends"}),
-    Rl{1n, what ++ " why=no held tap for this size and hole type"})
+    Bool.pick(Rl, F64.is_le(l, F64.add(F64.mul(k, d), 1.0e-9f64)), Rl{0n, what ++ " tool=\"tap M" ++ fs(d) ++ " rated " ++ fs(k) ++ "xD (DIN 371/376)\"", False{}},
+      Rl{1n, what ++ " why=deeper than the held taps' rated " ++ fs(k) ++ "xD = " ++ fs(F64.mul(k, d)) ++ "; shorten the thread or tap it from both ends", False{}}),
+    Rl{1n, what ++ " why=no held tap for this size and hole type", False{}})
 
 def tap_lg(+a: Rl, +r: List<&2, F64>, +thr: Bool, +d: F64, +l: F64, +what: String) -> Rl:
   +k = SD.fv_go(r, 2n)
   Bool.pick(Rl, Bool.and(Nat.is_lt(0n, rl_st(a)), Bool.and(Bool.and(thr, SD.row_ok(r)), F64.is_le(l, F64.add(F64.mul(k, d), 1.0e-9f64)))),
-    Rl{0n, what ++ " tool=\"tap M" ++ fs(d) ++ " extra long rated " ++ fs(k) ++ "xD through (GARANT 131115, aluminium and non-ferrous N only)\""}, a)
+    Rl{0n, what ++ " tool=\"tap M" ++ fs(d) ++ " extra long rated " ++ fs(k) ++ "xD through (GARANT 131115, aluminium and non-ferrous N only)\"", True{}}, a)
 
 def tap_rl(+r: List<&2, F64>, +thr: Bool, +d: F64, +l: F64, +nm: String) -> Rl:
   +what = "helicoid thread M" ++ fs(d) ++ Bool.pick(String, thr, " through", " blind") ++ " length=" ++ fs(l) ++ " setup=" ++ nm
@@ -484,18 +492,18 @@ def tap_rl(+r: List<&2, F64>, +thr: Bool, +d: F64, +l: F64, +nm: String) -> Rl:
 
 def hx_rule(+ax: F64, +fi: Fi, +xo: Fx, +nm: String) -> Rl:
   Bool.pick(Rl, Bool.and(near1(ax), fi_cc(fi)), tap_rl(SD.row("tap", fi_td(fi)), fx_acc(xo), fi_td(fi), fi_tl(fi), nm),
-    Rl{1n, "helicoid external-thread setup=" ++ nm ++ " why=thread milling cutters and dies are not held; cut it on the lathe"})
+    Rl{1n, "helicoid external-thread setup=" ++ nm ++ " why=thread milling cutters and dies are not held; cut it on the lathe", False{}})
 
 def rule3(+k: Nat, +fi: Fi, +dmax: F64, +sw: F64, +sf: F64, +x: Fx, +xo: Fx, +nm: String, +d: V.Dir) -> Rl:
   Bool.pick(Rl, Nat.is_eq(k, 1n), pl_rule(DW.dd(fi_n(fi), d), dmax, sw, sf, x, nm),
     Bool.pick(Rl, Nat.is_eq(k, 2n), cy_rule(F64.abs(DW.dd(fi_n(fi), d)), fi, dmax, x, nm),
       Bool.pick(Rl, Nat.is_eq(k, 3n), co_rule(F64.abs(DW.dd(fi_n(fi), d)), fi, nm),
         Bool.pick(Rl, Nat.is_eq(k, 7n), hx_rule(F64.abs(DW.dd(fi_n(fi), d)), fi, xo, nm),
-          Rl{1n, "surface setup=" ++ nm ++ " why=sphere, torus or freeform needs 3D surfacing with a ball end mill (not held)"}))))
+          Rl{1n, "surface setup=" ++ nm ++ " why=sphere, torus or freeform needs 3D surfacing with a ball end mill (not held)", False{}}))))
 
 def rule2(acc: Bool, +fi: Fi, +dmax: F64, +sw: F64, +sf: F64, +x: Fx, +xo: Fx, +nm: String, +d: V.Dir) -> Rl:
   match acc:
-    case False{}: Rl{2n, "unreachable from every setup (material covers part of the face from all six directions)"}
+    case False{}: Rl{2n, "unreachable from every setup (material covers part of the face from all six directions)", False{}}
     case True{}: rule3(fi_k(fi), fi, dmax, sw, sf, x, xo, nm, d)
 
 def best_go(xs: List<&2, Fx>, os: List<&2, Fx>, ss: List<&2, Su>, +fi: Fi, +dmax: F64, +sw: F64, +sf: F64, +acc: Rl) -> Rl:
@@ -618,38 +626,42 @@ def cm_go(xa: List<&2, Fx>, xb: List<&2, Fx>, ss: List<&2, Su>, +t: V.Dir, +acc:
               cm_go(ra, rb, rs, t, V.V2{Bool.pick(F64, Bool.and(both, near0(KS.dot(t, su_d(s)))), 1.0f64, V.v2_x(acc)), Bool.pick(F64, both, 1.0f64, V.v2_y(acc))})
 
 type Ck is Data:
-  Ck{ ft: B.Tb<&2, Fi>, fv: B.Tb<&2, List<&2, Nat>>, fx: B.Tb<&2, List<&2, Fx>>, ss: List<&2, Su>, wt: B.Tb<&2, V.Point>, et: B.Tb<&2, Ty.Edge>, vt: B.Tb<&2, V.Point>, nm: B.Tb<&2, String>, cp: B.Tb<&2, List<&2, V.Point>> }
+  Ck{ ft: B.Tb<&2, Fi>, fv: B.Tb<&2, List<&2, Nat>>, fx: B.Tb<&2, List<&2, Fx>>, ss: List<&2, Su>, wt: B.Tb<&2, V.Point>, et: B.Tb<&2, Ty.Edge>, vt: B.Tb<&2, V.Point>, nm: B.Tb<&2, String>, cp: B.Tb<&2, List<&2, V.Point>>, mw: String }
+
+def ck_mw(+c: Ck) -> String:
+  Ck{ft, fv, fx, ss, wt, et, vt, nm, cp, +mw} = c
+  mw
 
 def ck_fi(+c: Ck, +i: Nat) -> Fi:
-  Ck{+ft, fv, fx, ss, wt, et, vt, nm, cp} = c
+  Ck{+ft, fv, fx, ss, wt, et, vt, nm, cp, mw} = c
   B.tb_get(Fi, ft, U32.from_nat(i))
 
 def ck_fv(+c: Ck, +i: Nat) -> List<&2, Nat>:
-  Ck{ft, +fv, fx, ss, wt, et, vt, nm, cp} = c
+  Ck{ft, +fv, fx, ss, wt, et, vt, nm, cp, mw} = c
   B.tb_get(List<&2, Nat>, fv, U32.from_nat(i))
 
 def ck_fx(+c: Ck, +i: Nat) -> List<&2, Fx>:
-  Ck{ft, fv, +fx, ss, wt, et, vt, nm, cp} = c
+  Ck{ft, fv, +fx, ss, wt, et, vt, nm, cp, mw} = c
   B.tb_get(List<&2, Fx>, fx, U32.from_nat(i))
 
 def ck_ss(+c: Ck) -> List<&2, Su>:
-  Ck{ft, fv, fx, +ss, wt, et, vt, nm, cp} = c
+  Ck{ft, fv, fx, +ss, wt, et, vt, nm, cp, mw} = c
   ss
 
 def ck_wt(+c: Ck) -> B.Tb<&2, V.Point>:
-  Ck{ft, fv, fx, ss, +wt, et, vt, nm, cp} = c
+  Ck{ft, fv, fx, ss, +wt, et, vt, nm, cp, mw} = c
   wt
 
 def ck_ed(+c: Ck, +e: Nat) -> Ty.Edge:
-  Ck{ft, fv, fx, ss, wt, +et, vt, nm, cp} = c
+  Ck{ft, fv, fx, ss, wt, +et, vt, nm, cp, mw} = c
   B.tb_get(Ty.Edge, et, U32.from_nat(e))
 
 def ck_vp(+c: Ck, +v: Ty.HVertex) -> V.Point:
-  Ck{ft, fv, fx, ss, wt, et, +vt, nm, cp} = c
+  Ck{ft, fv, fx, ss, wt, et, +vt, nm, cp, mw} = c
   B.tb_get(V.Point, vt, U32.from_nat(Ty.hv_idx(v)))
 
 def ck_nm(+c: Ck, +i: Nat) -> String:
-  Ck{ft, fv, fx, ss, wt, et, vt, +nm, cp} = c
+  Ck{ft, fv, fx, ss, wt, et, vt, +nm, cp, mw} = c
   B.tb_get(String, nm, U32.from_nat(i))
 
 def cyr3(+ax: F64, +above: Bool, +g: Fi) -> F64:
@@ -693,7 +705,7 @@ def cn_cv(cv: Bool, +c: Ck, +e: Nat, +a: Nat, +b: Nat, +p0: V.Point, +p1: V.Poin
     case True{}: cn_t(c, e, a, b, p0, p1)
 
 def ck_cp(+c: Ck, +i: Nat) -> List<&2, V.Point>:
-  Ck{ft, fv, fx, ss, wt, et, vt, nm, +cp} = c
+  Ck{ft, fv, fx, ss, wt, et, vt, nm, +cp, mw} = c
   B.tb_get(List<&2, V.Point>, cp, U32.from_nat(i))
 
 def nr_go(ps: List<&2, V.Point>, +m: V.Point, +best: V.Point, +bd: F64) -> V.Point:
@@ -728,7 +740,7 @@ def cn_go(ps: List<&2, Pr>, +c: Ck, +pl: M.Pl, +acc: List<&2, String>) -> List<&
       cn_go(t, c, pl, cn_keep(cn_pl(Bool.and(Nat.is_eq(fi_k(ck_fi(c, a)), 1n), Nat.is_eq(fi_k(ck_fi(c, b)), 1n)), c, e, a, b, pl), acc))
 
 type Pp is Data:
-  Pp{ nm: String, wmin: F64 }
+  Pp{ nm: String, wmin: F64, cav: Nat }
 
 def tri_n(+t: TS.Tri, +wt: B.Tb<&2, V.Point>) -> V.Dir:
   KS.cross(KS.psub(DW.pt2(wt, TS.tb(t)), DW.pt2(wt, TS.ta(t))), KS.psub(DW.pt2(wt, TS.tc(t)), DW.pt2(wt, TS.ta(t))))
@@ -806,19 +818,27 @@ def or_dirs() -> List<&2, V.Dir>:
 def wl_st(+lo: F64, +hi: F64, +lim: F64) -> Nat:
   Bool.pick(Nat, F64.is_le(lim, lo), 0n, Bool.pick(Nat, F64.is_lt(hi, lim), 2n, 1n))
 
-def pr_f2(+s: String, +a: F64, +bn: String, +ws: Nat, +w: I.I, +wok: Bool, +nd: U64, +nm: String, +lim: F64) -> String:
+def cav_st(+n: Nat, +sla: Bool, +a: F64) -> Nat:
+  Bool.pick(Nat, Nat.is_eq(n, 0n), 0n, Bool.pick(Nat, sla, 2n, Bool.pick(Nat, F64.is_lt(a, 1.0e-9f64), 0n, 1n)))
+
+def cav_s(+n: Nat, +st: Nat) -> String:
+  Bool.pick(String, Nat.is_eq(n, 0n), "", "make cavity sealed=" ++ Nat.show(n) ++
+    Bool.pick(String, Nat.is_eq(st, 2n), " why=trapped-resin: liquid resin cannot drain from a sealed cavity; add a drain hole",
+      Bool.pick(String, Nat.is_eq(st, 1n), " why=trapped-support: support inside a sealed cavity cannot be removed; add an opening", "")) ++ " status=" ++ st_s(st) ++ "\n")
+
+def pr_f2(+s: String, +a: F64, +bn: String, +ws: Nat, +w: I.I, +wok: Bool, +nd: U64, +nm: String, +lim: F64, +cav: Nat, +cs: Nat) -> String:
   "make node " ++ U64.show(nd) ++ " process=" ++ nm ++ " (rules: overhangs steeper than 45 degrees from vertical need support, horizontal spans up to 5 mm bridge, walls at least " ++ fs(lim) ++
     " mm; Hubs design guidelines, docs/std.md)\n" ++ s ++
     "make wall " ++ Bool.pick(String, wok, "min-wall [" ++ S.f_show(I.i_lo(w)) ++ ", " ++ S.f_show(I.i_hi(w)) ++ "] certified", "min-wall not certified (a face kind the certified wall search does not take)") ++
-    " limit=" ++ fs(lim) ++ " status=" ++ st_s(ws) ++ "\n" ++
+    " limit=" ++ fs(lim) ++ " status=" ++ st_s(ws) ++ "\n" ++ cav_s(cav, cs) ++
     "make node " ++ U64.show(nd) ++ ": best orientation up=" ++ bn ++ " support-area=" ++ fs(a) ++ Bool.pick(String, F64.is_lt(a, 1.0e-9f64), " (no support)", " (needs support)") ++ "\n" ++
-    "verdict " ++ Bool.pick(String, Nat.is_eq(ws, 0n), "makeable", Bool.pick(String, Nat.is_eq(ws, 2n), "not-makeable", "not-analyzed")) ++
+    "verdict " ++ Bool.pick(String, Bool.or(Nat.is_eq(ws, 2n), Nat.is_eq(cs, 2n)), "not-makeable", Bool.pick(String, Bool.and(Nat.is_eq(ws, 0n), Nat.is_eq(cs, 0n)), "makeable", "not-analyzed")) ++
     " status=estimated (overhang area from a closed mesh at chord 0.05 mm; the wall is certified)"
 
 def pr_fin(+o: Ob, +w: I.I, +wok: Bool, +nd: U64, +pp: Pp) -> String:
   Ob{+s, +a, +bn} = o
-  Pp{+nm, +lim} = pp
-  pr_f2(s, a, bn, Bool.pick(Nat, wok, wl_st(I.i_lo(w), I.i_hi(w), lim), 1n), w, wok, nd, nm, lim)
+  Pp{+nm, +lim, +cav} = pp
+  pr_f2(s, a, bn, Bool.pick(Nat, wok, wl_st(I.i_lo(w), I.i_hi(w), lim), 1n), w, wok, nd, nm, lim, cav, cav_st(cav, String.eq(nm, "sla"), a))
 
 def pr_iv(ok: Bool, +fs0: List<&2, SO.Fd>) -> I.I:
   match ok:
@@ -852,8 +872,16 @@ def nms_go(xs: List<&2, BD.Fn>) -> List<&2, String>:
 type Cn is Data:
   Cn{ s: String, np: Nat, na: Nat, nf: Nat }
 
+def cn_nf(hit: Bool, +r: Rl, +mw: String) -> Rl:
+  match hit:
+    case False{}: r
+    case True{}: Rl{1n, rl_s(r) ++ " why=this tool is for non-ferrous metals only and " ++ mw, True{}}
+
+def cn_mt(+r: Rl, +mw: String) -> Rl:
+  cn_nf(Bool.and(Bool.and(Nat.is_eq(rl_st(r), 0n), rl_nf(r)), Bool.not(String.eq(mw, ""))), r, mw)
+
 def cn_add(+r: Rl, +nm: String, +acc: Cn) -> Cn:
-  Rl{+st, +m} = r
+  Rl{+st, +m, +nf} = r
   Cn{+s, +np, +na, +nf} = acc
   Cn{s ++ "make face " ++ nm ++ " " ++ m ++ " status=" ++ st_s(st) ++ "\n", Bool.pick(Nat, Nat.is_eq(st, 0n), Nat.add(np, 1n), np),
     Bool.pick(Nat, Nat.is_eq(st, 1n), Nat.add(na, 1n), na), Bool.pick(Nat, Nat.is_eq(st, 2n), Nat.add(nf, 1n), nf)}
@@ -883,7 +911,7 @@ def fi_at(+c: Ck, +i: Nat, +nb: List<&2, Nat>) -> Fi:
   fi_fix(Bool.and(Bool.and(Nat.is_eq(fi_k(ck_fi(c, i)), 2n), fi_cc(ck_fi(c, i))), Bool.not(fi_full(ck_fi(c, i)))), ck_fi(c, i), c, i, nb)
 
 def face_rl(+c: Ck, +i: Nat, +dmax: F64, +sw: F64, +sf: F64, +nb: List<&2, Nat>) -> Rl:
-  best_go(ck_fx(c, i), swp(ck_fx(c, i)), ck_ss(c), fi_at(c, i, nb), dmax, sw, sf, Rl{3n, ""})
+  best_go(ck_fx(c, i), swp(ck_fx(c, i)), ck_ss(c), fi_at(c, i, nb), dmax, sw, sf, Rl{3n, "", False{}})
 
 type Gu is Data:
   Gu{ i: Nat, g: F64 }
@@ -1088,7 +1116,7 @@ def fa_rl(+c: Ck, +i: Nat, +ir: F64, +g: F64, +gn: F64, +nb: List<&2, Nat>) -> R
 def fa_go(n: Nat, +i: Nat, +c: Ck, +adj: B.Tb<&2, List<&2, Nat>>, +ft: B.Tb<&2, Fi>, +gt: B.Tb<&2, F64>, +acc: Cn) -> Cn:
   match n:
     case 0n: acc
-    case 1n+(+k): fa_go(k, Nat.add(i, 1n), c, adj, ft, gt, cn_add(fa_rl(c, i, dm_go(B.tb_get(List<&2, Nat>, adj, U32.from_nat(i)), c, ck_fi(c, i), 1.0e300f64), B.tb_get(F64, gt, U32.from_nat(i)), gn_of(c, i, adj, gt), B.tb_get(List<&2, Nat>, adj, U32.from_nat(i))), ck_nm(c, i), acc))
+    case 1n+(+k): fa_go(k, Nat.add(i, 1n), c, adj, ft, gt, cn_add(cn_mt(fa_rl(c, i, dm_go(B.tb_get(List<&2, Nat>, adj, U32.from_nat(i)), c, ck_fi(c, i), 1.0e300f64), B.tb_get(F64, gt, U32.from_nat(i)), gn_of(c, i, adj, gt), B.tb_get(List<&2, Nat>, adj, U32.from_nat(i))), ck_mw(c)), ck_nm(c, i), acc))
 
 def str_cat(xs: List<&2, String>) -> String:
   match xs:
@@ -1112,12 +1140,12 @@ def mill_a(+c: Ck, +ps: List<&2, Pr>, +ft: B.Tb<&2, Fi>, +nfa: Nat, +pl: M.Pl, +
 def mill_c(+c: Ck, +ps: List<&2, Pr>, +ft: B.Tb<&2, Fi>, +nfa: Nat, +pl: M.Pl, +nd: U64) -> String:
   mill_a(c, ps, ft, nfa, pl, nd, DW.fj_of(pr_keys(ps, []), nfa))
 
-def ck_mk(+ft: B.Tb<&2, Fi>, +fv: B.Tb<&2, List<&2, Nat>>, +ss: List<&2, Su>, +wt: B.Tb<&2, V.Point>, +b: M.Body, +nfa: Nat, +cp: B.Tb<&2, List<&2, V.Point>>) -> Ck:
+def ck_mk(+ft: B.Tb<&2, Fi>, +fv: B.Tb<&2, List<&2, Nat>>, +ss: List<&2, Su>, +wt: B.Tb<&2, V.Point>, +b: M.Body, +nfa: Nat, +cp: B.Tb<&2, List<&2, V.Point>>, +mw: String) -> Ck:
   Ck{ft, fv, B.tb_of(List<&2, Fx>, fxt_go(nfa, 0n, fv, ss, wt, ft, cp), []), ss, wt, B.tb_of(Ty.Edge, Ty.brep_es(M.bd_brep(b)), Ty.ed_dflt()),
-    B.tb_of(V.Point, TS.vx_pts(Ty.brep_vs(M.bd_brep(b))), pz()), B.tb_of(String, nms_go(M.bd_fns(b)), ""), cp}
+    B.tb_of(V.Point, TS.vx_pts(Ty.brep_vs(M.bd_brep(b))), pz()), B.tb_of(String, nms_go(M.bd_fns(b)), ""), cp, mw}
 
-def mill_t(+ft: B.Tb<&2, Fi>, +fv: B.Tb<&2, List<&2, Nat>>, +ss: List<&2, Su>, +wt: B.Tb<&2, V.Point>, +b: M.Body, +nfa: Nat, +nd: U64, +cp: B.Tb<&2, List<&2, V.Point>>) -> String:
-  mill_c(ck_mk(ft, fv, ss, wt, b, nfa, cp), prs_of(M.bd_brep(b)), ft, nfa, M.bd_pl(b), nd)
+def mill_t(+ft: B.Tb<&2, Fi>, +fv: B.Tb<&2, List<&2, Nat>>, +ss: List<&2, Su>, +wt: B.Tb<&2, V.Point>, +b: M.Body, +nfa: Nat, +nd: U64, +cp: B.Tb<&2, List<&2, V.Point>>, +mw: String) -> String:
+  mill_c(ck_mk(ft, fv, ss, wt, b, nfa, cp, mw), prs_of(M.bd_brep(b)), ft, nfa, M.bd_pl(b), nd)
 
 type Ax is Data:
   Ax{ o: V.Point, a: V.Dir, r: F64, ok: Bool }
@@ -1331,13 +1359,16 @@ def lc_mk(+x: Ax, +top: F64, +bot: F64, +wt: B.Tb<&2, V.Point>, +wp: List<&2, V.
 def tv(+tb: B.Tb<&2, V.Vec2>, +i: Nat) -> V.Vec2:
   B.tb_get(V.Vec2, tb, U32.from_nat(i))
 
+def fit_tol() -> F64:
+  1.0e-5f64
+
 def vin_go_zz(vs: List<&2, Nat>, zz: Bool, +tb: B.Tb<&2, V.Vec2>, +lx: Lc) -> Bool:
   match vs:
     case []: zz
     case +i <> t:
       match zz:
         case False{}: False{}
-        case True{}: vin_go_zz(t, F64.is_le(F64.sub(rad_of(DW.pt2(lc_wt(lx), i), lc_o(lx), lc_a(lx)), 1.0e-6f64), V.v2_x(tv(tb, i))), tb, lx)
+        case True{}: vin_go_zz(t, F64.is_le(F64.sub(rad_of(DW.pt2(lc_wt(lx), i), lc_o(lx), lc_a(lx)), fit_tol()), V.v2_x(tv(tb, i))), tb, lx)
 
 def vin_go(vs: List<&2, Nat>, +tb: B.Tb<&2, V.Vec2>, +lx: Lc) -> Bool:
   vin_go_zz(vs, True{}, tb, lx)
@@ -1348,7 +1379,7 @@ def vout_go_zz(vs: List<&2, Nat>, zz: Bool, +tb: B.Tb<&2, V.Vec2>, +lx: Lc) -> B
     case +i <> t:
       match zz:
         case False{}: False{}
-        case True{}: vout_go_zz(t, F64.is_le(V.v2_y(tv(tb, i)), F64.add(rad_of(DW.pt2(lc_wt(lx), i), lc_o(lx), lc_a(lx)), 1.0e-6f64)), tb, lx)
+        case True{}: vout_go_zz(t, F64.is_le(V.v2_y(tv(tb, i)), F64.add(rad_of(DW.pt2(lc_wt(lx), i), lc_o(lx), lc_a(lx)), fit_tol())), tb, lx)
 
 def vout_go(vs: List<&2, Nat>, +tb: B.Tb<&2, V.Vec2>, +lx: Lc) -> Bool:
   vout_go_zz(vs, True{}, tb, lx)
@@ -1412,9 +1443,9 @@ def bar_go(rs: List<&2, List<&2, F64>>, +d: F64, +acc: List<&2, F64>) -> List<&2
 def bar_r2(+r: List<&2, F64>, +what: String, +d: F64, +depth: F64, +k: F64) -> Rl:
   Bool.pick(Rl, SD.row_ok(r),
     Bool.pick(Rl, F64.is_le(depth, F64.add(F64.mul(k, SD.fv_go(r, 0n)), 1.0e-9f64)),
-      Rl{0n, what ++ " tool=\"boring bar " ++ fs(SD.fv_go(r, 0n)) ++ " Dmin=" ++ fs(SD.fv_go(r, 1n)) ++ " overhang " ++ fs(depth) ++ " <= " ++ fs(k) ++ "xBD (GARANT 260030 SCLCR 95; Sandvik)\""},
-      Rl{1n, what ++ " why=deeper than " ++ fs(k) ++ " x the diameter of the largest held boring bar that fits (" ++ fs(SD.fv_go(r, 0n)) ++ " mm, " ++ fs(F64.mul(k, SD.fv_go(r, 0n))) ++ "); carbide and damped bars are not held"}),
-    Rl{1n, what ++ " why=the opening (d=" ++ fs(d) ++ ") is narrower than the smallest held boring bar's Dmin (" ++ fs(SD.fv_go(hd_r(SD.tab("bore_bar")), 1n)) ++ ")"})
+      Rl{0n, what ++ " tool=\"boring bar " ++ fs(SD.fv_go(r, 0n)) ++ " Dmin=" ++ fs(SD.fv_go(r, 1n)) ++ " overhang " ++ fs(depth) ++ " <= " ++ fs(k) ++ "xBD (GARANT 260030 SCLCR 95; Sandvik)\"", False{}},
+      Rl{1n, what ++ " why=deeper than " ++ fs(k) ++ " x the diameter of the largest held boring bar that fits (" ++ fs(SD.fv_go(r, 0n)) ++ " mm, " ++ fs(F64.mul(k, SD.fv_go(r, 0n))) ++ "); carbide and damped bars are not held", False{}}),
+    Rl{1n, what ++ " why=the opening (d=" ++ fs(d) ++ ") is narrower than the smallest held boring bar's Dmin (" ++ fs(SD.fv_go(hd_r(SD.tab("bore_bar")), 1n)) ++ ")", False{}})
 
 def bar_rl(+what: String, +d: F64, +depth: F64) -> Rl:
   bar_r2(bar_go(SD.tab("bore_bar"), d, []), what, d, depth, SD.fv_go(hd_r(SD.tab("bar_overhang")), 0n))
@@ -1429,9 +1460,9 @@ def ig_go(rs: List<&2, List<&2, F64>>, +dc: F64, +w: F64, +ap: F64, +dep: F64, +
 def ig_r2(+r: List<&2, F64>, +what: String, +dc: F64, +w: F64, +ap: F64, +dep: F64) -> Rl:
   Bool.pick(Rl, SD.row_ok(r),
     Rl{0n, what ++ " tool=\"internal grooving insert w=" ++ fs(SD.fv_go(r, 1n)) ++ " ap=" ++ fs(SD.fv_go(r, 2n)) ++ " reach=" ++ fs(SD.fv_go(r, 3n)) ++ " (GARANT 270314)" ++
-      Bool.pick(String, F64.is_lt(F64.add(SD.fv_go(r, 1n), 1.0e-9f64), w), ", several plunges", "") ++ "\""},
+      Bool.pick(String, F64.is_lt(F64.add(SD.fv_go(r, 1n), 1.0e-9f64), w), ", several plunges", "") ++ "\"", False{}},
     Rl{1n, what ++ " why=no held internal grooving insert fits: opening d=" ++ fs(dc) ++ ", width " ++ fs(w) ++ ", radial depth " ++ fs(ap) ++ ", " ++ fs(dep) ++
-      " from the end (held: GARANT 270314 Dmin 4.2, w 1, ap 0.8, reach 20)"})
+      " from the end (held: GARANT 270314 Dmin 4.2, w 1, ap 0.8, reach 20)", False{}})
 
 def fgw_go(rs: List<&2, List<&2, F64>>, +acc: F64) -> F64:
   match rs:
@@ -1451,13 +1482,13 @@ def fg_go(rs: List<&2, List<&2, F64>>, +lo: F64, +hi: F64, +dep: F64, +acc: List
 def fg_r2(+r: List<&2, F64>, +what: String, +lo: F64, +hi: F64, +dep: F64) -> Rl:
   Bool.pick(Rl, SD.row_ok(r),
     Rl{0n, what ++ " tool=\"face grooving tool w=" ++ fs(SD.fv_go(r, 2n)) ++ " D1/D2 " ++ fs(SD.fv_go(r, 0n)) ++ "/" ++ fs(SD.fv_go(r, 1n)) ++ " depth " ++ fs(SD.fv_go(r, 3n)) ++ " (GARANT 273823)" ++
-      Bool.pick(String, F64.is_lt(F64.add(SD.fv_go(r, 2n), 1.0e-9f64), F64.sub(hi, lo)), ", several plunges", "") ++ "\""},
+      Bool.pick(String, F64.is_lt(F64.add(SD.fv_go(r, 2n), 1.0e-9f64), F64.sub(hi, lo)), ", several plunges", "") ++ "\"", False{}},
     Rl{1n, what ++ " why=no held face grooving tool for diameters " ++ fs(F64.mul(2.0f64, lo)) ++ " to " ++ fs(F64.mul(2.0f64, hi)) ++ " at depth " ++ fs(dep) ++
-      " (held: GARANT 273823 w 4, depth 15, D1/D2 26/41 to 90/130)"})
+      " (held: GARANT 273823 w 4, depth 15, D1/D2 26/41 to 90/130)", False{}})
 
 def fg_rl(blk: Bool, +what: String, +side: String, +lo: F64, +hi: F64, +dep: F64) -> Rl:
   match blk:
-    case True{}: Rl{1n, what ++ uc_s() ++ ", and no held grooving tool fits (held: GARANT 270314 internal, DIN 471 external, GARANT 273823 face grooving w 4)"}
+    case True{}: Rl{1n, what ++ uc_s() ++ ", and no held grooving tool fits (held: GARANT 270314 internal, DIN 471 external, GARANT 273823 face grooving w 4)", False{}}
     case False{}: fg_r2(fg_go(SD.tab("fgroove_tool"), lo, hi, dep, []), what ++ " from the " ++ side, lo, hi, dep)
 
 def fg_one(+lx: Lc, +up: Bool, +rg: V.Vec2, +lo: F64, +hi: F64, +what: String) -> Rl:
@@ -1468,8 +1499,8 @@ def fg_both(+lx: Lc, +rg: V.Vec2, +lo: F64, +hi: F64, +what: String) -> Rl:
 
 def la_thr(+f: Fi, +thr: Bool, +depth: F64) -> Rl:
   Bool.pick(Rl, fi_cc(f), tap_rl(SD.row("tap", fi_td(f)), thr, fi_td(f), fi_tl(f), "turning-axis"),
-    Bool.pick(Rl, ti_go(SD.tab("thread_insert"), fi_pt(f)), Rl{0n, "helicoid external-thread d=" ++ fs(fi_td(f)) ++ " pitch=" ++ fs(fi_pt(f)) ++ " single-point threading tool=\"16ER " ++ fs(fi_pt(f)) ++ " ISO insert\""},
-      Rl{1n, "helicoid external-thread d=" ++ fs(fi_td(f)) ++ " pitch=" ++ fs(fi_pt(f)) ++ " why=no held 16ER full-profile insert for this pitch (held 0.7 to 3.0)"}))
+    Bool.pick(Rl, ti_go(SD.tab("thread_insert"), fi_pt(f)), Rl{0n, "helicoid external-thread d=" ++ fs(fi_td(f)) ++ " pitch=" ++ fs(fi_pt(f)) ++ " single-point threading tool=\"16ER " ++ fs(fi_pt(f)) ++ " ISO insert\"", False{}},
+      Rl{1n, "helicoid external-thread d=" ++ fs(fi_td(f)) ++ " pitch=" ++ fs(fi_pt(f)) ++ " why=no held 16ER full-profile insert for this pitch (held 0.7 to 3.0)", False{}}))
 
 def gi_go(rs: List<&2, List<&2, F64>>, +w: F64, +acc: F64) -> F64:
   match rs:
@@ -1477,15 +1508,15 @@ def gi_go(rs: List<&2, List<&2, F64>>, +w: F64, +acc: F64) -> F64:
     case +r <> t: gi_go(t, w, Bool.pick(F64, F64.is_le(SD.fv_go(r, 0n), F64.add(w, 1.0e-9f64)), SD.fv_go(r, 0n), acc))
 
 def gr_r2(+m: F64, +w: F64) -> Rl:
-  Bool.pick(Rl, F64.is_lt(0.0f64, m), Rl{0n, "cylinder groove width=" ++ fs(w) ++ " tool=\"grooving insert m=" ++ fs(m) ++ " (DIN 471 partial profile" ++ Bool.pick(String, F64.is_lt(F64.add(m, 1.0e-9f64), w), ", several plunges", "") ++ ")\""},
-    Rl{1n, "cylinder groove width=" ++ fs(w) ++ " why=narrower than the narrowest held grooving insert (0.5)"})
+  Bool.pick(Rl, F64.is_lt(0.0f64, m), Rl{0n, "cylinder groove width=" ++ fs(w) ++ " tool=\"grooving insert m=" ++ fs(m) ++ " (DIN 471 partial profile" ++ Bool.pick(String, F64.is_lt(F64.add(m, 1.0e-9f64), w), ", several plunges", "") ++ ")\"", False{}},
+    Rl{1n, "cylinder groove width=" ++ fs(w) ++ " why=narrower than the narrowest held grooving insert (0.5)", False{}})
 
 def gr_rl(+w: F64) -> Rl:
   gr_r2(gi_go(SD.tab("groove_insert"), w, 0.0f64), w)
 
 def la_sec(+r: Rl) -> Rl:
-  Rl{+st, +s} = r
-  Rl{st, "secondary (live tooling) " ++ s}
+  Rl{+st, +s, +nf} = r
+  Rl{st, "secondary (live tooling) " ++ s, nf}
 
 def gw_two(+pl: Bool, +pos: F64, +sn: F64, +rg: V.Vec2, +acc: V.Vec2) -> V.Vec2:
   V.V2{Bool.pick(F64, Bool.and(pl, Bool.and(F64.is_lt(F64.abs(F64.sub(pos, V.v2_x(rg))), 1.0e-6f64), F64.is_lt(0.5f64, sn))), 1.0f64, V.v2_x(acc)),
@@ -1516,7 +1547,7 @@ def in_up(+ti: Bool, +bi: Bool, +lx: Lc, +rg: V.Vec2) -> Bool:
 
 def bo_dr(+r: List<&2, F64>, +ok: Bool, +dd: F64, +dc: F64, +depth: F64, +what: String, +up: Bool) -> Rl:
   Bool.pick(Rl, Bool.and(ok, F64.is_le(depth, F64.add(SD.fv_go(r, 2n), 1.0e-9f64))),
-    Rl{0n, what ++ " drilled on the turning axis tool=\"drill " ++ fs(dd) ++ " jobber l2=" ++ fs(SD.fv_go(r, 2n)) ++ " (ISO 235)\""},
+    Rl{0n, what ++ " drilled on the turning axis tool=\"drill " ++ fs(dd) ++ " jobber l2=" ++ fs(SD.fv_go(r, 2n)) ++ " (ISO 235)\"", False{}},
     bar_rl(what ++ " bored from the " ++ sd_s(up), dc, depth))
 
 def bo_one(+lx: Lc, +up: Bool, +vs: List<&2, Nat>, +rg: V.Vec2, +dd: F64) -> Rl:
@@ -1553,7 +1584,7 @@ def cyx(gv: Bool, +c: Ck, +i: Nat, +lx: Lc) -> Rl:
 
 def cyo2(vis: Bool, +c: Ck, +i: Nat, +adj: B.Tb<&2, List<&2, Nat>>, +lx: Lc) -> Rl:
   match vis:
-    case True{}: Rl{0n, "cylinder outside d=" ++ fs(F64.mul(2.0f64, fi_r(ck_fi(c, i)))) ++ " turned tool=\"turning insert\""}
+    case True{}: Rl{0n, "cylinder outside d=" ++ fs(F64.mul(2.0f64, fi_r(ck_fi(c, i)))) ++ " turned tool=\"turning insert\"", False{}}
     case False{}: cyx(gv_of(c, i, adj, lx), c, i, lx)
 
 def cyo(+c: Ck, +i: Nat, +adj: B.Tb<&2, List<&2, Nat>>, +lx: Lc) -> Rl:
@@ -1566,7 +1597,7 @@ def cy_l(cc: Bool, +c: Ck, +i: Nat, +adj: B.Tb<&2, List<&2, Nat>>, +lx: Lc) -> R
 
 def gr_j2(yes: Bool, +c: Ck, +j: Nat, +adj: B.Tb<&2, List<&2, Nat>>, +lx: Lc) -> Rl:
   match yes:
-    case False{}: Rl{3n, ""}
+    case False{}: Rl{3n, "", False{}}
     case True{}: cy_l(fi_cc(ck_fi(c, j)), c, j, adj, lx)
 
 def gr_j(+c: Ck, +j: Nat, +adj: B.Tb<&2, List<&2, Nat>>, +lx: Lc) -> Rl:
@@ -1578,8 +1609,8 @@ def gr_nb(xs: List<&2, Nat>, +c: Ck, +adj: B.Tb<&2, List<&2, Nat>>, +lx: Lc, +ac
     case +j <> t: gr_nb(t, c, adj, lx, Bool.pick(Rl, Nat.is_lt(rl_st(acc), 3n), acc, gr_j(c, j, adj, lx)))
 
 def rl_wall(+r: Rl) -> Rl:
-  Rl{+st, +s} = r
-  Rl{st, "plane groove wall cut with " ++ s}
+  Rl{+st, +s, +nf} = r
+  Rl{st, "plane groove wall cut with " ++ s, nf}
 
 def pl_fg2(has: Bool, +g: Rl, +up: Bool, +c: Ck, +i: Nat, +lx: Lc) -> Rl:
   match has:
@@ -1591,11 +1622,11 @@ def pl_fg2(has: Bool, +g: Rl, +up: Bool, +c: Ck, +i: Nat, +lx: Lc) -> Rl:
 def pl_in(inn: Bool, +up: Bool, +c: Ck, +i: Nat, +adj: B.Tb<&2, List<&2, Nat>>, +lx: Lc) -> Rl:
   match inn:
     case True{}: bar_rl("plane faced inside depth=" ++ fs(lv_dep(lx, up, rgi(c, i, lx))) ++ " from the " ++ sd_s(up), F64.mul(2.0f64, lv_cor(lx, up, ck_fv(c, i))), lv_dep(lx, up, rgi(c, i, lx)))
-    case False{}: pl_fg2(Nat.is_lt(rl_st(gr_nb(adj_of(adj, i), c, adj, lx, Rl{3n, ""})), 3n), gr_nb(adj_of(adj, i), c, adj, lx, Rl{3n, ""}), up, c, i, lx)
+    case False{}: pl_fg2(Nat.is_lt(rl_st(gr_nb(adj_of(adj, i), c, adj, lx, Rl{3n, "", False{}})), 3n), gr_nb(adj_of(adj, i), c, adj, lx, Rl{3n, "", False{}}), up, c, i, lx)
 
 def pl_out(out: Bool, +up: Bool, +c: Ck, +i: Nat, +adj: B.Tb<&2, List<&2, Nat>>, +lx: Lc) -> Rl:
   match out:
-    case True{}: Rl{0n, "plane faced on the turning axis tool=\"turning insert\""}
+    case True{}: Rl{0n, "plane faced on the turning axis tool=\"turning insert\"", False{}}
     case False{}: pl_in(lv_in(lx, up, ck_fv(c, i)), up, c, i, adj, lx)
 
 def pl_l(+c: Ck, +i: Nat, +adj: B.Tb<&2, List<&2, Nat>>, +lx: Lc) -> Rl:
@@ -1612,7 +1643,7 @@ def co_v2(sk: Bool, +up: Bool, +c: Ck, +i: Nat, +lx: Lc) -> Rl:
 
 def co_vis(vis: Bool, +ti: Bool, +bi: Bool, +c: Ck, +i: Nat, +lx: Lc) -> Rl:
   match vis:
-    case False{}: Rl{1n, "cone inside" ++ uc_s() ++ ", and no held tool forms it"}
+    case False{}: Rl{1n, "cone inside" ++ uc_s() ++ ", and no held tool forms it", False{}}
     case True{}: co_v2(co_std(fi_r(ck_fi(c, i))), in_up(ti, bi, lx, rgi(c, i, lx)), c, i, lx)
 
 def co_in(+c: Ck, +i: Nat, +lx: Lc) -> Rl:
@@ -1622,8 +1653,8 @@ def co_in(+c: Ck, +i: Nat, +lx: Lc) -> Rl:
 
 def go_vis(vis: Bool, +what: String) -> Rl:
   match vis:
-    case True{}: Rl{0n, what ++ " turned tool=\"turning insert\""}
-    case False{}: Rl{1n, what ++ uc_s() ++ ", and no held tool forms it"}
+    case True{}: Rl{0n, what ++ " turned tool=\"turning insert\"", False{}}
+    case False{}: Rl{1n, what ++ uc_s() ++ ", and no held tool forms it", False{}}
 
 def co_l(cc: Bool, +c: Ck, +i: Nat, +lx: Lc) -> Rl:
   match cc:
@@ -1632,7 +1663,7 @@ def co_l(cc: Bool, +c: Ck, +i: Nat, +lx: Lc) -> Rl:
 
 def sf_vis(vis: Bool, +ti: Bool, +bi: Bool, +c: Ck, +i: Nat, +lx: Lc) -> Rl:
   match vis:
-    case False{}: Rl{1n, "surface inside" ++ uc_s() ++ ", and no held tool forms it"}
+    case False{}: Rl{1n, "surface inside" ++ uc_s() ++ ", and no held tool forms it", False{}}
     case True{}: in_bar("surface inside", in_up(ti, bi, lx, rgi(c, i, lx)), c, i, lx)
 
 def sf_in(+c: Ck, +i: Nat, +lx: Lc) -> Rl:
@@ -1677,7 +1708,7 @@ def la_go(n: Nat, +i: Nat, +c: Ck, +adj: B.Tb<&2, List<&2, Nat>>, +lx: Lc, +acc:
   match n:
     case 0n: acc
     case 1n+(+k):
-      la_go(k, Nat.add(i, 1n), c, adj, lx, cn_add(la_one(coax(ck_fi(c, i), lc_ax(lx)), c, i, dm_go(adj_of(adj, i), c, ck_fi(c, i), 1.0e300f64), adj, lx), ck_nm(c, i), acc))
+      la_go(k, Nat.add(i, 1n), c, adj, lx, cn_add(cn_mt(la_one(coax(ck_fi(c, i), lc_ax(lx)), c, i, dm_go(adj_of(adj, i), c, ck_fi(c, i), 1.0e300f64), adj, lx), ck_mw(c)), ck_nm(c, i), acc))
 
 def la_fin(+r: Cn, +x: Ax, +nd: U64, +nfa: Nat) -> String:
   Cn{+s, +np, +na, +nf} = r
@@ -1703,19 +1734,29 @@ def la_ax(ok: Bool, +c: Ck, +ps: List<&2, Pr>, +nfa: Nat, +x: Ax, +wp: List<&2, 
 def la_x2(+c: Ck, +ps: List<&2, Pr>, +nfa: Nat, +x: Ax, +wp: List<&2, V.Point>, +wt: B.Tb<&2, V.Point>, +ts: List<&2, TS.Tri>, +nd: U64) -> String:
   la_ax(ax_ok(x), c, ps, nfa, x, wp, wt, ts, nd)
 
-def lathe_t(+ft: B.Tb<&2, Fi>, +fv: B.Tb<&2, List<&2, Nat>>, +ss: List<&2, Su>, +wt: B.Tb<&2, V.Point>, +b: M.Body, +nfa: Nat, +nd: U64, +wp: List<&2, V.Point>, +ts: List<&2, TS.Tri>, +cp: B.Tb<&2, List<&2, V.Point>>) -> String:
-  la_x2(ck_mk(ft, fv, ss, wt, b, nfa, cp), prs_of(M.bd_brep(b)), nfa, ax_go(nfa, 0n, ft, Ax{pz(), dr(0.0f64, 0.0f64, 1.0f64), 0.0f64, False{}}), wp, wt, ts, nd)
+def lathe_t(+ft: B.Tb<&2, Fi>, +fv: B.Tb<&2, List<&2, Nat>>, +ss: List<&2, Su>, +wt: B.Tb<&2, V.Point>, +b: M.Body, +nfa: Nat, +nd: U64, +wp: List<&2, V.Point>, +ts: List<&2, TS.Tri>, +cp: B.Tb<&2, List<&2, V.Point>>, +mw: String) -> String:
+  la_x2(ck_mk(ft, fv, ss, wt, b, nfa, cp, mw), prs_of(M.bd_brep(b)), nfa, ax_go(nfa, 0n, ft, Ax{pz(), dr(0.0f64, 0.0f64, 1.0f64), 0.0f64, False{}}), wp, wt, ts, nd)
 
+
+def is_inner(k: Ty.ShellKind) -> Bool:
+  match k:
+    case Ty.SK_inner{}: True{}
+    case _: False{}
+
+def cavs(ss: List<&2, Ty.Shell>) -> Nat:
+  match ss:
+    case []: 0n
+    case +s <> t: Nat.add(Bool.pick(Nat, is_inner(Ty.sh_kind(s)), 1n, 0n), cavs(t))
 
 def mk_l(lathe: Bool, +ft: B.Tb<&2, Fi>, +fv: B.Tb<&2, List<&2, Nat>>, +c: Mc, +m: TS.Mp, +b: M.Body, +nd: U64, +pr: String, +nfa: Nat) -> String:
   match lathe:
-    case True{}: lathe_t(ft, fv, sus(c), mc_wt(c), b, nfa, nd, mc_wp(c), mc_ts(c), ct_tab(mc_ts(c), DW.fid_go(TS.mp_ns(m), 0n, []), nfa, mc_tt(c), mc_wt(c)))
+    case True{}: lathe_t(ft, fv, sus(c), mc_wt(c), b, nfa, nd, mc_wp(c), mc_ts(c), ct_tab(mc_ts(c), DW.fid_go(TS.mp_ns(m), 0n, []), nfa, mc_tt(c), mc_wt(c)), mc_mw(c))
     case False{}:
-      pr_w(Pc{c, DW.fid_go(TS.mp_ns(m), 0n, []), ft, fv, nfa, 5.0f64}, SO.fds_of(M.bd_brep(b)), nfa, nd, Pp{pr, Bool.pick(F64, String.eq(pr, "sla"), 0.5f64, 0.8f64)})
+      pr_w(Pc{c, DW.fid_go(TS.mp_ns(m), 0n, []), ft, fv, nfa, 5.0f64}, SO.fds_of(M.bd_brep(b)), nfa, nd, Pp{pr, Bool.pick(F64, String.eq(pr, "sla"), 0.5f64, 0.8f64), cavs(Ty.brep_shs(M.bd_brep(b)))})
 
 def mk_d(mill: Bool, +ft: B.Tb<&2, Fi>, +fv: B.Tb<&2, List<&2, Nat>>, +c: Mc, +m: TS.Mp, +b: M.Body, +nd: U64, +pr: String, +nfa: Nat) -> String:
   match mill:
-    case True{}: mill_t(ft, fv, sus(c), mc_wt(c), b, nfa, nd, ct_tab(mc_ts(c), DW.fid_go(TS.mp_ns(m), 0n, []), nfa, mc_tt(c), mc_wt(c)))
+    case True{}: mill_t(ft, fv, sus(c), mc_wt(c), b, nfa, nd, ct_tab(mc_ts(c), DW.fid_go(TS.mp_ns(m), 0n, []), nfa, mc_tt(c), mc_wt(c)), mc_mw(c))
     case False{}: mk_l(String.eq(pr, "lathe"), ft, fv, c, m, b, nd, pr, nfa)
 
 def mill_f(+fv: B.Tb<&2, List<&2, Nat>>, +c: Mc, +m: TS.Mp, +b: M.Body, +nd: U64, +pr: String) -> String:
@@ -1723,21 +1764,21 @@ def mill_f(+fv: B.Tb<&2, List<&2, Nat>>, +c: Mc, +m: TS.Mp, +b: M.Body, +nd: U64
       DW.hr_groups(DW.so_hr(B.msort(~DW.Hr, ~DW.hr_cmp, DW.hr_walk(Ty.brep_fas(M.bd_brep(b)), TS.mp_ns(m), 0n, DW.Hz{mc_tt(c), mc_wt(c), M.bd_pl(b)}, []))))), fi0()),
     fv, c, m, b, nd, pr, List.length(&2, Ty.Face, Ty.brep_fas(M.bd_brep(b))))
 
-def mill_w(+wp: List<&2, V.Point>, +wt: B.Tb<&2, V.Point>, +tt: B.Tb<&2, TS.Tri>, +m: TS.Mp, +b: M.Body, +nd: U64, +pr: String) -> String:
+def mill_w(+wp: List<&2, V.Point>, +wt: B.Tb<&2, V.Point>, +tt: B.Tb<&2, TS.Tri>, +m: TS.Mp, +b: M.Body, +nd: U64, +pr: String, +mw: String) -> String:
   mill_f(fv_tab(TS.mp_ts(m), DW.fid_go(TS.mp_ns(m), 0n, []), List.length(&2, Ty.Face, Ty.brep_fas(M.bd_brep(b)))),
     Mc{wp, wt, TS.mp_ts(m), tt, B.tb_of(Bool, DW.fhx_go(Ty.brep_fas(M.bd_brep(b)), TS.mp_ns(m), []), False{}),
-      F64.is_lt(0.0f64, DW.vol_go(TS.mp_ts(m), wt, DW.pt2(wt, 0n), 0.0f64)), 0.100001f64}, m, b, nd, pr)
+      F64.is_lt(0.0f64, DW.vol_go(TS.mp_ts(m), wt, DW.pt2(wt, 0n), 0.0f64)), 0.100001f64, mw}, m, b, nd, pr)
 
-def mill_p(+wp: List<&2, V.Point>, +m: TS.Mp, +b: M.Body, +nd: U64, +pr: String) -> String:
-  mill_w(wp, B.tb_of(V.Point, wp, pz()), B.tb_of(TS.Tri, TS.mp_ts(m), TS.Tri{0n, 0n, 0n}), m, b, nd, pr)
+def mill_p(+wp: List<&2, V.Point>, +m: TS.Mp, +b: M.Body, +nd: U64, +pr: String, +mw: String) -> String:
+  mill_w(wp, B.tb_of(V.Point, wp, pz()), B.tb_of(TS.Tri, TS.mp_ts(m), TS.Tri{0n, 0n, 0n}), m, b, nd, pr, mw)
 
-def mill_m(ok: Bool, +m: TS.Mp, +b: M.Body, +nd: U64, +pr: String) -> String:
+def mill_m(ok: Bool, +m: TS.Mp, +b: M.Body, +nd: U64, +pr: String, +mw: String) -> String:
   match ok:
     case False{}: "refused make-mesh-not-closed: the part's mesh did not close, so tool access cannot be judged | make | fix: report the design"
-    case True{}: mill_p(DW.wpts(TS.mp_ps(m), M.bd_pl(b)), m, b, nd, pr)
+    case True{}: mill_p(DW.wpts(TS.mp_ps(m), M.bd_pl(b)), m, b, nd, pr, mw)
 
-def mill_mp(+m: TS.Mp, +b: M.Body, +nd: U64, +pr: String) -> String:
-  mill_m(TS.mp_ok(m), m, b, nd, pr)
+def mill_mp(+m: TS.Mp, +b: M.Body, +nd: U64, +pr: String, +mw: String) -> String:
+  mill_m(TS.mp_ok(m), m, b, nd, pr, mw)
 
-def make_body(+b: M.Body, +nd: U64, +pr: String) -> String:
-  mill_mp(TS.mesh_of(b, M10.q_mk(0.05f64, 0.05f64, 10000000n, 0u64)), b, nd, pr)
+def make_body(+b: M.Body, +nd: U64, +pr: String, +mw: String) -> String:
+  mill_mp(TS.mesh_of(b, M10.q_mk(0.05f64, 0.05f64, 10000000n, 0u64)), b, nd, pr, mw)

@@ -1,6 +1,7 @@
 import { spawn, spawnSync } from 'node:child_process';
 import { createInterface } from 'node:readline';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { startLive, browser, ready, settle } from '../../tools/viewer/inspect.mjs';
@@ -14,6 +15,11 @@ export const sh = (...a) => { const r = spawnSync(onWin ? 'wsl.exe' : a[0], onWi
 export const cat = f => sh('cat', f);
 export const wait = ms => new Promise(r => setTimeout(r, ms));
 
+async function startHome(dir, port) {
+  const srv = spawn(process.execPath, [path.join(ROOT, 'viewer', 'live.mjs'), '--port', String(port), '--bin', BIN, '--home', dir.replace(/\\/g, '/')], { stdio: ['ignore', 'pipe', 'inherit'] });
+  await new Promise(r => srv.stdout.once('data', r));
+  return { srv, url: `http://127.0.0.1:${port}/` };
+}
 export function mcp() {
   const p = spawn(process.execPath, [path.join(ROOT, 'tools', 'mcp', 'bendcad-mcp.mjs')], { env: { ...process.env, BENDCAD_BIN: BIN }, stdio: ['pipe', 'pipe', 'inherit'] });
   const hold = new Map();
@@ -22,8 +28,8 @@ export function mcp() {
   return { stop: () => p.kill(), tool: (name, args) => new Promise(r => { hold.set(++id, m => r({ ok: !m.error && !m.result.isError, text: m.error ? m.error.message : m.result.content[0].text })); p.stdin.write(JSON.stringify({ jsonrpc: '2.0', id, method: 'tools/call', params: { name, arguments: args } }) + '\n'); }) };
 }
 
-export async function journey(name, port, edits, body) {
-  const design = `${DIR}/${name}-${Date.now()}.bcd`;
+export async function journey(name, port, edits, body, home = false) {
+  const dir = home ? fs.mkdtempSync(path.join(os.tmpdir(), 'bendcad-home-')) : null, design = `${DIR}/${name}-${Date.now()}.bcd`;
   fs.mkdirSync(OUT, { recursive: true });
   const rep = { gate: 'G7', journey: name, binary: BIN, kernel: sh('readlink', '-f', BIN).trim(), sha256: sh('sha256sum', BIN).split(' ')[0], design: edits, checks: [], shots: [], timings: {} };
   const chk = (what, ok, extra = {}) => { rep.checks.push({ name: what, ok: !!ok, ...extra }); console.log(`${ok ? 'PASS' : 'FAIL'} ${what}${ok ? '' : ' ' + JSON.stringify(extra).slice(0, 1200)}`); };
@@ -31,7 +37,7 @@ export async function journey(name, port, edits, body) {
   const ap = edits.length ? sh(BIN, design, 'apply', ...edits) : cat(design);
   chk(edits.length ? 'the fixture design is committed' : 'the design starts empty', edits.length ? /^committed/m.test(ap) : /^\(bendcad 1\)\s*$/.test(ap), { out: ap.slice(-600) });
   if (!rep.checks[0].ok) { process.exitCode = 1; return; }
-  const live = await startLive(design, BIN, port), b = await browser(), agent = mcp();
+  const live = home ? await startHome(dir, port) : await startLive(design, BIN, port), b = await browser(), agent = mcp();
   try {
     const page = await b.newPage({ viewport: { width: 1600, height: 1000 } }), errors = [];
     page.setDefaultTimeout(10000);
@@ -41,12 +47,13 @@ export async function journey(name, port, edits, body) {
     const L = () => page.evaluate(() => window.bcv.live());
     const idle = () => page.waitForFunction(() => !window.bcv.live().busy, null, { timeout: 60000 });
     const until = async (f, arg, what) => { try { await page.waitForFunction(f, arg, { timeout: 20000 }); return true; } catch { chk('timed out: ' + what, false); return false; } };
-    await ready(page, live.url);
-    await body({ page, chk, shot, rep, L, idle, until, design, agent, live, browser: b });
+    if (!home) await ready(page, live.url);
+    await body({ dir, page, chk, shot, rep, L, idle, until, design, agent, live, browser: b });
     chk('no page or console errors', !errors.length, { errors: errors.slice(0, 5) });
   } catch (e) { chk('the journey ran to its end', false, { error: String(e && e.stack || e) }); } finally {
     await b.close(); live.srv.kill(); agent.stop();
     sh('rm', '-f', design);
+    if (dir) fs.rmSync(dir, { recursive: true, force: true });
   }
   rep.passed = rep.checks.filter(c => c.ok).length; rep.total = rep.checks.length;
   fs.writeFileSync(path.join(OUT, name + '.json'), JSON.stringify(rep, null, 1) + '\n');

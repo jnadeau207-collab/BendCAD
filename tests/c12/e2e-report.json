@@ -1,5 +1,5 @@
 {
- "binary_sha256": "61d299c428a23b615d53e5a6ea35ad48ddd435ff8aaaa0ed4281eac1966e3eb7",
+ "binary_sha256": "b889713633aa8fc5bb987139da13b923a91ea0f644a8ce8b23e3c5429ccb7f7e",
  "passed": 17,
  "total": 17,
  "results": [
@@ -52,7 +52,7 @@
     "valid": true
    },
    "expect": 874.3362938564082,
-   "seconds": 0.01
+   "seconds": 0.03
   },
   {
    "name": "step.slanted",
@@ -127,15 +127,15 @@
     "valid": true
    },
    "expect": 59217.62640653615,
-   "seconds": 0.01
+   "seconds": 0.03
   },
   {
    "name": "arc.box",
    "ok": true,
    "head": "BCAD2|mm|shoebox demo|B1",
    "vol": [
-    0.0,
-    1000.0000000000018
+    999.9999999989875,
+    1000.0000000010127
    ],
    "faces": 6
   },
@@ -143,42 +143,42 @@
    "name": "arc.sphere",
    "ok": true,
    "vol": [
-    0.0,
-    8000.000000000015
+    4188.790109265676,
+    4188.79030030711
    ]
   },
   {
    "name": "imp.box",
    "ok": true,
    "vol": [
-    0.0,
-    1000.0000000000018
+    999.9999999989875,
+    1000.0000000010127
    ],
    "expect": [
     999.9999999999998
    ],
    "nfaces": 6,
-   "seconds": 0.01
+   "seconds": 0.02
   },
   {
    "name": "imp.hole",
    "ok": true,
    "vol": [
-    0.0,
-    1000.0000000000018
+    874.3362910555805,
+    874.3362966572362
    ],
    "expect": [
     874.3362938564036
    ],
    "nfaces": 7,
-   "seconds": 0.01
+   "seconds": 0.03
   },
   {
    "name": "imp.multi",
    "ok": true,
    "vol": [
-    0.0,
-    3000.0000000000055
+    1999.999999997933,
+    2000.0000000020675
    ],
    "expect": [
     999.9999999999998,
@@ -204,7 +204,7 @@
     ],
     "valid": true
    },
-   "seconds": 0.02
+   "seconds": 0.03
   },
   {
    "name": "stl.box",
@@ -222,7 +222,7 @@
     "watertight": true,
     "nfaces": 12
    },
-   "seconds": 0.01
+   "seconds": 0.02
   },
   {
    "name": "stl.text",

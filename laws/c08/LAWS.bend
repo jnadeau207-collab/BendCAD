@@ -1,5 +1,7 @@
 import Base
 import ../../src/c08/bool.bend as B
+import ../../src/c03/types.bend as G
+import ../../src/c04/types.bend as Ty
 
 type BOp is Data:
   O_union{}
@@ -196,3 +198,22 @@ law carry_skip_symmetric:
   for +sb: Tag
   for +ob: Bool
   {B.pair_skip(tag_bits(ta), tag_bits(sa), oa, tag_bits(tb), tag_bits(sb), ob) == B.pair_skip(tag_bits(tb), tag_bits(sb), ob, tag_bits(ta), tag_bits(sa), oa) : Bool}
+
+law mirror_turns_a_plane_over:
+  for w: G.Plane3
+  for +same: Bool
+  {B.mir_same(G.GV_pl{w}, same) == Bool.not(same) : Bool}
+
+law mirror_turns_a_patch_over:
+  for w: G.BezP
+  for +same: Bool
+  {B.mir_same(G.GV_bp{w}, same) == Bool.not(same) : Bool}
+
+law mirror_twice_restores_every_face:
+  for +s: G.GVal
+  for +same: Bool
+  {B.mir_same(s, B.mir_same(s, same)) == same : Bool}
+
+law mirror_twice_restores_every_coedge:
+  for xs: List<&2, Ty.Coedge>
+  {B.ces_mir(B.ces_mir(xs)) == xs : List<&2, Ty.Coedge>}

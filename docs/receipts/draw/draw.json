@@ -1,10 +1,10 @@
 {
- "binary": "/home/jesse/bc/bendcad-p6o",
+ "binary": "/home/jesse/bc/bendcad-r182",
  "cases": [
   {
    "case": "plate",
    "node": 2,
-   "apply_s": 0.263,
+   "apply_s": 0.053,
    "committed": true,
    "bbox": [
     -1.0658141036401508e-13,
@@ -14,12 +14,13 @@
     -1.0658141036401508e-13,
     8.000000000000114
    ],
-   "drawing_s": 0.743,
-   "drawing_out": "wrote /var/tmp/draw-e2e/plate/part.dxf drawing node 2 views FRONT TOP LEFT (ISO first-angle) segments visible=768 hidden=18 threads=0 (ISO 6410-1 conventional) format DXF R12 layers VISIBLE HIDDEN THIN DIM TEXT sizes from the certified box; edges sampled and silhouettes taken from a closed mesh, both within chord 0.05 mm, hidden-line depth tolerance 0.1 mm",
+   "drawing_s": 0.096,
+   "drawing_out": "wrote /var/tmp/draw-e2e/plate/part.dxf drawing node 2 views FRONT TOP LEFT (ISO first-angle) segments visible=768 hidden=18 threads=0 (ISO 6410-1 conventional) format DXF R12 layers VISIBLE HIDDEN THIN DIM TEXT CENTER sizes from the certified box, holes, bores, shafts and threads tagged and listed from their exact faces; edges sampled and silhouettes taken from a closed mesh, both within chord 0.05 mm, hidden-line depth tolerance 0.1 mm",
    "dxf": {
     "audit_errors": [],
     "layers": [
      "0",
+     "CENTER",
      "DIM",
      "Defpoints",
      "HIDDEN",
@@ -27,7 +28,7 @@
      "THIN",
      "VISIBLE"
     ],
-    "lines": 804,
+    "lines": 814,
     "edge_lines": 786,
     "placed": 786,
     "zero_length": 0,
@@ -66,16 +67,89 @@
      "FRONT",
      "60",
      "40",
+     "A1",
+     "B1",
+     "B2",
+     "B3",
+     "B4",
      "TOP",
      "40",
      "8",
      "LEFT",
      "BendCAD drawing  node 2  units mm",
      "ISO first-angle projection: FRONT, TOP below it, LEFT to its right",
-     "visible edges and silhouettes solid (VISIBLE), tangent edges between different surfaces thin (THIN), hidden dashed (HIDDEN), seams not drawn, overall sizes from the certified box (DIM)"
+     "visible edges and silhouettes solid (VISIBLE), tangent edges between different surfaces thin (THIN), hidden dashed (HIDDEN), seams not drawn, overall sizes from the certified box (DIM)",
+     "HOLES AND DIAMETERS",
+     "TAG",
+     "VIEW",
+     "X",
+     "Y",
+     "SIZE   (X and Y from the lower left corner of the view)",
+     "A1",
+     "TOP",
+     "30",
+     "20",
+     "M5 COUNTERBORE,  %%c5.5 THRU 2.2,  %%c10 DEEP 5.8",
+     "B1",
+     "TOP",
+     "52",
+     "8",
+     "%%c6 THRU 8",
+     "B2",
+     "TOP",
+     "8",
+     "32",
+     "%%c6 THRU 8",
+     "B3",
+     "TOP",
+     "52",
+     "32",
+     "%%c6 THRU 8",
+     "B4",
+     "TOP",
+     "8",
+     "8",
+     "%%c6 THRU 8"
     ]
    },
-   "step_s": 0.275,
+   "table": [
+    [
+     "A1",
+     "TOP",
+     "30",
+     "20",
+     "M5 COUNTERBORE,  %%c5.5 THRU 2.2,  %%c10 DEEP 5.8"
+    ],
+    [
+     "B1",
+     "TOP",
+     "52",
+     "8",
+     "%%c6 THRU 8"
+    ],
+    [
+     "B2",
+     "TOP",
+     "8",
+     "32",
+     "%%c6 THRU 8"
+    ],
+    [
+     "B3",
+     "TOP",
+     "52",
+     "32",
+     "%%c6 THRU 8"
+    ],
+    [
+     "B4",
+     "TOP",
+     "8",
+     "8",
+     "%%c6 THRU 8"
+    ]
+   ],
+   "step_s": 0.047,
    "occt": {
     "FRONT": {
      "w": 60.0000002,
@@ -90,7 +164,7 @@
      "h": 8.000000199999999
     }
    },
-   "occt_s": 0.35,
+   "occt_s": 0.75,
    "checks": [
     {
      "name": "ezdxf audit: no errors",
@@ -133,6 +207,248 @@
      "ok": true
     },
     {
+     "name": "the table has one row for each hole and diameter",
+     "ok": true
+    },
+    {
+     "name": "table row TOP (8, 8) %%c6 THRU 8",
+     "ok": true
+    },
+    {
+     "name": "table row TOP (52, 8) %%c6 THRU 8",
+     "ok": true
+    },
+    {
+     "name": "table row TOP (52, 32) %%c6 THRU 8",
+     "ok": true
+    },
+    {
+     "name": "table row TOP (8, 32) %%c6 THRU 8",
+     "ok": true
+    },
+    {
+     "name": "table row TOP (30, 20) M5 COUNTERBORE,  %%c5\\.5 THRU \\S+,  %%c10 DEEP \\S+",
+     "ok": true
+    },
+    {
+     "name": "tags are unique, and one letter means one size",
+     "ok": true
+    },
+    {
+     "name": "FRONT extents agree with OCCT polygonal hidden-line projection",
+     "ok": true
+    },
+    {
+     "name": "TOP extents agree with OCCT polygonal hidden-line projection",
+     "ok": true
+    },
+    {
+     "name": "LEFT extents agree with OCCT polygonal hidden-line projection",
+     "ok": true
+    }
+   ],
+   "pass": true
+  },
+  {
+   "case": "holes_of_every_kind",
+   "node": 4,
+   "apply_s": 0.046,
+   "committed": true,
+   "bbox": [
+    -1.0658141036401509e-13,
+    60.00000000000014,
+    -1.0658141036401509e-13,
+    40.00000000000014,
+    -1.0658141036401509e-13,
+    28.00000000000007
+   ],
+   "drawing_s": 0.076,
+   "drawing_out": "wrote /var/tmp/draw-e2e/holes_of_every_kind/part.dxf drawing node 4 views FRONT TOP LEFT (ISO first-angle) segments visible=396 hidden=10 threads=0 (ISO 6410-1 conventional) format DXF R12 layers VISIBLE HIDDEN THIN DIM TEXT CENTER sizes from the certified box, holes, bores, shafts and threads tagged and listed from their exact faces; edges sampled and silhouettes taken from a closed mesh, both within chord 0.05 mm, hidden-line depth tolerance 0.1 mm",
+   "dxf": {
+    "audit_errors": [],
+    "layers": [
+     "0",
+     "CENTER",
+     "DIM",
+     "Defpoints",
+     "HIDDEN",
+     "TEXT",
+     "THIN",
+     "VISIBLE"
+    ],
+    "lines": 430,
+    "edge_lines": 406,
+    "placed": 406,
+    "zero_length": 0,
+    "views": {
+     "FRONT": {
+      "visible": 7,
+      "hidden": 5,
+      "thin": 0,
+      "w": 60.0,
+      "h": 28.0,
+      "want_w": 60.00000000000025,
+      "want_h": 28.000000000000178
+     },
+     "TOP": {
+      "visible": 382,
+      "hidden": 0,
+      "thin": 0,
+      "w": 60.0,
+      "h": 40.0,
+      "want_w": 60.00000000000025,
+      "want_h": 40.00000000000025
+     },
+     "LEFT": {
+      "visible": 7,
+      "hidden": 5,
+      "thin": 0,
+      "w": 40.0,
+      "h": 28.0,
+      "want_w": 40.00000000000025,
+      "want_h": 28.000000000000178
+     }
+    },
+    "texts": [
+     "60",
+     "28",
+     "FRONT",
+     "60",
+     "40",
+     "A1",
+     "B1",
+     "C1",
+     "TOP",
+     "40",
+     "28",
+     "LEFT",
+     "BendCAD drawing  node 4  units mm",
+     "ISO first-angle projection: FRONT, TOP below it, LEFT to its right",
+     "visible edges and silhouettes solid (VISIBLE), tangent edges between different surfaces thin (THIN), hidden dashed (HIDDEN), seams not drawn, overall sizes from the certified box (DIM)",
+     "HOLES AND DIAMETERS",
+     "TAG",
+     "VIEW",
+     "X",
+     "Y",
+     "SIZE   (X and Y from the lower left corner of the view)",
+     "A1",
+     "TOP",
+     "45",
+     "20",
+     "M6x1 6H THREAD,  %%c5 THRU 20",
+     "B1",
+     "TOP",
+     "15",
+     "20",
+     "%%c8 DEEP 12",
+     "C1",
+     "TOP",
+     "30",
+     "20",
+     "%%c10 x 8 LONG"
+    ]
+   },
+   "table": [
+    [
+     "A1",
+     "TOP",
+     "45",
+     "20",
+     "M6x1 6H THREAD,  %%c5 THRU 20"
+    ],
+    [
+     "B1",
+     "TOP",
+     "15",
+     "20",
+     "%%c8 DEEP 12"
+    ],
+    [
+     "C1",
+     "TOP",
+     "30",
+     "20",
+     "%%c10 x 8 LONG"
+    ]
+   ],
+   "step_s": 0.046,
+   "occt": {
+    "FRONT": {
+     "w": 60.0000002,
+     "h": 28.000000200000002
+    },
+    "TOP": {
+     "w": 60.0000002,
+     "h": 40.0000002
+    },
+    "LEFT": {
+     "w": 40.0000002,
+     "h": 28.000000200000002
+    }
+   },
+   "occt_s": 0.02,
+   "checks": [
+    {
+     "name": "ezdxf audit: no errors",
+     "ok": true
+    },
+    {
+     "name": "layers VISIBLE HIDDEN THIN DIM TEXT and the HIDDEN linetype",
+     "ok": true
+    },
+    {
+     "name": "every edge line sits inside its view box",
+     "ok": true
+    },
+    {
+     "name": "no zero-length edge lines",
+     "ok": true
+    },
+    {
+     "name": "FRONT visible extents equal the certified box (60.0000 x 28.0000)",
+     "ok": true
+    },
+    {
+     "name": "TOP visible extents equal the certified box (60.0000 x 40.0000)",
+     "ok": true
+    },
+    {
+     "name": "LEFT visible extents equal the certified box (40.0000 x 28.0000)",
+     "ok": true
+    },
+    {
+     "name": "drawing within the 5 s edit budget",
+     "ok": true
+    },
+    {
+     "name": "hidden features are drawn dashed in FRONT",
+     "ok": true
+    },
+    {
+     "name": "no THIN lines and no thread note without a thread",
+     "ok": true
+    },
+    {
+     "name": "the table has one row for each hole and diameter",
+     "ok": true
+    },
+    {
+     "name": "table row TOP (15, 20) %%c8 DEEP 12",
+     "ok": true
+    },
+    {
+     "name": "table row TOP (45, 20) M6x1 6H THREAD,  %%c5(\\.\\d+)? THRU 20",
+     "ok": true
+    },
+    {
+     "name": "table row TOP (30, 20) %%c10 x 8 LONG",
+     "ok": true
+    },
+    {
+     "name": "tags are unique, and one letter means one size",
+     "ok": true
+    },
+    {
      "name": "FRONT extents agree with OCCT polygonal hidden-line projection",
      "ok": true
     },
@@ -150,7 +466,7 @@
   {
    "case": "standoff_modelled_thread",
    "node": 1001,
-   "apply_s": 0.108,
+   "apply_s": 0.029,
    "committed": true,
    "bbox": [
     -3.175426480542961,
@@ -160,12 +476,13 @@
     -1.7763568394002514e-14,
     10.000000000000023
    ],
-   "drawing_s": 0.699,
-   "drawing_out": "wrote /var/tmp/draw-e2e/standoff_modelled_thread/part.dxf drawing node 1001 views FRONT TOP LEFT (ISO first-angle) segments visible=77 hidden=8 threads=1 (ISO 6410-1 conventional) format DXF R12 layers VISIBLE HIDDEN THIN DIM TEXT sizes from the certified box; edges sampled and silhouettes taken from a closed mesh, both within chord 0.05 mm, hidden-line depth tolerance 0.1 mm",
+   "drawing_s": 0.151,
+   "drawing_out": "wrote /var/tmp/draw-e2e/standoff_modelled_thread/part.dxf drawing node 1001 views FRONT TOP LEFT (ISO first-angle) segments visible=77 hidden=8 threads=1 (ISO 6410-1 conventional) format DXF R12 layers VISIBLE HIDDEN THIN DIM TEXT CENTER sizes from the certified box, holes, bores, shafts and threads tagged and listed from their exact faces; edges sampled and silhouettes taken from a closed mesh, both within chord 0.05 mm, hidden-line depth tolerance 0.1 mm",
    "dxf": {
     "audit_errors": [],
     "layers": [
      "0",
+     "CENTER",
      "DIM",
      "Defpoints",
      "HIDDEN",
@@ -173,7 +490,7 @@
      "THIN",
      "VISIBLE"
     ],
-    "lines": 103,
+    "lines": 105,
     "edge_lines": 85,
     "placed": 85,
     "zero_length": 0,
@@ -212,6 +529,7 @@
      "FRONT",
      "6.351",
      "5.5",
+     "A1",
      "TOP",
      "5.5",
      "10",
@@ -219,10 +537,21 @@
      "BendCAD drawing  node 1001  units mm",
      "ISO first-angle projection: FRONT, TOP below it, LEFT to its right",
      "visible edges and silhouettes solid (VISIBLE), tangent edges between different surfaces thin (THIN), hidden dashed (HIDDEN), seams not drawn, overall sizes from the certified box (DIM)",
-     "threads drawn conventionally (ISO 6410-1): crest solid (VISIBLE), root thin (THIN), end views crest circle and 3/4 root arc"
+     "threads drawn conventionally (ISO 6410-1): crest solid (VISIBLE), root thin (THIN), end views crest circle and 3/4 root arc",
+     "HOLES AND DIAMETERS",
+     "TAG",
+     "VIEW",
+     "X",
+     "Y",
+     "SIZE   (X and Y from the lower left corner of the view)",
+     "A1",
+     "TOP",
+     "3.175",
+     "2.75",
+     "M3x0.5 6H THREAD,  THREAD %%c3 x 0.5 PITCH, 10 LONG"
     ]
    },
-   "step_s": 2.329,
+   "step_s": 0.865,
    "occt": {
     "FRONT": {
      "w": 6.350853161085883,
@@ -237,7 +566,7 @@
      "h": 10.000000199999999
     }
    },
-   "occt_s": 33.51,
+   "occt_s": 36.74,
    "checks": [
     {
      "name": "ezdxf audit: no errors",
@@ -317,7 +646,7 @@
   {
    "case": "stud_external_thread",
    "node": 2,
-   "apply_s": 0.007,
+   "apply_s": 0.013,
    "committed": true,
    "bbox": [
     -3.9750000000000303,
@@ -327,12 +656,13 @@
     -2.8421709430404026e-14,
     16.00000000000004
    ],
-   "drawing_s": 0.395,
-   "drawing_out": "wrote /var/tmp/draw-e2e/stud_external_thread/part.dxf drawing node 2 views FRONT TOP LEFT (ISO first-angle) segments visible=102 hidden=0 threads=1 (ISO 6410-1 conventional) format DXF R12 layers VISIBLE HIDDEN THIN DIM TEXT sizes from the certified box; edges sampled and silhouettes taken from a closed mesh, both within chord 0.05 mm, hidden-line depth tolerance 0.1 mm",
+   "drawing_s": 0.101,
+   "drawing_out": "wrote /var/tmp/draw-e2e/stud_external_thread/part.dxf drawing node 2 views FRONT TOP LEFT (ISO first-angle) segments visible=102 hidden=0 threads=1 (ISO 6410-1 conventional) format DXF R12 layers VISIBLE HIDDEN THIN DIM TEXT CENTER sizes from the certified box, holes, bores, shafts and threads tagged and listed from their exact faces; edges sampled and silhouettes taken from a closed mesh, both within chord 0.05 mm, hidden-line depth tolerance 0.1 mm",
    "dxf": {
     "audit_errors": [],
     "layers": [
      "0",
+     "CENTER",
      "DIM",
      "Defpoints",
      "HIDDEN",
@@ -340,7 +670,7 @@
      "THIN",
      "VISIBLE"
     ],
-    "lines": 120,
+    "lines": 122,
     "edge_lines": 102,
     "placed": 102,
     "zero_length": 0,
@@ -379,6 +709,7 @@
      "FRONT",
      "7.95",
      "7.95",
+     "A1",
      "TOP",
      "7.95",
      "16",
@@ -386,10 +717,21 @@
      "BendCAD drawing  node 2  units mm",
      "ISO first-angle projection: FRONT, TOP below it, LEFT to its right",
      "visible edges and silhouettes solid (VISIBLE), tangent edges between different surfaces thin (THIN), hidden dashed (HIDDEN), seams not drawn, overall sizes from the certified box (DIM)",
-     "threads drawn conventionally (ISO 6410-1): crest solid (VISIBLE), root thin (THIN), end views crest circle and 3/4 root arc"
+     "threads drawn conventionally (ISO 6410-1): crest solid (VISIBLE), root thin (THIN), end views crest circle and 3/4 root arc",
+     "HOLES AND DIAMETERS",
+     "TAG",
+     "VIEW",
+     "X",
+     "Y",
+     "SIZE   (X and Y from the lower left corner of the view)",
+     "A1",
+     "TOP",
+     "3.975",
+     "3.975",
+     "THREAD %%c7.95 x 1.25 PITCH, 16 LONG"
     ]
    },
-   "step_s": 1.802,
+   "step_s": 0.707,
    "occt": {
     "FRONT": {
      "w": 7.950000191465131,
@@ -404,7 +746,7 @@
      "h": 16.000000200000002
     }
    },
-   "occt_s": 17.96,
+   "occt_s": 20.21,
    "checks": [
     {
      "name": "ezdxf audit: no errors",
@@ -480,7 +822,7 @@
   {
    "case": "cylinder_seam",
    "node": 1,
-   "apply_s": 0.005,
+   "apply_s": 0.014,
    "committed": true,
    "bbox": [
     -5.000000000000038,
@@ -490,12 +832,13 @@
     -3.552713678800502e-14,
     20.000000000000043
    ],
-   "drawing_s": 0.046,
-   "drawing_out": "wrote /var/tmp/draw-e2e/cylinder_seam/part.dxf drawing node 1 views FRONT TOP LEFT (ISO first-angle) segments visible=134 hidden=0 threads=0 (ISO 6410-1 conventional) format DXF R12 layers VISIBLE HIDDEN THIN DIM TEXT sizes from the certified box; edges sampled and silhouettes taken from a closed mesh, both within chord 0.05 mm, hidden-line depth tolerance 0.1 mm",
+   "drawing_s": 0.021,
+   "drawing_out": "wrote /var/tmp/draw-e2e/cylinder_seam/part.dxf drawing node 1 views FRONT TOP LEFT (ISO first-angle) segments visible=134 hidden=0 threads=0 (ISO 6410-1 conventional) format DXF R12 layers VISIBLE HIDDEN THIN DIM TEXT CENTER sizes from the certified box, holes, bores, shafts and threads tagged and listed from their exact faces; edges sampled and silhouettes taken from a closed mesh, both within chord 0.05 mm, hidden-line depth tolerance 0.1 mm",
    "dxf": {
     "audit_errors": [],
     "layers": [
      "0",
+     "CENTER",
      "DIM",
      "Defpoints",
      "HIDDEN",
@@ -503,7 +846,7 @@
      "THIN",
      "VISIBLE"
     ],
-    "lines": 152,
+    "lines": 154,
     "edge_lines": 134,
     "placed": 134,
     "zero_length": 0,
@@ -542,16 +885,28 @@
      "FRONT",
      "10",
      "10",
+     "A1",
      "TOP",
      "10",
      "20",
      "LEFT",
      "BendCAD drawing  node 1  units mm",
      "ISO first-angle projection: FRONT, TOP below it, LEFT to its right",
-     "visible edges and silhouettes solid (VISIBLE), tangent edges between different surfaces thin (THIN), hidden dashed (HIDDEN), seams not drawn, overall sizes from the certified box (DIM)"
+     "visible edges and silhouettes solid (VISIBLE), tangent edges between different surfaces thin (THIN), hidden dashed (HIDDEN), seams not drawn, overall sizes from the certified box (DIM)",
+     "HOLES AND DIAMETERS",
+     "TAG",
+     "VIEW",
+     "X",
+     "Y",
+     "SIZE   (X and Y from the lower left corner of the view)",
+     "A1",
+     "TOP",
+     "5",
+     "5",
+     "%%c10 x 20 LONG"
     ]
    },
-   "step_s": 0.005,
+   "step_s": 0.015,
    "occt": {
     "FRONT": {
      "w": 10.0000002,
@@ -630,7 +985,7 @@
   {
    "case": "torus_seam",
    "node": 1,
-   "apply_s": 0.009,
+   "apply_s": 0.013,
    "committed": true,
    "bbox": [
     -23.00000000000005,
@@ -640,12 +995,13 @@
     -3.0000000000000417,
     3.0000000000000417
    ],
-   "drawing_s": 1.388,
-   "drawing_out": "wrote /var/tmp/draw-e2e/torus_seam/part.dxf drawing node 1 views FRONT TOP LEFT (ISO first-angle) segments visible=624 hidden=368 threads=0 (ISO 6410-1 conventional) format DXF R12 layers VISIBLE HIDDEN THIN DIM TEXT sizes from the certified box; edges sampled and silhouettes taken from a closed mesh, both within chord 0.05 mm, hidden-line depth tolerance 0.1 mm",
+   "drawing_s": 0.264,
+   "drawing_out": "wrote /var/tmp/draw-e2e/torus_seam/part.dxf drawing node 1 views FRONT TOP LEFT (ISO first-angle) segments visible=608 hidden=364 threads=0 (ISO 6410-1 conventional) format DXF R12 layers VISIBLE HIDDEN THIN DIM TEXT CENTER sizes from the certified box, holes, bores, shafts and threads tagged and listed from their exact faces; edges sampled and silhouettes taken from a closed mesh, both within chord 0.05 mm, hidden-line depth tolerance 0.1 mm",
    "dxf": {
     "audit_errors": [],
     "layers": [
      "0",
+     "CENTER",
      "DIM",
      "Defpoints",
      "HIDDEN",
@@ -653,9 +1009,9 @@
      "THIN",
      "VISIBLE"
     ],
-    "lines": 1010,
-    "edge_lines": 992,
-    "placed": 992,
+    "lines": 990,
+    "edge_lines": 972,
+    "placed": 972,
     "zero_length": 0,
     "views": {
      "FRONT": {
@@ -668,8 +1024,8 @@
       "want_h": 6.0000000000000835
      },
      "TOP": {
-      "visible": 268,
-      "hidden": 4,
+      "visible": 252,
+      "hidden": 0,
       "thin": 0,
       "w": 46.0,
       "h": 45.985702,
@@ -701,7 +1057,7 @@
      "visible edges and silhouettes solid (VISIBLE), tangent edges between different surfaces thin (THIN), hidden dashed (HIDDEN), seams not drawn, overall sizes from the certified box (DIM)"
     ]
    },
-   "step_s": 0.012,
+   "step_s": 0.019,
    "occt": {
     "FRONT": {
      "w": 46.0000002,
@@ -716,7 +1072,7 @@
      "h": 6.0000002
     }
    },
-   "occt_s": 0.12,
+   "occt_s": 0.14,
    "checks": [
     {
      "name": "ezdxf audit: no errors",
@@ -778,6 +1134,6 @@
    "pass": true
   }
  ],
- "passed": 5,
- "total": 5
+ "passed": 6,
+ "total": 6
 }

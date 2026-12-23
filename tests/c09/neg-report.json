@@ -1,157 +1,157 @@
 {
- "binary_sha256": "168ae6ad8d58df847482dc5e1fa0c37fb783842e9768bb1be8076b7cdcf60fe5",
- "passed": 27,
+ "binary_sha256": "c5236b4709eb4bd9e15569d02cda15835272844fe8687d2d438dc0b6df2e1350",
+ "passed": 26,
  "total": 27,
  "results": [
   {
    "name": "sweep.angle",
    "ok": true,
    "info": "('unsupported-op', 'sweep-angle-not-certified', True)",
-   "seconds": 0.01
+   "seconds": 0.03
   },
   {
    "name": "sweep.degenerate",
    "ok": true,
    "info": "('invalid-input', 'degenerate-feature', True)",
-   "seconds": 0.01
+   "seconds": 0.03
   },
   {
    "name": "sweep.guide",
    "ok": true,
    "info": "('unsupported-op', 'guide-not-admitted', True)",
-   "seconds": 0.01
+   "seconds": 0.03
   },
   {
    "name": "sweep.twist",
    "ok": true,
    "info": "('unsupported-op', 'twist-not-admitted', True)",
-   "seconds": 0.01
+   "seconds": 0.03
   },
   {
    "name": "loft.mismatch",
    "ok": true,
    "info": "('invalid-input', 'loft-topology-mismatch', True)",
-   "seconds": 0.01
+   "seconds": 0.03
   },
   {
    "name": "loft.g1",
    "ok": true,
    "info": "('unsupported-op', 'continuity-not-met', True)",
-   "seconds": 0.01
+   "seconds": 0.03
   },
   {
    "name": "loft.nonplanar",
    "ok": true,
    "info": "('invalid-input', 'loft-face-not-planar', True)",
-   "seconds": 0.01
+   "seconds": 0.03
   },
   {
    "name": "loft.self",
    "ok": true,
    "info": "('invalid-input', 'loft-self-intersection', True)",
-   "seconds": 0.01
+   "seconds": 0.03
   },
   {
-   "name": "chamfer.moved",
+   "name": "ok.chamfer_moved",
    "ok": true,
-   "info": "('unsupported-op', 'chamfer-base-not-admitted', True)",
-   "seconds": 0.02
+   "info": "(('979.9999999999898', '980.0000000000102'), 980.0)",
+   "seconds": 0.03
   },
   {
    "name": "chamfer.consumes",
    "ok": true,
    "info": "('invalid-input', 'chamfer-consumes-face', True)",
-   "seconds": 0.02
+   "seconds": 0.03
   },
   {
-   "name": "fillet.moved",
+   "name": "ok.fillet_moved",
    "ok": true,
-   "info": "('unsupported-op', 'fillet-base-not-admitted', True)",
-   "seconds": 0.02
+   "info": "(('975.5870138908987', '975.5870138909842'), 975.5870138909414)",
+   "seconds": 0.05
   },
   {
    "name": "fillet.consumes",
    "ok": true,
    "info": "('invalid-input', 'fillet-consumes-face', True)",
-   "seconds": 0.02
+   "seconds": 0.04
   },
   {
    "name": "fillet.zero",
    "ok": true,
    "info": "('invalid-input', 'degenerate-feature', True)",
-   "seconds": 0.02
+   "seconds": 0.03
   },
   {
    "name": "fillet.edge",
    "ok": true,
    "info": "('unsupported-op', 'fillet-edge-not-admitted', True)",
-   "seconds": 0.02
+   "seconds": 0.03
   },
   {
    "name": "fillet.cone",
-   "ok": true,
-   "info": "('unsupported-op', 'fillet-cone-not-certified', True)",
-   "seconds": 0.02
+   "ok": false,
+   "info": "(None, None, False)",
+   "seconds": 0.04
   },
   {
    "name": "draft.consumes",
    "ok": true,
    "info": "('invalid-input', 'draft-consumes-face', True)",
-   "seconds": 0.02
+   "seconds": 0.03
   },
   {
-   "name": "draft.base",
+   "name": "ok.draft_cylinder",
    "ok": true,
-   "info": "('unsupported-op', 'draft-base-not-admitted', True)",
-   "seconds": 0.01
+   "info": "(('638.7905062299171', '638.7905062299321'), 638.7905062299246)",
+   "seconds": 0.03
   },
   {
    "name": "offset.self",
    "ok": true,
    "info": "('invalid-input', 'offset-self-intersection', True)",
-   "seconds": 0.02
+   "seconds": 0.03
   },
   {
-   "name": "offset.base",
+   "name": "ok.offset_sphere",
    "ok": true,
-   "info": "('unsupported-op', 'offset-base-not-admitted', True)",
-   "seconds": 0.01
+   "info": "(('904.7786636013858', '904.7787048663359'), 904.7786842338603)",
+   "seconds": 0.04
   },
   {
    "name": "shell.consumes",
    "ok": true,
    "info": "('invalid-input', 'shell-consumes-solid', True)",
-   "seconds": 0.02
+   "seconds": 0.04
   },
   {
-   "name": "shell.open_cyl",
+   "name": "ok.shell_open_cylinder",
    "ok": true,
-   "info": "('unsupported-op', 'shell-base-not-admitted', True)",
-   "seconds": 0.01
+   "info": "(('333.0088212804996', '333.00882128053655'), 333.0088212805181)",
+   "seconds": 0.05
   },
   {
    "name": "pattern.overlap",
    "ok": true,
    "info": "('unsupported-op', 'pattern-copies-overlap', True)",
-   "seconds": 0.02
+   "seconds": 0.03
   },
   {
-   "name": "pattern.angle",
+   "name": "ok.pattern_any_angle",
    "ok": true,
-   "info": "('unsupported-op', 'pattern-angle-not-certified', True)",
-   "seconds": 0.02
+   "info": "(('2999.999999997235', '3000.000000002765'), 3000.0)",
+   "seconds": 0.03
   },
   {
    "name": "pattern.count",
    "ok": true,
    "info": "('unsupported-op', 'pattern-count-not-admitted', True)",
-   "seconds": 0.02
+   "seconds": 0.03
   },
   {
    "name": "fillet.pad",
    "ok": true,
    "info": "('unsupported-op', 'features-need-an-extruded-body', True)",
-   "seconds": 0.04
+   "seconds": 0.07
   },
   {
    "name": "rigid.kind",

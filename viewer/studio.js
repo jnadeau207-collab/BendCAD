@@ -277,7 +277,7 @@ export function mirrorFloor(renderer, scene, Reflector) {
   const base = m.onBeforeRender;
   m.onBeforeRender = function (r, sc, cam) {
     const hidden = [];
-    sc.traverse(o => { if (o !== m && o.visible && (o.userData.helper || o.userData.stencil || o.userData.cap || o.isLineSegments)) { hidden.push(o); o.visible = false; } });
+    sc.traverse(o => { if (o !== m && o.visible && (o.userData.helper || o.userData.unlit || o.userData.stencil || o.userData.cap || o.isLineSegments)) { hidden.push(o); o.visible = false; } });
     const bg = sc.background, ca = r.getClearAlpha(), cc = r.getClearColor(new THREE.Color());
     sc.background = null; r.setClearColor(0x000000, 0);
     base.call(this, r, sc, cam);

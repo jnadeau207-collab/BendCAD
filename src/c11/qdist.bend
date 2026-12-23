@@ -311,18 +311,23 @@ def dist_in(inn: Bool, +k: U64, +c: V.Point, +fs: List<&2, SO.Fd>, +ps: List<&2,
 
 def wverts(+b: M.Body) -> List<&2, V.Point>:
   +pl = M.bd_pl(b)
-  wverts_go(v_pts(Ty.brep_vs(M.bd_brep(b))), M.pl_mi(pl), M.pl_ti(pl))
+  wverts_go(List.append(&2, V.Point, v_pts(Ty.brep_vs(M.bd_brep(b))), e_mids(Ty.brep_es(M.bd_brep(b)))), M.pl_mi(pl), M.pl_ti(pl))
 
 def ex_zero() -> V.Point:
   V.Pt{0.0f64, 0.0f64, 0.0f64}
+
+def pts_hd(ps: List<&2, V.Point>) -> V.Point:
+  match ps:
+    case []: ex_zero()
+    case p <> t: p
 
 def extrema_s(r: M.NR) -> String:
   match r:
     case M.NR_err{k, d}: "error: node failed; nothing measured" ++ M.nr_why(k, d)
     case M.NR_ok{+b, fx}:
-      +m = M.body_ms(b)
+      +m = M.body_msx(b)
       +ps = wverts(b)
-      +z = ex_zero()
+      +z = pts_hd(ps)
       "extrema x=[" ++ S.f_show(M.ms_x0(m)) ++ ", " ++ S.f_show(M.ms_x1(m)) ++ "] y=[" ++
         S.f_show(M.ms_y0(m)) ++ ", " ++ S.f_show(M.ms_y1(m)) ++ "] z=[" ++ S.f_show(M.ms_z0(m)) ++
         ", " ++ S.f_show(M.ms_z1(m)) ++ "] status=certified\n" ++ "witnesses xmin=" ++ pt_s(ex_wit(ps, 0n, False{}, z)) ++

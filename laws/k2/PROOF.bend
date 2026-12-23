@@ -1,6 +1,8 @@
 import Base
 import ../../src/c06/iv.bend as I
+import ../../src/c06/model.bend as M
 import ../../src/k2/fit.bend as F
+import ../../src/k2/mat.bend as KM
 import ./LAWS.bend as Laws
 
 def and_assoc(a: Bool, b: Bool, c: Bool) -> {Bool.and(a, Bool.and(b, c)) == Bool.and(Bool.and(a, b), c) : Bool}:
@@ -108,3 +110,20 @@ def Laws.mat_union_checks_both(a, b):
 
 def Laws.mat_xthread_inherits_base(base, f, sz, cls):
   {==}
+
+def mat_push(b: Bool, +r: List<&2, M.Grade>, +h: M.Grade, +n: U64) -> {Laws.grades_off(Bool.pick(List<&2, M.Grade>, b, r, h <> r), n) == Bool.pick(Bool, b, Laws.grades_off(r, n), Bool.and(Bool.not(U64.is_eq(KM.mt_node(h), n)), Laws.grades_off(r, n))) : Bool}:
+  match b:
+    case True{}: {==}
+    case False{}: {==}
+
+def mat_step(b: Bool, +o: Bool, e: {o == True{} : Bool}) -> {Bool.pick(Bool, b, o, Bool.and(Bool.not(b), o)) == True{} : Bool}:
+  match b:
+    case True{}: e
+    case False{}: e
+
+def Laws.deleted_material_is_gone(xs, n):
+  match xs:
+    case []: {==}
+    case +h <> +t:
+      Equal.trans(Bool, Laws.grades_off(KM.mat_del(h <> t, n), n), Bool.pick(Bool, U64.is_eq(KM.mt_node(h), n), Laws.grades_off(KM.mat_del(t, n), n), Bool.and(Bool.not(U64.is_eq(KM.mt_node(h), n)), Laws.grades_off(KM.mat_del(t, n), n))), True{},
+        mat_push(U64.is_eq(KM.mt_node(h), n), KM.mat_del(t, n), h, n), mat_step(U64.is_eq(KM.mt_node(h), n), Laws.grades_off(KM.mat_del(t, n), n), Laws.deleted_material_is_gone(t, n)))

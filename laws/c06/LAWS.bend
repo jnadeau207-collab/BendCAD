@@ -7,6 +7,8 @@ import ../../src/c06/xp.bend as X
 import ../../src/c06/prof.bend as F
 import ../../src/c06/sketch.bend as SK2
 import ../../src/c06/model.bend as M
+import ../../src/c06/loft.bend as LO
+import ../../src/c16/skin.bend as SK
 
 def ce_ids(cs: List<&2, M.CE>) -> List<&2, U64>:
   match cs:
@@ -280,9 +282,10 @@ law prism_sk_empty_refused:
 law rev_sk_empty_refused:
   for pl: M.Pl
   for sk: U64
+  for deg: X.Xp
   for e: X.Env
   for nd: U64
-  {nr_failed(M.op_rev_sk_rgs(True{}, [], pl, sk, e, nd)) == True{} : Bool}
+  {nr_failed(M.op_rev_sk_rgs(True{}, [], pl, sk, deg, e, nd)) == True{} : Bool}
 
 law lfillet_has_base:
   for base: U64
@@ -378,3 +381,93 @@ law xthread_semk_root_tag:
   for +sz: String
   for cls: String
   {M.op_semk(M.O_xthread{base, f, sz, cls}, True{}) == M.O_xthread{base, f, sz, "__root__"} : M.Op}
+
+def tags_off(xs: List<&2, M.Tag>, +n: U64) -> Bool:
+  match xs:
+    case []: True{}
+    case +h <> +t: Bool.and(Bool.not(U64.is_eq(M.tg_node(h), n)), tags_off(t, n))
+
+law deleted_node_keeps_no_tag:
+  for xs: List<&2, M.Tag>
+  for +n: U64
+  {tags_off(M.tg_drop(xs, n), n) == True{} : Bool}
+
+def tags_without(xs: List<&2, M.Tag>, +n: U64, +k: String) -> Bool:
+  match xs:
+    case []: True{}
+    case +h <> +t: Bool.and(Bool.not(M.tg_same(h, n, k)), tags_without(t, n, k))
+
+law deleted_tag_is_gone:
+  for xs: List<&2, M.Tag>
+  for +n: U64
+  for +k: String
+  {tags_without(M.tg_del(xs, n, k), n, k) == True{} : Bool}
+
+law blend_past_its_face_is_refused:
+  for r: M.NR
+  for +far: F64
+  for +lim: F64
+  for +sb: F64
+  for +nm: String
+  for +wh: String
+  for +nd: U64
+  {M.nr_ok(M.blend_ok(False{}, r, far, lim, sb, nm, wh, nd)) == False{} : Bool}
+
+law blend_that_fits_is_unchanged:
+  for +r: M.NR
+  for +far: F64
+  for +lim: F64
+  for +sb: F64
+  for +nm: String
+  for +wh: String
+  for +nd: U64
+  {M.blend_ok(True{}, r, far, lim, sb, nm, wh, nd) == r : M.NR}
+
+law loft_of_two_outlines_in_one_sketch_is_refused:
+  for a: F.Region
+  for b: F.Region
+  for t: List<&2, F.Region>
+  {M.one_loop(a <> b <> t) == False{} : Bool}
+
+law loft_refuses_a_non_sketch:
+  for b: M.Body
+  for b2: M.Body
+  for e: X.Env
+  for nd: U64
+  {nr_failed(M.op_loft_sk_go(1u64, b, b2, e, nd)) == True{} : Bool}
+
+law loft_with_unmatched_edges_is_refused:
+  for cs: List<&2, SK.Sc>
+  for nd: U64
+  {nr_failed(M.loft_ls(LO.Ls{False{}, cs}, nd)) == True{} : Bool}
+
+law turning_a_loft_outline_keeps_every_edge:
+  for us: List<&2, LO.Ru>
+  {List.length(&2, LO.Ru, LO.step(us)) == List.length(&2, LO.Ru, us) : Nat}
+
+law mirror_reads_the_body_it_mirrors:
+  for base: U64
+  for ax: U64
+  for f: M.Sel
+  {M.op_has_base(M.O_mirror{base, ax, f}) == True{} : Bool}
+
+law sweep_refuses_a_non_sketch:
+  for rs: List<&2, F.Region>
+  for b: M.Body
+  for path: M.Body
+  for e: X.Env
+  for nd: U64
+  {nr_failed(M.op_sw_sk_go(M.osw_code(False{}, path), rs, b, e, nd)) == True{} : Bool}
+
+law sweep_needs_a_path_in_its_sketch:
+  for rs: List<&2, F.Region>
+  for e: X.Env
+  for nd: U64
+  {nr_failed(M.osw_first([], rs, e, nd)) == True{} : Bool}
+
+law sweep_section_is_one_outline:
+  for rs: List<&2, F.Region>
+  for sr: F.SR
+  for e: X.Env
+  for nd: U64
+  {nr_failed(M.osw_one(False{}, rs, sr, e, nd)) == True{} : Bool}

@@ -40,10 +40,6 @@ def fp_r0(+f: Fp) -> F64:
   Fp{+r0, dr, z0, dz} = f
   r0
 
-def fp_dr(+f: Fp) -> F64:
-  Fp{r0, +dr, z0, dz} = f
-  dr
-
 def fp_z0(+f: Fp) -> F64:
   Fp{r0, dr, +z0, dz} = f
   z0
@@ -173,9 +169,6 @@ def th_loop4(+k: Nat, +ne: Nat, +pa: V.Vec2, +pb: V.Vec2, +pc: V.Vec2, +pdd: V.V
 
 def th_loop2(+k: Nat, +ne: Nat, +z0: F64, +z1: F64, +c: F64, +l: F64) -> List<&2, BD.Use>:
   th_loop4(k, ne, v2(th_c(0.0f64, z0, c), 0.0f64), v2(th_c(l, z0, c), 0.0f64), v2(th_c(l, z1, c), 1.0f64), v2(th_c(0.0f64, z1, c), 1.0f64))
-
-def th_loop(+k: Nat, +ne: Nat, +q: Tq, +f: Fp) -> List<&2, BD.Use>:
-  th_loop2(k, ne, fp_z0(f), F64.add(fp_z0(f), fp_dz(f)), q_c(q), q_l(q))
 
 def th_loop4r(+k: Nat, +ne: Nat, +pa: V.Vec2, +pb: V.Vec2, +pc: V.Vec2, +pdd: V.Vec2) -> List<&2, BD.Use>:
   [us(Nat.add(ne, prv(k)), True{}, pa, pb), us(Nat.add(ne, Nat.add(8n, k)), False{}, pc, pb),

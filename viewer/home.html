@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BendCAD</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="viewer.css">
+<link rel="stylesheet" href="shell.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M8 1l6 3.5v7L8 15l-6-3.5v-7z%22 fill=%22%236EE7FF%22/%3E%3C/svg%3E">
+</head>
+<body class="home" data-theme="night">
+<header id="hb"><span class="mark">BendCAD</span><div class="sbox"><input id="hs" placeholder="Search your designs" spellcheck="false"></div><button id="h-in">Open a file</button><button id="h-new" class="go">New design</button></header>
+<main><div class="hh"><h1>Designs</h1><span id="hdir"></span></div><div class="cards" id="grid"></div></main>
+<div id="ctx" hidden></div><div id="modal" hidden></div><div id="toasts"></div>
+<script type="module" src="home.js"></script>
+</body>
+</html>

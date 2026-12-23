@@ -64,7 +64,7 @@
     0
    ]
   },
-  "seconds": 0.028327226638793945,
+  "seconds": 0.02851247787475586,
   "raw": "]x[9.99999999999999, 10.00000000000001]x[14.999999999999991, 15.000000000000009] inertia-centroid [649999.9999993487, 650000.0000006517] [499999.9999994992, 500000.00000050105] [249999.99999974968, 250000.00000025047] [-2.454578169360848e-11, 2.425413166133583e-11] [-2.68093859993517e-11, 2.7172364664708572e-11] [-1.2453854482713139e-11, 1.2334660269829777e-11] status=certified method=divergence\n\n"
  },
  {
@@ -132,7 +132,7 @@
     0
    ]
   },
-  "seconds": 0.25849008560180664,
+  "seconds": 0.29732608795166016,
   "raw": "x[-0.000001239631196664595, 0.000001239631196997069]x[4.999999935867486, 5.000000064132514] inertia-centroid [11453.71274145922, 11453.733690965426] [11453.678904065937, 11453.767528353166] [9817.42268994287, 9817.53139498594] [-0.022447758604675915, 0.02244775860512463] [-0.005013768192447294, 0.005013768192309945] [-0.002488749132789573, 0.002488749132789573] status=certified method=divergence\n\n"
  },
  {
@@ -200,7 +200,7 @@
     0
    ]
   },
-  "seconds": 0.21946096420288086,
+  "seconds": 0.9260580539703369,
   "raw": "011828656978915298, 0.000011828656978915298]x[-1.248626182917869e-10, 1.248626182917869e-10] inertia-centroid [1715.6007381613676, 1715.8561975614703] [1715.643337278737, 1715.813598483604] [1715.600738161368, 1715.8561975614693] [-0.05421737317415406, 0.05421737317415406] [-0.027102437149701872, 0.027102437149906507] [-0.05421737317412327, 0.05421737317412327] status=certified method=divergence\n\n"
  },
  {
@@ -268,7 +268,7 @@
     0
    ]
   },
-  "seconds": 0.3257162570953369,
+  "seconds": 1.1439967155456543,
   "raw": "76e-7]x[-2.706361597292474e-7, 2.706361597292474e-7]x[-4.2150196436750657e-7, 4.2150196485897896e-7] inertia-centroid [30349031.902577408, 30349035.164122146] [30349031.902566098, 30349035.16413344] [57737183.81671381, 57737187.67603169] [-0.6258701946377979, 0.6258701928029834] [-0.9805221843028821, 0.9805221843028821] [-0.9803045684381092, 0.9803045684381092] status=certified method=divergence\n\n"
  },
  {
@@ -419,16 +419,16 @@
      265348.6969077318
     ],
     [
-     -0.0006387734026062837,
-     0.0006387733979230965
+     -0.0006387734023330097,
+     0.0006387733976270853
     ],
     [
-     -0.0005748250279997055,
-     0.0005748250388723163
+     -0.000574825027702384,
+     0.0005748250385749848
     ],
     [
-     -0.00032145769755182065,
-     0.0003214576979411407
+     -0.0003214576972417563,
+     0.00032145769765397293
     ]
    ]
   },
@@ -444,8 +444,8 @@
    1.1641532182693481e-10,
    3.763125278055668e-08
   ],
-  "seconds": 0.1311185359954834,
-  "raw": "23]x[9.999999978577419, 10.000000021422581]x[4.994400956053264, 4.994400964965137] inertia-centroid [163551.78671246645, 163551.78758118243] [163551.78583380088, 163551.788459848] [265348.6937107771, 265348.6969077318] [-0.0006387734026062837, 0.0006387733979230965] [-0.0005748250279997055, 0.0005748250388723163] [-0.00032145769755182065, 0.0003214576979411407] status=certified method=divergence\n\n"
+  "seconds": 0.5534415245056152,
+  "raw": "623]x[9.999999978577419, 10.000000021422581]x[4.994400956053264, 4.994400964965137] inertia-centroid [163551.78671246645, 163551.78758118243] [163551.78583380088, 163551.788459848] [265348.6937107771, 265348.6969077318] [-0.0006387734023330097, 0.0006387733976270853] [-0.000574825027702384, 0.0005748250385749848] [-0.0003214576972417563, 0.00032145769765397293] status=certified method=divergence\n\n"
  },
  {
   "name": "sphere.cut_by_box",
@@ -500,15 +500,15 @@
    816.7404285405955,
    5.000000000000001,
    5.000000000000001,
-   4.318848829281945,
-   13702.457173228177,
-   13702.457173228133,
-   15423.119574620701,
-   7.275957614183426e-12,
-   7.275957614183426e-12,
-   7.275957614183426e-12
+   4.3188488292819445,
+   13702.457173228198,
+   13702.457173228111,
+   15423.119574620687,
+   1.0913936421275139e-11,
+   3.637978807091713e-12,
+   3.637978807091713e-12
   ],
-  "seconds": 0.1710069179534912,
+  "seconds": 0.2893378734588623,
   "raw": "01753450754]x[4.9999824629103005, 5.0000175370896995]x[4.318828345284354, 4.318869313249145] inertia-centroid [13702.192439325268, 13702.721906126846] [13702.19269605164, 13702.721649400548] [15422.773347623068, 15423.465801116057] [-0.05930792514151715, 0.05930792514144894] [-0.19753252602624694, 0.19753252456205916] [-0.19783348918124238, 0.19783348918078764] status=certified method=divergence\n\n"
  },
  {
@@ -572,7 +572,7 @@
    0.0,
    0.0
   ],
-  "seconds": 0.11091494560241699,
+  "seconds": 0.09915280342102051,
   "raw": "9999971818483, 2.000000002818152]x[2.9285714272460583, 2.9285714298967984] inertia-centroid [599.685154123768, 599.6851612267128] [599.6851487342093, 599.6851666162713] [642.7698458710793, 642.7698679778645] [-0.000004486754379313687, 0.0000044867543702691] [-0.0000027502483887255474, 0.000002750248385909794] [-0.0000012810604624657862, 0.000001281060447595142] status=certified method=divergence\n\n"
  },
  {
@@ -821,7 +821,7 @@
    131837.53740906014,
    131837.53740906014
   ],
-  "seconds": 8.807972192764282,
+  "seconds": 9.019742727279663,
   "raw": "5 hz=[124674.5483053958, 124633.32238028485, 124619.25124414914] est=124611.95982780523 bound=14.071136135709821 status=estimated\nmode 6 hz=[131878.0683405816, 131852.40012831756, 131843.47424118966] est=131838.71555562047 bound=8.92588712790166 status=estimated\nmode 7 hz=[131879.32718881906, 131852.6023625871, 131843.5152389671] est=131838.83346053478 bound=9.08712361997459 status=estimated\nmode 8 hz=[131889.5210552662, 131856.9448057403, 131845.36564895828] est=131838.98015200318 bound=11.579156782012433 status=estimated\nmode 9 hz=[131890.21049472643, 131857.23007615167, 131845.3882581595] est=131838.75448631585 bound=11.841817992157303 status=estimated\nmode 10 hz=[131890.51397287063, 131857.58855387595, 131845.48234376768] est=131838.44267554663 bound=12.10621010826435 status=estimated\nmethod=T10 isosurface-stuffing mesh, block LOBPCG; bound from three levels h, h/2^(1/3), h/2^(2/3)\n\n"
  },
  {
@@ -838,7 +838,7 @@
    ]
   ],
   "want": 1.4629528959588416,
-  "seconds": 0.891324520111084,
+  "seconds": 1.015385389328003,
   "raw": "=9.999964823890998 tip=0.0002634744817553569 growth_max=0.00026942192865561724 vm_max=13.11327323109618 pcg_rz=3.1390147425950067e-22\ntip_growth_mm [0.00026191782610085777, 0.0002611473481268565, 0.0002634744817553569] est=0.0002634744817553569 bound=0.0000046542672570008044 status=estimated-nonmonotone\nmax_growth_mm [0.00027293018359485357, 0.0002725968335776311, 0.00026942192865561724] est=0.00026942192865561724 bound=0.00000634980984402767 status=estimated-nonmonotone\nmax_von_mises_mpa [13.078010627153404, 13.071622664916786, 13.11327323109618] est=13.11327323109618 bound=0.08330113235878756 status=estimated-nonmonotone\nwork_nmm [1.4615506126426439, 1.4624658848099032, 1.4627577975003694] est=1.4628944971448403 bound=0.000291912690466134 status=estimated\nmethod=T10 isosurface-stuffing mesh, clamped nodes within R of the axis, consistent centrifugal load, PCG; bound from three levels\n\n"
  },
  {
@@ -876,8 +876,8 @@
    ]
   ],
   "seconds": [
-   5.497825384140015,
-   5.68715238571167
+   5.3660194873809814,
+   5.673593282699585
   ],
   "raw": " tets=8936 curved=0 held=2978 rigid=0 iters=14 residual=6.264735447659255e-7\nmode 1 hz=[42783.462491707825, 42916.948135346436, 42465.28759576048] est=42465.28759576048 bound=903.3210791719175 status=estimated-nonmonotone\nmode 2 hz=[42803.03013010548, 42945.42102652637, 43173.883668261646] est=43173.883668261646 bound=456.92528347055486 status=estimated-nonmonotone\nmode 3 hz=[89277.47535026756, 89392.77554576646, 89482.00108262127] est=89787.32421400698 bound=305.32313138571044 status=estimated\nmethod=T10 isosurface-stuffing mesh, block LOBPCG; bound from three levels h, h/2^(1/3), h/2^(2/3)\n\n"
  },
@@ -906,8 +906,8 @@
   "s_beam": 3800.626076123671,
   "modes_lines_identical": true,
   "seconds": [
-   36.18562626838684,
-   35.69352078437805
+   36.11466574668884,
+   35.42016267776489
   ],
   "raw": "level h=1.5 nodes=11515 tets=6422 curved=0 held=95 rigid=0 iters=100 residual=24.122140684318698\nlevel h=1.1905507889761495 nodes=19876 tets=11683 curved=0 held=120 rigid=0 iters=100 residual=0.3837886835181742\nlevel h=0.9449407874211548 nodes=37071 tets=22590 curved=0 held=186 rigid=0 iters=100 residual=1.4628378205246075\nmode 1 hz=[383.15395520592773, 383.0117255179183, 382.9381310879424] est=382.85921916601393 bound=0.07891192192846574 status=estimated\nmethod=T10 isosurface-stuffing mesh, block LOBPCG; bound from three levels h, h/2^(1/3), h/2^(2/3)\nforced mode 1 stress_per_pressure=[3677.154218941698, 3720.581450666818, 3952.251194330627] est=3952.251194330627 bound=463.3394873276184 status=estimated-nonmonotone away_from_clamp=[3443.958438075194, 3512.711892278915, 3474.902206302796] est=3474.902206302796 bound=137.5069084074421 status=estimated-nonmonotone\nforced basis: resonant von Mises stress per unit pressure amplitude and unit amplification Q, s = B vm / (m w^2) in MPa per MPa: B is the integral of |phi . n| over the whole boundary (quadratic triangles, 7-point rule), which bounds |integral p phi . n| for any pressure field with |p| <= 1; vm is the peak von Mises of the mode shape over every tetrahedron (away_from_clamp: over those with no held node); m = phi' M phi; w the mode's circular frequency. The resonant stress is Q p_max s\n\n"
  },
@@ -944,7 +944,7 @@
    "99.99999999999983",
    "99.99999999999952"
   ],
-  "seconds": 6.877030849456787,
+  "seconds": 6.7617027759552,
   "raw": "level h=2 nodes=16671 tets=10316 held=251 load_area_mm2=99.99999999999991 vm_max=441.1270988630229 vm_away_from_clamp=343.32264955591023 u_max=0.44001889932406096\nlevel h=1.5874010519681994 nodes=30424 tets=19546 held=357 load_area_mm2=99.99999999999983 vm_max=451.53564142964154 vm_away_from_clamp=335.8832895023761 u_max=0.4402948571153146\nlevel h=1.259921049894873 nodes=60999 tets=40220 held=593 load_area_mm2=99.99999999999952 vm_max=527.576393888333 vm_away_from_clamp=369.09206355155266 u_max=0.43992203530565777\nmax_von_mises_mpa [441.1270988630229, 451.53564142964154, 527.576393888333] est=527.576393888333 bound=152.08150491738286 status=estimated-nonmonotone\nmax_von_mises_away_from_clamp_mpa [343.32264955591023, 335.8832895023761, 369.09206355155266] est=369.09206355155266 bound=66.41754809835311 status=estimated-nonmonotone\nmax_displacement_mm [0.44001889932406096, 0.4402948571153146, 0.43992203530565777] est=0.43992203530565777 bound=0.0007456436193136184 status=estimated-nonmonotone\nwork_nmm [436.5600096697691, 436.82781388438985, 436.4476409655985] est=436.4476409655985 bound=0.7603458375826904 status=estimated-nonmonotone\nmethod=T10 isosurface-stuffing mesh, clamped nodes held, the force spread as a uniform traction F/A over the boundary triangles whose centroid lies in the box (quadratic triangles, 7-point rule), PCG; bound from three levels; away_from_clamp excludes tetrahedra with a held node\n\n"
  },
  {
@@ -970,7 +970,7 @@
    "union": 31105.854420538577
   },
   "check": "ok: embedded, shells outward, cavities nested",
-  "eval": "000000000096]x[-0.5000000000000926, 20.0000000000001] vertices=60 edges=110 faces=52 solids=1 genus=0 linear_uncertainty=9.237055564881302e-14 | proof: wall-sweep\nnode 1: ok material=add faces_created=0 faces_modified=0 solids=1 through_holes=0 | volume=[31105.854420506526, 31105.854420570635] area=[11707.18278009058, 11707.18278011407] bbox=[19.999999999999865, 70.00000000000017]x[-40.00000000000015, 40.00000000000015]x[-5.000000000000127, 20.000000000000103] vertices=48 edges=82 faces=37 solids=1 genus=0 linear_uncertainty=1.589839371263226e-13 | proof: k1-crossing-certified V48 E82 F37 S1\n\n"
+  "eval": "000000515]x[-0.5000000000000997, 20.000000000000384] vertices=60 edges=110 faces=52 solids=1 genus=0 linear_uncertainty=9.237055564881434e-14 | proof: wall-sweep\nnode 1: ok material=add faces_created=0 faces_modified=0 solids=1 through_holes=0 | volume=[31105.854420506526, 31105.854420570635] area=[11707.18278009058, 11707.18278011407] bbox=[19.999999999999865, 70.00000000000017]x[-40.00000000000015, 40.00000000000015]x[-5.000000000000127, 20.000000000000387] vertices=48 edges=82 faces=37 solids=1 genus=0 linear_uncertainty=1.5898393712632267e-13 | proof: k1-crossing-certified V48 E82 F37 S1\n\n"
  },
  {
   "name": "blend.wall_moments",
@@ -1022,7 +1022,7 @@
    ]
   },
   "want": 11512.690669178452,
-  "seconds": 0.19473028182983398,
+  "seconds": 0.2000281810760498,
   "raw": "9]x[-3.210559179090719e-9, 3.2105597320859394e-9]x[9.546235260740527, 9.546235272714329] inertia-centroid [3165340.0458838018, 3165340.0495588602] [576919.3433672872, 576919.3463754156] [2908281.4033444873, 2908281.405041684] [-0.00034827560713328234, 0.000348275624981352] [-1236.2069815124805, -1236.2059716681085] [-0.001173283698379077, 0.0011732837043577742] status=certified method=divergence\n\n"
  },
  {
@@ -1045,32 +1045,32 @@
  {
   "name": "machine.narrow_slot_3axis",
   "ok": true,
-  "seconds": 0.10016322135925293,
+  "seconds": 0.09957122802734375,
   "out": "machine tool=ball r=2 flute=12 holder-r=6 holder-l=30 axes=3 samples-per-side=3 gap=0.02\nface 0 reach=9/9\nface 1 reach=9/9\nface 2 reach=0/9 blocked=(25,16.666666666666668,0)\nface 3 reach=7/7\nface 4 reach=9/9\nface 5 reach=7/7\nface 6 reach=9/9\nface 7 reach=0/9 blocked=(16,16.666666666666668,5)\nface 8 reach=0/9 blocked=(16.5,16.666666666666668,9.166666666666668)\nface 9 reach=0/9 blocked=(13.5,16.666666666666668,9.166666666666668)\nedge 23 sharp-concave radius=0\nedge 22 sharp-concave radius=0\nverdict not-machinable samples=86 reachable=50 blocked=36 uncertain=0 tight-faces=0 sharp-concave-edges=2 status=certified\n\n"
  },
  {
   "name": "machine.narrow_slot_5axis",
   "ok": true,
-  "seconds": 0.24770379066467285,
+  "seconds": 0.24522066116333008,
   "out": "machine tool=ball r=2 flute=12 holder-r=6 holder-l=30 axes=5 samples-per-side=3 gap=0.02\nface 0 reach=9/9\nface 1 reach=9/9\nface 2 reach=9/9\nface 3 reach=7/7\nface 4 reach=9/9\nface 5 reach=7/7\nface 6 reach=9/9\nface 7 reach=0/9 blocked=(16,16.666666666666668,5)\nface 8 reach=0/9 blocked=(16.5,16.666666666666668,9.166666666666668)\nface 9 reach=0/9 blocked=(13.5,16.666666666666668,9.166666666666668)\nedge 23 sharp-concave radius=0\nedge 22 sharp-concave radius=0\nverdict not-machinable samples=86 reachable=59 blocked=27 uncertain=0 tight-faces=0 sharp-concave-edges=2 status=certified\n\n"
  },
  {
   "name": "machine.box",
   "ok": true,
-  "seconds": 0.030094385147094727,
+  "seconds": 0.029769420623779297,
   "out": "machine tool=ball r=2 flute=12 holder-r=6 holder-l=30 axes=5 samples-per-side=3 gap=0.02\nface 0 reach=9/9\nface 1 reach=9/9\nface 2 reach=9/9\nface 3 reach=9/9\nface 4 reach=9/9\nface 5 reach=9/9\nverdict machinable samples=54 reachable=54 blocked=0 uncertain=0 tight-faces=0 sharp-concave-edges=0 status=certified\n\n",
   "out3": "-l=30 axes=3 samples-per-side=3 gap=0.02\nface 0 reach=9/9\nface 1 reach=0/9 blocked=(25,16.666666666666668,0)\nface 2 reach=9/9\nface 3 reach=9/9\nface 4 reach=9/9\nface 5 reach=9/9\nverdict not-machinable samples=54 reachable=45 blocked=9 uncertain=0 tight-faces=0 sharp-concave-edges=0 status=certified\n\n"
  },
  {
   "name": "machine.hole_below_ball_radius",
   "ok": true,
-  "seconds": 0.400343656539917,
+  "seconds": 0.4166719913482666,
   "out": "machine tool=ball r=2 flute=12 holder-r=6 holder-l=30 axes=5 samples-per-side=2 gap=0.02\nface 0 reach=4/4\nface 1 reach=4/4\nface 2 reach=0/4 blocked=(15.75,10.747669981187853,6)\nface 3 reach=4/4\nface 4 reach=4/4\nface 5 reach=4/4\nface 6 reach=4/4\nface 7 reach=0/4 concave-radius=1.5 below-tool-radius blocked=(16.5,10,9)\nedge 12 sharp-concave radius=0\nverdict not-machinable samples=32 reachable=24 blocked=8 uncertain=0 tight-faces=1 sharp-concave-edges=1 status=certified\n\n"
  },
  {
   "name": "machine.rotated_blade_root",
   "ok": true,
-  "seconds": 1.1610887050628662,
+  "seconds": 1.1306509971618652,
   "out": "each=4/4\nface 19 reach=4/4\nface 20 reach=0/0\nface 21 reach=4/4\nface 22 reach=4/4\nface 23 reach=0/0\nface 24 reach=4/4\nface 25 reach=4/4\nface 26 reach=3/3\nface 27 reach=4/4\nface 28 reach=4/4\nface 29 reach=2/2\nface 30 reach=4/4\nface 31 reach=4/4\nface 32 reach=2/2\nface 33 reach=0/0\nverdict machinable samples=106 reachable=106 blocked=0 uncertain=0 tight-faces=0 sharp-concave-edges=0 status=certified\n\n",
   "wide": "0/4 concave-radius=1 below-tool-radius blocked=(12.288897826812212,20.047154894414604,0.07612046748871226)\nface 25 reach=4/4\nface 26 reach=3/3\nface 27 reach=0/4 concave-radius=1 below-tool-radius blocked=(13.994205674429303,21.031714839287513,0.0761204674887126)\nface 28 reach=4/4\nface 29 reach=2/2\nface 30 reach=0/4 concave-radius=1 below-tool-radius blocked=(13.643615512299997,22.794250606910964,0.07612046748871215)\nface 31 reach=4/4\nface 32 reach=2/2\nface 33 reach=0/0\nverdict not-machinable samples=106 reachable=66 blocked=40 uncertain=0 tight-faces=10 sharp-concave-edges=0 status=certified\n\n"
  },
@@ -1097,7 +1097,7 @@
    235292.6115102745
   ],
   "exact": 235292.61151003928,
-  "seconds": 0.16374945640563965,
+  "seconds": 0.15512800216674805,
   "eval": "d=0 faces_modified=0 solids=1 through_holes=1 | volume=[235292.6115098039, 235292.6115102745] area=[158266.24535688615, 158266.2453572027] bbox=[-77.00000000000024, 101.00000000000024]x[-93.00000000000024, 70.00000000000024]x[-3.000000000000181, 63.0000000000002] vertices=62 edges=98 faces=38 solids=1 genus=1 linear_uncertainty=3.5993430458347636e-13 | proof: k1-crossing-certified V62 E98 F38 S1\n\n"
  }
 ]

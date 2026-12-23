@@ -1,0 +1,321 @@
+{
+ "binary": "bendcad-r209",
+ "passed": 41,
+ "total": 41,
+ "cases": [
+  {
+   "case": "box",
+   "want": 11999.999999999998,
+   "volume": [
+    11999.999999987718,
+    12000.000000012285
+   ],
+   "ok": true
+  },
+  {
+   "case": "torus",
+   "want": 9869.604401089355,
+   "volume": [
+    9869.604353311888,
+    9869.604448866836
+   ],
+   "ok": true
+  },
+  {
+   "case": "sphere",
+   "want": 1436.755040241732,
+   "volume": [
+    1436.7550074781268,
+    1436.7550730053383
+   ],
+   "ok": true
+  },
+  {
+   "case": "cone",
+   "want": 1218.9379495928392,
+   "volume": [
+    1218.9379494441953,
+    1218.937949740556
+   ],
+   "ok": true
+  },
+  {
+   "case": "pointed cone",
+   "want": 804.247719318987,
+   "volume": [
+    804.2477191886674,
+    804.2477194477999
+   ],
+   "ok": true
+  },
+  {
+   "case": "tilted cylinder",
+   "want": 2261.9467105846506,
+   "volume": [
+    2261.946710572594,
+    2261.9467105965355
+   ],
+   "ok": true
+  },
+  {
+   "case": "plate with hole",
+   "want": 11214.601836602551,
+   "volume": [
+    11214.601816366823,
+    11214.601856838286
+   ],
+   "ok": true
+  },
+  {
+   "case": "countersunk plate",
+   "want": 11044.955833308702,
+   "volume": [
+    11044.955823106933,
+    11044.955843510377
+   ],
+   "ok": true
+  },
+  {
+   "case": "rounded box",
+   "want": 11736.02352341454,
+   "volume": [
+    11736.02286434436,
+    11736.02418248508
+   ],
+   "ok": true
+  },
+  {
+   "case": "part cylinder",
+   "want": 1439.9999999998668,
+   "volume": [
+    1439.9999999476265,
+    1440.0000000524221
+   ],
+   "ok": true
+  },
+  {
+   "case": "part torus",
+   "want": 7068.5834705759125,
+   "volume": [
+    7068.583433149579,
+    7068.583508004422
+   ],
+   "ok": true
+  },
+  {
+   "case": "boss",
+   "want": 15015.928947446198,
+   "volume": [
+    15015.928894490542,
+    15015.92900040187
+   ],
+   "ok": true
+  },
+  {
+   "case": "domed post",
+   "want": 2714.3360527015807,
+   "volume": [
+    2714.3347297775244,
+    2714.337375625647
+   ],
+   "ok": true
+  },
+  {
+   "case": "slanted cut",
+   "want": 678.5840131696448,
+   "volume": [
+    678.5834266247739,
+    678.5845647144779
+   ],
+   "ok": true
+  },
+  {
+   "case": "crossed cylinders",
+   "want": 9992.233079864205,
+   "volume": [
+    9992.23229912396,
+    9992.233861609104
+   ],
+   "ok": true
+  },
+  {
+   "case": "inch file",
+   "want": 11044.955833308702,
+   "volume": [
+    11044.955823118205,
+    11044.955843521646
+   ],
+   "ok": true
+  },
+  {
+   "case": "metre file",
+   "want": 11044.955833308702,
+   "volume": [
+    11044.955823106933,
+    11044.955843510377
+   ],
+   "ok": true
+  },
+  {
+   "case": "centimetre file",
+   "want": 11214.601836602551,
+   "volume": [
+    11214.601816366823,
+    11214.601856838286
+   ],
+   "ok": true
+  },
+  {
+   "case": "degree file",
+   "want": 11044.955833308702,
+   "volume": [
+    11044.955823106933,
+    11044.955843510377
+   ],
+   "ok": true
+  },
+  {
+   "case": "box: drilled",
+   "want": 11717.25666117692,
+   "volume": [
+    11717.256661165202,
+    11717.256661188638
+   ],
+   "ok": true
+  },
+  {
+   "case": "box: drilled: mesh",
+   "ok": true
+  },
+  {
+   "case": "plate with hole: drilled",
+   "want": 11114.105444389434,
+   "volume": [
+    11114.105444378216,
+    11114.105444400448
+   ],
+   "ok": true
+  },
+  {
+   "case": "plate with hole: drilled: mesh",
+   "ok": true
+  },
+  {
+   "case": "countersunk plate: drilled",
+   "want": 10763.298177424882,
+   "volume": [
+    10763.298012733108,
+    10763.298340185896
+   ],
+   "ok": true
+  },
+  {
+   "case": "countersunk plate: drilled: mesh",
+   "ok": true
+  },
+  {
+   "case": "rounded box: drilled",
+   "want": 11233.368698840175,
+   "volume": [
+    11233.368698828679,
+    11233.368698852017
+   ],
+   "ok": true
+  },
+  {
+   "case": "rounded box: drilled: mesh",
+   "ok": true
+  },
+  {
+   "case": "torus: drilled",
+   "want": 9746.505857415557,
+   "volume": [
+    9746.504155457524,
+    9746.507547909534
+   ],
+   "ok": true
+  },
+  {
+   "case": "torus: drilled: mesh",
+   "ok": true
+  },
+  {
+   "case": "sphere: drilled",
+   "want": 1268.2588056414456,
+   "volume": [
+    1268.2582201616328,
+    1268.259390929209
+   ],
+   "ok": true
+  },
+  {
+   "case": "sphere: drilled: mesh",
+   "ok": true
+  },
+  {
+   "case": "cone: drilled",
+   "want": 1071.402717141344,
+   "volume": [
+    1071.4026468770699,
+    1071.402784491635
+   ],
+   "ok": true
+  },
+  {
+   "case": "cone: drilled: mesh",
+   "ok": true
+  },
+  {
+   "case": "tilted cylinder: drilled",
+   "want": 2018.8896897704724,
+   "volume": [
+    2018.8895349157326,
+    2018.8898419327231
+   ],
+   "ok": true
+  },
+  {
+   "case": "tilted cylinder: drilled: mesh",
+   "ok": true
+  },
+  {
+   "case": "boss: drilled",
+   "want": 13759.291886010285,
+   "volume": [
+    13759.291885996525,
+    13759.291886024046
+   ],
+   "ok": true
+  },
+  {
+   "case": "boss: drilled: mesh",
+   "ok": true
+  },
+  {
+   "case": "crossed cylinders: drilled",
+   "want": 9489.578255290246,
+   "volume": [
+    9489.577666707755,
+    9489.57884487656
+   ],
+   "ok": true
+  },
+  {
+   "case": "crossed cylinders: drilled: mesh",
+   "ok": true
+  },
+  {
+   "case": "part cylinder: drilled",
+   "want": 1377.1681469280982,
+   "volume": [
+    1377.1681469268628,
+    1377.168146929619
+   ],
+   "ok": true
+  },
+  {
+   "case": "part cylinder: drilled: mesh",
+   "ok": true
+  }
+ ]
+}

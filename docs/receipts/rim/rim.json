@@ -1,0 +1,435 @@
+{
+ "binary": "b889713633aa8fc5bb987139da13b923a91ea0f644a8ce8b23e3c5429ccb7f7e",
+ "passed": 42,
+ "total": 42,
+ "checks": [
+  {
+   "name": "plate rim: fillet matches OpenCascade",
+   "ok": true,
+   "ours": [
+    4618.457757862552,
+    4618.457759637391
+   ],
+   "theirs": 4618.45777433172,
+   "step": 4618.457758749942,
+   "valid": true
+  },
+  {
+   "name": "plate rim: chamfer matches OpenCascade",
+   "ok": true,
+   "ours": [
+    4549.430272412298,
+    4549.4302724294475
+   ],
+   "theirs": 4549.430285840155,
+   "step": 4549.430272420855,
+   "valid": true
+  },
+  {
+   "name": "plate rim from a corner: fillet matches OpenCascade",
+   "ok": true,
+   "ours": [
+    4618.457757862552,
+    4618.457759637391
+   ],
+   "theirs": 4618.45777433172,
+   "step": 4618.457758749942,
+   "valid": true
+  },
+  {
+   "name": "plate rim from a corner: chamfer matches OpenCascade",
+   "ok": true,
+   "ours": [
+    4549.430272412298,
+    4549.4302724294475
+   ],
+   "theirs": 4549.430285840155,
+   "step": 4549.430272420855,
+   "valid": true
+  },
+  {
+   "name": "plate bottom rim: fillet matches OpenCascade",
+   "ok": true,
+   "ours": [
+    4647.6300207188915,
+    4647.630021546164
+   ],
+   "theirs": 4647.63003381103,
+   "step": 4647.6300211325015,
+   "valid": true
+  },
+  {
+   "name": "plate bottom rim: chamfer matches OpenCascade",
+   "ok": true,
+   "ours": [
+    4616.578132312157,
+    4616.578132331273
+   ],
+   "theirs": 4616.5781439934435,
+   "step": 4616.578132321698,
+   "valid": true
+  },
+  {
+   "name": "slot mouth: fillet matches the exact volume",
+   "ok": true,
+   "ours": [
+    3914.3793008744683,
+    3914.379301321527
+   ],
+   "theirs": 3914.3793010979953,
+   "step": 3914.379301098168,
+   "valid": true
+  },
+  {
+   "name": "slot mouth: chamfer matches the exact volume",
+   "ok": true,
+   "ours": [
+    3899.1209192230394,
+    3899.1209192422707
+   ],
+   "theirs": 3899.120919232654,
+   "step": 3899.1209192328265,
+   "valid": true
+  },
+  {
+   "name": "open rim square ends: fillet matches the exact volume",
+   "ok": true,
+   "ours": [
+    4465.210435376593,
+    4465.21043538617
+   ],
+   "theirs": 4465.21043538138,
+   "step": 4465.210435381047,
+   "valid": true
+  },
+  {
+   "name": "open rim square ends: chamfer matches the exact volume",
+   "ok": true,
+   "ours": [
+    4363.834733205565,
+    4363.834733214294
+   ],
+   "theirs": 4363.834733209928,
+   "step": 4363.834733209604,
+   "valid": true
+  },
+  {
+   "name": "open rim slanted end: fillet matches the exact volume",
+   "ok": true,
+   "ours": [
+    4044.7271709869033,
+    4044.7271846192093
+   ],
+   "theirs": 4044.72717781815,
+   "step": 4044.7271778058102,
+   "valid": true
+  },
+  {
+   "name": "open rim slanted end: chamfer matches the exact volume",
+   "ok": true,
+   "ours": [
+    4021.2934315805655,
+    4021.29343158861
+   ],
+   "theirs": 4021.2934315845873,
+   "step": 4021.2934315842485,
+   "valid": true
+  },
+  {
+   "name": "bends both ways: fillet matches the exact volume",
+   "ok": true,
+   "ours": [
+    6327.752158390034,
+    6327.7521584032
+   ],
+   "theirs": 6327.7521583962125,
+   "step": 6327.752158396285,
+   "valid": true
+  },
+  {
+   "name": "bends both ways: chamfer matches the exact volume",
+   "ok": true,
+   "ours": [
+    6290.864288193797,
+    6290.8642882063805
+   ],
+   "theirs": 6290.864288199685,
+   "step": 6290.8642881997675,
+   "valid": true
+  },
+  {
+   "name": "spline plate: fillet matches the exact volume",
+   "ok": true,
+   "ours": [
+    3878.3585653268965,
+    3878.3585657755066
+   ],
+   "theirs": 3878.358565551202,
+   "step": 3878.3585655512456,
+   "valid": true
+  },
+  {
+   "name": "spline plate: chamfer matches the exact volume",
+   "ok": true,
+   "ours": [
+    3861.943494385612,
+    3861.943494393521
+   ],
+   "theirs": 3861.9434943895703,
+   "step": 3861.943494389611,
+   "valid": true
+  },
+  {
+   "name": "turned and moved: fillet matches OpenCascade",
+   "ok": true,
+   "ours": [
+    4618.457757862552,
+    4618.457759637391
+   ],
+   "theirs": null,
+   "step": 4618.457758749929,
+   "valid": true
+  },
+  {
+   "name": "turned and moved: chamfer matches OpenCascade",
+   "ok": true,
+   "ours": [
+    4549.430272412298,
+    4549.4302724294475
+   ],
+   "theirs": null,
+   "step": 4549.43027242084,
+   "valid": true
+  },
+  {
+   "name": "cone base: fillet matches the exact volume",
+   "ok": true,
+   "ours": [
+    1724.6876242835958,
+    1724.6876372476684
+   ],
+   "theirs": 1724.6876307656319,
+   "step": 1724.6876307656305,
+   "valid": true
+  },
+  {
+   "name": "cone base: chamfer matches the exact volume",
+   "ok": true,
+   "ours": [
+    1784.164149349878,
+    1784.1641508582463
+   ],
+   "theirs": 1784.1641501040622,
+   "step": 1784.1641501040622,
+   "valid": true
+  },
+  {
+   "name": "flat cone base: fillet matches the exact volume",
+   "ok": true,
+   "ours": [
+    855.3585347258925,
+    855.3585424480284
+   ],
+   "theirs": 855.3585385869602,
+   "step": 855.3585385869583,
+   "valid": true
+  },
+  {
+   "name": "flat cone base: chamfer matches the exact volume",
+   "ok": true,
+   "ours": [
+    900.6746949789022,
+    900.6746958122101
+   ],
+   "theirs": 900.6746953955546,
+   "step": 900.6746953955546,
+   "valid": true
+  },
+  {
+   "name": "steep cone base: fillet matches the exact volume",
+   "ok": true,
+   "ours": [
+    1940.425470136151,
+    1940.4254803962672
+   ],
+   "theirs": 1940.4254752662082,
+   "step": 1940.4254752662077,
+   "valid": true
+  },
+  {
+   "name": "steep cone base: chamfer matches the exact volume",
+   "ok": true,
+   "ours": [
+    1923.6631824924216,
+    1923.6631836120227
+   ],
+   "theirs": 1923.6631830522213,
+   "step": 1923.663183052221,
+   "valid": true
+  },
+  {
+   "name": "countersink mouth: fillet matches the exact volume",
+   "ok": true,
+   "ours": [
+    11462.750049178121,
+    11462.750049212285
+   ],
+   "theirs": 11462.750049195196,
+   "step": 11462.750049195192,
+   "valid": true
+  },
+  {
+   "name": "countersink mouth: chamfer matches the exact volume",
+   "ok": true,
+   "ours": [
+    11445.846440303487,
+    11445.846440337746
+   ],
+   "theirs": 11445.846440320613,
+   "step": 11445.84644032061,
+   "valid": true
+  },
+  {
+   "name": "countersink on a tilted plate: fillet matches the exact volume",
+   "ok": true,
+   "ours": [
+    11462.750049178121,
+    11462.750049212285
+   ],
+   "theirs": 11462.750049195194,
+   "step": 11462.75004919519,
+   "valid": true
+  },
+  {
+   "name": "countersink on a tilted plate: chamfer matches the exact volume",
+   "ok": true,
+   "ours": [
+    11445.846440303487,
+    11445.846440337746
+   ],
+   "theirs": 11445.84644032061,
+   "step": 11445.846440320607,
+   "valid": true
+  },
+  {
+   "name": "fillet: any edge of the rim gives the same solid",
+   "ok": true,
+   "a": [
+    4618.457757862552,
+    4618.457759637391
+   ],
+   "b": [
+    4618.457757862552,
+    4618.457759637391
+   ]
+  },
+  {
+   "name": "fillet: moving the body changes nothing",
+   "ok": true,
+   "a": [
+    4618.457757862552,
+    4618.457759637391
+   ],
+   "c": [
+    4618.457757862552,
+    4618.457759637391
+   ]
+  },
+  {
+   "name": "chamfer: any edge of the rim gives the same solid",
+   "ok": true,
+   "a": [
+    4549.430272412298,
+    4549.4302724294475
+   ],
+   "b": [
+    4549.430272412298,
+    4549.4302724294475
+   ]
+  },
+  {
+   "name": "chamfer: moving the body changes nothing",
+   "ok": true,
+   "a": [
+    4549.430272412298,
+    4549.4302724294475
+   ],
+   "c": [
+    4549.430272412298,
+    4549.4302724294475
+   ]
+  },
+  {
+   "name": "pocket floor: fillet matches the exact volume",
+   "ok": true,
+   "ours": [
+    7050.36338245394,
+    7050.3633828247575
+   ],
+   "theirs": 7050.363382639348,
+   "step": 7050.363382639507,
+   "valid": true
+  },
+  {
+   "name": "boss foot: fillet matches the exact volume",
+   "ok": true,
+   "ours": [
+    3871.0188620759377,
+    3871.01886252297
+   ],
+   "theirs": 3871.018862299453,
+   "step": 3871.018862299247,
+   "valid": true
+  },
+  {
+   "name": "boss top: fillet matches the exact volume",
+   "ok": true,
+   "ours": [
+    3849.1940459344846,
+    3849.1940462996795
+   ],
+   "theirs": 3849.1940461170802,
+   "step": 3849.1940461168742,
+   "valid": true
+  },
+  {
+   "name": "corner smaller than the round: fillet is refused in plain terms",
+   "ok": true,
+   "reply": "| volume=[4671.238898033526, 4671.2388980434125] area=[2225.575191893, 2225.5751918967544] bbox=[-7.105427357601003e-14, 40.000000000000085]x[-7.105427357601003e-14, 20.000000000000078]x[-7.105427357601003e-14, 6.000000000000073] vertices=16 edges=24 faces=10 solids=1 genus=0 linear_uncertainty=7.105427357601002e-14\nnode 90: error invalid-input | fillet @ node 90 | why: rim-corner-too-tight: a corner of the rim has too small a radius | fix: use at most 4.95\n\nrejected: the design was not changed\n"
+  },
+  {
+   "name": "rim deeper than the plate: fillet is refused in plain terms",
+   "ok": true,
+   "reply": "es=0 | volume=[1557.0796326777686, 1557.079632681211] area=[1779.9114857495865, 1779.9114857529846] bbox=[-7.105427357601003e-14, 40.000000000000085]x[-7.105427357601003e-14, 20.000000000000078]x[-7.105427357601003e-14, 2.000000000000072] vertices=16 edges=24 faces=10 solids=1 genus=0 linear_uncertainty=7.105427357601002e-14\nnode 90: error invalid-input | fillet @ node 90 | why: rim-taller-than-wall: the wall beside the rim is too short | fix: use at most 2\n\nrejected: the design was not changed\n"
+  },
+  {
+   "name": "rim reaching the slot: chamfer is refused in plain terms",
+   "ok": true,
+   "reply": "654824563281, 6542.654824585454] area=[2931.1857894864143, 2931.1857894920663] bbox=[-7.105427357601003e-14, 40.000000000000085]x[-7.105427357601003e-14, 20.000000000000078]x[-7.105427357601003e-14, 10.000000000000075] vertices=28 edges=40 faces=14 solids=1 genus=1 linear_uncertainty=7.105427357601002e-14\nnode 90: error invalid-input | chamfer @ node 90 | why: rim-meets-another-edge: another edge of the face is too close | fix: use at most 6.929999999999999\n\nrejected: the design was not changed\n"
+  },
+  {
+   "name": "upright edge: fillet is refused in plain terms",
+   "ok": true,
+   "reply": "1893, 2225.5751918967544] bbox=[-7.105427357601003e-14, 40.000000000000085]x[-7.105427357601003e-14, 20.000000000000078]x[-7.105427357601003e-14, 6.000000000000073] vertices=16 edges=24 faces=10 solids=1 genus=0 linear_uncertainty=7.105427357601002e-14\nnode 90: error invalid-input | fillet @ node 90 | why: rim-wall-not-straight: n2.c0.wall.1.0 n2.c0.wall.2.0 | fix: a rim needs lines and arcs whose walls are flat, cylindrical or conical about the face normal\n\nrejected: the design was not changed\n"
+  },
+  {
+   "name": "foot of a boss: chamfer is refused in plain terms",
+   "ok": true,
+   "reply": " 2307.8406743546225] bbox=[-7.105427357601006e-14, 40.00000000000009]x[-7.105427357601006e-14, 20.00000000000008]x[-7.105427357601006e-14, 10.00000000000006] vertices=28 edges=40 faces=15 solids=1 genus=0 linear_uncertainty=8.681944052568734e-14 | proof: k1-crossing-certified V28 E40 F15 S1\nnode 90: error invalid-input | chamfer @ node 90 | why: edge-not-convex: n2.c0.top n3.c0.wall.0.0 | fix: chamfers add no material; an inside edge needs a fillet or a pad\n\nrejected: the design was not changed\n"
+  },
+  {
+   "name": "the operation is written and read back unchanged",
+   "ok": true,
+   "text": ")\n(node 2 (prism 0 6 (region (path 5 0 (line 35 0) (arc 35 5 5 40 5 ccw) (line 40 15) (arc 35 15 5 35 20 ccw) (line 5 20) (arc 5 15 5 0 15 ccw) (line 0 5) (arc 5 5 5 5 0 ccw)))) (intent create any any any any))\n(node 3 (fillet 2 (rim 2 n2.c0.top n2.c0.wall.0.0) 1.5) (intent remove any any any any))\n"
+  },
+  {
+   "name": "the rim follows when the plate is stretched",
+   "ok": true,
+   "reply": "968034821161, 2659.968034826575] bbox=[-8.881784197001381e-14, 50.00000000000082]x[-8.881784197001381e-14, 20.00000000000038]x[-8.881784197001381e-14, 6.000000000000176] vertices=24 edges=40 faces=18 solids=1 genus=0 linear_uncertainty=8.881784197001379e-14 | proof: local-blend-certified\n\ncommitted\n",
+   "volume": [
+    5808.800675041074,
+    5808.800677164644
+   ]
+  }
+ ]
+}

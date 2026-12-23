@@ -140,6 +140,9 @@ def eq_12(+x: F64, +sc: F64) -> Bool:
 def pt_mag(+p: V.Point) -> F64:
   F64.max(F64.abs(S.px(p)), F64.max(F64.abs(S.py(p)), F64.abs(S.pz(p))))
 
+def touch_tol(+x: F64, +y: F64) -> F64:
+  F64.mul(1.0e-12f64, F64.add(1.0f64, F64.add(F64.abs(x), F64.abs(y))))
+
 def pt_fin(+p: V.Point) -> Bool:
   Bool.and(F64.is_lt(F64.abs(S.px(p)), 1.0e150f64),
     Bool.and(F64.is_lt(F64.abs(S.py(p)), 1.0e150f64), F64.is_lt(F64.abs(S.pz(p)), 1.0e150f64)))
@@ -1143,8 +1146,27 @@ def cc_skew_go(st: Bool, +s1: S.SF, +s2: S.SF, +gs: List<&2, G.GVal>, +bx: BX, +
     case True{}: stein(s1, s2, gs)
     case False{}: k5_solve(s1, s2, gs, bx, hs)
 
+def bx_slab(+b: BX) -> Bool:
+  BX{+x0, +x1, +y0, +y1, +z0, +z1} = b
+  +m = F64.max(F64.max(F64.max(F64.abs(x0), F64.abs(x1)), F64.max(F64.abs(y0), F64.abs(y1))), F64.max(F64.abs(z0), F64.abs(z1)))
+  F64.is_le(F64.min(F64.sub(x1, x0), F64.min(F64.sub(y1, y0), F64.sub(z1, z0))), F64.mul(1.0e-5f64, F64.add(1.0f64, m)))
+
+def cc_kiss_d(+d: F64, +r1: F64, +r2: F64, +tol: F64, +slab: Bool) -> Bool:
+  Bool.or(F64.is_le(F64.sub(F64.add(r1, r2), tol), d), Bool.and(slab, F64.is_le(F64.abs(F64.sub(d, F64.abs(F64.sub(r1, r2)))), tol)))
+
+def cc_kiss(+s1: S.SF, +s2: S.SF, +bx: BX) -> Bool:
+  +o1 = S.sf_o(s1)
+  +o2 = S.sf_o(s2)
+  +d = F64.abs(S.dot(S.psub(o2, o1), S.dunit(S.cross(S.sf_a(s1), S.sf_a(s2)))))
+  cc_kiss_d(d, S.sf_r(s1), S.sf_r(s2), touch_tol(d, F64.add(pt_mag(o1), pt_mag(o2))), bx_slab(bx))
+
+def cc_skew_k(kiss: Bool, +s1: S.SF, +s2: S.SF, +gs: List<&2, G.GVal>, +bx: BX, +hs: List<&2, V.Point>) -> ICS:
+  match kiss:
+    case True{}: ICS{[], 0u64}
+    case False{}: cc_skew_go(stein_ok(s1, s2), s1, s2, gs, bx, hs)
+
 def cc_skew(+s1: S.SF, +s2: S.SF, +gs: List<&2, G.GVal>, +bx: BX, +hs: List<&2, V.Point>) -> ICS:
-  cc_skew_go(stein_ok(s1, s2), s1, s2, gs, bx, hs)
+  cc_skew_k(cc_kiss(s1, s2, bx), s1, s2, gs, bx, hs)
 
 def cc_par(+s1: S.SF, +s2: S.SF) -> ICS:
   +a = S.sf_a(s1)
@@ -1262,6 +1284,9 @@ def ks_sel(+sk: S.SF, +ss: S.SF, +gs: List<&2, G.GVal>, +bx: BX, +hs: List<&2, V
 def tc(+o: V.Point, +a: V.Dir, +h: F64, +rho: F64) -> IC:
   sp_circ(S.padd(o, h, a), a, rho)
 
+def tc_on(+o: V.Point, +a: V.Dir, +h: F64, +rho: F64, +rest: List<&2, IC>) -> List<&2, IC>:
+  Bool.pick(List<&2, IC>, F64.is_lt(0.0f64, rho), tc(o, a, h, rho) <> rest, rest)
+
 def tp_perp(+st: S.SF, +h: F64) -> ICS:
   +o = S.sf_o(st)
   +a = S.sf_a(st)
@@ -1270,9 +1295,9 @@ def tp_perp(+st: S.SF, +h: F64) -> ICS:
   +q = F64.mul(F64.add(r, h), F64.sub(r, h))
   +tq = F64.mul(1.0e-12f64, F64.mul(r, r))
   +w = F64.sqrt(F64.max(0.0f64, q))
-  Bool.pick(ICS, F64.is_le(F64.abs(q), tq), ics_of([tc(o, a, h, bigr)]),
+  Bool.pick(ICS, F64.is_le(F64.abs(q), tq), ics_of(tc_on(o, a, h, bigr, [])),
     Bool.pick(ICS, F64.is_lt(q, 0.0f64), ICS{[], 0u64},
-      ics_of([tc(o, a, h, F64.add(bigr, w)), tc(o, a, h, F64.sub(bigr, w))])))
+      ics_of(tc_on(o, a, h, F64.add(bigr, w), tc_on(o, a, h, F64.sub(bigr, w), [])))))
 
 def tp_axial(+sp: S.SF, +st: S.SF) -> ICS:
   +n = S.sf_a(sp)
@@ -1281,9 +1306,6 @@ def tp_axial(+sp: S.SF, +st: S.SF) -> ICS:
   +bigr = S.sf_r(st)
   +r = S.sf_r2(st)
   ics_of([sp_circ(S.padd(o, bigr, w), n, r), sp_circ(S.padd(o, F64.neg(bigr), w), n, r)])
-
-def sep_tol(+x: F64) -> F64:
-  F64.mul(1.0e-9f64, F64.add(1.0f64, F64.abs(x)))
 
 def ax_dist(+p: V.Point, +o: V.Point, +a: V.Dir) -> F64:
   +v = S.psub(p, o)
@@ -1298,7 +1320,8 @@ def tp_sep(+n: V.Dir, +a: V.Dir, +dl: F64, +sp: S.SF, +st: S.SF, +gs: List<&2, G
   +c = F64.div(S.dot(a, n), F64.mul(S.dlen(a), S.dlen(n)))
   +ext = F64.add(F64.mul(S.sf_r(st), F64.sqrt(F64.max(0.0f64, F64.sub(1.0f64, F64.mul(c, c))))), S.sf_r2(st))
   +d = F64.div(F64.abs(dl), S.dlen(n))
-  tp_sep_d(F64.is_lt(F64.add(ext, sep_tol(ext)), d), sp, st, gs, bx, hs)
+  +mag = F64.add(pt_mag(S.sf_o(sp)), pt_mag(S.sf_o(st)))
+  tp_sep_d(F64.is_lt(F64.sub(ext, touch_tol(ext, mag)), d), sp, st, gs, bx, hs)
 
 def tp_go_d(+code: U64, +dl: F64, +sp: S.SF, +st: S.SF, +gs: List<&2, G.GVal>, +bx: BX, +hs: List<&2, V.Point>) -> ICS:
   match code:
@@ -1331,8 +1354,10 @@ def tcy_sep(+sc: S.SF, +st: S.SF, +gs: List<&2, G.GVal>, +bx: BX, +hs: List<&2, 
   +rc = S.sf_r(sc)
   +d = ax_dist(S.sf_o(st), S.sf_o(sc), ac)
   +par = F64.is_le(S.dlen(S.cross(ac, at)), F64.mul(1.0e-12f64, F64.mul(S.dlen(ac), S.dlen(at))))
-  +out = F64.is_lt(F64.add(F64.add(F64.add(bigr, r), rc), sep_tol(d)), d)
-  +hole = Bool.and(par, F64.is_lt(F64.add(F64.add(F64.add(d, r), rc), sep_tol(bigr)), bigr))
+  +mag = F64.add(pt_mag(S.sf_o(sc)), pt_mag(S.sf_o(st)))
+  +tol = touch_tol(F64.add(d, bigr), mag)
+  +out = F64.is_lt(F64.sub(F64.add(F64.add(bigr, r), rc), tol), d)
+  +hole = Bool.and(par, F64.is_lt(F64.sub(F64.add(F64.add(d, r), rc), tol), bigr))
   tcy_sep_d(Bool.or(out, hole), sc, st, gs, bx, hs)
 
 def tcy_c(+sc: S.SF, +c: V.Point, +rc: F64) -> IC:

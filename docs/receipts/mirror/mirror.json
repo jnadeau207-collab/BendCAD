@@ -1,0 +1,264 @@
+{
+ "binary": "/home/jesse/bc/bendcad-r209",
+ "passed": 17,
+ "total": 17,
+ "cases": [
+  {
+   "name": "box_about_yz",
+   "ok": true,
+   "bad": [],
+   "volume": [
+    11999.999999988799,
+    12000.000000011201
+   ],
+   "mirrored": [
+    11999.999999988799,
+    12000.000000011201
+   ],
+   "joined": [
+    23999.999999976,
+    24000.000000024
+   ],
+   "seconds": 1.2
+  },
+  {
+   "name": "holed_plate_about_own_side",
+   "ok": true,
+   "bad": [],
+   "volume": [
+    11161.94088973559,
+    11161.940889757916
+   ],
+   "mirrored": [
+    11161.94088973559,
+    11161.940889757916
+   ],
+   "joined": [
+    22323.881779471176,
+    22323.88177951583
+   ],
+   "seconds": 2.12
+  },
+  {
+   "name": "holed_plate_about_xy",
+   "ok": true,
+   "bad": [],
+   "volume": [
+    11161.94088973559,
+    11161.940889757916
+   ],
+   "mirrored": [
+    11161.94088973559,
+    11161.940889757916
+   ],
+   "joined": [
+    22323.88177947118,
+    22323.881779515832
+   ],
+   "seconds": 1.93
+  },
+  {
+   "name": "holed_plate_through_middle",
+   "ok": true,
+   "bad": [],
+   "volume": [
+    11161.94088973559,
+    11161.940889757916
+   ],
+   "mirrored": [
+    11161.94088973559,
+    11161.940889757916
+   ],
+   "joined": null,
+   "seconds": 5.96,
+   "join": "validation-rejected: edge-crossing-uncertain 13 14"
+  },
+  {
+   "name": "tilted_plane",
+   "ok": true,
+   "bad": [],
+   "volume": [
+    11161.94088973559,
+    11161.940889757916
+   ],
+   "mirrored": [
+    11161.94088973559,
+    11161.940889757916
+   ],
+   "joined": [
+    22323.881779471176,
+    22323.881779515836
+   ],
+   "seconds": 1.08,
+   "join": "commits"
+  },
+  {
+   "name": "moved_and_turned_body",
+   "ok": true,
+   "bad": [],
+   "volume": [
+    11161.94088973559,
+    11161.940889757916
+   ],
+   "mirrored": [
+    11161.94088973559,
+    11161.940889757916
+   ],
+   "joined": [
+    22323.881779471176,
+    22323.881779515836
+   ],
+   "seconds": 0.82,
+   "join": "commits"
+  },
+  {
+   "name": "filleted_block",
+   "ok": true,
+   "bad": [],
+   "volume": [
+    11418.106036229607,
+    11418.106036235067
+   ],
+   "mirrored": [
+    11418.106036229607,
+    11418.106036235067
+   ],
+   "joined": [
+    22836.212072439186,
+    22836.212072490147
+   ],
+   "seconds": 0.93
+  },
+  {
+   "name": "cone",
+   "ok": true,
+   "bad": [],
+   "volume": [
+    2617.9938779914373,
+    2617.993877991551
+   ],
+   "mirrored": [
+    2617.9938779914373,
+    2617.993877991551
+   ],
+   "joined": [
+    5235.987755982874,
+    5235.987755983103
+   ],
+   "seconds": 0.33,
+   "join": "commits"
+  },
+  {
+   "name": "torus",
+   "ok": true,
+   "bad": [],
+   "volume": [
+    6316.546816688846,
+    6316.546816705534
+   ],
+   "mirrored": [
+    6316.546816688846,
+    6316.546816705534
+   ],
+   "joined": [
+    12633.09363337769,
+    12633.09363341107
+   ],
+   "seconds": 0.4
+  },
+  {
+   "name": "sphere_in_block",
+   "ok": true,
+   "bad": [],
+   "volume": [
+    25473.185970314033,
+    25473.185970396687
+   ],
+   "mirrored": [
+    25473.185970314033,
+    25473.185970396687
+   ],
+   "joined": [
+    50946.371940628065,
+    50946.371940793375
+   ],
+   "seconds": 0.47
+  },
+  {
+   "name": "pointed_pit_in_block",
+   "ok": true,
+   "bad": [],
+   "volume": [
+    25982.123980210923,
+    25982.123980262888
+   ],
+   "mirrored": [
+    25982.123980210923,
+    25982.123980262888
+   ],
+   "joined": [
+    51964.24796042185,
+    51964.24796052578
+   ],
+   "seconds": 0.56
+  },
+  {
+   "name": "tapered_twisted_loft",
+   "ok": true,
+   "bad": [],
+   "volume": [
+    3773.333333332667,
+    3773.333333334
+   ],
+   "mirrored": [
+    3773.333333332667,
+    3773.333333334
+   ],
+   "joined": [
+    7546.666666665333,
+    7546.666666668001
+   ],
+   "seconds": 0.19,
+   "join": "commits"
+  },
+  {
+   "name": "spur_gear",
+   "ok": true,
+   "bad": [],
+   "volume": [
+    2217.5501207717766,
+    2217.550120790707
+   ],
+   "mirrored": [
+    2217.5501207717766,
+    2217.550120790707
+   ],
+   "joined": [
+    4435.100241543552,
+    4435.100241581415
+   ],
+   "seconds": 8.25,
+   "join": "commits"
+  },
+  {
+   "name": "refuses modelled thread",
+   "ok": true,
+   "out": "genus=0 linear_uncertainty=2.842170943040401e-14\nnode 9: error invalid-input | mirror @ node 9 | why: mirrored-thread-is-left-handed | fix: mirror the body first and cut its modelled threads afterwards\n\nrejected: the design was not changed\n"
+  },
+  {
+   "name": "refuses curved face",
+   "ok": true,
+   "out": "faces=3 solids=1 genus=0 linear_uncertainty=2.842170943040401e-14\nnode 9: error invalid-input | mirror @ node 9 | why: plane-face-not-planar: n1.c0.wall.0.0 | fix: select a planar face or a datum plane\n\nrejected: the design was not changed\n"
+  },
+  {
+   "name": "refuses no such plane",
+   "ok": true,
+   "out": "r, revolve, cone, sphere, torus, sweep, loft, chamfer, fillet, draft, offset, shell, thicken, pattern, pattern-holes, flat, bend, hem, loft-open, sweep-open, patch, thicken-open, naca4, blade or import\n\nrejected: the design was not changed\n"
+  },
+  {
+   "name": "refuses a datum plane as the body",
+   "ok": true,
+   "out": "@ node 9 | why: datum-plane-not-a-solid: mirror expects a solid body, not a datum plane | fix: pass a solid node as the base body; use (plane ID) as a feature face selector or in (prism (plane ID) ...)\n\nrejected: the design was not changed\n"
+  }
+ ]
+}

@@ -1,6 +1,7 @@
 import { FORMS, fill, parse, show, split, nodeText } from './features.js';
 
-const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+import { esc } from './api.js';
+import { show as len, showLen, scale, unit, toKernel, evalKernel } from './units.js';
 const nice = (x, d = 3) => String(+(+x).toFixed(d) || 0);
 const isNum = t => typeof t === 'string' && /^-?\d+(\.\d+)?(e-?\d+)?$/i.test(t);
 const AX = [[1, 0, 0], [0, 1, 0], [0, 0, 1]], AN = ['X', 'Y', 'Z'], TINT = { add: 0x36D6F5, cut: 0xFF9A4D, move: 0x36D6F5, bad: 0xFF5A5A };
@@ -17,7 +18,7 @@ export function gizmos(ctx) {
     let t = x; for (const i of path) t = t && t[i];
     if (t === undefined || t === 'through') return null;
     const now = valueOf(t), prm = typeof t === 'string' && !isNum(t) && live.doc.params.find(p => p.name === t);
-    return { now, sign, name: `${s.op.match(/^\((\S+)/)[1]} ${n.id}`, prm: prm && prm.name, edit: d => {
+    return { now, sign, name: wb.nameOf(n), prm: prm && prm.name, edit: d => {
       if (prm) return [ctx.param(prm, nice(now + d, 6))];
       const y = parse(s.op)[0]; let u = y; for (const i of path.slice(0, -1)) u = u[i];
       u[path[path.length - 1]] = now != null ? nice(now + d, 6) : ['+', t, nice(d, 6)];
@@ -111,6 +112,7 @@ export function gizmos(ctx) {
     }
     return { s, pts };
   }
+  const spread = on => { const es = on ? wb.rims(wb.ents).flatMap(r => r.es) : wb.ents; return on && !es.every(edgeFrame) ? wb.ents : es; };
   function edgeGhost(es, round) {
     const fr = es.map(e => edgeFrame(e)), g = place(ghost(TINT.cut, false), es[0].part, new Float32Array(0)), N = round ? 9 : 1;
     const count = fr.reduce((c, f) => c + (f.pts.length - 1) * N * 18, 0), arr = new Float32Array(count);
@@ -152,13 +154,13 @@ export function gizmos(ctx) {
 
   G.refresh = () => {
     G.list = []; G.sel = '';
-    if (!live.doc || ctx.blocked() || G.drag || wb.sk.on || st.expT > 0 || st.run) return dirty();
+    if (!live.doc || ctx.blocked() || G.drag || wb.sk.on || st.expT > 0 || st.run || wb.form || wb.tool) return dirty();
     const e = wb.ents[0];
     if (e && e.kind === 'face' && wb.ents.length === 1) {
       const f = facet(e), s = f.name && source(f.name, f.kind);
       if (f.frame && !(s && s.what)) {
         const n = f.frame.n, k = s && s.push, r = k ? null : outline(e);
-        if (k || r) G.list.push({ kind: 'push', at: onFace(e), dir: n, part: e.part, label: k ? k.name : 'push / pull', show: d => k && k.now != null ? `${nice(k.now + k.sign * d)} mm` : `${d >= 0 ? '+' : ''}${nice(d)} mm`, value: d => k && k.now != null ? k.now + k.sign * d : d, back: x => k && k.now != null ? (x - k.now) * k.sign : x,
+        if (k || r) G.list.push({ kind: 'push', at: onFace(e), dir: n, part: e.part, label: k ? k.name : 'push / pull', show: d => k && k.now != null ? showLen(k.now + k.sign * d) : `${d >= 0 ? '+' : ''}${showLen(d)}`, value: d => k && k.now != null ? k.now + k.sign * d : d, back: x => k && k.now != null ? (x - k.now) * k.sign : x,
           ghost: () => pushGhost(e, n), min: k && k.now != null && k.sign > 0 ? 0.001 - k.now : -Infinity,
           edits: d => k ? { edits: k.edit(k.sign * d), label: `push ${k.name} to ${k.now == null ? nice(d) : nice(k.now + k.sign * d)}` } : { steps: [{ make: () => `(${d > 0 ? 'pad' : 'pocket'} ${e.part.node} (face ${e.part.node} ${f.name}) ${nice(Math.abs(d), 6)} ${r})`, mat: d > 0 ? 'add' : 'remove', base: e.part.node }], label: d > 0 ? 'push face' : 'pull face' } });
       }
@@ -166,7 +168,7 @@ export function gizmos(ctx) {
         const c = mean(e), r = s.size.now;
         if (s.what === 'radius' && f.axis) {
           const o = V(f.axis.o), d = V(f.axis.d), t = faceTris(e), q = V(t.slice(0, 3)), m = V(c), ax = o.clone().addScaledVector(d, m.clone().sub(o).dot(d)), view = camera().getWorldDirection(new THREE.Vector3()), out = view.clone().cross(d); if (out.length() < 1e-3) out.copy(q).sub(ax).addScaledVector(d, -q.clone().sub(ax).dot(d)); out.normalize();
-          G.list.push({ kind: 'radius', at: ax.clone().addScaledVector(out, r).toArray(), dir: out.toArray(), part: e.part, label: s.size.name, show: x => `R ${nice(r + x)}`, value: x => r + x, back: x => x - r, min: 0.01 - r, ghost: () => radialGhost(e, f.axis.o, f.axis.d, r), edits: x => ({ edits: s.size.edit(x), label: `radius of ${s.size.name} to ${nice(r + x)}` }) });
+          G.list.push({ kind: 'radius', at: ax.clone().addScaledVector(out, r).toArray(), dir: out.toArray(), part: e.part, label: s.size.name, show: x => `⌀ ${len(2 * (r + x))}`, value: x => 2 * (r + x), back: x => x / 2 - r, min: 0.01 - r, ghost: () => radialGhost(e, f.axis.o, f.axis.d, r), edits: x => ({ edits: s.size.edit(x), label: `radius of ${s.size.name} to ${nice(r + x)}` }) });
         } else {
           const t = faceTris(e), es = edgesOf(e.part, f.name).filter(b => b.pts.length === 6), a = es.sort((x, y) => Math.hypot(...P3(y.pts, 0).map((v, i) => v - y.pts[3 + i])) - Math.hypot(...P3(x.pts, 0).map((v, i) => v - x.pts[3 + i])));
           if (a.length >= 2) {
@@ -176,7 +178,7 @@ export function gizmos(ctx) {
             const half = w.length() / 2;
             const depth = s.what === 'fillet' ? half * half / Math.sqrt(Math.max(1e-9, r * r - half * half)) : Math.sqrt(Math.max(1e-9, r * r - half * half));
             const corner = mid.clone().addScaledVector(nm, depth).addScaledVector(along, V(c).sub(mid).dot(along)), inn = nm.clone().negate(), rate = V(c).sub(corner).dot(inn) / r;
-            if (t.length && isFinite(rate) && rate > 1e-6) G.list.push({ kind: 'radius', at: corner.clone().addScaledVector(inn, rate * r).toArray(), dir: inn.toArray(), rate, part: e.part, label: s.size.name, show: x => `${s.what === 'fillet' ? 'R' : 'C'} ${nice(r + x)}`, value: x => r + x, back: x => x - r, min: 0.01 - r, ghost: () => scaleGhost(e, corner.toArray(), along.toArray(), r), edits: x => ({ edits: s.size.edit(x), label: `${s.what} of node ${s.size.name.split(' ')[1]} to ${nice(r + x)}` }) });
+            if (t.length && isFinite(rate) && rate > 1e-6) G.list.push({ kind: 'radius', at: corner.clone().addScaledVector(inn, rate * r).toArray(), dir: inn.toArray(), rate, part: e.part, label: s.size.name, show: x => `${s.what === 'fillet' ? 'R' : 'C'} ${len(r + x)}`, value: x => r + x, back: x => x - r, min: 0.01 - r, ghost: () => scaleGhost(e, corner.toArray(), along.toArray(), r), edits: x => ({ edits: s.size.edit(x), label: `${s.what} of ${s.size.name} to ${nice(r + x)}` }) });
           }
         }
       }
@@ -185,15 +187,15 @@ export function gizmos(ctx) {
       if (f.every(Boolean)) ['Fillet', 'Chamfer'].forEach((name, i) => {
         const F = f[0].pts, k = F.length === 2 ? null : Math.floor((F.length - 1) * (i ? 0.62 : 0.5)), t = i ? 0.7 : 0.5, p = k == null ? { ...F[0], q: F[0].q.clone().lerp(F[1].q, t) } : F[k], dir = p.u.clone().add(p.w).normalize().negate();
         const form = FORMS.find(x => x.name === name), key = i ? 'Setback' : 'Radius';
-        G.list.push({ kind: 'edge', at: p.q.toArray(), dir: dir.toArray(), part: e.part, icon: i ? '◆' : '●', flip: true, label: name, show: d => `${i ? 'C' : 'R'} ${nice(Math.abs(d))}`, value: Math.abs, back: Math.abs, min: -Infinity, ghost: () => { const g = edgeGhost(wb.ents, !i), s = g.set; g.set = d => s(Math.abs(d)); return g; },
-          edits: d => { const es = wb.ents.map(x => wb.describe(x)); return { steps: es.map((x, j) => { const base = ids => j ? ids[j - 1] : e.part.node; return { make: ids => fill(form.tpl, { [key]: nice(Math.abs(d), 6), '@base': base(ids), '@edge': `(edge ${base(ids)} ${x.a} ${x.b})` }), mat: form.mat, base }; }), label: `${name.toLowerCase()} ${nice(Math.abs(d))}` }; } });
+        G.list.push({ kind: 'edge', at: p.q.toArray(), dir: dir.toArray(), part: e.part, icon: i ? '◆' : '●', flip: true, label: name, show: d => `${i ? 'C' : 'R'} ${len(Math.abs(d))}`, value: Math.abs, back: Math.abs, min: -Infinity, ghost: () => { const g = edgeGhost(spread(true), !i), s = g.set; g.set = d => s(Math.abs(d)); return g; },
+          edits: d => { const es = wb.rims(wb.ents); return { steps: es.map((x, j) => { const base = ids => j ? ids[j - 1] : e.part.node; return { make: ids => fill(form.tpl, { [key]: nice(Math.abs(d), 6), '@base': base(ids), '@edge': wb.edgeRef(x, base(ids)) }), mat: wb.inside(x) ? 'add' : form.mat, base }; }), label: `${name.toLowerCase()} ${nice(Math.abs(d))}` }; } });
       });
     } else if (!e && st.selMode === 'part' && st.sel.size === 1) {
       const p = [...st.sel][0]; if (p.node == null) return dirty();
       const b = new THREE.Box3().setFromObject(p.mesh), c = b.getCenter(new THREE.Vector3()), n = nodeOf(p.node), mv = n.op === 'move' ? parse(split(n).op)[0] : null, cl = c.toArray();
       AX.forEach((d, i) => {
         const T = new THREE.Matrix4();
-        G.list.push({ kind: 'move', color: i, world: true, at: cl, dir: d, part: p, label: `move ${AN[i]}`, show: x => `${AN[i]} ${x >= 0 ? '+' : ''}${nice(x)} mm`, value: x => x, back: x => x, min: -Infinity, ghost: () => { const g = bodyGhost(p); g.set = x => g.at(T.makeTranslation(d[0] * x, d[1] * x, d[2] * x)); return g; },
+        G.list.push({ kind: 'move', color: i, world: true, at: cl, dir: d, part: p, label: `move ${AN[i]}`, show: x => `${AN[i]} ${x >= 0 ? '+' : ''}${showLen(x)}`, value: x => x, back: x => x, min: -Infinity, ghost: () => { const g = bodyGhost(p); g.set = x => g.at(T.makeTranslation(d[0] * x, d[1] * x, d[2] * x)); return g; },
           edits: x => { if (mv && valueOf(mv[2 + i]) != null) { const k = knob(n, [2 + i]); if (!k.prm) return { edits: k.edit(x), label: `move node ${n.id}` }; } return { steps: [{ make: () => `(move ${p.node} ${d.map(v => nice(v * x, 6)).join(' ')} 0)`, mat: 'same', base: p.node }], label: 'move' }; } });
         G.list.push({ kind: 'turn', color: i, world: true, at: cl, dir: d, part: p, label: `rotate ${AN[i]}`, show: x => `${AN[i]} ${x >= 0 ? '+' : ''}${nice(x, 1)}°`, value: x => x, back: x => x, min: -Infinity, ghost: () => { const g = bodyGhost(p), R = new THREE.Matrix4(); g.set = x => { R.makeRotationAxis(V(d), x * Math.PI / 180); T.makeTranslation(...cl).multiply(R).multiply(new THREE.Matrix4().makeTranslation(...cl.map(v => -v))); g.at(T); }; return g; },
           edits: x => { const q = c.clone().applyAxisAngle(V(d), x * Math.PI / 180), o = c.clone().sub(q).toArray().map(v => nice(v, 6)), steps = [{ make: () => `(rotate ${p.node} ${AN[i].toLowerCase()} ${nice(x, 4)})`, mat: 'same', base: p.node }]; if (o.some(v => Math.abs(+v) > 1e-6)) steps.push({ make: ids => `(move ${ids[0]} ${o.join(' ')} 0)`, mat: 'same', base: ids => ids[0] }); return { steps, label: `rotate ${nice(x, 1)}° about ${AN[i]}` }; } });
@@ -271,10 +273,10 @@ export function gizmos(ctx) {
   G.cancel = () => { if (G.drag) { drop(G.drag.g); G.drag = null; G.refresh(); return true; } if (G.hud) { G.hud = null; dirty(); return true; } return false; };
   function ask(h) {
     const s = shape(h), q = s.q || s.ring[8];
-    inp.hidden = false; inp.innerHTML = `<input spellcheck="false" value="${h.kind === 'edge' ? 1 : nice(h.value(0))}">`;
+    inp.hidden = false; inp.innerHTML = `<input spellcheck="false" value="${h.kind === 'edge' ? 1 : h.kind === 'turn' ? nice(h.value(0)) : len(h.value(0), 6)}">`;
     inp.style.left = `${q[0] - 42}px`; inp.style.top = `${q[1] - 34}px`;
     const box = inp.querySelector('input'); box.focus(); box.select();
-    const prev = () => { const v = +box.value; if (box.value.trim() === '' || !isFinite(v)) return null; const d = h.back(v); G.drag = G.drag || { h, d: 0 }; G.set(Math.max(h.min, d)); return d; };
+    const prev = () => { if (box.value.trim() === '') return null; let v; try { v = evalKernel(toKernel(box.value, live.doc.params.map(p => p.name), h.kind === 'turn' ? 0 : 1), live.doc.params); } catch { return null; } if (!isFinite(v)) return null; const d = h.back(v); G.drag = G.drag || { h, d: 0 }; G.set(Math.max(h.min, d)); return d; };
     box.oninput = prev;
     G.typing = async ok => { if (inp.hidden) return; const d = ok ? prev() : null, g = G.drag && G.drag.g; box.blur(); inp.hidden = true; G.typing = null; if (d == null) { drop(g); G.drag = null; G.refresh(); } else await G.commit(h, d, g); };
     box.onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter') G.typing(true); if (e.key === 'Escape') G.typing(false); };
@@ -283,11 +285,11 @@ export function gizmos(ctx) {
   let formG = null;
   G.formed = () => {
     drop(formG); formG = null;
-    const m = wb.form; if (!m) return;
-    const num = k => valueOf(m.vals[k]);
-    if (m.f.on === 'edge' && wb.ents.every(edgeFrame)) { const r = num('Radius') ?? num('Setback'); if (r > 0) { formG = edgeGhost(wb.ents, m.f.name === 'Fillet'); formG.set(r); } }
+    const m = wb.form; if (!m || m.edit != null || document.body.dataset.preview || localStorage.getItem('bc.preview') !== 'off') return dirty();
+    const num = k => { try { const v = evalKernel(toKernel(m.vals[k] ?? '', live.doc.params.map(p => p.name)), live.doc.params); return Number.isFinite(v) ? v : null; } catch { return null; } };
+    if (m.f.on === 'edge' && spread(m.f.name !== 'Variable fillet').every(edgeFrame)) { const r = num('Radius') ?? num('Setback'); if (r > 0) { formG = edgeGhost(spread(m.f.name !== 'Variable fillet'), m.f.name !== 'Chamfer'); formG.set(r); } }
     else if (m.f.on === 'face' && wb.ents[0] && 'X' in m.vals) {
-      const F = facet(wb.ents[0]).frame, x = num('X'), y = num('Y'), M = { M2: 2.2, M3: 3.4, M4: 4.5, M5: 5.5, M6: 6.6, M8: 9, M10: 11 }, r = num('Radius') ?? (M[m.vals.Size] || 4) / 2, h = num('Height') ?? num('Depth') ?? st.radius * 2, up = m.f.mat === 'add' ? 1 : -1;
+      const F = facet(wb.ents[0]).frame, x = num('X'), y = num('Y'), M = { M2: 2.2, M3: 3.4, M4: 4.5, M5: 5.5, M6: 6.6, M8: 9, M10: 11 }, r = (num('Diameter') ?? (M[m.vals.Size] || 4)) / 2, h = num('Height') ?? num('Depth') ?? st.radius * 2, up = m.f.mat === 'add' ? 1 : -1;
       if (F && x != null && y != null && r > 0) { const o = V(F.o).addScaledVector(V(F.x), x).addScaledVector(V(F.y), y), n = V(F.n), u = V(F.x), w = V(F.y), a = []; for (let k = 0; k < 48; k++) { const p = i => o.clone().addScaledVector(u, r * Math.cos(i * Math.PI / 24)).addScaledVector(w, r * Math.sin(i * Math.PI / 24)), A = p(k), B = p(k + 1), C = A.clone().addScaledVector(n, up * h), D = B.clone().addScaledVector(n, up * h), O = o.clone().addScaledVector(n, up * h); for (const v of [A, B, C, C, B, D, C, D, O]) a.push(...v.toArray()); } formG = { g: place(ghost(up > 0 ? TINT.add : TINT.cut, up > 0), wb.ents[0].part, Float32Array.from(a)) }; }
     }
     dirty();

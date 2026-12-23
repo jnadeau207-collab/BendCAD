@@ -21,7 +21,14 @@ M8_ROOT = 4.0 - 0.5 * 1.0825317547305483 * 1.25
 CASES = [
     dict(name='plate', node=2, hidden=True, edits=[
         '(node 1 (box 60 40 8) (intent create any 0 1 0))',
-        '(node 2 (holes 1 (face 1 n1.c0.top) through (hole 8 8 3) (hole 52 8 3) (hole 52 32 3) (hole 8 32 3) (counterbore M5 30 20)) (intent remove any any 1 5))']),
+        '(node 2 (holes 1 (face 1 n1.c0.top) through (hole 8 8 3) (hole 52 8 3) (hole 52 32 3) (hole 8 32 3) (counterbore M5 30 20)) (intent remove any any 1 5))'],
+         table=[('TOP', 8, 8, r'%%c6 THRU 8'), ('TOP', 52, 8, r'%%c6 THRU 8'), ('TOP', 52, 32, r'%%c6 THRU 8'), ('TOP', 8, 32, r'%%c6 THRU 8'), ('TOP', 30, 20, r'M5 COUNTERBORE,  %%c5\.5 THRU \S+,  %%c10 DEEP \S+')]),
+    dict(name='holes_of_every_kind', node=4, hidden=True, edits=[
+        '(node 1 (box 60 40 20) (intent create any 0 1 0))',
+        '(node 2 (holes 1 (face 1 n1.c0.top) 12 (hole 15 20 4)) (intent remove any any any any))',
+        '(node 3 (holes 2 (face 1 n1.c0.top) through (tapped M6 45 20)) (intent remove any any any any))',
+        '(node 4 (pad 3 (face 1 n1.c0.top) 8 (region (circle 30 20 5))) (intent add any any any any))'],
+         table=[('TOP', 15, 20, r'%%c8 DEEP 12'), ('TOP', 45, 20, r'M6x1 6H THREAD,  %%c5(\.\d+)? THRU 20'), ('TOP', 30, 20, r'%%c10 x 8 LONG')]),
     dict(name='standoff_modelled_thread', node=1001, hidden=True, thread=dict(ext=False, rc=1.25, rr=1.5, z=(0.0, 10.0)), edits=[
         HEX, '(node 1001 (holes 1000 (face 1000 0 top) through (tapped M3 0 0 modelled)) (intent remove any any 1 1))']),
     dict(name='stud_external_thread', node=2, hidden=False, thread=dict(ext=True, rc=3.975, rr=M8_ROOT, z=(0.0, 16.0)), edits=[
@@ -109,6 +116,16 @@ def thread_checks(segs, th):
     return out
 
 
+def table_checks(rows, want):
+    out = [('the table has one row for each hole and diameter', len(rows) == len(want))]
+    for v, x, y, size in want:
+        hit = [r for r in rows if r[1] == v and abs(float(r[2]) - x) < 1e-3 and abs(float(r[3]) - y) < 1e-3 and re.fullmatch(size, r[4])]
+        out.append(('table row %s (%g, %g) %s' % (v, x, y, size), len(hit) == 1))
+    tags = {r[0]: r[4] for r in rows}
+    out.append(('tags are unique, and one letter means one size', len(tags) == len(rows) and all((a[0] == b[0]) == (tags[a] == tags[b]) for a in tags for b in tags)))
+    return out
+
+
 def seam_checks(segs, sp):
     if sp['kind'] == 'cyl':
         r = sp['r']
@@ -148,6 +165,9 @@ def run_case(c):
             checks += thread_checks(segs, c['thread'])
         else:
             checks.append(('no THIN lines and no thread note without a thread', all(v['thin'] == 0 for v in dc['views'].values()) and 'threads=0 ' in out))
+        if c.get('table'):
+            rec['table'] = DX.table(dx)
+            checks += table_checks(rec['table'], c['table'])
         if c.get('seam'):
             checks += seam_checks(segs, c['seam'])
         stp = os.path.join(wd, 'part.stp')

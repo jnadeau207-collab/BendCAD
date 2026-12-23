@@ -1,43 +1,43 @@
 {
- "binary_sha256": "d36644b0ca80ef801281ad917c7c5eebd30495acf54b3640619e4bca4fc49d30",
- "passed": 21,
+ "binary_sha256": "c5236b4709eb4bd9e15569d02cda15835272844fe8687d2d438dc0b6df2e1350",
+ "passed": 20,
  "total": 21,
  "results": [
   {
    "name": "cross.boxes",
    "ok": true,
    "info": "(1499.999999998499, 1500.000000001501)",
-   "seconds": 0.06
+   "seconds": 0.03
   },
   {
    "name": "cross.straddle",
    "ok": true,
    "info": "(7967.999999992034, 7968.000000007972)",
-   "seconds": 0.05
+   "seconds": 0.03
   },
   {
    "name": "cross.pierce_rod",
    "ok": true,
    "info": "(1039.999999998959, 1040.000000001041)",
-   "seconds": 0.05
+   "seconds": 0.03
   },
   {
    "name": "ok.sphere_corner",
    "ok": true,
-   "info": "(1791.6813486993124, 1791.6813487099434)",
-   "seconds": 0.15
+   "info": "(1791.6813486993126, 1791.6813487099437)",
+   "seconds": 0.03
   },
   {
    "name": "ok.mixed_cavity",
    "ok": true,
    "info": "(63839.99999993617, 63840.00000006385)",
-   "seconds": 0.09
+   "seconds": 0.03
   },
   {
    "name": "place.rot45_union_certified",
    "ok": true,
    "info": "s=16 edges=24 faces=12 solids=2 genus=0 linear_uncertainty=5.864155379725051e-13",
-   "seconds": 0.02
+   "seconds": 0.03
   },
   {
    "name": "place.rot45_diff_certified",
@@ -49,19 +49,19 @@
    "name": "feature.on_boolean",
    "ok": true,
    "info": "(1509.424777959259, 1509.42477796228)",
-   "seconds": 0.14
+   "seconds": 0.04
   },
   {
    "name": "feature.on_compound",
    "ok": true,
    "info": "node 1: ok material=create faces_created=6 faces_modified=0 solids=1 through_holes=0 | volume=[999.9999999990786, 1000.0000000009214] area=[599.9999999996268, 6",
-   "seconds": 0.13
+   "seconds": 0.04
   },
   {
    "name": "feature.on_empty",
    "ok": true,
    "info": "node 1: ok material=create faces_created=6 faces_modified=0 solids=1 through_holes=0 | volume=[999.9",
-   "seconds": 0.02
+   "seconds": 0.03
   },
   {
    "name": "intent.mismatch",
@@ -79,31 +79,31 @@
    "name": "ok.flush_pocket",
    "ok": true,
    "info": "(7935.999999992063, 7936.000000007937)",
-   "seconds": 0.05
+   "seconds": 0.02
   },
   {
    "name": "ok.ident_union",
-   "ok": true,
-   "info": "(999.9999999989992, 1000.0000000010012)",
-   "seconds": 0.04
+   "ok": false,
+   "info": "None",
+   "seconds": 0.03
   },
   {
    "name": "ok.half_removed",
    "ok": true,
    "info": "(3999.999999996, 4000.000000004002)",
-   "seconds": 0.05
+   "seconds": 0.03
   },
   {
-   "name": "chain.failed_operand",
+   "name": "ok.sphere_through_box",
    "ok": true,
-   "info": "('unsupported-op', 'boundaries-cross-or-overlap: edge-face-penetration 18 0 between nodes 3 and 1 [k1 reason 93]')",
-   "seconds": 2.23
+   "info": "(1791.6813486993126, 1791.6813487099437)",
+   "seconds": 0.07
   },
   {
    "name": "ok.touch_face",
    "ok": true,
    "info": "node 1: ok material=create faces_created=6 faces_modified=0 solids=1 through_holes=0 | volume=[999.9999999990786, 1000.0",
-   "seconds": 0.05
+   "seconds": 0.03
   },
   {
    "name": "ok.identical",
@@ -115,7 +115,7 @@
    "name": "ok.contained",
    "ok": true,
    "info": "node 1: ok material=create faces_created=6 faces_modified=0 solids=1 through_holes=0 | volume=[7999.999999992629, 8000.0",
-   "seconds": 0.05
+   "seconds": 0.02
   },
   {
    "name": "ok.disjoint_proof",
@@ -127,7 +127,7 @@
    "name": "ok.quarter_turn",
    "ok": true,
    "info": "node 1: ok material=create faces_created=6 faces_modified=0 solids=1 through_holes=0 | volume=[999.9999999990786, 1000.0000000009214] area=[599.9999999996268, 6",
-   "seconds": 0.03
+   "seconds": 0.02
   }
  ]
 }

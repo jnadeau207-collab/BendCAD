@@ -1,5 +1,5 @@
 {
- "binary_sha256": "168ae6ad8d58df847482dc5e1fa0c37fb783842e9768bb1be8076b7cdcf60fe5",
+ "binary_sha256": "b889713633aa8fc5bb987139da13b923a91ea0f644a8ce8b23e3c5429ccb7f7e",
  "passed": 19,
  "total": 19,
  "results": [
@@ -7,115 +7,115 @@
    "name": "dist.nan",
    "ok": true,
    "info": "('the point needs three finite numbers', 'same')",
-   "seconds": 0.02
+   "seconds": 0.03
   },
   {
    "name": "dist.garbage",
    "ok": true,
    "info": "('the point needs three finite numbers', 'same')",
-   "seconds": 0.02
+   "seconds": 0.05
   },
   {
    "name": "dist.missing",
    "ok": true,
    "info": "('the point needs three finite numbers', 'same')",
-   "seconds": 0.02
+   "seconds": 0.04
   },
   {
    "name": "dist.node_failed",
    "ok": true,
-   "info": "error: node failed; nothing measured",
-   "seconds": 0.01
+   "info": "error: node failed; nothing measured | invalid-input node @ id 99 | why: missing-input-node: no node with this id in the",
+   "seconds": 0.04
   },
   {
    "name": "extrema.node_failed",
    "ok": true,
-   "info": "error: node failed; nothing measured",
-   "seconds": 0.01
+   "info": "error: node failed; nothing measured | invalid-input node @ id 99 | why: missing-input-node: no node with this id in the",
+   "seconds": 0.04
   },
   {
    "name": "mass.depth_7",
    "ok": true,
    "info": "('depth needs 0..6', 'same')",
-   "seconds": 0.03
+   "seconds": 0.05
   },
   {
    "name": "mass.depth_garbage",
    "ok": true,
    "info": "('depth needs 0..6', 'same')",
-   "seconds": 0.03
+   "seconds": 0.04
   },
   {
    "name": "mass.depth_neg",
    "ok": true,
    "info": "('depth needs 0..6', 'same')",
-   "seconds": 0.03
+   "seconds": 0.05
   },
   {
    "name": "mass.node_failed",
    "ok": true,
-   "info": "error: node failed; nothing measured",
-   "seconds": 0.01
+   "info": "error: node failed; nothing measured | invalid-input node @ id 99 | why: missing-input-node: no node with this id in the",
+   "seconds": 0.03
   },
   {
    "name": "section.degenerate",
    "ok": true,
    "info": "('the plane needs four finite numbers with a nonzero normal', 'same')",
-   "seconds": 0.02
+   "seconds": 0.07
   },
   {
    "name": "section.nan",
    "ok": true,
    "info": "('the plane needs four finite numbers with a nonzero normal', 'same')",
-   "seconds": 0.02
+   "seconds": 0.09
   },
   {
    "name": "section.node_failed",
    "ok": true,
-   "info": "error: node failed; nothing sectioned",
-   "seconds": 0.01
+   "info": "error: node failed; nothing sectioned | invalid-input node @ id 99 | why: missing-input-node: no node with this id in th",
+   "seconds": 0.08
   },
   {
    "name": "interf.node_a",
    "ok": true,
-   "info": "error: node failed; nothing compared",
-   "seconds": 0.02
+   "info": "error: node failed; nothing compared | invalid-input node @ id 99 | why: missing-input-node: no node with this id in the",
+   "seconds": 0.08
   },
   {
    "name": "interf.node_b",
    "ok": true,
-   "info": "error: node failed; nothing compared",
-   "seconds": 0.02
+   "info": "error: node failed; nothing compared | invalid-input node @ id 99 | why: missing-input-node: no node with this id in the",
+   "seconds": 0.07
   },
   {
    "name": "clearance.node_failed",
    "ok": true,
-   "info": "error: node failed; nothing measured",
-   "seconds": 0.02
+   "info": "error: node failed; nothing measured | invalid-input node @ id 99 | why: missing-input-node: no node with this id in the",
+   "seconds": 0.08
   },
   {
    "name": "wall.node_failed",
    "ok": true,
-   "info": "error: node failed; nothing measured",
-   "seconds": 0.01
+   "info": "error: node failed; nothing measured | invalid-input node @ id 99 | why: missing-input-node: no node with this id in the",
+   "seconds": 0.08
   },
   {
    "name": "classify.nan",
    "ok": true,
    "info": "('the point needs three finite numbers', 'same')",
-   "seconds": 0.02
+   "seconds": 0.07
   },
   {
    "name": "classify.node_failed",
    "ok": true,
-   "info": "error: node failed; nothing classified",
-   "seconds": 0.02
+   "info": "error: node failed; nothing classified | invalid-input node @ id 99 | why: missing-input-node: no node with this id in t",
+   "seconds": 0.09
   },
   {
    "name": "check.node_failed",
    "ok": true,
-   "info": "error: node failed; nothing checked",
-   "seconds": 0.01
+   "info": "error: node failed; nothing checked | invalid-input node @ id 99 | why: missing-input-node: no node with this id in the ",
+   "seconds": 0.07
   }
  ]
 }

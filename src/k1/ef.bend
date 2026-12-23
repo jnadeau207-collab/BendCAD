@@ -127,18 +127,54 @@ def nsamp() -> Nat:
 def near_tol(+s: S.SF) -> F64:
   F64.mul(1.0e-9f64, F64.add(1.0f64, F64.mul(S.sf_r(s), S.sf_r(s))))
 
+def end_tol(+s: S.SF, +p: V.Point) -> F64:
+  +d = S.dlen(S.psub(p, S.sf_o(s)))
+  +r = F64.add(S.sf_r(s), S.sf_r2(s))
+  F64.mul(1.0e-12f64, F64.add(1.0f64, Bool.pick(F64, U64.is_eq(S.sf_kind(s), S.k_plane()), d, F64.add(F64.mul(r, r), F64.mul(d, d)))))
+
+def end_z(on: Bool, +s: S.SF, +p: V.Point, +f: F64) -> F64:
+  match on:
+    case False{}: f
+    case True{}: Bool.pick(F64, F64.is_le(F64.abs(f), end_tol(s, p)), 0.0f64, f)
+
+def end_f(+s: S.SF, +c: G.GVal, +t: F64) -> F64:
+  end_z(Bool.and(U64.is_lt(0u64, S.sf_kind(s)), U64.is_lt(S.sf_kind(s), 5u64)), s, ev(c, t), fval(s, c, t))
+
+def samp_f(n: Nat, +s: S.SF, +c: G.GVal, +t: F64) -> F64:
+  match n:
+    case 0n: end_f(s, c, t)
+    case 1n+m: fval(s, c, t)
+
+def dip_in(c: Bool, +s: S.SF, +g: G.GVal, +t: F64, +f: F64) -> Bool:
+  match c:
+    case False{}: False{}
+    case True{}: F64.is_le(F64.abs(f), end_tol(s, ev(g, t)))
+
+def dip_at(+s: S.SF, +g: G.GVal, +t: F64, +ppf: F64, +pf: F64, +f: F64, +tol: F64) -> Bool:
+  +turn = Bool.and(U64.is_eq(sgn(ppf), sgn(f)), U64.is_eq(U64.add(sgn(pf), sgn(f)), 2u64))
+  dip_in(Bool.and(F64.is_lt(F64.abs(pf), tol), Bool.and(turn, Bool.not(F64.is_eq(pf, 0.0f64)))), s, g, t, pf)
+
+def brs_dip(dip: Bool, brs: List<&2, BR>, +t: F64, +els: List<&2, BR>) -> List<&2, BR>:
+  match dip:
+    case False{}: els
+    case True{}:
+      match brs:
+        case []: [BR{t, t}]
+        case +h <> +u: BR{t, t} <> u
+
 def samp_go(n: Nat, +s: S.SF, +c: G.GVal, +lo: F64, +step: F64, +k: F64, +pt: F64, +pf: F64,
     +ppf: F64, +tol: F64, +acc: List<&2, BR>, +near: Bool, +zs: Nat, +nt: F64) -> SM:
   match n:
     case 0n: SM{acc, near, zs, nt}
-    case 1n+m:
+    case 1n+(+m):
       +t = F64.add(lo, F64.mul(k, step))
-      +f = fval(s, c, t)
+      +f = samp_f(m, s, c, t)
       +cross = Bool.not(U64.is_eq(U64.mul(sgn(pf), 1u64), sgn(f)))
       +zero = F64.is_eq(f, 0.0f64)
       +pzero = F64.is_eq(pf, 0.0f64)
-      +nb = Bool.pick(List<&2, BR>, zero, BR{t, t} <> acc,
-        Bool.pick(List<&2, BR>, Bool.and(cross, Bool.not(pzero)), BR{pt, t} <> acc, acc))
+      +dip = dip_at(s, c, pt, ppf, pf, f, tol)
+      +nb = brs_dip(dip, acc, pt, Bool.pick(List<&2, BR>, zero, BR{t, t} <> acc,
+        Bool.pick(List<&2, BR>, Bool.and(cross, Bool.not(pzero)), BR{pt, t} <> acc, acc)))
       +mn = Bool.and(F64.is_le(F64.abs(pf), F64.abs(ppf)), F64.is_le(F64.abs(pf), F64.abs(f)))
       +nr = Bool.and(mn, Bool.and(F64.is_lt(F64.abs(pf), tol), Bool.not(pzero)))
       +samesg = Bool.and(U64.is_eq(sgn(ppf), sgn(pf)), U64.is_eq(sgn(pf), sgn(f)))
@@ -148,7 +184,7 @@ def samp_go(n: Nat, +s: S.SF, +c: G.GVal, +lo: F64, +step: F64, +k: F64, +pt: F6
 
 def sample(+s: S.SF, +c: G.GVal, +lo: F64, +hi: F64) -> SM:
   +step = F64.div(F64.sub(hi, lo), L.f64_of(nsamp()))
-  +f0 = fval(s, c, lo)
+  +f0 = end_f(s, c, lo)
   +b0 = Bool.pick(List<&2, BR>, F64.is_eq(f0, 0.0f64), [BR{lo, lo}], [])
   samp_go(nsamp(), s, c, lo, step, 1.0f64, lo, f0, f0, near_tol(s), b0, False{}, 0n, lo)
 
@@ -623,13 +659,38 @@ def ehs_nt(+e: EHS) -> F64:
   EHS{hs, near, nt} = e
   nt
 
+def touch_f(ok: Bool, +s: S.SF, +c: G.GVal, +t: F64, +d: F64) -> Bool:
+  match ok:
+    case True{}: False{}
+    case False{}:
+      +l = sgn(fval(s, c, F64.sub(t, d)))
+      Bool.and(dip_in(True{}, s, c, t, fval(s, c, t)), Bool.and(U64.is_eq(l, sgn(fval(s, c, F64.add(t, d)))), Bool.not(U64.is_eq(l, 1u64))))
+
+def on_all_h(gs: List<&2, G.GVal>, ok: Bool, +p: V.Point) -> Bool:
+  match gs:
+    case []: ok
+    case +h <> +t:
+      match ok:
+        case True{}: on_all_h(t, or_qh(on_g(h, p), h, p), p)
+        case False{}: False{}
+
+def touch_go(hs: List<&2, EH>, +s: S.SF, +c: G.GVal, +gs: List<&2, G.GVal>, +lo: F64, +hi: F64) -> List<&2, EH>:
+  match hs:
+    case []: []
+    case +h <> +u:
+      +t = eh_t(h)
+      +d = F64.div(F64.sub(hi, lo), 192.0f64)
+      +mid = Bool.and(F64.is_lt(F64.add(lo, d), t), F64.is_lt(t, F64.sub(hi, d)))
+      +tc = touch_f(Bool.or(eh_ok(h), Bool.not(mid)), s, c, t, d)
+      Bool.pick(EH, tc, EH{t, ev(c, t), on_all_h(gs, tc, ev(c, t))}, h) <> touch_go(u, s, c, gs, lo, hi)
+
 def edge_hits_go(+isc: Bool, +s: S.SF, +c: G.GVal, +gs: List<&2, G.GVal>, +lo: F64, +hi: F64)
     -> EHS:
   match isc:
     case True{}:
       +sm = sample(s, c, lo, hi)
       +emb = Nat.is_le(3n, sm_zeros(sm))
-      Bool.pick(EHS, emb, EHS{[], False{}, lo}, EHS{List.reverse(&2, EH, hits_go(sm_brs(sm), s, c, gs, lo, hi)), sm_near(sm), sm_nt(sm)})
+      Bool.pick(EHS, emb, EHS{[], False{}, lo}, EHS{touch_go(List.reverse(&2, EH, hits_go(sm_brs(sm), s, c, gs, lo, hi)), s, c, gs, lo, hi), sm_near(sm), sm_nt(sm)})
     case False{}: EHS{[], False{}, lo}
 
 def yh_go(hs: List<&2, Y.Hx>, +c: G.GVal, +gs: List<&2, G.GVal>, +lo: F64, +hi: F64) -> List<&2, EH>:
@@ -702,7 +763,70 @@ def b6_diag(+a: B6) -> F64:
   +dz = F64.sub(z1, z0)
   F64.sqrt(F64.add(F64.mul(dx, dx), F64.add(F64.mul(dy, dy), F64.mul(dz, dz))))
 
-def cv_rad(+c: G.GVal) -> F64:
+def rq_nw(+w: G.RQBez) -> F64:
+  G.Rq{p0, p1, p2, +w0, +w1, +w2} = w
+  F64.div(w1, F64.sqrt(F64.mul(w0, w2)))
+
+def rq_round(+w: G.RQBez) -> Bool:
+  G.Rq{+p0, +p1, +p2, w0, w1, w2} = w
+  +a = S.dist(p0, p1)
+  +b = S.dist(p2, p1)
+  +e = F64.mul(1.0e-9f64, a)
+  Bool.and(F64.is_le(F64.abs(F64.sub(a, b)), e), F64.is_le(F64.abs(F64.sub(F64.mul(rq_nw(w), a), F64.mul(0.5f64, S.dist(p0, p2)))), e))
+
+def cn_pt(+q0: V.Point, +q1: V.Point, +q2: V.Point, +b0: F64, +b1: F64, +b2: F64) -> V.Point:
+  +d = F64.add(b0, F64.add(b1, b2))
+  S.padd(S.padd(q0, F64.div(b1, d), S.psub(q1, q0)), F64.div(b2, d), S.psub(q2, q0))
+
+def cn_sub(+w: G.RQBez, +a: F64, +b: F64, +pa: V.Point, +pb: V.Point) -> Ty.EdgeKind:
+  G.Rq{+p0, +p1, +p2, +w0, +w1, +w2} = w
+  +sa = F64.sub(1.0f64, a)
+  +sb = F64.sub(1.0f64, b)
+  +wa = F64.add(F64.mul(F64.mul(sa, sa), w0), F64.add(F64.mul(F64.mul(2.0f64, F64.mul(a, sa)), w1), F64.mul(F64.mul(a, a), w2)))
+  +wb = F64.add(F64.mul(F64.mul(sb, sb), w0), F64.add(F64.mul(F64.mul(2.0f64, F64.mul(b, sb)), w1), F64.mul(F64.mul(b, b), w2)))
+  +m0 = F64.mul(F64.mul(sa, sb), w0)
+  +m1 = F64.mul(F64.add(F64.mul(a, sb), F64.mul(b, sa)), w1)
+  +m2 = F64.mul(F64.mul(a, b), w2)
+  Ty.EK_curve{G.GV_rq{G.Rq{pa, cn_pt(p0, p1, p2, m0, m1, m2), pb, 1.0f64, F64.div(F64.add(m0, F64.add(m1, m2)), F64.sqrt(F64.mul(wa, wb))), 1.0f64}}, G.Dom{0.0f64, 1.0f64}}
+
+def cn_t(+w: G.RQBez, +p: V.Point) -> F64:
+  G.Rq{+p0, +p1, +p2, +w0, +w1, +w2} = w
+  +n = S.cross(S.psub(p1, p0), S.psub(p2, p0))
+  +b0 = S.dot(S.cross(S.psub(p1, p), S.psub(p2, p)), n)
+  +b1 = S.dot(S.cross(S.psub(p2, p), S.psub(p0, p)), n)
+  +b2 = S.dot(S.cross(S.psub(p0, p), S.psub(p1, p)), n)
+  +lo = F64.is_le(b2, b0)
+  +r = F64.div(F64.mul(b1, Bool.pick(F64, lo, w0, w2)), F64.mul(F64.mul(2.0f64, w1), Bool.pick(F64, lo, b0, b2)))
+  Bool.pick(F64, lo, F64.div(r, F64.add(1.0f64, r)), F64.div(1.0f64, F64.add(1.0f64, r)))
+
+def cn_near(n: Nat, +g: G.GVal, +lo: F64, +hi: F64, +p: V.Point) -> F64:
+  match n:
+    case 0n: S.dist(ev(g, F64.mul(0.5f64, F64.add(lo, hi))), p)
+    case 1n+(+m):
+      +h = F64.div(F64.sub(hi, lo), 3.0f64)
+      +a = F64.add(lo, h)
+      +b = F64.sub(hi, h)
+      +l = F64.is_lt(S.dist(ev(g, a), p), S.dist(ev(g, b), p))
+      cn_near(m, g, Bool.pick(F64, l, lo, a), Bool.pick(F64, l, b, hi), p)
+
+def cn_scan(n: Nat, +g: G.GVal, +p: V.Point, +best: F64, +at: F64) -> F64:
+  match n:
+    case 0n: cn_near(60n, g, F64.max(0.0f64, F64.sub(at, 0.0625f64)), F64.min(1.0f64, F64.add(at, 0.0625f64)), p)
+    case 1n+(+m):
+      +t = F64.mul(0.0625f64, U64.to_f64(U64.from_nat(m)))
+      +d = S.dist(ev(g, t), p)
+      +c = F64.is_lt(d, best)
+      cn_scan(m, g, p, Bool.pick(F64, c, d, best), Bool.pick(F64, c, t, at))
+
+def cn_dist(+w: G.RQBez, +p: V.Point) -> F64:
+  cn_scan(17n, G.GV_rq{w}, p, F64.div(1.0f64, 0.0f64), 0.0f64)
+
+def cv_round(+c: G.GVal) -> Bool:
+  match c:
+    case G.GV_rq{+w}: rq_round(w)
+    case _: True{}
+
+def cv_rad_c(+c: G.GVal) -> F64:
   match c:
     case G.GV_cc{w}:
       G.Cc{o, u, v, +r} = w
@@ -714,6 +838,14 @@ def cv_rad(+c: G.GVal) -> F64:
       +c0 = S.padd(m, kk, S.psub(m, p1))
       S.dist(p0, c0)
     case _: 0.0f64
+
+def rd_rad(ok: Bool, +c: G.GVal) -> F64:
+  match ok:
+    case True{}: cv_rad_c(c)
+    case False{}: 0.0f64
+
+def cv_rad(+c: G.GVal) -> F64:
+  rd_rad(cv_round(c), c)
 
 def cv_kind(+c: G.GVal) -> U64:
   match c:

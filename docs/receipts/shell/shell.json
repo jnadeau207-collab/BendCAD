@@ -1,0 +1,787 @@
+{
+ "binary": "/home/jesse/bc/bendcad-r219",
+ "passed": 80,
+ "total": 80,
+ "rows": [
+  {
+   "name": "rounded: shell",
+   "ok": true,
+   "ms": 33,
+   "volume": 6766.559656684825,
+   "want": 6766.559656684825,
+   "mesh": 6766.442887163674,
+   "occ": 6766.559656550507,
+   "occ_valid": true
+  },
+  {
+   "name": "rounded: open",
+   "ok": true,
+   "ms": 34,
+   "volume": 5283.832891675106,
+   "want": 5283.8328916751125,
+   "mesh": 5283.723476532495,
+   "occ": 5283.832891558016,
+   "occ_valid": true
+  },
+  {
+   "name": "rounded: pipe",
+   "ok": true,
+   "ms": 35,
+   "volume": 3801.1061266653987,
+   "want": 3801.1061266653996,
+   "mesh": 3801.0040659013853,
+   "occ": 3801.106126565526,
+   "occ_valid": true
+  },
+  {
+   "name": "rounded: grow",
+   "ok": true,
+   "ms": 26,
+   "volume": 28888.141381643127,
+   "want": 28888.141381643116,
+   "mesh": 28887.824392917213,
+   "occ": 28888.141381206908,
+   "occ_valid": true
+  },
+  {
+   "name": "rounded: shrink",
+   "ok": true,
+   "ms": 25,
+   "volume": 18904.77868423387,
+   "want": 18904.77868423386,
+   "mesh": 18904.66341560624,
+   "occ": 18904.778683997334,
+   "occ_valid": true
+  },
+  {
+   "name": "disc: shell",
+   "ok": true,
+   "ms": 29,
+   "volume": 4403.72750216949,
+   "want": 4403.727502169491,
+   "mesh": 4401.902624167481,
+   "occ": 4403.727502169492,
+   "occ_valid": true
+  },
+  {
+   "name": "disc: open",
+   "ok": true,
+   "ms": 31,
+   "volume": 3544.894610494386,
+   "want": 3544.8946104943825,
+   "mesh": 3543.4256276404526,
+   "occ": 3544.8946104943807,
+   "occ_valid": true
+  },
+  {
+   "name": "disc: pipe",
+   "ok": true,
+   "ms": 31,
+   "volume": 2686.0617188192746,
+   "want": 2686.0617188192737,
+   "mesh": 2684.9486311133546,
+   "occ": 2686.061718819269,
+   "occ_valid": true
+  },
+  {
+   "name": "disc: grow",
+   "ok": true,
+   "ms": 16,
+   "volume": 17693.44982501772,
+   "want": 17693.449825017713,
+   "mesh": 17686.117766586012,
+   "occ": 17693.449825017713,
+   "occ_valid": true
+  },
+  {
+   "name": "disc: shrink",
+   "ok": true,
+   "ms": 15,
+   "volume": 11083.538881864792,
+   "want": 11083.53888186479,
+   "mesh": 11078.945930489339,
+   "occ": 11083.53888186479,
+   "occ_valid": true
+  },
+  {
+   "name": "ring: shell",
+   "ok": true,
+   "ms": 38,
+   "volume": 5145.928766580082,
+   "want": 5145.928766580082,
+   "mesh": 5143.796324869895,
+   "occ": 5145.92876658008,
+   "occ_valid": true
+  },
+  {
+   "name": "ring: open",
+   "ok": true,
+   "ms": 39,
+   "volume": 4552.167755051613,
+   "want": 4552.167755051611,
+   "mesh": 4550.2813643080035,
+   "occ": 4552.16775505161,
+   "occ_valid": true
+  },
+  {
+   "name": "ring: pipe",
+   "ok": true,
+   "ms": 47,
+   "volume": 3958.406743523142,
+   "want": 3958.4067435231395,
+   "mesh": 3956.7664037460563,
+   "occ": 3958.4067435231364,
+   "occ_valid": true
+  },
+  {
+   "name": "ring: grow",
+   "ok": true,
+   "ms": 21,
+   "volume": 15965.573865543336,
+   "want": 15965.573865543329,
+   "mesh": 15958.95782844279,
+   "occ": 15965.573865543325,
+   "occ_valid": true
+  },
+  {
+   "name": "ring: shrink",
+   "ok": true,
+   "ms": 23,
+   "volume": 8312.654161398596,
+   "want": 8312.654161398594,
+   "mesh": 8309.209447867082,
+   "occ": 8312.654161398592,
+   "occ_valid": true
+  },
+  {
+   "name": "drilled: shell",
+   "ok": true,
+   "ms": 35,
+   "volume": 7533.006593352122,
+   "want": 7533.006593352122,
+   "mesh": 7532.792763345468,
+   "occ": 7533.006593352129,
+   "occ_valid": true
+  },
+  {
+   "name": "drilled: open",
+   "ok": true,
+   "ms": 32,
+   "volume": 6129.9324702049125,
+   "want": 6129.9324702049125,
+   "mesh": 6129.679096292933,
+   "occ": 6129.932470204911,
+   "occ_valid": true
+  },
+  {
+   "name": "drilled: pipe",
+   "ok": true,
+   "ms": 32,
+   "volume": 4726.858347057705,
+   "want": 4726.858347057703,
+   "mesh": 4726.565429240405,
+   "occ": 4726.858347057703,
+   "occ_valid": true
+  },
+  {
+   "name": "drilled: grow",
+   "ok": true,
+   "ms": 23,
+   "volume": 29291.539846484102,
+   "want": 29291.5398464841,
+   "mesh": 29291.65440989708,
+   "occ": 29291.539846484102,
+   "occ_valid": true
+  },
+  {
+   "name": "drilled: shrink",
+   "ok": true,
+   "ms": 24,
+   "volume": 18247.221315766143,
+   "want": 18247.22131576614,
+   "mesh": 18247.59625057229,
+   "occ": 18247.22131576614,
+   "occ_valid": true
+  },
+  {
+   "name": "one round edge: shell",
+   "ok": true,
+   "ms": 27,
+   "volume": 6954.389914171206,
+   "want": 6954.389914171206,
+   "mesh": 6954.360721790869,
+   "occ": 6954.3899140889735,
+   "occ_valid": true
+  },
+  {
+   "name": "one round edge: open",
+   "ok": true,
+   "ms": 27,
+   "volume": 5459.833222918778,
+   "want": 5459.833222918776,
+   "mesh": 5459.805869133138,
+   "occ": 5459.833222848843,
+   "occ_valid": true
+  },
+  {
+   "name": "one round edge: pipe",
+   "ok": true,
+   "ms": 28,
+   "volume": 3965.276531666351,
+   "want": 3965.27653166635,
+   "mesh": 3965.2510164753458,
+   "occ": 3965.276531608919,
+   "occ_valid": true
+  },
+  {
+   "name": "one round edge: grow",
+   "ok": true,
+   "ms": 21,
+   "volume": 29398.035345410783,
+   "want": 29398.03534541078,
+   "mesh": 29397.95609822928,
+   "occ": 29398.035345151755,
+   "occ_valid": true
+  },
+  {
+   "name": "one round edge: shrink",
+   "ok": true,
+   "ms": 24,
+   "volume": 19090.19467105847,
+   "want": 19090.194671058463,
+   "mesh": 19090.165853901563,
+   "occ": 19090.19467092532,
+   "occ_valid": true
+  },
+  {
+   "name": "chamfered: shell",
+   "ok": true,
+   "ms": 24,
+   "volume": 6911.374891681029,
+   "want": 6911.374891681029,
+   "mesh": 6911.374891681058,
+   "occ": 6911.374891681026,
+   "occ_valid": true
+  },
+  {
+   "name": "chamfered: open",
+   "ok": true,
+   "ms": 23,
+   "volume": 5425.613852711707,
+   "want": 5425.613852711707,
+   "mesh": 5425.6138527117355,
+   "occ": 5425.613852711707,
+   "occ_valid": true
+  },
+  {
+   "name": "chamfered: pipe",
+   "ok": true,
+   "ms": 23,
+   "volume": 3939.8528137423846,
+   "want": 3939.8528137423864,
+   "mesh": 3939.852813742418,
+   "occ": 3939.852813742385,
+   "occ_valid": true
+  },
+  {
+   "name": "chamfered: grow",
+   "ok": true,
+   "ms": 20,
+   "volume": 29224.78888860546,
+   "want": 29224.788888605457,
+   "mesh": 29224.788888605446,
+   "occ": 29224.788888605453,
+   "occ_valid": true
+  },
+  {
+   "name": "chamfered: shrink",
+   "ok": true,
+   "ms": 18,
+   "volume": 18976.632467631858,
+   "want": 18976.63246763185,
+   "mesh": 18976.63246763186,
+   "occ": 18976.632467631855,
+   "occ_valid": true
+  },
+  {
+   "name": "boss: shell",
+   "ok": true,
+   "ms": 35,
+   "volume": 7412.840674352312,
+   "want": 7412.840674352316,
+   "mesh": 7412.676640374648,
+   "occ": 7412.840674352315,
+   "occ_valid": true
+  },
+  {
+   "name": "boss: openlow",
+   "ok": true,
+   "ms": 30,
+   "volume": 5914.340674352315,
+   "want": 5914.340674352316,
+   "mesh": 5914.176640374648,
+   "occ": 5914.340674352314,
+   "occ_valid": true
+  },
+  {
+   "name": "boss: grow",
+   "ok": true,
+   "ms": 22,
+   "volume": 30799.5043202072,
+   "want": 30799.504320207197,
+   "mesh": 30798.99399227653,
+   "occ": 30799.5043202072,
+   "occ_valid": true
+  },
+  {
+   "name": "boss: shrink",
+   "ok": true,
+   "ms": 22,
+   "volume": 19780.318530717963,
+   "want": 19780.31853071796,
+   "mesh": 19780.058159324788,
+   "occ": 19780.318530717956,
+   "occ_valid": true
+  },
+  {
+   "name": "pocket: shell",
+   "ok": true,
+   "ms": 35,
+   "volume": 7525.938009881544,
+   "want": 7525.938009881545,
+   "mesh": 7525.727109053053,
+   "occ": 7525.938009881544,
+   "occ_valid": true
+  },
+  {
+   "name": "pocket: openlow",
+   "ok": true,
+   "ms": 34,
+   "volume": 6027.438009881547,
+   "want": 6027.438009881545,
+   "mesh": 6027.22710905306,
+   "occ": 6027.438009881545,
+   "occ_valid": true
+  },
+  {
+   "name": "pocket: grow",
+   "ok": true,
+   "ms": 23,
+   "volume": 28939.681469282044,
+   "want": 28939.68146928204,
+   "mesh": 28939.941840675136,
+   "occ": 28939.68146928204,
+   "occ_valid": true
+  },
+  {
+   "name": "pocket: shrink",
+   "ok": true,
+   "ms": 23,
+   "volume": 17920.495679792803,
+   "want": 17920.495679792803,
+   "mesh": 17921.006007723434,
+   "occ": 17920.4956797928,
+   "occ_valid": true
+  },
+  {
+   "name": "all edges round: shell",
+   "ok": true,
+   "ms": 236,
+   "volume": 6280.247598741575,
+   "want": 6280.247598741575,
+   "mesh": 6279.917858112298,
+   "occ": 6280.247633168415,
+   "occ_valid": true
+  },
+  {
+   "name": "all edges round: grow",
+   "ok": true,
+   "ms": 43,
+   "volume": 27675.226654021462,
+   "want": 27675.22665402146,
+   "mesh": 27674.379730377823,
+   "occ": 27675.226742448118,
+   "occ_valid": true
+  },
+  {
+   "name": "all edges round: shrink",
+   "ok": true,
+   "ms": 48,
+   "volume": 18539.203371761585,
+   "want": 18539.20337176157,
+   "mesh": 18538.925339636877,
+   "occ": 18539.203400736413,
+   "occ_valid": true
+  },
+  {
+   "name": "cone: shell",
+   "ok": true,
+   "ms": 29,
+   "volume": 2299.645822427727,
+   "want": 2299.6458224277276,
+   "mesh": 2298.8918460463356,
+   "occ": 2299.64582242772,
+   "occ_valid": true
+  },
+  {
+   "name": "cone: grow",
+   "ok": true,
+   "ms": 19,
+   "volume": 6859.842092038515,
+   "want": 6859.842092038512,
+   "mesh": 6857.760456853935,
+   "occ": 6859.842092038514,
+   "occ_valid": true
+  },
+  {
+   "name": "cone: shrink",
+   "ok": true,
+   "ms": 19,
+   "volume": 3067.5906933052343,
+   "want": 3067.590693305233,
+   "mesh": 3066.6276653038954,
+   "occ": 3067.590693305234,
+   "occ_valid": true
+  },
+  {
+   "name": "ball: shell",
+   "ok": true,
+   "ms": 32,
+   "volume": 1286.4821916450198,
+   "want": 1286.4821916450203,
+   "mesh": 1286.108404335618,
+   "occ": 1286.4822404224428,
+   "occ_valid": true
+  },
+  {
+   "name": "ball: grow",
+   "ok": true,
+   "ms": 23,
+   "volume": 4188.790204786393,
+   "want": 4188.790204786391,
+   "mesh": 4187.573152089967,
+   "occ": 4188.7903636058345,
+   "occ_valid": true
+  },
+  {
+   "name": "ball: shrink",
+   "ok": true,
+   "ms": 22,
+   "volume": 2144.660584850632,
+   "want": 2144.660584850632,
+   "mesh": 2144.03745387006,
+   "occ": 2144.660666166188,
+   "occ_valid": true
+  },
+  {
+   "name": "torus: shell",
+   "ok": true,
+   "ms": 167,
+   "volume": 5033.498244555569,
+   "want": 5033.4982445555725,
+   "mesh": 5029.2035767258185,
+   "occ": 5033.498390566966,
+   "occ_valid": true
+  },
+  {
+   "name": "torus: grow",
+   "ok": true,
+   "ms": 29,
+   "volume": 14212.23033756868,
+   "want": 14212.230337568675,
+   "mesh": 14199.891316528803,
+   "occ": 14212.230857009217,
+   "occ_valid": true
+  },
+  {
+   "name": "torus: shrink",
+   "ok": true,
+   "ms": 29,
+   "volume": 6316.546816697194,
+   "want": 6316.546816697189,
+   "mesh": 6311.062319386806,
+   "occ": 6316.547051674106,
+   "occ_valid": true
+  },
+  {
+   "name": "turned over: shell",
+   "ok": true,
+   "ms": 43,
+   "volume": 6766.559656684825,
+   "want": 6766.559656684825,
+   "mesh": 6766.442887163732,
+   "occ": 6766.559656550508,
+   "occ_valid": true
+  },
+  {
+   "name": "turned over: open",
+   "ok": true,
+   "ms": 40,
+   "volume": 5283.832891675107,
+   "want": 5283.8328916751125,
+   "mesh": 5283.723476532521,
+   "occ": 5283.832891558022,
+   "occ_valid": true
+  },
+  {
+   "name": "turned over: pipe",
+   "ok": true,
+   "ms": 41,
+   "volume": 3801.106126665395,
+   "want": 3801.1061266653996,
+   "mesh": 3801.004065901425,
+   "occ": 3801.1061265655294,
+   "occ_valid": true
+  },
+  {
+   "name": "turned over: grow",
+   "ok": true,
+   "ms": 25,
+   "volume": 28888.141381643127,
+   "want": 28888.141381643116,
+   "mesh": 28887.824392916984,
+   "occ": 28888.141381206904,
+   "occ_valid": true
+  },
+  {
+   "name": "turned over: shrink",
+   "ok": true,
+   "ms": 25,
+   "volume": 18904.77868423387,
+   "want": 18904.77868423386,
+   "mesh": 18904.66341560642,
+   "occ": 18904.77868399733,
+   "occ_valid": true
+  },
+  {
+   "name": "rounded: taper by inset",
+   "ok": true,
+   "ms": 25,
+   "volume": 21026.253600172706,
+   "want": 21026.253600172666,
+   "mesh": 21026.122855664522,
+   "occ": 21026.253599909694,
+   "occ_valid": true
+  },
+  {
+   "name": "rounded: taper by one wall",
+   "ok": true,
+   "ms": 25,
+   "volume": 21026.25360017267,
+   "want": 21026.253600172666,
+   "mesh": 21026.122855664522,
+   "occ": 21026.25359990966,
+   "occ_valid": true
+  },
+  {
+   "name": "disc: taper by inset",
+   "ok": true,
+   "ms": 15,
+   "volume": 12335.987153095948,
+   "want": 12335.98715309592,
+   "mesh": 12330.875194743232,
+   "occ": 12335.987153095934,
+   "occ_valid": true
+  },
+  {
+   "name": "disc: taper by one wall",
+   "ok": true,
+   "ms": 15,
+   "volume": 12335.987153095919,
+   "want": 12335.98715309592,
+   "mesh": 12330.87519474324,
+   "occ": 12335.98715309592,
+   "occ_valid": true
+  },
+  {
+   "name": "one round edge: taper by inset",
+   "ok": true,
+   "ms": 22,
+   "volume": 21236.563400043207,
+   "want": 21236.563400043164,
+   "mesh": 21236.530713916145,
+   "occ": 21236.563399894138,
+   "occ_valid": true
+  },
+  {
+   "name": "one round edge: taper by one wall",
+   "ok": true,
+   "ms": 22,
+   "volume": 22556.56340004317,
+   "want": null,
+   "mesh": 22556.530713916112,
+   "occ": 22556.563399890852,
+   "occ_valid": true
+  },
+  {
+   "name": "sharp inside: rounded 5",
+   "ok": true,
+   "ms": 26,
+   "volume": 17570.796326794898,
+   "want": 17570.796326794898,
+   "mesh": 17570.59620764977,
+   "occ": 17570.796326465403,
+   "occ_valid": true
+  },
+  {
+   "name": "sharp inside: rounded open 5",
+   "ok": true,
+   "ms": 25,
+   "volume": 14570.796326794898,
+   "want": 14570.796326794898,
+   "mesh": 14570.596207649782,
+   "occ": 14570.796326465408,
+   "occ_valid": true
+  },
+  {
+   "name": "sharp inside: one round edge 5",
+   "ok": true,
+   "ms": 25,
+   "volume": 17892.699081698727,
+   "want": 17892.699081698724,
+   "mesh": 17892.649051912394,
+   "occ": 17892.699081508144,
+   "occ_valid": true
+  },
+  {
+   "name": "sharp inside: turned over 5",
+   "ok": true,
+   "ms": 28,
+   "volume": 17570.796326794898,
+   "want": 17570.796326794898,
+   "mesh": 17570.59620765001,
+   "occ": 17570.796326465403,
+   "occ_valid": true
+  },
+  {
+   "name": "sharp inside: all edges round 5",
+   "ok": true,
+   "ms": 78,
+   "volume": 16849.60441529715,
+   "want": 16849.60441529715,
+   "mesh": 16849.086260064807,
+   "occ": 16849.60446934911,
+   "occ_valid": true
+  },
+  {
+   "name": "sharp inside: rounded 6.5",
+   "ok": true,
+   "ms": 23,
+   "volume": 20357.796326794898,
+   "want": 20357.796326794898,
+   "mesh": 20357.59620764977,
+   "occ": 20357.796326465403,
+   "occ_valid": true
+  },
+  {
+   "name": "sharp inside: rounded open 6.5",
+   "ok": true,
+   "ms": 23,
+   "volume": 17374.296326794898,
+   "want": 17374.296326794898,
+   "mesh": 17374.09620764978,
+   "occ": 17374.29632646541,
+   "occ_valid": true
+  },
+  {
+   "name": "sharp inside: one round edge 6.5",
+   "ok": true,
+   "ms": 24,
+   "volume": 20679.699081698727,
+   "want": 20679.699081698724,
+   "mesh": 20679.649051912394,
+   "occ": 20679.699081508144,
+   "occ_valid": true
+  },
+  {
+   "name": "sharp inside: turned over 6.5",
+   "ok": true,
+   "ms": 28,
+   "volume": 20357.796326794898,
+   "want": 20357.796326794898,
+   "mesh": 20357.59620765,
+   "occ": 20357.796326465406,
+   "occ_valid": true
+  },
+  {
+   "name": "sharp inside: all edges round 6.5",
+   "ok": true,
+   "ms": 70,
+   "volume": 19636.60441529715,
+   "want": 19636.60441529715,
+   "mesh": 19636.086260064807,
+   "occ": 19636.60446934911,
+   "occ_valid": true
+  },
+  {
+   "name": "sharp inside: rounded rim 3",
+   "ok": true,
+   "ms": 56,
+   "volume": 7629.816442118167,
+   "want": 7629.816442118166,
+   "mesh": 7627.323773223754,
+   "occ": 7629.816502938753,
+   "occ_valid": true
+  },
+  {
+   "name": "sharp inside: rounded rim 4",
+   "ok": true,
+   "ms": 51,
+   "volume": 9401.67469874281,
+   "want": 9401.674698742809,
+   "mesh": 9398.746884230119,
+   "occ": 9401.674760115875,
+   "occ_valid": true
+  },
+  {
+   "name": "sharp inside: boss root 2",
+   "ok": true,
+   "ms": 54,
+   "volume": 37512.495438637976,
+   "want": 37512.495438637976,
+   "mesh": 37512.100989240724,
+   "occ": 37512.495438642545,
+   "occ_valid": true
+  },
+  {
+   "name": "sharp inside: boss root 3",
+   "ok": true,
+   "ms": 54,
+   "volume": 45091.75203952619,
+   "want": 45091.75203952619,
+   "mesh": 45091.25103974515,
+   "occ": 45091.7520395325,
+   "occ_valid": true
+  },
+  {
+   "name": "slot end used up",
+   "ok": true,
+   "ms": 11,
+   "said": "shell-consumes-solid | fix: use a smaller size"
+  },
+  {
+   "name": "wall thicker than the part",
+   "ok": true,
+   "ms": 10,
+   "said": "shell-consumes-solid | fix: use a smaller size"
+  },
+  {
+   "name": "disc thicker than its radius",
+   "ok": true,
+   "ms": 9,
+   "said": "shell-consumes-solid | fix: use a smaller size"
+  },
+  {
+   "name": "hole closed by growth",
+   "ok": true,
+   "ms": 18,
+   "said": "offset-self-intersection | fix: use a smaller size"
+  },
+  {
+   "name": "ring closed by the wall",
+   "ok": true,
+   "ms": 9,
+   "said": "the built boundary failed validation; no geometry is published | fix: report this design"
+  }
+ ]
+}

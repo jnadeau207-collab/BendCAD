@@ -391,6 +391,22 @@ def fd_job(x: Ty.Ix, j: FJ) -> Fd:
   FJ{+h, +sh} = j
   fd_x(x, h, sh)
 
+def fj_f(+x: Ty.Ix, j: FJ) -> Ty.Face:
+  FJ{h, sh} = j
+  Ty.tres_fa(Ty.ix_fa(x, h))
+
+def at_im(m: Maybe<&2, M.Im>, +s: G.GVal, +same: Bool, +es: List<&2, Mm.Er>, +slv: F64, +p: V.Point) -> U64:
+  match m:
+    case None{}: 2u64
+    case Some{+im}: Mm.member({Mm.Fc{im, same, es, Mm.uv_of(F64.is_lt(0.0f64, slv), s, es, slv)} : Mm.Fc}, M.p3(p), im)
+
+def at_face(f: Ty.Face, +x: Ty.Ix, +p: V.Point) -> U64:
+  Ty.Fa{g, +s, +ls, +same, +slv, sla} = f
+  at_im(S.gv_im(s), s, same, ea_es(lps_go(ls, x, Ea{[], True{}})), slv, p)
+
+def fds_js(+x: Ty.Ix, +js: List<&2, FJ>) -> List<&2, Fd>:
+  B.pmap_g(~FJ, ~Ty.Ix, ~Fd, ~fd_job, 1, x, js)
+
 def fds_of(+b: Ty.Brep) -> List<&2, Fd>:
   B.pmap_g(~FJ, ~Ty.Ix, ~Fd, ~fd_job, 1, Ty.ix_of(b), fj_shs(Ty.brep_shs(b), 0n))
 

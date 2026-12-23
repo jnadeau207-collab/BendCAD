@@ -10,8 +10,9 @@ const [BIN, PORT, KPORT] = [process.argv[2], +process.argv[3], +process.argv[4]]
 const IDLE = +(process.env.BENDCAD_IDLE_MS || 1800000);
 const STATE = path.join(process.env.XDG_STATE_HOME || path.join(os.homedir(), '.local', 'state'), 'bendcad');
 const REQ = fs.mkdtempSync(path.join(os.tmpdir(), 'bcw-'));
-const LONG = new Set(['modes', 'spin', 'forced', 'load', 'machine', 'wall']);
+const LONG = new Set(['modes', 'spin', 'forced', 'load', 'field', 'machine', 'wall']);
 const KEEP = 500;
+const CODE = crypto.createHash('sha1').update(fs.readFileSync(process.argv[1])).digest('hex').slice(0, 12);
 const sha = b => crypto.createHash('sha1').update(b).digest('hex').slice(0, 12);
 const stamp = () => { const p = fs.realpathSync(BIN), s = fs.statSync(p); return `${p}:${s.mtimeMs}:${s.size}`; };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -142,6 +143,60 @@ const restore = (design, rev, by) => locked(async () => {
   sync(d, `reverted to ${rev}`, by);
   return { ok: true, out: `restored ${rev}`, ...view(d) };
 });
+const NAME = /^[^\\/:*?"<>|\x00-\x1f]{1,120}\.bcd$/;
+const files = {
+  list: ({ dir }) => {
+    fs.mkdirSync(dir, { recursive: true });
+    const items = fs.readdirSync(dir).filter(f => f.endsWith('.bcd')).map(f => {
+      const p = path.join(dir, f), s = fs.statSync(p), t = String(read(p) || ''), th = path.join(STATE, sha(fs.realpathSync(p)), 'thumb.png');
+      return { name: f.slice(0, -4), path: p, at: s.mtimeMs, nodes: (t.match(/^\(node /gm) || []).length, parts: (t.match(/^\(part /gm) || []).length, thumb: fs.existsSync(th) ? 'data:image/png;base64,' + fs.readFileSync(th).toString('base64') : null };
+    });
+    return { ok: true, dir, items: items.sort((a, b) => b.at - a.at) };
+  },
+  create: ({ design, from, data }) => {
+    if (!NAME.test(path.basename(design))) return { ok: false, out: 'that name cannot be used for a file' };
+    if (fs.existsSync(design)) return { ok: false, out: `${path.basename(design, '.bcd')} already exists` };
+    const b = from ? read(from) : Buffer.from(data || '(bendcad 1)\n');
+    if (!b) return { ok: false, out: `no file ${from}` };
+    fs.mkdirSync(path.dirname(design), { recursive: true });
+    fs.writeFileSync(design, b, { flag: 'wx' });
+    return { ok: true, path: design };
+  },
+  move: ({ design, to }) => {
+    if (!NAME.test(path.basename(to))) return { ok: false, out: 'that name cannot be used for a file' };
+    if (fs.existsSync(to)) return { ok: false, out: `${path.basename(to, '.bcd')} already exists` };
+    if (!fs.existsSync(design)) return { ok: false, out: `no file ${design}` };
+    const d = open(design), had = fs.existsSync(d.dir), key = d.file;
+    fs.mkdirSync(path.dirname(to), { recursive: true });
+    fs.renameSync(d.file, to);
+    docs.delete(key);
+    d.file = fs.realpathSync(to);
+    const dir = path.join(STATE, sha(d.file));
+    if (had) { fs.rmSync(dir, { recursive: true, force: true }); fs.renameSync(d.dir, dir); }
+    d.dir = dir; docs.set(d.file, d);
+    if (had) save(d);
+    return { ok: true, path: d.file };
+  },
+  thumb: ({ design, png }) => {
+    const d = open(design);
+    fs.mkdirSync(d.dir, { recursive: true });
+    put(path.join(d.dir, 'thumb.png'), Buffer.from(png, 'base64'));
+    return { ok: true };
+  },
+  scratch: ({ design, file }) => {
+    if (!file.startsWith('/var/tmp/bcl-live-') && !file.startsWith(path.join(os.tmpdir(), 'bcl-live-'))) return { ok: false, out: 'outside the mesh cache' };
+    const b = read(design);
+    if (!b) return { ok: false, out: `no file ${design}` };
+    fs.writeFileSync(file, b);
+    return { ok: true };
+  },
+  drop: ({ file, data }) => {
+    if (!file.startsWith('/var/tmp/bcl-live-') && !file.startsWith(path.join(os.tmpdir(), 'bcl-live-'))) return { ok: false, out: 'outside the mesh cache' };
+    fs.writeFileSync(file, Buffer.from(data, 'base64'));
+    return { ok: true };
+  }
+};
+files.trash = ({ design }) => files.move({ design, to: path.join(path.dirname(design), '.trash', `${path.basename(design, '.bcd')} ${new Date().toISOString().slice(0, 19).replace(/[T:]/g, '-')}.bcd`) });
 const waiters = new Set();
 const chatOf = d => ({ turns: d.turns.map(({ context, ...t }) => t), agents: [...waiters].filter(w => !w.d || w.d === d).length || (Date.now() - d.heard < 60000 || d.turns.some(t => t.state === 'working') ? 1 : 0) });
 function gossip(d) {
@@ -192,7 +247,7 @@ const server = http.createServer(async (req, res) => {
   if (req.headers['x-bendcad'] !== '1') return send(res, 403, { ok: false, out: 'missing x-bendcad header' });
   try {
     const u = new URL(req.url, 'http://x');
-    if (u.pathname === '/id') return send(res, 200, { bin: BIN, kernel: stamp().split(':')[0], stamp: stamp(), pid: process.pid });
+    if (u.pathname === '/id') return send(res, 200, { bin: BIN, kernel: stamp().split(':')[0], stamp: stamp(), code: CODE, pid: process.pid });
     if (u.pathname === '/events') {
       const d = open(u.searchParams.get('design'));
       await locked(async () => sync(d, 'edited outside the workspace', 'file'));
@@ -232,6 +287,8 @@ const server = http.createServer(async (req, res) => {
       gossip(d); return send(res, 200, { ok: true, out: 'shown' });
     }
     if (u.pathname === '/reverted') { const [d, t] = turnOf(q); if (t) { t.reverted = true; gossip(d); } return send(res, 200, { ok: !!t }); }
+    if (u.pathname.startsWith('/files/') && Object.hasOwn(files, u.pathname.slice(7))) return send(res, 200, await locked(async () => files[u.pathname.slice(7)](q)));
+    if (u.pathname === '/quit') { send(res, 200, { ok: true }); return void chain.then(() => setTimeout(() => quit(0), 50)); }
     if (u.pathname === '/read') {
       const f = path.resolve(q.file);
       if (!f.startsWith('/var/tmp/bcl-live-') && !f.startsWith(path.join(os.tmpdir(), 'bcl-live-'))) return send(res, 403, { ok: false, out: 'outside the mesh cache' });

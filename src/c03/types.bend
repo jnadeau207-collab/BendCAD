@@ -638,7 +638,7 @@ def to_valid(s: Torus) -> Bool:
   Bool.and(V.pt_fin(o),
     Bool.and(V.dr_fin(a),
       Bool.and(Bool.not(dr_is_zero(a)),
-        Bool.and(spos(R), spos(r)))))
+        Bool.and(Bool.and(T.is_finite(R), Bool.not(F64.is_eq(R, 0.0f64))), Bool.and(spos(r), spos(F64.add(R, r)))))))
 
 def mk_dom_go(lo: F64, hi: F64, ok: Bool) -> GRes:
   match ok:

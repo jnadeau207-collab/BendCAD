@@ -1,0 +1,93 @@
+{
+ "passed": true,
+ "rows": [
+  {
+   "case": "box edge",
+   "ok": true,
+   "volume": [
+    995.0090583067158,
+    995.0090583090425
+   ],
+   "closed_form": 995.0090578334193,
+   "other_kernel": 995.0090583889993,
+   "cones": 1
+  },
+  {
+   "case": "box edge, other way",
+   "ok": true,
+   "volume": [
+    995.0090583067146,
+    995.0090583090438
+   ],
+   "closed_form": 995.0090578334193,
+   "other_kernel": 995.0090583890005,
+   "cones": 1
+  },
+  {
+   "case": "box edge, steep",
+   "ok": true,
+   "volume": [
+    985.5021421266362,
+    985.502142128926
+   ],
+   "closed_form": 985.5021406602591,
+   "other_kernel": 985.5021432654717,
+   "cones": 1
+  },
+  {
+   "case": "picked edge",
+   "ok": true,
+   "volume": [
+    995.0090583066417,
+    995.0090583091171
+   ],
+   "closed_form": 995.0090578334193,
+   "other_kernel": 995.0090583890006,
+   "cones": 1
+  },
+  {
+   "case": "turned body",
+   "ok": true,
+   "volume": [
+    995.0090583067165,
+    995.0090583090423
+   ],
+   "closed_form": 995.0090578334193,
+   "other_kernel": 995.0090583890006,
+   "cones": 1
+  },
+  {
+   "case": "inside edge",
+   "ok": true,
+   "volume": [
+    2569.1791685849084,
+    2569.1791685903727
+   ],
+   "closed_form": 2569.179169470599,
+   "other_kernel": 2569.1791684999407,
+   "cones": 1
+  },
+  {
+   "case": "sharp corner",
+   "ok": true,
+   "volume": [
+    5979.367401352137,
+    5979.367401389473
+   ],
+   "closed_form": 5979.36740000642,
+   "other_kernel": 5979.367404035456,
+   "cones": 1
+  },
+  {
+   "case": "hole through the blend",
+   "ok": true,
+   "volume": [
+    950.2631112567589,
+    950.2632569098906
+   ],
+   "closed_form": null,
+   "other_kernel": 950.263184057549,
+   "cones": 1
+  }
+ ]
+}

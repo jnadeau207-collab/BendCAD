@@ -34,6 +34,14 @@ import ../c09/hx.bend as HX
 import ./gear.bend as GR
 import ./sketch.bend as SK2
 import ../c09/edge.bend as ED
+import ../c09/rim.bend as RM
+import ../c09/cap.bend as CAP
+import ../c09/shift.bend as SHF
+import ../c09/local.bend as LB
+import ../c09/split.bend as SPE
+import ./loft.bend as LO
+import ./osw.bend as OW
+import ./ext.bend as EX
 
 type Sel is Data:
   Sel{ nd: U64, k: Nat, side: U64, nm: String }
@@ -122,11 +130,15 @@ type Op is Data:
   O_prism_on{ f: Sel, rs: List<&2, F.Region>, z0: X.Xp, z1: X.Xp }
   O_sketch{ has_host: Bool, host: Sel, sk: SK2.Sk }
   O_prism_sk{ sk: U64, z0: X.Xp, z1: X.Xp }
-  O_rev_sk{ sk: U64 }
+  O_rev_sk{ sk: U64, deg: X.Xp }
+  O_loft_sk{ sk: U64, to: U64 }
+  O_sw_sk{ sk: U64, to: U64, rs: List<&2, F.Region> }
   O_lfillet{ base: U64, nd: U64, n1: String, n2: String, r0: X.Xp, r1: X.Xp }
+  O_rim{ base: U64, nd: U64, n1: String, n2: String, r: X.Xp, fl: Bool }
   O_draft_f{ base: U64, ref: Sel, deg: X.Xp, fs: List<&2, String> }
   O_shell_f{ base: U64, t: X.Xp, fs: List<&2, String> }
   O_supp{ base: U64, txt: String }
+  O_mirror{ base: U64, ax: U64, f: Sel }
 
 type Mat is Data:
   M_create{}
@@ -166,8 +178,11 @@ type PartRef is Data:
 type AsmDef is Data:
   AD{ name: String, body: String }
 
+type Tag is Data:
+  Tg{ node: U64, key: String, val: String }
+
 type Part is Data:
-  Pt{ ps: List<&2, Param>, ns: List<&2, Node>, ms: List<&2, Grade>, ts: List<&2, Thr>, pts: List<&2, PartRef>, asms: List<&2, AsmDef> }
+  Pt{ ps: List<&2, Param>, ns: List<&2, Node>, ms: List<&2, Grade>, ts: List<&2, Thr>, pts: List<&2, PartRef>, asms: List<&2, AsmDef>, tgs: List<&2, Tag> }
 
 def pr_name(+r: PartRef) -> String:
   PR{+n, id} = r
@@ -185,29 +200,49 @@ def ad_body(+a: AsmDef) -> String:
   AD{n, +b} = a
   b
 
-def pt_ps(+p: Part) -> List<&2, Param>:
-  Pt{+ps, ns, ms, ts, pts, asms} = p
-  ps
-
 def pt_ns(+p: Part) -> List<&2, Node>:
-  Pt{ps, +ns, ms, ts, pts, asms} = p
+  Pt{ps, +ns, ms, ts, pts, asms, tgs} = p
   ns
 
 def pt_ms(+p: Part) -> List<&2, Grade>:
-  Pt{ps, ns, +ms, ts, pts, asms} = p
+  Pt{ps, ns, +ms, ts, pts, asms, tgs} = p
   ms
 
-def pt_ts(+p: Part) -> List<&2, Thr>:
-  Pt{ps, ns, ms, +ts, pts, asms} = p
-  ts
-
 def pt_pts(+p: Part) -> List<&2, PartRef>:
-  Pt{ps, ns, ms, ts, +pts, asms} = p
+  Pt{ps, ns, ms, ts, +pts, asms, tgs} = p
   pts
 
 def pt_asms(+p: Part) -> List<&2, AsmDef>:
-  Pt{ps, ns, ms, ts, pts, +asms} = p
+  Pt{ps, ns, ms, ts, pts, +asms, +tgs} = p
   asms
+
+def tg_node(+t: Tag) -> U64:
+  Tg{+n, k, v} = t
+  n
+
+def tg_key(+t: Tag) -> String:
+  Tg{n, +k, v} = t
+  k
+
+def tg_same(+t: Tag, +n: U64, +k: String) -> Bool:
+  Bool.and(U64.is_eq(tg_node(t), n), String.eq(tg_key(t), k))
+
+def tg_del(xs: List<&2, Tag>, +n: U64, +k: String) -> List<&2, Tag>:
+  match xs:
+    case []: []
+    case +h <> +t:
+      +rest = tg_del(t, n, k)
+      Bool.pick(List<&2, Tag>, tg_same(h, n, k), rest, h <> rest)
+
+def tg_set(xs: List<&2, Tag>, +g: Tag) -> List<&2, Tag>:
+  List.append(&2, Tag, tg_del(xs, tg_node(g), tg_key(g)), [g])
+
+def tg_drop(xs: List<&2, Tag>, +n: U64) -> List<&2, Tag>:
+  match xs:
+    case []: []
+    case +h <> +t:
+      +rest = tg_drop(t, n)
+      Bool.pick(List<&2, Tag>, U64.is_eq(tg_node(h), n), rest, h <> rest)
 
 def pr_find_zz(xs: List<&2, PartRef>, done: Bool, +acc: Maybe<&2, U64>, +nm: String) -> Maybe<&2, U64>:
   match xs:
@@ -381,6 +416,8 @@ def pe_why(+c: U64) -> String:
     case 28u64: "path-not-one-turn"
     case 29u64: "sweep-needs-one-loop"
     case 30u64: "wall-profile-not-closed-by-line"
+    case 31u64: "outline-is-open"
+    case 32u64: "path-too-close-to-itself"
     case _: "profile-error"
 
 def pe_fix(+c: U64) -> String:
@@ -415,6 +452,8 @@ def pe_fix(+c: U64) -> String:
     case 28u64: "use one closed counter-clockwise path whose turns add up to one full turn"
     case 29u64: "give the path and the profile one loop each, without holes"
     case 30u64: "close a wall profile with one straight segment back to its start; that segment becomes the caps"
+    case 31u64: "close the outline with a last segment back to its start, or use the sketch as a sweep path"
+    case 32u64: "keep parts of the path further apart than the profile is wide, or use a narrower profile"
     case _: "report this"
 
 def pe_nr(e: F.Er, +what: String) -> NR:
@@ -1046,6 +1085,42 @@ def body_mx(+bd: Body, m: List<&2, Ms>) -> Ms:
 def body_ms(+bd: Body) -> Ms:
   body_mx(bd, xb_mx(bd_xb(bd)))
 
+def bb_shift(b: EX.Bx, +dx: F64, +dy: F64, +dz: F64) -> Bb:
+  EX.Bx{x0, x1, y0, y1, z0, z1} = b
+  Bb{F64.add(x0, dx), F64.add(x1, dx), F64.add(y0, dy), F64.add(y1, dy), F64.add(z0, dz), F64.add(z1, dz)}
+
+def bb_meet(a: Bb, b: Bb) -> Bb:
+  Bb{ax0, ax1, ay0, ay1, az0, az1} = a
+  Bb{bx0, bx1, by0, by1, bz0, bz1} = b
+  Bb{F64.max(ax0, bx0), F64.min(ax1, bx1), F64.max(ay0, by0), F64.min(ay1, by1), F64.max(az0, bz0), F64.min(az1, bz1)}
+
+def pl_box(+br: Ty.Brep, p: Pl) -> Bb:
+  Pl{m, +tx, +ty, +tz, mi, ti} = p
+  V.M3{+a, +b, +c, +d, +e, +f, +g, +h, +i} = m
+  bb_shift(EX.box_of(br, V.Dr{a, b, c}, V.Dr{d, e, f}, V.Dr{g, h, i}), tx, ty, tz)
+
+def body_msx_go(on: Bool, +m: Ms, +bd: Body) -> Ms:
+  match on:
+    case False{}: m
+    case True{}: ms_with_bb(m, bb_meet(ms_bb(m), bb_wid(pl_box(bd_brep(bd), bd_pl(bd)), F64.add(ms_lin(m), pl_slop(ms_bb(m), bd_pl(bd))))))
+
+def unit_ent(+x: F64) -> Bool:
+  Bool.or(F64.is_eq(x, 0.0f64), F64.is_eq(F64.abs(x), 1.0f64))
+
+def pl_square(p: Pl) -> Bool:
+  Pl{m, tx, ty, tz, mi, ti} = p
+  V.M3{+a, +b, +c, +d, +e, +f, +g, +h, +i} = m
+  Bool.and(Bool.and(unit_ent(a), Bool.and(unit_ent(b), unit_ent(c))), Bool.and(Bool.and(unit_ent(d), Bool.and(unit_ent(e), unit_ent(f))),
+    Bool.and(unit_ent(g), Bool.and(unit_ent(h), unit_ent(i)))))
+
+def has_mx(m: List<&2, Ms>) -> Bool:
+  match m:
+    case []: False{}
+    case s <> t: True{}
+
+def body_msx(+bd: Body) -> Ms:
+  body_msx_go(Bool.and(Bool.not(Bool.and(has_mx(xb_mx(bd_xb(bd))), pl_square(bd_pl(bd)))), Bool.not(Nat.is_eq(List.length(&2, Ty.Vertex, Ty.brep_vs(bd_brep(bd))), 0n))), body_ms(bd), bd)
+
 def xk(+v: F64) -> X.Xp:
   X.X_k{v}
 
@@ -1392,6 +1467,14 @@ def pl_rot(p: Pl, +ax: U64, +sc: List<&2, I.I>) -> Pl:
   +t = m3_ap(r, tx, ty, tz)
   Pl{m3_mul(r, m), f_nth(t, 0n), f_nth(t, 1n), f_nth(t, 2n), im_mul(ri, mi), im_ap(ri, ti)}
 
+def pl_cat(a: Pl, b: Pl) -> Pl:
+  Pl{+m, +tx, +ty, +tz, +mi, +ti} = a
+  Pl{+bm, +bx, +by, +bz, +bmi, +bti} = b
+  +t = m3_ap(m, bx, by, bz)
+  +tr = im_ap(mi, bti)
+  Pl{m3_mul(m, bm), F64.add(f_nth(t, 0n), tx), F64.add(f_nth(t, 1n), ty), F64.add(f_nth(t, 2n), tz), im_mul(mi, bmi),
+    [padd(i_nth(tr, 0n), i_nth(ti, 0n)), padd(i_nth(tr, 1n), i_nth(ti, 1n)), padd(i_nth(tr, 2n), i_nth(ti, 2n))]}
+
 def v3_p(+x: F64, +y: F64, +z: F64) -> String:
   "(" ++ NU.f_show(F64.add(x, 0.0f64)) ++ "," ++ NU.f_show(F64.add(y, 0.0f64)) ++ "," ++ NU.f_show(F64.add(z, 0.0f64)) ++ ")"
 
@@ -1444,6 +1527,7 @@ def segs_w(ss: List<&2, F.Seg>, +e: X.Env, +acc: List<&2, U64>) -> List<&2, U64>
 def loop_w(l: F.Loop, +e: X.Env, +acc: List<&2, U64>) -> List<&2, U64>:
   match l:
     case F.L_path{x, y, segs}: 31u64 <> X.xp_w(x, e, X.xp_w(y, e, segs_w(segs, e, acc)))
+    case F.L_open{x, y, segs}: 33u64 <> X.xp_w(x, e, X.xp_w(y, e, segs_w(segs, e, acc)))
     case F.L_circ{cx, cy, r}: 32u64 <> X.xp_w(cx, e, X.xp_w(cy, e, X.xp_w(r, e, acc)))
 
 def loops_w(ls: List<&2, F.Loop>, +e: X.Env, +acc: List<&2, U64>) -> List<&2, U64>:
@@ -1581,11 +1665,15 @@ def op_w(o: Op, +e: X.Env) -> List<&2, U64>:
     case O_prism_on{f, rs, z0, z1}: 73u64 <> sel_w(f, rgs_w(rs, e, X.xp_w(z0, e, X.xp_w(z1, e, []))))
     case O_sketch{hh, host, sk}: 74u64 <> Bool.pick(U64, hh, 1u64, 0u64) <> sel_w(host, SK2.sk_w(sk, e, []))
     case O_prism_sk{sk, z0, z1}: 75u64 <> sk <> X.xp_w(z0, e, X.xp_w(z1, e, []))
-    case O_rev_sk{sk}: [76u64, sk]
+    case O_rev_sk{sk, deg}: 76u64 <> sk <> X.xp_w(deg, e, [])
+    case O_loft_sk{sk, to}: [82u64, sk, to]
+    case O_sw_sk{sk, to, rs}: 83u64 <> sk <> to <> rgs_w(rs, e, [])
     case O_lfillet{base, nd, +n1, +n2, r0, r1}: 77u64 <> base <> nd <> str_w(n1, str_w(n2, X.xp_w(r0, e, X.xp_w(r1, e, []))))
+    case O_rim{base, nd, +n1, +n2, r, fl}: 85u64 <> Bool.pick(U64, fl, 1u64, 0u64) <> base <> nd <> str_w(n1, str_w(n2, X.xp_w(r, e, [])))
     case O_draft_f{base, ref, deg, fs}: 78u64 <> base <> sel_w(ref, X.xp_w(deg, e, strs_w(fs, [])))
     case O_shell_f{base, t, fs}: 79u64 <> base <> X.xp_w(t, e, strs_w(fs, []))
     case O_supp{base, txt}: 80u64 <> base <> strs_w([txt], [])
+    case O_mirror{base, ax, f}: 81u64 <> base <> ax <> sel_w(f, [])
 
 def op_base(o: Op) -> U64:
   match o:
@@ -1621,11 +1709,15 @@ def op_base(o: Op) -> U64:
     case O_prism_on{f, rs, z0, z1}: sel_nd(f)
     case O_sketch{hh, host, sk}: sel_nd(host)
     case O_prism_sk{sk, z0, z1}: sk
-    case O_rev_sk{sk}: sk
+    case O_rev_sk{sk, deg}: sk
+    case O_loft_sk{sk, to}: sk
+    case O_sw_sk{sk, to, rs}: sk
     case O_lfillet{base, nd, n1, n2, r0, r1}: base
+    case O_rim{base, nd, n1, n2, r, fl}: base
     case O_draft_f{base, ref, deg, fs}: base
     case O_shell_f{base, t, fs}: base
     case O_supp{base, txt}: base
+    case O_mirror{base, ax, f}: base
     case _: 0u64
 
 def op_has_base(o: Op) -> Bool:
@@ -1662,8 +1754,12 @@ def op_has_base(o: Op) -> Bool:
     case O_prism_on{f, rs, z0, z1}: True{}
     case O_sketch{hh, host, sk}: hh
     case O_prism_sk{sk, z0, z1}: True{}
-    case O_rev_sk{sk}: True{}
+    case O_rev_sk{sk, deg}: True{}
+    case O_mirror{base, ax, f}: True{}
+    case O_loft_sk{sk, to}: True{}
+    case O_sw_sk{sk, to, rs}: True{}
     case O_lfillet{base, nd, n1, n2, r0, r1}: True{}
+    case O_rim{base, nd, n1, n2, r, fl}: True{}
     case O_draft_f{base, ref, deg, fs}: True{}
     case O_shell_f{base, t, fs}: True{}
     case O_supp{base, txt}: True{}
@@ -1681,6 +1777,9 @@ def op_base2(o: Op) -> U64:
     case O_ph_lin{base, f, nx, ny, dx, dy, x0, y0, r, d, thru}: sel_nd(f)
     case O_ph_circ{base, f, n, rad, cx, cy, r, d, thru}: sel_nd(f)
     case O_draft_f{base, ref, deg, fs}: sel_nd(ref)
+    case O_mirror{base, ax, f}: sel_nd(f)
+    case O_loft_sk{sk, to}: to
+    case O_sw_sk{sk, to, rs}: to
     case _: 0u64
 
 def op_has_b2(o: Op) -> Bool:
@@ -1695,6 +1794,9 @@ def op_has_b2(o: Op) -> Bool:
     case O_ph_lin{base, f, nx, ny, dx, dy, x0, y0, r, d, thru}: sel_is_plane(f)
     case O_ph_circ{base, f, n, rad, cx, cy, r, d, thru}: sel_is_plane(f)
     case O_draft_f{base, ref, deg, fs}: sel_is_plane(ref)
+    case O_mirror{base, +ax, f}: U64.is_eq(ax, 9u64)
+    case O_loft_sk{sk, to}: True{}
+    case O_sw_sk{sk, +to, rs}: Bool.not(U64.is_eq(to, 0u64))
     case _: False{}
 
 def op_is_bool(o: Op) -> Bool:
@@ -1762,11 +1864,15 @@ def op_name(o: Op) -> String:
     case O_prism_on{f, rs, z0, z1}: "prism"
     case O_sketch{hh, host, sk}: "sketch"
     case O_prism_sk{sk, z0, z1}: "prism"
-    case O_rev_sk{sk}: "revolve"
+    case O_rev_sk{sk, deg}: "revolve"
+    case O_loft_sk{sk, to}: "loft"
+    case O_sw_sk{sk, to, rs}: "sweep"
     case O_lfillet{base, nd, n1, n2, r0, r1}: "fillet"
+    case O_rim{base, nd, n1, n2, r, fl}: Bool.pick(String, fl, "fillet", "chamfer")
     case O_draft_f{base, ref, deg, fs}: "draft"
     case O_shell_f{base, t, fs}: "shell"
     case O_supp{base, txt}: "suppressed"
+    case O_mirror{base, ax, f}: "mirror"
 
 def rls_holes(rs: List<&2, F.Rl>) -> List<&2, Bool>:
   match rs:
@@ -1843,11 +1949,30 @@ def bool_kind(+t: U64) -> T.FailKind:
   Bool.pick(T.FailKind, U64.is_eq(t, 0u64), T.F_invalid{},
     Bool.pick(T.FailKind, U64.is_eq(t, 1u64), T.F_uncertain{}, T.F_unsupported{}))
 
-def bool_stored_ms(+r: B8.Out, +b: Ty.Brep) -> Ms:
-  Ms{B8.Out_vol(r), B8.Out_area(r), B8.BX_x0(B8.Out_bb(r)), B8.BX_x1(B8.Out_bb(r)),
-    B8.BX_y0(B8.Out_bb(r)), B8.BX_y1(B8.Out_bb(r)), B8.BX_z0(B8.Out_bb(r)), B8.BX_z1(B8.Out_bb(r)),
+def bb_bx(b: EX.Bx) -> Bb:
+  EX.Bx{x0, x1, y0, y1, z0, z1} = b
+  Bb{x0, x1, y0, y1, z0, z1}
+
+def br_bb(+br: Ty.Brep) -> Bb:
+  bb_bx(EX.box(br))
+
+def stored_bb(+r: B8.Out, +b: Ty.Brep) -> Bb:
+  +k = B8.Out_bb(r)
+  bb_meet(Bb{B8.BX_x0(k), B8.BX_x1(k), B8.BX_y0(k), B8.BX_y1(k), B8.BX_z0(k), B8.BX_z1(k)}, bb_wid(br_bb(b), F64.max(B8.Out_lin(r), 1.0e-15f64)))
+
+def stored_ms_bb(bb: Bb, +r: B8.Out, +b: Ty.Brep) -> Ms:
+  Bb{+x0, +x1, +y0, +y1, +z0, +z1} = bb
+  Ms{B8.Out_vol(r), B8.Out_area(r), x0, x1, y0, y1, z0, z1,
     List.length(&2, Ty.Vertex, Ty.brep_vs(b)), List.length(&2, Ty.Edge, Ty.brep_es(b)),
     List.length(&2, Ty.Face, Ty.brep_fas(b)), B8.Out_sh(r), B8.Out_ho(r), B8.Out_lin(r)}
+
+def bool_stored_go(fs: List<&2, Ty.Face>, +r: B8.Out, +b: Ty.Brep) -> Ms:
+  match fs:
+    case []: Ms{I.ipt(0.0f64), I.ipt(0.0f64), 0.0f64, 0.0f64, 0.0f64, 0.0f64, 0.0f64, 0.0f64, 0n, 0n, 0n, 0n, 0n, 0.0f64}
+    case _ <> _: stored_ms_bb(stored_bb(r, b), r, b)
+
+def bool_stored_ms(+r: B8.Out, +b: Ty.Brep) -> Ms:
+  bool_stored_go(Ty.brep_fas(b), r, b)
 
 def bool_body(+r: B8.Out) -> Body:
   +b = B8.Out_brep(r)
@@ -2385,6 +2510,40 @@ def ech_go2(+code: U64, +b: Body, +nm: String, +fr: FR, +hole: Bool, +r: F64, +c
 def ech_go(+code: U64, +b: Body, +nm: String, +fr: FR, +hole: Bool, +r: F64, +c: F64, +fl: Bool, +e: X.Env, +nd: U64, +np: Nat, +off: Nat, +tl: Bool) -> NR:
   ech_go2(code, b, nm, fr, hole, r, c, fl, e, nd, np, Bool.pick(String, fl, "fillet", "chamfer"), off, tl)
 
+def blend_ok(fit: Bool, +r: NR, +far: F64, +lim: F64, +sb: F64, +nm: String, +wh: String, +nd: U64) -> NR:
+  match fit:
+    case True{}: r
+    case False{}: bad(wh, "node " ++ U64.show(nd), "blend-wider-than-face: " ++ nm ++ " reaches " ++ NU.f_show(far) ++ " mm from the edge and the " ++ wh ++ " needs " ++ NU.f_show(sb),
+      "use at most " ++ NU.f_show(lim) ++ " on this edge")
+
+def blend_two(r: NR, +b: Body, +fi: Nat, +far: F64, +lim: F64, +sb: F64, +wh: String, +nd: U64, +vr: Bool) -> NR:
+  match r:
+    case NR_err{k, d}: NR_err{k, d}
+    case NR_ok{+rb, +fx}:
+      +nm = ED.fn_at(bd_fns(b), fi)
+      +has = Bool.and(Bool.not(vr), ED.fn_has_piece(bd_fns(rb), nm))
+      blend_ok(Bool.or(has, F64.is_le(sb, F64.mul(far, 1.000000001f64))), NR_ok{rb, fx}, far, lim, sb, nm, wh, nd)
+
+def blend_nr(+r: NR, +b: Body, +inf: ED.EInfo, +sz: F64, +fil: Bool, +vr: Bool, +nd: U64) -> NR:
+  +sb = ED.blend_setback(inf, sz, fil)
+  +wh = Bool.pick(String, fil, "fillet", "chamfer")
+  +f1 = ED.face_reach(bd_brep(b), ED.ei_f1(inf), inf)
+  +f2 = ED.face_reach(bd_brep(b), ED.ei_f2(inf), inf)
+  +lim = F64.div(F64.mul(sz, F64.min(f1, f2)), sb)
+  blend_two(blend_two(r, b, ED.ei_f1(inf), f1, lim, sb, wh, nd, vr), b, ED.ei_f2(inf), f2, lim, sb, wh, nd, vr)
+
+def ech_fit_go(code: U64, +r: NR, +b: Body, +inf: ED.EInfo, +c: F64, +fl: Bool, +nd: U64) -> NR:
+  match code:
+    case 0u64: blend_nr(r, b, inf, c, fl, False{}, nd)
+    case _: r
+
+def ech_fit(tl: Bool, +r: NR, +b: Body, +o: V.Point, +rad: F64, +c: F64, +fl: Bool, +nd: U64) -> NR:
+  match tl:
+    case True{}: r
+    case False{}:
+      +inf = ED.circ_find(bd_brep(b), o, rad)
+      ech_fit_go(ED.ei_code(inf), r, b, inf, c, fl, nd)
+
 def op_echamf_k(+off: Nat, +b: Body, +s: Sel, +xx: X.Xp, +yy: X.Xp, +rr: X.Xp, +cc: X.Xp, +fl: Bool, +e: X.Env, +nd: U64, +tl: Bool) -> NR:
   +nm = sel_nm(s)
   +fns = bd_fns(b)
@@ -2403,40 +2562,10 @@ def op_echamf_k(+off: Nat, +b: Body, +s: Sel, +xx: X.Xp, +yy: X.Xp, +rr: X.Xp, +
   +code = Bool.pick(U64, Nat.is_lt(fi, nf),
     Bool.pick(U64, fi_planar(inf), Bool.pick(U64, fr_ok(fr), Bool.pick(U64, cok, 0u64, 5u64), 4u64), 3u64),
     Bool.pick(U64, Nat.is_lt(0n, np), 2u64, 1u64))
-  ech_go(code, b, nm, fr, hole, r, c, fl, e, nd, np, off, tl)
+  ech_fit(tl, ech_go(code, b, nm, fr, hole, r, c, fl, e, nd, np, off, tl), b, fr_o(fr), r, c, fl, nd)
 
 def op_echamf(+b: Body, +s: Sel, +xx: X.Xp, +yy: X.Xp, +rr: X.Xp, +cc: X.Xp, +fl: Bool, +e: X.Env, +nd: U64) -> NR:
   op_echamf_k(0n, b, s, xx, yy, rr, cc, fl, e, nd, False{})
-
-def nat_has_zz(xs: List<&2, Nat>, zz: Bool, +x: Nat) -> Bool:
-  match xs:
-    case []: zz
-    case +h <> t:
-      match zz:
-        case True{}: True{}
-        case False{}: nat_has_zz(t, Nat.is_eq(h, x), x)
-
-def nat_has(xs: List<&2, Nat>, +x: Nat) -> Bool:
-  nat_has_zz(xs, False{}, x)
-
-def nat_has2(h1: Bool, +fs: List<&2, Nat>, +f2: Nat) -> Bool:
-  match h1:
-    case False{}: False{}
-    case True{}: nat_has(fs, f2)
-
-def shared_go_zz(n: Nat, done: Bool, +e: Nat, +b: FB.KB, +f1: Nat, +f2: Nat) -> Nat:
-  match n:
-    case 0n: e
-    case 1n+m:
-      match done:
-        case True{}: e
-        case False{}:
-          +fs = FB.edge_faces(b, e)
-          +hit = nat_has2(nat_has(fs, f1), fs, f2)
-          shared_go_zz(m, hit, Bool.pick(Nat, hit, e, Nat.add(e, 1n)), b, f1, f2)
-
-def shared_go(+n: Nat, +e: Nat, +b: FB.KB, +f1: Nat, +f2: Nat) -> Nat:
-  shared_go_zz(n, False{}, e, b, f1, f2)
 
 def dsc(+k: F64, +d: V.Dir) -> V.Dir:
   V.Dr{F64.mul(k, V.dr_x(d)), F64.mul(k, V.dr_y(d)), F64.mul(k, V.dr_z(d))}
@@ -2500,7 +2629,7 @@ def lch_circ_run(ok: Bool, +inf: ED.EInfo, +c: F64, +b: Body, +e: X.Env, +nd: U6
       +fr = {FR{True{}, ED.ei_c(inf), ED.ei_u(inf), ED.ei_v(inf), ED.ei_dir(inf)} : FR}
       ech_nr(op_rev([ech_rg(ED.ei_hole(inf), ED.ei_r(inf), c)], e, nd), b, fr, nd, 0n)
 
-def lch_kind(kd: U64, +inf: ED.EInfo, +c: F64, +b: Body, +e: X.Env, +nd: U64) -> NR:
+def lch_kind_old(kd: U64, +inf: ED.EInfo, +c: F64, +b: Body, +e: X.Env, +nd: U64) -> NR:
   match kd:
     case 0u64:
       +fr = ED.edge_bis_frame(ED.ei_p0(inf), ED.ei_p1(inf), ED.ei_n1(inf), ED.ei_n2(inf))
@@ -2515,6 +2644,60 @@ def lch_kind(kd: U64, +inf: ED.EInfo, +c: F64, +b: Body, +e: X.Env, +nd: U64) ->
       +rmax = Bool.pick(F64, ED.ei_hole(inf), F64.mul(4.0f64, r), r)
       lch_circ_run(F64.is_lt(c, rmax), inf, c, b, e, nd)
     case _: bad("chamfer", "node " ++ U64.show(nd), "faces-share-no-edge", "select a linear or circular convex edge")
+
+def lch_pick_nr(is_un: Bool, +t: NR, +b: Body, +fr: FR, +nd: U64) -> NR:
+  match is_un:
+    case True{}: lch_un_nr(t, b, fr, nd)
+    case False{}: lch_nr(t, b, fr, nd)
+
+def lfil_tool_run(ok: Bool, +is_un: Bool, +sp: ED.ToolSpec, +b: Body, +e: X.Env, +nd: U64) -> NR:
+  match ok:
+    case False{}: bad("fillet", "node " ++ U64.show(nd), "bad-fillet", "use positive fillet radii on two non-coplanar faces")
+    case True{}: lch_pick_nr(is_un, op_prism([ED.ts_rg(sp)], xk(ED.ts_z0(sp)), xk(ED.ts_z1(sp)), e, nd), b, efr_to_fr(ED.ts_fr(sp)), nd)
+
+def ms_div_go(+r: KD.MR, +br: Ty.Brep) -> Ms:
+  KD.MR{c, +m, +e, +slv, +rad, +ar, +sla} = r
+  +bb0 = br_bb(br)
+  +lin = F64.mul(bb_m(bb0), 1.7763568394002505e-15f64)
+  ms_mk(Acc{i_nth(KD.mv_iv(m, e, slv, rad), 0n), I.iwiden(I.ipt(ar), F64.add(sla, F64.mul(ar, 1.0e-12f64))), I.ipt(F64.mul(8.0f64, bb_m(bb0)))}, bb_wid(bb0, lin), lin, br)
+
+def ms_div(+br: Ty.Brep) -> Ms:
+  ms_div_go(KD.brep_mom(br), br)
+
+def bt_div_ok(+b: Body, +fx: Fx, +pl: Pl, +dl: List<&2, B8.Del>) -> NR:
+  NR_ok{Bd{[], bd_brep(b), bd_fns(b), pl, [], Xb{[ms_div(bd_brep(b))], 0n, False{}, "", dl, [], []}}, fx}
+
+def bt_div_nr(r: NR, +pl: Pl, +dl: List<&2, B8.Del>) -> NR:
+  match r:
+    case NR_err{k, d}: NR_err{k, d}
+    case NR_ok{+b, fx}: bt_div_ok(b, fx, pl, dl)
+
+def spl_pub(+br: Ty.Brep, +fns: List<&2, BD.Fn>, +cvx: Bool, +b: Body) -> NR:
+  +m = ms_div(br)
+  NR_ok{Bd{[], br, fns, bd_pl(b), [], Xb{[m], 0n, False{}, "local-blend-certified", [], [], []}},
+    Fx{Bool.pick(Mat, cvx, M_remove{}, M_add{}), 1n, 2n, ms_ns(m), ms_genus(m)}}
+
+def spl_sound(code: U64, +br: Ty.Brep) -> Bool:
+  match code:
+    case 0u64: B8.VR_ok(B8.vcore(br))
+    case _: False{}
+
+def lch_pick_k(ok: Bool, +bt: BD.Bt, +inf: ED.EInfo, +c: F64, +b: Body, +e: X.Env, +nd: U64) -> NR:
+  match ok:
+    case True{}: spl_pub(SPE.bt_b(bt), SPE.bt_f(bt), True{}, b)
+    case False{}: lch_kind_old(0u64, inf, c, b, e, nd)
+
+def lch_ft(m: SHF.Ft, +inf: ED.EInfo, +c: F64, +b: Body, +e: X.Env, +nd: U64) -> NR:
+  SHF.Ft{+code, +bt} = m
+  lch_pick_k(spl_sound(code, SPE.bt_b(bt)), bt, inf, c, b, e, nd)
+
+def lch_ln(+inf: ED.EInfo, +c: F64, +b: Body, +e: X.Env, +nd: U64) -> NR:
+  lch_ft(SPE.edge(inf, bd_brep(b), bd_fns(b), c, c, False{}, nd), inf, c, b, e, nd)
+
+def lch_kind(kd: U64, +inf: ED.EInfo, +c: F64, +b: Body, +e: X.Env, +nd: U64) -> NR:
+  match kd:
+    case 0u64: lch_ln(inf, c, b, e, nd)
+    case +k: lch_kind_old(k, inf, c, b, e, nd)
 
 def lch_sense(sns: U64, +inf: ED.EInfo, +c: F64, +b: Body, +n1: String, +n2: String, +e: X.Env, +nd: U64) -> NR:
   match sns:
@@ -2537,44 +2720,7 @@ def lch_code(code: U64, +inf: ED.EInfo, +c: F64, +b: Body, +n1: String, +n2: Str
 def op_lchamf(+b: Body, +n1: String, +n2: String, +cc: X.Xp, +e: X.Env, +nd: U64) -> NR:
   +inf = ED.edge_find(bd_brep(b), bd_fns(b), n1, n2)
   +c = X.xp_ev(cc, e)
-  lch_code(ED.ei_code(inf), inf, c, b, n1, n2, e, nd)
-
-def lch_pick_nr(is_un: Bool, +t: NR, +b: Body, +fr: FR, +nd: U64) -> NR:
-  match is_un:
-    case True{}: lch_un_nr(t, b, fr, nd)
-    case False{}: lch_nr(t, b, fr, nd)
-
-def lfil_tool_run(ok: Bool, +is_un: Bool, +sp: ED.ToolSpec, +b: Body, +e: X.Env, +nd: U64) -> NR:
-  match ok:
-    case False{}: bad("fillet", "node " ++ U64.show(nd), "bad-fillet", "use positive fillet radii on two non-coplanar faces")
-    case True{}: lch_pick_nr(is_un, op_prism([ED.ts_rg(sp)], xk(ED.ts_z0(sp)), xk(ED.ts_z1(sp)), e, nd), b, efr_to_fr(ED.ts_fr(sp)), nd)
-
-def bb_vx(b: Bb, v: Ty.Vertex) -> Bb:
-  Ty.Vx{id, p} = v
-  V.Pt{x, y, +z} = p
-  bb_z(bb_pt(b, x, y), z, z)
-
-def bb_vs(vs: List<&2, Ty.Vertex>, +b: Bb) -> Bb:
-  match vs:
-    case []: b
-    case v <> t: bb_vs(t, bb_vx(b, v))
-
-def ms_div_go(+r: KD.MR, +br: Ty.Brep) -> Ms:
-  KD.MR{c, +m, +e, +slv, +rad, +ar, +sla} = r
-  +bb0 = bb_vs(Ty.brep_vs(br), bb_empty())
-  +lin = F64.mul(bb_m(bb0), 1.7763568394002505e-15f64)
-  ms_mk(Acc{i_nth(KD.mv_iv(m, e, slv, rad), 0n), I.iwiden(I.ipt(ar), F64.add(sla, F64.mul(ar, 1.0e-12f64))), I.ipt(F64.mul(8.0f64, bb_m(bb0)))}, bb_wid(bb0, lin), lin, br)
-
-def ms_div(+br: Ty.Brep) -> Ms:
-  ms_div_go(KD.brep_mom(br), br)
-
-def bt_div_ok(+b: Body, +fx: Fx, +pl: Pl, +dl: List<&2, B8.Del>) -> NR:
-  NR_ok{Bd{[], bd_brep(b), bd_fns(b), pl, [], Xb{[ms_div(bd_brep(b))], 0n, False{}, "", dl, [], []}}, fx}
-
-def bt_div_nr(r: NR, +pl: Pl, +dl: List<&2, B8.Del>) -> NR:
-  match r:
-    case NR_err{k, d}: NR_err{k, d}
-    case NR_ok{+b, fx}: bt_div_ok(b, fx, pl, dl)
+  blend_nr(lch_code(ED.ei_code(inf), inf, c, b, n1, n2, e, nd), b, inf, c, False{}, False{}, nd)
 
 def lfil_var_go(+is_cvx: Bool, +bt: BD.Bt, +fr: FR, +b: Body, +nd: U64) -> NR:
   lch_pick_nr(Bool.not(is_cvx), bt_div_nr(bt_check(bt, [], pl_id(), "fillet", []), pl_id(), []), b, fr, nd)
@@ -2582,7 +2728,7 @@ def lfil_var_go(+is_cvx: Bool, +bt: BD.Bt, +fr: FR, +b: Body, +nd: U64) -> NR:
 def lfil_var_ok(ok: Bool, +is_cvx: Bool, +sin_a: F64, +cos_a: F64, +ra: F64, +rb: F64, +z0: F64, +z1: F64, +e_in: F64, +fr: FR, +b: Body, +nd: U64) -> NR:
   match ok:
     case False{}: bad("fillet", "node " ++ U64.show(nd), "bad-fillet", "variable-radius fillet radii must stay positive along the edge")
-    case True{}: lfil_var_go(is_cvx, ED.var_fillet_tool_bt(sin_a, cos_a, ra, rb, z0, z1, is_cvx, e_in, nd), fr, b, nd)
+    case True{}: lfil_var_go(is_cvx, SHF.coned(ED.var_fillet_tool_bt(sin_a, cos_a, ra, rb, z0, z1, is_cvx, e_in, nd), V.Pt{0.0f64, 0.0f64, z0}, V.Pt{0.0f64, 0.0f64, z1}, False{}), fr, b, nd)
 
 def pad_if_cvx(is_cvx: Bool, +fds: List<&2, SO.Fd>, +o: V.Point, +u: V.Dir, +d: V.Dir, +zpos: F64, +sgn: F64, +c: F64, +pmax: F64) -> F64:
   match is_cvx:
@@ -2635,10 +2781,22 @@ def lfil_ln_const(+is_cvx: Bool, +inf: ED.EInfo, +r: F64, +b: Body, +e: X.Env, +
   +efr = ED.edge_bis_frame(ED.ei_p0(inf), ED.ei_p1(inf), ED.ei_n1(inf), ED.ei_n2(inf))
   lfil_ln_const_go(is_cvx, efr, SO.fds_of(bd_brep(b)), inf, r, b, e, nd)
 
-def lfil_ln_eq(eq: Bool, +is_cvx: Bool, +inf: ED.EInfo, +r0: F64, +r1: F64, +b: Body, +e: X.Env, +nd: U64) -> NR:
+def lfil_ln_old(eq: Bool, +is_cvx: Bool, +inf: ED.EInfo, +r0: F64, +r1: F64, +b: Body, +e: X.Env, +nd: U64) -> NR:
   match eq:
     case True{}: lfil_ln_const(is_cvx, inf, r0, b, e, nd)
     case False{}: lfil_ln_var(is_cvx, inf, r0, r1, b, nd)
+
+def lfil_ln_pick(ok: Bool, +bt: BD.Bt, +is_cvx: Bool, +inf: ED.EInfo, +r0: F64, +r1: F64, +b: Body, +e: X.Env, +nd: U64) -> NR:
+  match ok:
+    case True{}: spl_pub(SPE.bt_b(bt), SPE.bt_f(bt), is_cvx, b)
+    case False{}: lfil_ln_old(F64.is_eq(r0, r1), is_cvx, inf, r0, r1, b, e, nd)
+
+def lfil_ft(m: SHF.Ft, +is_cvx: Bool, +inf: ED.EInfo, +r0: F64, +r1: F64, +b: Body, +e: X.Env, +nd: U64) -> NR:
+  SHF.Ft{+code, +bt} = m
+  lfil_ln_pick(spl_sound(code, SPE.bt_b(bt)), bt, is_cvx, inf, r0, r1, b, e, nd)
+
+def lfil_ln_eq(+is_cvx: Bool, +inf: ED.EInfo, +r0: F64, +r1: F64, +b: Body, +e: X.Env, +nd: U64) -> NR:
+  lfil_ft(SPE.edge(inf, bd_brep(b), bd_fns(b), r0, r1, True{}, nd), is_cvx, inf, r0, r1, b, e, nd)
 
 def lfil_cc_do(is_cvx: Bool, +hole: Bool, +r: F64, +r0: F64, +fr: FR, +b: Body, +e: X.Env, +nd: U64) -> NR:
   match is_cvx:
@@ -2665,7 +2823,7 @@ def lfil_cc_eq(eq: Bool, +is_cvx: Bool, +inf: ED.EInfo, +r0: F64, +b: Body, +e: 
 
 def lfil_kind(kd: U64, +is_cvx: Bool, +inf: ED.EInfo, +r0: F64, +r1: F64, +b: Body, +e: X.Env, +nd: U64) -> NR:
   match kd:
-    case 0u64: lfil_ln_eq(F64.is_eq(r0, r1), is_cvx, inf, r0, r1, b, e, nd)
+    case 0u64: lfil_ln_eq(is_cvx, inf, r0, r1, b, e, nd)
     case 1u64: lfil_cc_eq(F64.is_eq(r0, r1), is_cvx, inf, r0, b, e, nd)
     case _: bad("fillet", "node " ++ U64.show(nd), "faces-share-no-edge", "select a linear or circular edge")
 
@@ -2690,7 +2848,7 @@ def op_lfillet(+b: Body, +n1: String, +n2: String, +r0x: X.Xp, +r1x: X.Xp, +e: X
   +inf = ED.edge_find(bd_brep(b), bd_fns(b), n1, n2)
   +r0 = X.xp_ev(r0x, e)
   +r1 = X.xp_ev(r1x, e)
-  lfil_code(ED.ei_code(inf), inf, r0, r1, b, n1, n2, e, nd)
+  blend_nr(lfil_code(ED.ei_code(inf), inf, r0, r1, b, n1, n2, e, nd), b, inf, F64.max(r0, r1), True{}, Bool.not(F64.is_eq(r0, r1)), nd)
 
 def sg_add(s: F.Seg, +e: X.Env, +acc: V.Point) -> V.Point:
   match s:
@@ -2705,6 +2863,7 @@ def sg_acc(ss: List<&2, F.Seg>, +e: X.Env, +acc: V.Point) -> V.Point:
 def lp_probe(l: F.Loop, +e: X.Env) -> V.Vec2:
   match l:
     case F.L_circ{cx, cy, r}: V.V2{X.xp_ev(cx, e), X.xp_ev(cy, e)}
+    case F.L_open{x, y, segs}: V.V2{X.xp_ev(x, e), X.xp_ev(y, e)}
     case F.L_path{x, y, segs}:
       +s = sg_acc(segs, e, pt3(X.xp_ev(x, e), X.xp_ev(y, e), 1.0f64))
       V.V2{F64.div(V.pt_x(s), V.pt_z(s)), F64.div(V.pt_y(s), V.pt_z(s))}
@@ -2970,6 +3129,49 @@ def diff_go(n: Nat, rs: List<&2, NS>, bs: List<&2, NS>, +fc: Nat, +fm: Nat) -> L
                 Bool.pick(Nat, lt, Nat.add(fc, 1n), fc),
                 Bool.pick(Nat, Bool.and(Bool.not(lt), Bool.and(Bool.not(gt), chg)), Nat.add(fm, 1n), fm))
 
+def fn_twin(+a: BD.Fn, +b: BD.Fn) -> Bool:
+  BD.Fn{+n, +k, +r, +i, +j} = a
+  BD.Fn{+m, +l, +q, +x, +y} = b
+  Bool.and(Bool.and(U64.is_eq(n, m), Nat.is_eq(k, l)), Bool.and(U64.is_eq(r, q), Bool.and(Nat.is_eq(i, x), Nat.is_eq(j, y))))
+
+def fn_among(fs: List<&2, BD.Fn>, +f: BD.Fn, +hit: Bool) -> Bool:
+  match fs:
+    case []: hit
+    case +h <> +t: fn_among(t, f, Bool.or(hit, fn_twin(h, f)))
+
+def fns_within(fs: List<&2, BD.Fn>, +all: List<&2, BD.Fn>, +ok: Bool) -> Bool:
+  match fs:
+    case []: ok
+    case +h <> +t: fns_within(t, all, Bool.and(ok, fn_among(all, h, False{})))
+
+def fns_moot(same: Bool, +fs: List<&2, BD.Fn>, +all: List<&2, BD.Fn>) -> Bool:
+  match same:
+    case False{}: False{}
+    case True{}: fns_within(fs, all, True{})
+
+def mat_moot(m: Mat, +fs: List<&2, BD.Fn>, +all: List<&2, BD.Fn>) -> Bool:
+  match m:
+    case M_add{}: fns_moot(Nat.is_eq(List.length(&2, BD.Fn, fs), List.length(&2, BD.Fn, all)), fs, all)
+    case M_remove{}: fns_moot(Nat.is_eq(List.length(&2, BD.Fn, fs), List.length(&2, BD.Fn, all)), fs, all)
+    case _: False{}
+
+def mat_met(moot: Bool, +m: Mat, +c: Body, +b: Body) -> Mat:
+  match moot:
+    case False{}: m
+    case True{}:
+      +x = ms_vol(ms_div(bd_brep(c)))
+      +y = ms_vol(ms_div(bd_brep(b)))
+      Bool.pick(Mat, Bool.and(F64.is_le(I.i_lo(x), I.i_hi(y)), F64.is_le(I.i_lo(y), I.i_hi(x))), M_same{}, m)
+
+def met_fx(f: Fx, +c: Body, +b: Body) -> NR:
+  Fx{+m, +fc, +fm, +sh, +ho} = f
+  NR_ok{c, Fx{mat_met(mat_moot(m, bd_fns(c), bd_fns(b)), m, c, b), fc, fm, sh, ho}}
+
+def bool_met(r: NR, +b: Body) -> NR:
+  match r:
+    case NR_err{k, d}: NR_err{k, d}
+    case NR_ok{+c, +fx}: met_fx(fx, c, b)
+
 def body_ns(+b: Body) -> List<&2, NS>:
   +br = bd_brep(b)
   ns_sort(ns_of(bd_fns(b), Ty.brep_fas(br), br))
@@ -3005,10 +3207,13 @@ def fx_of(o: Op, +hasb: Bool, +b: Body, +r: Body) -> Fx:
     case O_prism_on{f, rs, z0, z1}: fx_diff(False{}, b, r, body_ms(r))
     case O_sketch{hh, host, sk}: Fx{M_same{}, 0n, 0n, 0n, 0n}
     case O_prism_sk{sk, z0, z1}: fx_diff(False{}, b, r, body_ms(r))
-    case O_rev_sk{sk}: fx_diff(False{}, b, r, body_ms(r))
+    case O_rev_sk{sk, deg}: fx_diff(False{}, b, r, body_ms(r))
+    case O_loft_sk{sk, to}: fx_diff(False{}, b, r, body_ms(r))
+    case O_sw_sk{sk, to, rs}: fx_diff(False{}, b, r, body_ms(r))
     case O_move{base, tx, ty, tz, q}: fx_move(True{}, hasb, b, r, body_ms(r))
     case O_rot{base, ax, deg}: fx_move(True{}, hasb, b, r, body_ms(r))
     case O_supp{base, txt}: fx_move(True{}, hasb, b, r, body_ms(r))
+    case O_mirror{base, ax, f}: fx_move(True{}, hasb, b, r, body_ms(r))
     case _: fx_diff(hasb, b, r, body_ms(r))
 
 def mat_tag(m: Mat) -> U64:
@@ -3257,7 +3462,7 @@ def base_kind(o: Op) -> U64:
     case _: 0u64
 
 def ms_formula(+vol: F64, +br: Ty.Brep) -> Ms:
-  +bb0 = bb_vs(Ty.brep_vs(br), bb_empty())
+  +bb0 = br_bb(br)
   +lin = F64.mul(bb_m(bb0), 1.7763568394002505e-15f64)
   +bm = bb_m(bb0)
   ms_mk(Acc{I.ipt(vol), I.ipt(F64.mul(24.0f64, F64.mul(bm, bm))), I.ipt(F64.mul(8.0f64, bm))}, bb_wid(bb0, lin), lin, br)
@@ -3266,11 +3471,6 @@ def ms_set_vol(+m: Ms, +v: F64) -> Ms:
   Ms{vol, +area, x0, x1, y0, y1, z0, z1, nv, ne, nf, ns, genus, +lin} = m
   Ms{I.iwiden(I.ipt(v), F64.mul(I.i_hi(area), lin)), area, x0, x1, y0, y1, z0, z1, nv, ne, nf, ns, genus, lin}
 
-def ms_scale_vol(+m: Ms, +k: F64) -> Ms:
-  Ms{vol, area, x0, x1, y0, y1, z0, z1, nv, ne, nf, ns, genus, lin} = m
-  I.I{lo, hi} = vol
-  Ms{I.I{F64.mul(lo, k), F64.mul(hi, k)}, area, x0, x1, y0, y1, z0, z1, nv, ne, nf, ns, genus, lin}
-
 def ms_put_vol(+m: Ms, +v: I.I) -> Ms:
   Ms{vol, area, x0, x1, y0, y1, z0, z1, nv, ne, nf, ns, genus, lin} = m
   Ms{v, area, x0, x1, y0, y1, z0, z1, nv, ne, nf, ns, genus, lin}
@@ -3278,6 +3478,9 @@ def ms_put_vol(+m: Ms, +v: I.I) -> Ms:
 def ms_put_va(+m: Ms, +v: I.I, +a: I.I) -> Ms:
   Ms{vol, area, x0, x1, y0, y1, z0, z1, nv, ne, nf, ns, genus, lin} = m
   Ms{v, a, x0, x1, y0, y1, z0, z1, nv, ne, nf, ns, genus, lin}
+
+def ms_true(+m: Ms, +br: Ty.Brep) -> Ms:
+  ms_put_va(m, ms_vol(m), ms_area(ms_div(br)))
 
 def dels_why(fs: List<&2, BD.Fn>, +w: U64) -> List<&2, B8.Del>:
   match fs:
@@ -3321,7 +3524,7 @@ def mesh_nr(r: NR, +vol: F64, +dl: List<&2, B8.Del>, +pr: String) -> NR:
   match r:
     case NR_err{k, d}: NR_err{k, d}
     case NR_ok{+b, fx}:
-      NR_ok{Bd{[], bd_brep(b), bd_fns(b), pl_id(), [], Xb{[ms_formula(vol, bd_brep(b))], 0n, False{}, pr, dl, [], []}}, fx}
+      NR_ok{Bd{[], bd_brep(b), bd_fns(b), pl_id(), [], Xb{[ms_true(ms_formula(vol, bd_brep(b)), bd_brep(b))], 0n, False{}, pr, dl, [], []}}, fx}
 
 def mesh_go(bt: BD.Bt, +vol: F64, +what: String, +dl: List<&2, B8.Del>, +pr: String) -> NR:
   mesh_nr(bt_check(bt, [], pl_id(), what, []), vol, dl, pr)
@@ -3361,37 +3564,44 @@ def sw_lz(ok: Bool, +z: X.Xp, +rs: List<&2, F.Region>, +g: U64, +gd: U64, +tw: U
 def op_sw_line(+z: X.Xp, +rs: List<&2, F.Region>, +g: U64, +gd: U64, +tw: U64, +e: X.Env, +nd: U64) -> NR:
   sw_lz(fpos(X.xp_ev(z, e)), z, rs, g, gd, tw, e, nd)
 
-def sw_scale(r: NR, +pp: List<&2, F.Lp>, +deg: U64, +g: U64) -> NR:
+def lps_area(ls: List<&2, F.Lp>) -> I.I:
+  match ls:
+    case []: I.ipt(0.0f64)
+    case l <> t: I.iadd(lp_area(l), lps_area(t))
+
+def turn_ms(+full: Ms, +pp: List<&2, F.Lp>, +deg: F64, +br: Ty.Brep) -> Ms:
+  +k = I.idiv(I.ipt(deg), I.ipt(360.0f64))
+  +bb0 = br_bb(br)
+  +lin = F64.mul(bb_m(bb0), 1.7763568394002505e-15f64)
+  ms_mk(Acc{I.imul(ms_vol(full), k), I.iadd(I.imul(ms_area(full), k), I.iscale(lps_area(pp), 2.0f64)), I.ipt(F64.mul(4.0f64, F64.mul(bb_m(bb0), 100.0f64)))}, bb_wid(bb0, lin), lin, br)
+
+def turn_pub(r: NR, +pp: List<&2, F.Lp>, +deg: F64, +g: U64) -> NR:
   match r:
     case NR_err{k, d}: NR_err{k, d}
     case NR_ok{+b, fx}:
-      +m = ms_scale_vol(rev_ms(pp, bd_brep(b), pl_id()), F9.sw_k(deg))
-      NR_ok{Bd{[], bd_brep(b), bd_fns(b), pl_id(), [], Xb{[m], 0n, False{}, F9.guide_pr(g), [], [], []}}, fx}
+      NR_ok{Bd{[], bd_brep(b), bd_fns(b), pl_id(), [], Xb{[turn_ms(rev_ms(pp, bd_brep(b), pl_id()), pp, deg, bd_brep(b))], 0n, False{}, F9.guide_pr(g), [], [], []}}, fx}
 
-def sw_sec_go(ok: Bool, +code: U64, +lp: Nat, +b: BD.Bt, +pp: List<&2, F.Lp>, +deg: U64, +g: U64) -> NR:
-  match ok:
-    case False{}: pe_nr(F.Er{code, lp, 0n}, "sweep profile")
-    case True{}: sw_scale(bt_check(b, [], pl_id(), "sweep", []), pp, deg, g)
-
-def sw_sec(r: RV.RR, +pp: List<&2, F.Lp>, +deg: U64, +g: U64) -> NR:
+def turn_rr(r: RV.RR, +pp: List<&2, F.Lp>, +deg: F64, +g: U64) -> NR:
   RV.RR{+code, lp, b} = r
-  sw_sec_go(U64.is_eq(code, 0u64), code, lp, b, pp, deg, g)
+  match code:
+    case 0u64: turn_pub(bt_check(b, [], pl_id(), "sweep", []), pp, deg, g)
+    case _: pe_nr(F.Er{code, lp, 0n}, "sweep profile")
 
-def sw_full(full: Bool, +pp: List<&2, F.Lp>, +ps: List<&2, Nat>, +hs: List<&2, Bool>, +deg: U64, +g: U64, +nd: U64) -> NR:
+def sw_full(full: Bool, +pp: List<&2, F.Lp>, +ps: List<&2, Nat>, +hs: List<&2, Bool>, +deg: F64, +g: U64, +nd: U64) -> NR:
   match full:
     case True{}: nr_pr(rev_go(F.Er{0u64, 0n, 0n}, pp, ps, hs, nd), F9.guide_pr(g))
-    case False{}: sw_sec(RV.sec_rr(pp, hs, nd, F9.sw_quads(deg)), pp, deg, g)
+    case False{}: turn_rr(OW.turn(pp, ps, hs, deg, nd), pp, deg, g)
 
-def sw_ax_go(ok: Bool, +e: F.Er, +pp: List<&2, F.Lp>, +ps: List<&2, Nat>, +hs: List<&2, Bool>, +deg: U64, +g: U64, +nd: U64) -> NR:
+def sw_ax_go(ok: Bool, +e: F.Er, +pp: List<&2, F.Lp>, +ps: List<&2, Nat>, +hs: List<&2, Bool>, +deg: F64, +g: U64, +nd: U64) -> NR:
   match ok:
     case False{}: pe_nr(e, "sweep profile")
-    case True{}: sw_full(U64.is_eq(deg, 360u64), pp, ps, hs, deg, g, nd)
+    case True{}: sw_full(F64.is_eq(deg, 360.0f64), pp, ps, hs, deg, g, nd)
 
-def sw_ax(e: F.Er, +pp: List<&2, F.Lp>, +ps: List<&2, Nat>, +hs: List<&2, Bool>, +deg: U64, +g: U64, +nd: U64) -> NR:
+def sw_ax(e: F.Er, +pp: List<&2, F.Lp>, +ps: List<&2, Nat>, +hs: List<&2, Bool>, +deg: F64, +g: U64, +nd: U64) -> NR:
   F.Er{+code, lp, sg} = e
   sw_ax_go(U64.is_eq(code, 0u64), F.Er{code, lp, sg}, pp, ps, hs, deg, g, nd)
 
-def sw_ap(c: F.CK, +deg: U64, +rs: List<&2, F.Region>, +g: U64, +nd: U64) -> NR:
+def sw_ap(c: F.CK, +deg: F64, +rs: List<&2, F.Region>, +g: U64, +nd: U64) -> NR:
   match c:
     case F.CK_err{e}: sw_pe(e, nd)
     case F.CK_ok{ls, ps}:
@@ -3399,12 +3609,12 @@ def sw_ap(c: F.CK, +deg: U64, +rs: List<&2, F.Region>, +g: U64, +nd: U64) -> NR:
       +pp = RV.lps_prep(ls, hs)
       sw_ax(RV.ax_codes(pp, hs, 0n), pp, ps, hs, deg, g, nd)
 
-def sw_at(ok: Bool, +deg: U64, +rs: List<&2, F.Region>, +g: U64, +e: X.Env, +nd: U64) -> NR:
+def sw_at(ok: Bool, +deg: F64, +rs: List<&2, F.Region>, +g: U64, +e: X.Env, +nd: U64) -> NR:
   match ok:
     case False{}: why_nr("sweep", nd, "twist-not-admitted")
     case True{}: sw_ap(F.prof_check(rs, e), deg, rs, g, nd)
 
-def sw_ag(ok: Bool, +deg: U64, +rs: List<&2, F.Region>, +g: U64, +tw: U64, +e: X.Env, +nd: U64) -> NR:
+def sw_ag(ok: Bool, +deg: F64, +rs: List<&2, F.Region>, +g: U64, +tw: U64, +e: X.Env, +nd: U64) -> NR:
   match ok:
     case False{}: why_nr("sweep", nd, "guide-not-admitted")
     case True{}: sw_at(String.eq(F9.why_twist(tw), ""), deg, rs, g, e, nd)
@@ -3412,7 +3622,7 @@ def sw_ag(ok: Bool, +deg: U64, +rs: List<&2, F.Region>, +g: U64, +tw: U64, +e: X
 def sw_aa(ok: Bool, +deg: U64, +rs: List<&2, F.Region>, +g: U64, +gd: U64, +tw: U64, +e: X.Env, +nd: U64) -> NR:
   match ok:
     case False{}: why_nr("sweep", nd, "sweep-angle-not-certified")
-    case True{}: sw_ag(String.eq(F9.why_guide(1u64, g, gd, deg), ""), deg, rs, g, tw, e, nd)
+    case True{}: sw_ag(String.eq(F9.why_guide(1u64, g, gd, deg), ""), U64.to_f64(deg), rs, g, tw, e, nd)
 
 def psw_ms(+pr: PW.PR, +l: F.Lp, +br: Ty.Brep) -> Ms:
   +a = lp_area(l)
@@ -3423,7 +3633,7 @@ def psw_ms(+pr: PW.PR, +l: F.Lp, +br: Ty.Brep) -> Ms:
   +vol = I.iadd(I.imul(a, I.iadd(run, tl)), I.imul(tp, m1))
   +p = lp_len(l)
   +area = I.iadd(I.imul(p, I.iadd(run, tl)), I.imul(tp, rlps([l], True{})))
-  +bb0 = bb_vs(Ty.brep_vs(br), bb_empty())
+  +bb0 = br_bb(br)
   +lin = F64.mul(bb_m(bb0), 1.7763568394002505e-15f64)
   ms_mk(Acc{vol, area, I.ipt(F64.mul(4.0f64, F64.mul(bb_m(bb0), 100.0f64)))}, bb_wid(bb0, lin), lin, br)
 
@@ -3456,6 +3666,14 @@ def lp_one(ls: List<&2, F.Lp>) -> Maybe<&2, F.Lp>:
         case []: Some{l}
         case _: None{}
 
+def path_free(+ps: List<&2, PW.RP>, +us: List<&2, PW.PP>) -> Bool:
+  Bool.or(PW.all_ccw(ps, True{}), OW.is_free(ps, True{}, PW.umin(us, 1.0e300f64), PW.umax(us, F64.neg(1.0e300f64))))
+
+def psw_free(ok: Bool, +pr: PW.PR, +l: F.Lp, +wall: Bool, +nd: U64) -> RV.RR:
+  match ok:
+    case True{}: PW.sweep(pr, l, wall, nd)
+    case False{}: RV.sec_bad(32u64)
+
 def psw_two(a: Maybe<&2, F.Lp>, b: Maybe<&2, F.Lp>, +wall: Bool, +nd: U64) -> NR:
   match a:
     case None{}: pe_nr(F.Er{29u64, 0n, 0n}, "sweep path")
@@ -3465,7 +3683,7 @@ def psw_two(a: Maybe<&2, F.Lp>, b: Maybe<&2, F.Lp>, +wall: Bool, +nd: U64) -> NR
         case Some{+q}:
           +pr = PW.path_of(p)
           +l = RV.as_path(q)
-          psw_rr(PW.sweep(pr, l, wall, nd), pr, l, wall)
+          psw_rr(psw_free(path_free(PW.rps_of(RV.lp_sgs(RV.as_path(p))), PW.pps_of(RV.lp_sgs(l))), pr, l, wall, nd), pr, l, wall)
 
 def psw_ck(cp: F.CK, cq: F.CK, +wall: Bool, +nd: U64) -> NR:
   match cp:
@@ -3566,6 +3784,19 @@ def nr_set_pl(r: NR, +pl: Pl) -> NR:
     case NR_err{k, d}: NR_err{k, d}
     case NR_ok{+b, fx}: NR_ok{bd_set_pl(b, pl), fx}
 
+def tilt(+b: Body) -> Bool:
+  Bool.not(pl_square(bd_pl(b)))
+
+def own_in(on: Bool, +b: Body) -> Body:
+  match on:
+    case False{}: b
+    case True{}: bd_set_pl(b, pl_id())
+
+def own_out(on: Bool, +r: NR, +b: Body) -> NR:
+  match on:
+    case False{}: r
+    case True{}: nr_set_pl(r, bd_pl(b))
+
 def unwrap_op_go(fuel: Nat, o: Op, +ns: List<&2, Node>) -> Op:
   match fuel:
     case 0n: o
@@ -3612,22 +3843,6 @@ def pl_z_dir(pl: Pl) -> V.Dir:
 
 type OnePoly is Data:
   OnePoly{ ok: Bool, p: ED.Poly2, lo: F64, hi: F64 }
-
-def op_ok(x: OnePoly) -> Bool:
-  OnePoly{ok, p, lo, hi} = x
-  ok
-
-def op_p(x: OnePoly) -> ED.Poly2:
-  OnePoly{ok, p, lo, hi} = x
-  p
-
-def op_lo(x: OnePoly) -> F64:
-  OnePoly{ok, p, lo, hi} = x
-  lo
-
-def op_hi(x: OnePoly) -> F64:
-  OnePoly{ok, p, lo, hi} = x
-  hi
 
 def one_cell_poly_go(cs: List<&2, BD.Cl>) -> OnePoly:
   match cs:
@@ -3762,7 +3977,7 @@ def larger(+a: F64, +b: F64) -> F64:
 def fe_eq(eq: Bool, +x: F64, +y: F64, +z: F64, +r0: F64, +r1: F64, +n: U64, +b: Body, +e: X.Env, +nd: U64) -> NR:
   match eq:
     case True{}: nr_set_pl(nr_take(op_prism([F9.fil_edge_rg(n, x, y, r0)], xk(0.0f64), xk(z), e, nd), F9.vol_fillet_edge(x, y, z, r0, r1), "", dels_why(bd_fns(b), 4u64), False{}, True{}), bd_pl(b))
-    case False{}: bt_div_nr(bt_check(ED.box_var_fillet_bt(x, y, z, n, r0, r1, nd), [], pl_id(), "fillet", []), bd_pl(b), dels_why(bd_fns(b), 4u64))
+    case False{}: bt_div_nr(bt_check(SHF.coned(ED.box_var_fillet_bt(x, y, z, n, r0, r1, nd), ED.box_vf_rot(n, x, y, 0.0f64, 0.0f64, 0.0f64), ED.box_vf_rot(n, x, y, 0.0f64, 0.0f64, z), True{}), [], pl_id(), "fillet", []), bd_pl(b), dels_why(bd_fns(b), 4u64))
 
 def fe_cons(bad: Bool, +x: F64, +y: F64, +z: F64, +r0: F64, +r1: F64, +n: U64, +b: Body, +e: X.Env, +nd: U64) -> NR:
   match bad:
@@ -3852,10 +4067,70 @@ def dr_poly_go(id0: Bool, +bot: ED.Poly2, +lo: F64, +hi: F64, +inset: F64, +b: B
       +top = ED.poly_offset(bot, ED.f_rep(n, inset))
       dr_poly_ck(F.prof_check([ED.poly_rg(top)], e), bot, top, lo, hi, b, nd)
 
+def sh_diff_k1(inner: NR, +outer: Body, +nd: U64) -> NR:
+  match inner:
+    case NR_err{k, d}: NR_err{k, d}
+    case NR_ok{+ib, fx}:
+      +ibp = bd_set_pl(ib, bd_pl(outer))
+      nr_rewhy(bool_nr(B8.run(B8.tag_diff(), bool_in(outer), bool_in(ibp), nd, 0u64, 0u64, False{}), outer, ibp), 7u64)
+
+def shift_why(c: U64, +what: String, +eats: String) -> String:
+  match c:
+    case 1u64: what ++ "-surface-not-supported"
+    case 3u64: what ++ "-smooth-neighbour-left-behind"
+    case 5u64: what ++ "-face-not-a-straight-wall"
+    case _: eats
+
+def shift_fix(c: U64) -> String:
+  match c:
+    case 1u64: "free-form faces cannot be moved"
+    case 3u64: "choose the faces that run smoothly into it as well"
+    case 5u64: "choose flat walls or round walls that stand along the pull direction"
+    case _: "use a smaller size"
+
+def shift_solid(ok: Bool, +r: NR, +what: String, +eats: String, +nd: U64) -> NR:
+  match ok:
+    case True{}: r
+    case False{}: bad(what, "node " ++ U64.show(nd), eats, "use a smaller size")
+
+def nr_solid(r: NR) -> Bool:
+  match r:
+    case NR_err{k, d}: True{}
+    case NR_ok{+b, fx}: F64.is_lt(0.0f64, I.i_lo(ms_vol(body_ms(b))))
+
+def shift_nr(m: SHF.Ft, +what: String, +eats: String, +nd: U64) -> NR:
+  SHF.Ft{+code, +bt} = m
+  match code:
+    case 0u64:
+      +r = bt_div_nr(bt_check(bt, [], pl_id(), what, []), pl_id(), [])
+      shift_solid(nr_solid(r), r, what, eats, nd)
+    case +c: bad(what, "node " ++ U64.show(nd), shift_why(c, what, eats), shift_fix(c))
+
+def sh_any(+open_fs: List<&2, String>, +t: F64, +b: Body, +nd: U64) -> NR:
+  sh_diff_k1(shift_nr(SHF.hollow(bd_brep(b), bd_fns(b), open_fs, t, nd), "shell", "shell-consumes-solid", nd), b, nd)
+
+def of_any(+d: F64, +b: Body, +nd: U64) -> NR:
+  bt_div_nr(shift_nr(SHF.grown(bd_brep(b), bd_fns(b), d), "offset", "offset-self-intersection", nd), bd_pl(b), dels_why(bd_fns(b), 6u64))
+
+def of_any_id(id0: Bool, +d: F64, +b: Body, +nd: U64) -> NR:
+  match id0:
+    case True{}: nr_ident(b, "offset-identity")
+    case False{}: of_any(d, b, nd)
+
+def dr_any_z(bb: Bb, +inset: F64, +b: Body, +nd: U64) -> NR:
+  Bb{x0, x1, y0, y1, +z0, +z1} = bb
+  bt_div_nr(shift_nr(SHF.tapered(bd_brep(b), bd_fns(b), SHF.Pull{V.Pt{0.0f64, 0.0f64, z0}, V.Dr{0.0f64, 0.0f64, 1.0f64}, KSF.fatan2(inset, F64.sub(z1, z0))}), "draft", "draft-consumes-face", nd),
+    bd_pl(b), dels_why(bd_fns(b), 5u64))
+
+def dr_any(id0: Bool, +inset: F64, +b: Body, +nd: U64) -> NR:
+  match id0:
+    case True{}: nr_ident(b, "draft-identity")
+    case False{}: dr_any_z(br_bb(bd_brep(b)), inset, b, nd)
+
 def dr_poly(op: OnePoly, +inset: F64, +b: Body, +e: X.Env, +nd: U64) -> NR:
   OnePoly{ok, +p, +lo, +hi} = op
   match ok:
-    case False{}: why_nr("draft", nd, "draft-base-not-admitted")
+    case False{}: dr_any(eq0(inset), inset, b, nd)
     case True{}: dr_poly_go(eq0(inset), p, lo, hi, inset, b, e, nd)
 
 def dr_k(k: U64, +o: Op, +inset: F64, +b: Body, +e: X.Env, +nd: U64) -> NR:
@@ -3909,7 +4184,7 @@ def of_kind(k: U64, +o: Op, +d: F64, +b: Body, +e: X.Env, +nd: U64) -> NR:
   match k:
     case 1u64: of_box(o, d, b, e, nd)
     case 2u64: of_cyl(o, d, b, e, nd)
-    case _: why_nr("offset", nd, "offset-base-not-admitted")
+    case _: of_any_id(eq0(d), d, b, nd)
 
 def op_offset(+base: U64, +d: X.Xp, +b: Body, +e: X.Env, +nd: U64, +ns: List<&2, Node>) -> NR:
   +o = nd_op(ns, base)
@@ -3929,13 +4204,6 @@ def sh_diff(inner: NR, +outer: Body, +vol: F64, +nd: U64) -> NR:
     case NR_ok{+ib, fx}:
       +ibp = bd_set_pl(ib, bd_pl(outer))
       nr_shell(bool_nr(B8.run(B8.tag_diff(), bool_in(outer), bool_in(ibp), nd, 0u64, 0u64, False{}), outer, ibp), vol, dels_why(bd_fns(outer), 7u64))
-
-def sh_diff_k1(inner: NR, +outer: Body, +nd: U64) -> NR:
-  match inner:
-    case NR_err{k, d}: NR_err{k, d}
-    case NR_ok{+ib, fx}:
-      +ibp = bd_set_pl(ib, bd_pl(outer))
-      nr_rewhy(bool_nr(B8.run(B8.tag_diff(), bool_in(outer), bool_in(ibp), nd, 0u64, 0u64, False{}), outer, ibp), 7u64)
 
 def sh_box_go(open: Bool, +x: F64, +y: F64, +z: F64, +t: F64, +b: Body, +base: U64, +e: X.Env, +nd: U64) -> NR:
   match open:
@@ -3998,23 +4266,6 @@ def sh_poly_z(zok: Bool, +p: ED.Poly2, +ts: List<&2, F64>, +zlo: F64, +zhi: F64,
       +rg = ED.poly_rg(pin)
       sh_poly_ck(F.prof_check([rg], e), rg, zlo, zhi, b, e, nd)
 
-def sh_hs_go(sb: ED.ShellBt, +b: Body, +nd: U64) -> NR:
-  ED.ShellBt{ok, bt} = sb
-  match ok:
-    case False{}: why_nr("shell", nd, "shell-consumes-solid")
-    case True{}: sh_diff_k1(bt_check(bt, [], pl_id(), "shell", []), b, nd)
-
-def sh_hs_bb(bb: Bb, +br: Ty.Brep, +open_fs: List<&2, String>, +t: F64, +b: Body, +nd: U64) -> NR:
-  Bb{+x0, +x1, +y0, +y1, +z0, +z1} = bb
-  sh_hs_go(ED.halfspace_shell_bt(br, bd_fns(b), open_fs, t, x0, x1, y0, y1, z0, z1, nd), b, nd)
-
-def sh_hs_pl(okpl: Bool, +open_fs: List<&2, String>, +t: F64, +b: Body, +nd: U64) -> NR:
-  match okpl:
-    case False{}: why_nr("shell", nd, "shell-base-not-admitted")
-    case True{}:
-      +br = bd_brep(b)
-      sh_hs_bb(bb_vs(Ty.brep_vs(br), bb_empty()), br, open_fs, t, b, nd)
-
 def sh_open_list(open: Bool, +b: Body) -> List<&2, String>:
   match open:
     case False{}: []
@@ -4031,7 +4282,7 @@ def sh_gen(op: OnePoly, +open: Bool, +t: F64, +b: Body, +e: X.Env, +nd: U64) -> 
       +n = List.length(&2, F64, ED.poly_xs(p))
       +zok = Bool.pick(Bool, open, F64.is_lt(t, F64.sub(hi, lo)), F64.is_lt(F64.mul(2.0f64, t), F64.sub(hi, lo)))
       sh_poly_z(zok, p, ED.f_rep(n, t), zlo, zhi, b, e, nd)
-    case False{}: sh_hs_pl(ED.all_faces_planar(Ty.brep_fas(bd_brep(b))), sh_open_list(open, b), t, b, nd)
+    case False{}: sh_any(sh_open_list(open, b), t, b, nd)
 
 def sh_kind(k: U64, +o: Op, +open: Bool, +t: F64, +b: Body, +base: U64, +e: X.Env, +nd: U64) -> NR:
   match k:
@@ -4153,62 +4404,10 @@ def pat_lin_z(bad: Bool, +b: Body, +nx: Nat, +ny: Nat, +nz: Nat, +dx: F64, +dy: 
 def op_pat_lin(+base: U64, +nx: U64, +dx: X.Xp, +ny: U64, +dy: X.Xp, +nz: U64, +dz: X.Xp, +b: Body, +e: X.Env, +nd: U64) -> NR:
   pat_lin_z(Bool.or(U64.is_eq(nx, 0u64), Bool.or(U64.is_eq(ny, 0u64), U64.is_eq(nz, 0u64))), b, U64.to_nat(nx), U64.to_nat(ny), U64.to_nat(nz), X.xp_ev(dx, e), X.xp_ev(dy, e), X.xp_ev(dz, e), e, nd)
 
-def cdx3(k: Nat, +r: F64) -> F64:
-  match k:
-    case 0n: F64.neg(r)
-    case _: 0.0f64
-
-def cdx2(j: Nat, +r: F64) -> F64:
-  match j:
-    case 0n: 0.0f64
-    case 1n+k: cdx3(k, r)
-
-def cdx1(i: Nat, +r: F64) -> F64:
-  match i:
-    case 0n: r
-    case 1n+j: cdx2(j, r)
-
-def cdx(i: Nat, +r: F64) -> F64:
-  cdx1(i, r)
-
-def cdy3(k: Nat, +r: F64) -> F64:
-  match k:
-    case 0n: 0.0f64
-    case _: F64.neg(r)
-
-def cdy2(j: Nat, +r: F64) -> F64:
-  match j:
-    case 0n: r
-    case 1n+k: cdy3(k, r)
-
-def cdy1(i: Nat, +r: F64) -> F64:
-  match i:
-    case 0n: 0.0f64
-    case 1n+j: cdy2(j, r)
-
-def cdy(i: Nat, +r: F64) -> F64:
-  cdy1(i, r)
-
-def circ_sep(+i: Nat, +j: Nat, +x0: F64, +x1: F64, +y0: F64, +y1: F64, +z0: F64, +z1: F64, +r: F64) -> Bool:
-  sep3(F64.add(x0, cdx(i, r)), F64.add(x1, cdx(i, r)), F64.add(y0, cdy(i, r)), F64.add(y1, cdy(i, r)), z0, z1, F64.add(x0, cdx(j, r)), F64.add(x1, cdx(j, r)), F64.add(y0, cdy(j, r)), F64.add(y1, cdy(j, r)), z0, z1)
-
-def circ_ov(+x0: F64, +x1: F64, +y0: F64, +y1: F64, +z0: F64, +z1: F64, +r: F64) -> Bool:
-  Bool.not(Bool.and(circ_sep(0n, 1n, x0, x1, y0, y1, z0, z1, r), Bool.and(circ_sep(0n, 2n, x0, x1, y0, y1, z0, z1, r), Bool.and(circ_sep(0n, 3n, x0, x1, y0, y1, z0, z1, r), Bool.and(circ_sep(1n, 2n, x0, x1, y0, y1, z0, z1, r), Bool.and(circ_sep(1n, 3n, x0, x1, y0, y1, z0, z1, r), circ_sep(2n, 3n, x0, x1, y0, y1, z0, z1, r)))))))
-
 def circ_mv(mv: NR, +acc: Body, +e: X.Env, +nd: U64) -> NR:
   match mv:
     case NR_err{k, d}: NR_err{k, d}
     case NR_ok{+mb, fx}: bool_nr(B8.run(B8.tag_union(), bool_in(acc), bool_in(mb), nd, 0u64, 0u64, False{}), acc, mb)
-
-def circ_u(r: NR, +src: Body, +tx: F64, +ty: F64, +e: X.Env, +nd: U64) -> NR:
-  match r:
-    case NR_err{k, d}: NR_err{k, d}
-    case NR_ok{acc, fx}: circ_mv(op_move(src, xk(tx), xk(ty), xk(0.0f64), 0u64, e, nd), acc, e, nd)
-
-def circ_fin(r: NR, +b: Body, +nd: U64) -> NR:
-  match r:
-    case NR_err{k, d}: NR_err{k, d}
-    case NR_ok{acc, fx}: nr_pat_body(acc, b, 4n, nd)
 
 def circ_rot_u(r: NR, +src: Body, +deg: F64, +e: X.Env, +nd: U64) -> NR:
   match r:
@@ -4288,14 +4487,6 @@ def hl_grid(left: Nat, +i: Nat, +ny: Nat, +dx: F64, +dy: F64, +x0: F64, +y0: F64
     case 0n: []
     case 1n+k: List.append(&2, Hl, hl_row(ny, 0n, i, dx, dy, x0, y0, r), hl_grid(k, Nat.add(i, 1n), ny, dx, dy, x0, y0, r))
 
-def ph_lin_z(bad: Bool, +f: Sel, +nx: Nat, +ny: Nat, +dx: F64, +dy: F64, +x0: F64, +y0: F64, +r: F64, +d: X.Xp, +thru: Bool, +b: Body, +e: X.Env, +nd: U64, +base: U64) -> NR:
-  match bad:
-    case True{}: why_nr("pattern-holes", nd, "pattern-count-not-admitted")
-    case False{}: op_feat(2u64, b, f, hls_rgs(hl_grid(nx, 0n, ny, dx, dy, x0, y0, r)), d, thru, e, nd, base)
-
-def op_ph_lin(+base: U64, +f: Sel, +nx: U64, +ny: U64, +dx: X.Xp, +dy: X.Xp, +x0: X.Xp, +y0: X.Xp, +r: X.Xp, +d: X.Xp, +thru: Bool, +b: Body, +e: X.Env, +nd: U64) -> NR:
-  ph_lin_z(Bool.or(U64.is_eq(nx, 0u64), U64.is_eq(ny, 0u64)), f, U64.to_nat(nx), U64.to_nat(ny), X.xp_ev(dx, e), X.xp_ev(dy, e), X.xp_ev(x0, e), X.xp_ev(y0, e), X.xp_ev(r, e), d, thru, b, e, nd, base)
-
 def hl_circ_go(left: Nat, +i: Nat, +nf: F64, +rad: F64, +cx: F64, +cy: F64, +r: F64) -> List<&2, Hl>:
   match left:
     case 0n: []
@@ -4310,20 +4501,6 @@ def hl_circ_go(left: Nat, +i: Nat, +nf: F64, +rad: F64, +cx: F64, +cy: F64, +r: 
 def hl_circ_n(+n: Nat, +rad: F64, +cx: F64, +cy: F64, +r: F64) -> List<&2, Hl>:
   hl_circ_go(n, 0n, n2f(n), rad, cx, cy, r)
 
-def ph_circ_a(ok: Bool, +n: Nat, +f: Sel, +rad: F64, +cx: F64, +cy: F64, +r: F64, +d: X.Xp, +thru: Bool, +b: Body, +e: X.Env, +nd: U64, +base: U64) -> NR:
-  match ok:
-    case False{}: why_nr("pattern-holes", nd, "pattern-angle-not-certified")
-    case True{}: op_feat(2u64, b, f, hls_rgs(hl_circ_n(n, rad, cx, cy, r)), d, thru, e, nd, base)
-
-def ph_circ_n(z: Bool, +n: Nat, +ok: Bool, +f: Sel, +rad: F64, +cx: F64, +cy: F64, +r: F64, +d: X.Xp, +thru: Bool, +b: Body, +e: X.Env, +nd: U64, +base: U64) -> NR:
-  match z:
-    case True{}: why_nr("pattern-holes", nd, "pattern-count-not-admitted")
-    case False{}: ph_circ_a(ok, n, f, rad, cx, cy, r, d, thru, b, e, nd, base)
-
-def op_ph_circ(+base: U64, +f: Sel, +n: U64, +rad: X.Xp, +cx: X.Xp, +cy: X.Xp, +r: X.Xp, +d: X.Xp, +thru: Bool, +b: Body, +e: X.Env, +nd: U64) -> NR:
-  +rv = X.xp_ev(rad, e)
-  +ok = Bool.and(T.is_finite(rv), Bool.or(U64.is_eq(n, 1u64), F64.is_lt(0.0f64, rv)))
-  ph_circ_n(U64.is_eq(n, 0u64), U64.to_nat(n), ok, f, rv, X.xp_ev(cx, e), X.xp_ev(cy, e), X.xp_ev(r, e), d, thru, b, e, nd, base)
 def blob_fns_go(+k: Nat, +nd: U64, +acc: List<&2, BD.Fn>) -> List<&2, BD.Fn>:
   match k:
     case 0n: acc
@@ -4928,11 +5105,20 @@ def bl_bo(o: Op, +ns: List<&2, Node>) -> BA.BO:
 def bl_chain(+ns: List<&2, Node>, +id: U64) -> BA.BO:
   bl_bo(nd_op(ns, id), ns)
 
+def sharp(+d: Ms, +w: Ms) -> Bool:
+  +lo = I.i_lo(ms_vol(d))
+  +hi = I.i_hi(ms_vol(d))
+  Bool.and(Bool.and(T.is_finite(lo), T.is_finite(hi)), Bool.and(F64.is_lt(0.0f64, lo), Bool.and(F64.is_le(hi, F64.mul(1.000001f64, I.i_hi(ms_vol(w)))),
+    F64.is_le(F64.sub(hi, lo), F64.mul(1.0e-3f64, hi)))))
+
+def blob_best(+d: Ms, +w: Ms) -> Ms:
+  Bool.pick(Ms, sharp(d, w), d, w)
+
 def op_blob_ms(+w: Bool, +ir: BL.IR, +b: Ty.Brep, +nd: U64) -> NR:
   match w:
     case False{}: bad("import", "node " ++ U64.show(nd), BL.ir_why(ir), "re-import the STEP file")
     case True{}: NR_ok{Bd{[], b, blob_fns(BL.lc_nf(BL.im_ct(BL.ir_m(ir))), nd), pl_id(), [],
-      Xb{blob_ms(ir) <> [], 0n, False{}, "import:step", [], [], []}}, Fx{M_same{}, 0n, 0n, 0n, 0n}}
+      Xb{blob_best(ms_div(b), blob_ms(ir)) <> [], 0n, False{}, "import:step", [], [], []}}, Fx{M_same{}, 0n, 0n, 0n, 0n}}
 
 def op_blob_go(+ir: BL.IR, +b: Ty.Brep, +nd: U64) -> NR:
   op_blob_ms(BL.ir_ok_of(ir), ir, b, nd)
@@ -5978,6 +6164,7 @@ def nt_rg(rg: F.Region, +i: Nat, +r: F64, +r2: F64, +zz: X.Xp, +m: F64, +e: X.En
   match o:
     case F.L_path{+x0, +y0, +segs}: nv_and(nt_lp(x0, y0, segs, i, r, r2, zz, m, e), Nat.is_eq(List.length(&2, F.Loop, hs), 0n))
     case F.L_circ{cx, cy, cr}: Nv{False{}, []}
+    case F.L_open{x, y, segs}: Nv{False{}, []}
 
 def rg_nth(xs: List<&2, F.Region>, +i: Nat) -> F.Region:
   match xs:
@@ -6029,6 +6216,7 @@ def gz_of(o: F.Loop, +i: Nat, +zz: X.Xp, +m: F64, +r2: F64, +v: Nv, +dn: F64) ->
       +px = sg_x(sg_at(x0, y0, segs, i))
       Gz{nv_ok(v), nv_rs(v), [px, sg_x(sg_to(x0, y0, segs, i)), xk(r2)], gz_ys(x0, y0, segs, i, zz, m), X.X_mul{xk(2.0f64), px}, dn}
     case F.L_circ{cx, cy, cr}: Gz{False{}, [], [], [], xk(0.0f64), dn}
+    case F.L_open{x, y, segs}: Gz{False{}, [], [], [], xk(0.0f64), dn}
 
 def fn_kof(+f: BD.Fn) -> Nat:
   BD.Fn{nd, +k, rl, i, j} = f
@@ -6208,6 +6396,7 @@ def kw_nt2(lp: F.Loop, +good: Bool, +rs: List<&2, F.Region>, +k: Nat, +rn: F64, 
   match lp:
     case F.L_circ{+cx, +cy, +r}: Nv{good, rs_setl(rs, k, kw_lp(cx, cy, r, rn, sd, bw, t2))}
     case F.L_path{x0, y0, segs}: Nv{False{}, []}
+    case F.L_open{x, y, segs}: Nv{False{}, []}
 
 def kw_nt(+pz: Pz, +f: BD.Fn, +base: U64, +sh: Bool, +thru: Bool, +a: V.Dir, +sd: V.Dir, +rn: F64, +bw: F64, +t2: F64) -> Nv:
   Pz{+ok, +rs, z0, z1} = pz
@@ -6946,6 +7135,76 @@ def pl_ref_sel(isp: Bool, +what: String, +base: U64, +f: Sel, +b: Body, +nd: U64
 def pl_ref(+what: String, +base: U64, +f: Sel, +b: Body, +nd: U64) -> PR:
   pl_ref_sel(sel_is_plane(f), what, base, f, b, nd)
 
+def pr_pl(r: PR) -> Pl:
+  match r:
+    case PR_ok{pl}: pl
+    case PR_err{e}: pl_id()
+
+def mir_ref_go(sel: Bool, +ax: U64, +f: Sel, +b: Body, +nd: U64) -> PR:
+  match sel:
+    case True{}: pl_ref("mirror", sel_nd(f), f, b, nd)
+    case False{}: PR_ok{pl_frame(pl_id(), fr_std(ax, 0.0f64))}
+
+def mir_ref(+ax: U64, +f: Sel, +b: Body, +nd: U64) -> PR:
+  mir_ref_go(U64.is_eq(ax, 9u64), ax, f, b, nd)
+
+def pl_flip(+x: F64, +z: F64) -> Pl:
+  Pl{V.M3{x, 0.0f64, 0.0f64, 0.0f64, 1.0f64, 0.0f64, 0.0f64, 0.0f64, z}, 0.0f64, 0.0f64, 0.0f64,
+    ipts([x, 0.0f64, 0.0f64, 0.0f64, 1.0f64, 0.0f64, 0.0f64, 0.0f64, z]), ipts([0.0f64, 0.0f64, 0.0f64])}
+
+def im_t(+m: List<&2, I.I>) -> List<&2, I.I>:
+  [i_nth(m, 0n), i_nth(m, 3n), i_nth(m, 6n), i_nth(m, 1n), i_nth(m, 4n), i_nth(m, 7n), i_nth(m, 2n), i_nth(m, 5n), i_nth(m, 8n)]
+
+def im_neg(xs: List<&2, I.I>) -> List<&2, I.I>:
+  match xs:
+    case []: []
+    case x <> t: I.ineg(x) <> im_neg(t)
+
+def pl_mids(+mi: List<&2, I.I>, +ti: List<&2, I.I>, +t: List<&2, F64>) -> Pl:
+  Pl{m3_of(im_mid(mi)), f_nth(t, 0n), f_nth(t, 1n), f_nth(t, 2n), mi, ti}
+
+def pl_of_im(+mi: List<&2, I.I>, +ti: List<&2, I.I>) -> Pl:
+  pl_mids(mi, ti, im_mid(ti))
+
+def pl_inv_go(+mi: List<&2, I.I>, +ti: List<&2, I.I>) -> Pl:
+  pl_of_im(mi, im_neg(im_ap(mi, ti)))
+
+def pl_inv(+p: Pl) -> Pl:
+  pl_inv_go(im_t(pl_mi(p)), pl_ti(p))
+
+def pl_refl(+q: Pl) -> Pl:
+  pl_cat(pl_cat(q, pl_flip(1.0f64, F64.neg(1.0f64))), pl_inv(q))
+
+def bb_mir(b: Bb) -> Bb:
+  Bb{x0, x1, y0, y1, z0, z1} = b
+  Bb{F64.neg(x1), F64.neg(x0), y0, y1, z0, z1}
+
+def ms_mir(+s: Ms) -> Ms:
+  ms_with_bb(s, bb_mir(ms_bb(s)))
+
+def mir_xb(x: Xb, +m: Ms) -> Xb:
+  Xb{mx, nc, bo, pr, dl, fk, sk} = x
+  Xb{[ms_mir(m)], nc, True{}, pr, dl, [], []}
+
+def mir_pl(+q: Pl, +p: Pl) -> Pl:
+  pl_cat(pl_cat(pl_refl(q), p), pl_flip(F64.neg(1.0f64), 1.0f64))
+
+def mir_body(+b: Body, +q: Pl) -> Body:
+  Bd{[], B8.mir_brep(bd_brep(b)), bd_fns(b), mir_pl(q, bd_pl(b)), [], mir_xb(bd_xb(b), body_ms(bd_set_pl(b, pl_id())))}
+
+def op_mirror_go(r: PR, +b: Body, +nd: U64) -> NR:
+  match r:
+    case PR_err{er}: er
+    case PR_ok{+q}: NR_ok{mir_body(b, q), Fx{M_same{}, 0n, 0n, 0n, 0n}}
+
+def op_mirror_hx(hx: Bool, +ax: U64, +f: Sel, +b: Body, +b2: Body, +nd: U64) -> NR:
+  match hx:
+    case True{}: bad("mirror", "node " ++ U64.show(nd), "mirrored-thread-is-left-handed", "mirror the body first and cut its modelled threads afterwards")
+    case False{}: op_mirror_go(mir_ref(ax, f, b2, nd), b, nd)
+
+def op_mirror(+ax: U64, +f: Sel, +b: Body, +b2: Body, +nd: U64) -> NR:
+  op_mirror_hx(has_hx(b), ax, f, b, b2, nd)
+
 def op_plane_off_go(ok: Bool, +pl: Pl, +d: F64, +nd: U64) -> NR:
   match ok:
     case True{}: NR_ok{plane_body(pl_shift_z(pl, d)), Fx{M_same{}, 0n, 0n, 0n, 0n}}
@@ -7095,22 +7354,210 @@ def op_prism_sk_go(iss: Bool, +sk: U64, +z0: X.Xp, +z1: X.Xp, +b: Body, +e: X.En
 def op_prism_sk(+sk: U64, +z0: X.Xp, +z1: X.Xp, +b: Body, +e: X.Env, +nd: U64) -> NR:
   op_prism_sk_go(bd_is_sketch(b), sk, z0, z1, b, e, nd)
 
-def op_rev_sk_rgs(emp: Bool, +rgs: List<&2, F.Region>, +pl: Pl, +sk: U64, +e: X.Env, +nd: U64) -> NR:
+def rev_up() -> FR:
+  FR{True{}, V.Pt{0.0f64, 0.0f64, 0.0f64}, V.Dr{1.0f64, 0.0f64, 0.0f64}, V.Dr{0.0f64, 0.0f64, F64.neg(1.0f64)}, V.Dr{0.0f64, 1.0f64, 0.0f64}}
+
+def rev_turn_go(ok: Bool, +deg: F64, +rgs: List<&2, F.Region>, +e: X.Env, +nd: U64) -> NR:
+  match ok:
+    case False{}: bad("revolve", "node " ++ U64.show(nd), "revolve-angle-out-of-range: the angle must be more than 0 and at most 360 degrees", "give an angle between 0 and 360 degrees")
+    case True{}: sw_ap(F.prof_check(rgs, e), deg, rgs, 0u64, nd)
+
+def rev_turn(+deg: F64, +rgs: List<&2, F.Region>, +e: X.Env, +nd: U64) -> NR:
+  rev_turn_go(Bool.and(F64.is_le(0.001f64, deg), F64.is_le(deg, 360.0f64)), deg, rgs, e, nd)
+
+def op_rev_sk_rgs(emp: Bool, +rgs: List<&2, F.Region>, +pl: Pl, +sk: U64, +deg: X.Xp, +e: X.Env, +nd: U64) -> NR:
   match emp:
     case True{}: bad("revolve", "node " ++ U64.show(nd), "sketch-has-no-profile: sketch node " ++ U64.show(sk) ++ " defines no profile regions",
       "add at least one (region ...), (path ...), or (circle ...) to the sketch")
-    case False{}: prism_on_nr(op_rev(rgs, e, nd), pl)
+    case False{}: prism_on_nr(rev_turn(X.xp_ev(deg, e), rgs, e, nd), pl_frame(pl, rev_up()))
 
-def op_rev_sk_go(iss: Bool, +sk: U64, +b: Body, +e: X.Env, +nd: U64) -> NR:
+def op_rev_sk_go(iss: Bool, +sk: U64, +deg: X.Xp, +b: Body, +e: X.Env, +nd: U64) -> NR:
   match iss:
     case False{}: bad("revolve", "node " ++ U64.show(nd), "not-a-sketch: node " ++ U64.show(sk) ++ " is not a sketch",
       "reference a (sketch ...) node or pass explicit (region ...) profiles")
     case True{}:
       +rgs = xb_sk(bd_xb(b))
-      op_rev_sk_rgs(Nat.is_eq(List.length(&2, F.Region, rgs), 0n), rgs, bd_pl(b), sk, e, nd)
+      op_rev_sk_rgs(Nat.is_eq(List.length(&2, F.Region, rgs), 0n), rgs, bd_pl(b), sk, deg, e, nd)
 
-def op_rev_sk(+sk: U64, +b: Body, +e: X.Env, +nd: U64) -> NR:
-  op_rev_sk_go(bd_is_sketch(b), sk, b, e, nd)
+def op_rev_sk(+sk: U64, +deg: X.Xp, +b: Body, +e: X.Env, +nd: U64) -> NR:
+  op_rev_sk_go(bd_is_sketch(b), sk, deg, b, e, nd)
+
+def one_loop(rgs: List<&2, F.Region>) -> Bool:
+  match rgs:
+    case []: False{}
+    case +r <> t: Bool.and(Nat.is_eq(List.length(&2, F.Region, t), 0n), Bool.not(rg_has_h(r)))
+
+def first_out(rgs: List<&2, F.Region>) -> List<&2, F.Loop>:
+  match rgs:
+    case []: []
+    case r <> t: [rg_out(r)]
+
+def pl_fr(p: Pl) -> SK.Fr:
+  Pl{m, tx, ty, tz, mi, ti} = p
+  V.M3{a0, a1, a2, a3, a4, a5, a6, a7, a8} = m
+  SK.Fr{V.Pt{tx, ty, tz}, V.Dr{a0, a3, a6}, V.Dr{a1, a4, a7}, 1.0f64}
+
+def osw_out(r: RV.RR) -> NR:
+  RV.RR{+code, lp, b} = r
+  match code:
+    case 0u64: psw_wpub(bt_check(b, [], pl_id(), "sweep", []))
+    case _: pe_nr(F.Er{code, 0n, 0n}, "sweep path")
+
+def osw_pr(sr: F.SR, +ls: List<&2, F.Lp>, +nd: U64) -> NR:
+  match sr:
+    case F.SR_err{e}: pe_nr(e, "sweep path")
+    case F.SR_ok{+sgs}: osw_out(OW.sweep(sgs, ls, nd))
+
+def osw_ck(c: F.CK, +rs: List<&2, F.Region>, +sr: F.SR, +nd: U64) -> NR:
+  match c:
+    case F.CK_err{e}: sw_pe(e, nd)
+    case F.CK_ok{ls, ps}: osw_pr(sr, RV.lps_prep(ls, rls_holes(F.rg_rls(rs, 0n, F.K_free{}))), nd)
+
+def osw_one(ok: Bool, +rs: List<&2, F.Region>, +sr: F.SR, +e: X.Env, +nd: U64) -> NR:
+  match ok:
+    case False{}: bad("sweep", "node " ++ U64.show(nd), "sweep-needs-one-outline: the section must be one closed outline, with or without holes", "keep one outline in the section")
+    case True{}: osw_ck(F.prof_check(rs, e), rs, sr, nd)
+
+def osw_path(l: F.Loop, +rs: List<&2, F.Region>, +e: X.Env, +nd: U64) -> NR:
+  match l:
+    case F.L_open{x, y, segs}: osw_one(Nat.is_eq(List.length(&2, F.Region, rs), 1n), rs, F.open_ev(x, y, segs, e), e, nd)
+    case F.L_path{+x, +y, +segs}: op_sw_path(F.Rg{F.L_path{x, y, segs}, []} <> rs, False{}, e, nd)
+    case F.L_circ{+x, +y, +r}: op_sw_path(F.Rg{F.L_circ{x, y, r}, []} <> rs, False{}, e, nd)
+
+def rim_say(+wh: String, +nd: U64, +why: String, +fix: String) -> NR:
+  bad(wh, "node " ++ U64.show(nd), why, fix)
+
+def rim_most(+lim: F64) -> String:
+  "use at most " ++ NU.f_show(lim)
+
+def rim_no(+code: U64, +lim: F64, +wh: String, +n1: String, +n2: String, +nd: U64) -> NR:
+  match code:
+    case 1u64: rim_say(wh, nd, "face-not-found: " ++ n1 ++ " or " ++ n2, "select face names from the faces verb")
+    case 2u64: rim_say(wh, nd, "faces-share-no-edge: " ++ n1 ++ " " ++ n2, "name two faces that meet along one edge (use the edges verb)")
+    case 3u64: rim_say(wh, nd, "rim-needs-a-flat-face: " ++ n1 ++ " " ++ n2, "a rim follows the outline of a flat face; use the edge form for this edge")
+    case 4u64: rim_say(wh, nd, "rim-wall-not-straight: " ++ n1 ++ " " ++ n2, "a rim needs lines and arcs whose walls are flat, cylindrical or conical about the face normal")
+    case 7u64: rim_say(wh, nd, "rim-taller-than-wall: the wall beside the rim is too short", rim_most(lim))
+    case 8u64: rim_say(wh, nd, "rim-meets-another-edge: another edge of the face is too close", rim_most(lim))
+    case 10u64: rim_say(wh, nd, "rim-ends-against-wall: the rim runs into a neighbouring wall at a slant", "round the corner where the rim ends first")
+    case 12u64: rim_say(wh, nd, "edge-not-convex: " ++ n1 ++ " " ++ n2, "chamfers add no material; an inside edge needs a fillet or a pad")
+    case _: rim_say(wh, nd, "rim-corner-too-tight: a corner of the rim has too small a radius", rim_most(lim))
+
+def rim_tool(shut: Bool, +path: F.Loop, +prof: F.Loop, +e: X.Env, +nd: U64) -> NR:
+  match shut:
+    case True{}: op_sw_path([F.Rg{path, []}, F.Rg{prof, []}], False{}, e, nd)
+    case False{}: osw_path(path, [F.Rg{prof, []}], e, nd)
+
+def rim_cut(cvx: Bool, +t: NR, +b: Body, +fr: FR, +nd: U64) -> NR:
+  match cvx:
+    case True{}: lch_nr(t, b, fr, nd)
+    case False{}: lch_un_nr(t, b, fr, nd)
+
+def rim_solo(fl: Bool, +b: Body, +n1: String, +n2: String, +r: X.Xp, +e: X.Env, +nd: U64) -> NR:
+  match fl:
+    case True{}: op_lfillet(b, n1, n2, r, r, e, nd)
+    case False{}: op_lchamf(b, n1, n2, r, e, nd)
+
+def ms_nf(m: Ms) -> Nat:
+  Ms{vol, area, x0, x1, y0, y1, z0, z1, nv, ne, nf, ns, genus, lin} = m
+  nf
+
+def rim_pub(+br: Ty.Brep, +fns: List<&2, BD.Fn>, +cvx: Bool, +b: Body) -> NR:
+  +m = ms_div(br)
+  +n = Nat.sub(ms_nf(m), List.length(&2, Ty.Face, Ty.brep_fas(bd_brep(b))))
+  NR_ok{Bd{[], br, fns, bd_pl(b), [], Xb{[m], 0n, False{}, "local-blend-certified", [], [], []}},
+    Fx{Bool.pick(Mat, cvx, M_remove{}, M_add{}), n, Nat.add(n, 1n), ms_ns(m), ms_genus(m)}}
+
+def rim_try(ok: Bool, +br: Ty.Brep, +fns: List<&2, BD.Fn>, +cvx: Bool, +path: F.Loop, +prof: F.Loop, +fr: ED.EFr, +b: Body, +e: X.Env, +nd: U64) -> NR:
+  match ok:
+    case True{}: rim_pub(br, fns, cvx, b)
+    case False{}: rim_cut(cvx, rim_tool(True{}, path, prof, e, nd), b, efr_to_fr(fr), nd)
+
+def sound(on: Bool, +br: Ty.Brep, +ft: List<&2, U64>, +et: List<&2, U64>) -> Bool:
+  match on:
+    case False{}: False{}
+    case True{}: B8.VR_ok(B8.vcore_t(br, SO.fds_of(br), ft, et))
+
+def rim_lb(l: LB.Lb, +cvx: Bool, +path: F.Loop, +prof: F.Loop, +fr: ED.EFr, +b: Body, +e: X.Env, +nd: U64) -> NR:
+  LB.Lb{+ok, +bt, +ft, +et} = l
+  BD.Bt{+br, +fns} = bt
+  rim_try(sound(ok, br, ft, et), br, fns, cvx, path, prof, fr, b, e, nd)
+
+def rim_run(shut: Bool, +path: F.Loop, +prof: F.Loop, +cvx: Bool, +fr: ED.EFr, +b: Body, +n1: String, +n2: String, +z: F64, +fl: Bool, +e: X.Env, +nd: U64) -> NR:
+  match shut:
+    case True{}: rim_lb(LB.rim_bt(bd_brep(b), bd_fns(b), n1, n2, fr, cvx, fl, z, nd), cvx, path, prof, fr, b, e, nd)
+    case False{}: rim_cut(cvx, rim_tool(False{}, path, prof, e, nd), b, efr_to_fr(fr), nd)
+
+def rim_do(m: RM.Rm, +b: Body, +n1: String, +n2: String, +r: X.Xp, +fl: Bool, +e: X.Env, +nd: U64) -> NR:
+  RM.Rm{+code, +lim, +cvx, +shut, +fr, +path, +prof} = m
+  match code:
+    case 0u64: rim_run(shut, path, prof, cvx, fr, b, n1, n2, X.xp_ev(r, e), fl, e, nd)
+    case 9u64: rim_solo(fl, b, n1, n2, r, e, nd)
+    case +c: rim_no(c, lim, Bool.pick(String, fl, "fillet", "chamfer"), n1, n2, nd)
+
+def bd_with(+b: Body, bt: BD.Bt) -> Body:
+  BD.Bt{+br, +fns} = bt
+  Bd{Bool.pick(List<&2, BD.Cl>, Nat.is_eq(List.length(&2, BD.Fn, fns), List.length(&2, BD.Fn, bd_fns(b))), bd_cells(b), []), br, fns, bd_pl(b), bd_rv(b), bd_xb(b)}
+
+def rim_at(+b: Body, +z: F64, +n1: String, +n2: String, +r: X.Xp, +fl: Bool, +e: X.Env, +nd: U64) -> NR:
+  rim_do(RM.rim(bd_brep(b), bd_fns(b), n1, n2, z, fl), b, n1, n2, r, fl, e, nd)
+
+def rim_on(ok: Bool, +z: F64, +b: Body, +n1: String, +n2: String, +r: X.Xp, +fl: Bool, +e: X.Env, +nd: U64) -> NR:
+  match ok:
+    case False{}: rim_say(Bool.pick(String, fl, "fillet", "chamfer"), nd, "degenerate-feature", "use a positive size")
+    case True{}: rim_at(bd_with(b, CAP.cap(bd_brep(b), bd_fns(b), n1, n2)), z, n1, n2, r, fl, e, nd)
+
+def op_rim(+b: Body, +n1: String, +n2: String, +r: X.Xp, +fl: Bool, +e: X.Env, +nd: U64) -> NR:
+  +z = X.xp_ev(r, e)
+  rim_on(fpos(z), z, b, n1, n2, r, fl, e, nd)
+
+def osw_first(ls: List<&2, F.Loop>, +rs: List<&2, F.Region>, +e: X.Env, +nd: U64) -> NR:
+  match ls:
+    case []: bad("sweep", "node " ++ U64.show(nd), "sketch-has-no-path: the sketch holds no line to follow", "add one (trace ...) or closed outline to the sketch")
+    case l <> t: osw_path(l, rs, e, nd)
+
+def op_sw_sk_go(code: U64, +rs: List<&2, F.Region>, +b: Body, +e: X.Env, +nd: U64) -> NR:
+  match code:
+    case 1u64: bad("sweep", "node " ++ U64.show(nd), "not-a-sketch: a sweep follows a sketch", "reference (sketch ...) nodes for the path and the section")
+    case 2u64: bad("sweep", "node " ++ U64.show(nd), "sweep-needs-one-path: the path sketch must hold exactly one path", "keep one path in the sketch")
+    case _: prism_on_nr(osw_first(first_out(xb_sk(bd_xb(b))), rs, e, nd), bd_pl(b))
+
+def osw_code(sks: Bool, +b: Body) -> U64:
+  match sks:
+    case False{}: 1u64
+    case True{}: Bool.pick(U64, one_loop(xb_sk(bd_xb(b))), 0u64, 2u64)
+
+def op_sw_sk(own: Bool, +rs: List<&2, F.Region>, +b: Body, +b2: Body, +e: X.Env, +nd: U64) -> NR:
+  match own:
+    case True{}: op_sw_sk_go(osw_code(bd_is_sketch(b), b), rs, b, e, nd)
+    case False{}: op_sw_sk_go(osw_code(Bool.and(bd_is_sketch(b), bd_is_sketch(b2)), b), xb_sk(bd_xb(b2)), b, e, nd)
+
+def loft_ls(l: LO.Ls, +nd: U64) -> NR:
+  match l:
+    case LO.Ls{ok, +cs}:
+      match ok:
+        case True{}: sk_go(SK.sk_ok(cs), cs, nd)
+        case False{}: bad("loft", "node " ++ U64.show(nd), "loft-outlines-differ: the two outlines have different numbers of edges",
+          "give both sketches the same number of lines and arcs, or make one of them a circle")
+
+def loft_eb(eb: F.EV, +la: F.Lp, +fa: SK.Fr, +fb: SK.Fr, +nd: U64) -> NR:
+  match eb:
+    case F.EV_err{er}: pe_nr(er, "loft profile")
+    case F.EV_ok{ls}: loft_ls(LO.sections(la, fa, lp0(ls), fb), nd)
+
+def loft_ea(ea: F.EV, +eb: F.EV, +fa: SK.Fr, +fb: SK.Fr, +nd: U64) -> NR:
+  match ea:
+    case F.EV_err{er}: pe_nr(er, "loft profile")
+    case F.EV_ok{ls}: loft_eb(eb, lp0(ls), fa, fb, nd)
+
+def op_loft_sk_go(code: U64, +b: Body, +b2: Body, +e: X.Env, +nd: U64) -> NR:
+  match code:
+    case 1u64: bad("loft", "node " ++ U64.show(nd), "not-a-sketch: a loft joins two sketch nodes", "reference two (sketch ...) nodes, or pass a height and two regions")
+    case 2u64: bad("loft", "node " ++ U64.show(nd), "loft-needs-one-outline: each sketch must hold exactly one closed outline without holes", "keep one closed outline in each sketch")
+    case _: loft_ea(F.loops_ev(first_out(xb_sk(bd_xb(b))), e, 0n), F.loops_ev(first_out(xb_sk(bd_xb(b2))), e, 0n), pl_fr(bd_pl(b)), pl_fr(bd_pl(b2)), nd)
+
+def op_loft_sk(+sk: U64, +to: U64, +b: Body, +b2: Body, +e: X.Env, +nd: U64) -> NR:
+  op_loft_sk_go(Bool.pick(U64, Bool.not(Bool.and(bd_is_sketch(b), bd_is_sketch(b2))), 1u64,
+    Bool.pick(U64, Bool.not(Bool.and(one_loop(xb_sk(bd_xb(b))), one_loop(xb_sk(bd_xb(b2))))), 2u64, 0u64)), b, b2, e, nd)
 
 def feat_sk_go(code: U64, +kind: U64, +b: Body, +pl: Pl, +snd: U64, +rgs: List<&2, F.Region>, +lo: F64, +hi: F64, +e: X.Env, +nd: U64, +off: Nat) -> NR:
   match code:
@@ -7293,7 +7740,7 @@ def drf_fa_pl(okpl: Bool, +fr: ED.EFr, +cur: Body, +fi: Nat, +fn: String, +or0: 
     case False{}: bad("draft", "node " ++ U64.show(nd), "draft-face-not-planar: " ++ fn, "draft faces must be planar")
     case True{}:
       +fp = ED.face_cent(bd_brep(cur), fi)
-      +bb = bb_vs(Ty.brep_vs(bd_brep(cur)), bb_empty())
+      +bb = br_bb(bd_brep(cur))
       +span = F64.add(bb_m(bb), 1.0f64)
       +sp = ED.draft_wedge_spec(ED.efr_o(fr), ED.efr_n(fr), fp, or0, nr0, dv, span)
       drf_sp_go(ED.ts_ok(sp), sp, cur, fn, e, nd)
@@ -7319,13 +7766,26 @@ def drf_fold(fs: List<&2, String>, +r: NR, +or0: V.Point, +nr0: V.Dir, +dv: F64,
         case NR_err{k, dg}: NR_err{k, dg}
         case NR_ok{+cur, fx}: drf_fold(t, drf_one(cur, fn, or0, nr0, dv, e, nd), or0, nr0, dv, e, nd)
 
+def drf_or(r: NR, +fs: List<&2, String>, +or0: V.Point, +nr0: V.Dir, +dv: F64, +b: Body, +e: X.Env, +nd: U64) -> NR:
+  match r:
+    case NR_ok{+t, +fx}: NR_ok{t, fx}
+    case NR_err{k, d}: drf_fold(fs, NR_ok{b, Fx{M_same{}, 0n, 0n, 0n, 0n}}, or0, nr0, dv, e, nd)
+
+def drf_end(alone: Bool, +r: NR, +fs: List<&2, String>, +or0: V.Point, +nr0: V.Dir, +dv: F64, +b: Body, +e: X.Env, +nd: U64) -> NR:
+  match alone:
+    case True{}: drf_or(r, fs, or0, nr0, dv, b, e, nd)
+    case False{}: r
+
+def drf_way(+alone: Bool, +fs: List<&2, String>, +or0: V.Point, +nr0: V.Dir, +dv: F64, +b: Body, +e: X.Env, +nd: U64) -> NR:
+  drf_end(alone, bt_div_nr(shift_nr(SHF.leaned(bd_brep(b), bd_fns(b), fs, SHF.Pull{or0, nr0, F64.div(F64.mul(dv, 3.141592653589793f64), 180.0f64)}), "draft", "draft-consumes-face", nd), bd_pl(b), dels_why(bd_fns(b), 5u64)), fs, or0, nr0, dv, b, e, nd)
+
 def drf_pr(pr: PR, +fs: List<&2, String>, +dv: F64, +b: Body, +e: X.Env, +nd: U64) -> NR:
   match pr:
     case PR_err{er}: er
     case PR_ok{+rpl}:
       +or0 = pl_inv_pt(pl_origin(rpl), bd_pl(b))
       +nr0 = pl_inv_dir(pl_z_dir(rpl), bd_pl(b))
-      drf_fold(fs, NR_ok{b, Fx{M_same{}, 0n, 0n, 0n, 0n}}, or0, nr0, dv, e, nd)
+      drf_way(SHF.lone(bd_brep(b), bd_fns(b), fs, nr0), fs, or0, nr0, dv, b, e, nd)
 
 def drf_ref(isp: Bool, +base: U64, +ref: Sel, +fs: List<&2, String>, +dv: F64, +b: Body, +b2: Body, +e: X.Env, +nd: U64) -> NR:
   match isp:
@@ -7378,7 +7838,7 @@ def shf_poly(op: OnePoly, +fs: List<&2, String>, +t: F64, +b: Body, +e: X.Env, +
       +zhi = Bool.pick(F64, otop, F64.add(hi, t), F64.sub(hi, t))
       +ts = ED.poly_wall_ts(p, bd_brep(b), bd_fns(b), fs, t)
       sh_poly_z(F64.is_lt(zlo, zhi), p, ts, zlo, zhi, b, e, nd)
-    case False{}: sh_hs_pl(ED.all_faces_planar(Ty.brep_fas(bd_brep(b))), fs, t, b, nd)
+    case False{}: sh_any(fs, t, b, nd)
 
 def shf_kind(k: U64, +o: Op, +fs: List<&2, String>, +t: F64, +b: Body, +e: X.Env, +nd: U64) -> NR:
   match k:
@@ -7418,22 +7878,22 @@ def op_build(o: Op, +b: Body, +b2: Body, +e: X.Env, +nd: U64, +ns: List<&2, Node
     case O_gear{m, z, b, ds, bore}: op_gear(X.xp_ev(m, e), U64.to_f64(z), X.xp_ev(b, e), X.xp_ev(ds, e), X.xp_ev(bore, e), e, nd)
     case O_move{base, tx, ty, tz, q}: op_move(b, tx, ty, tz, q, e, nd)
     case O_rot{base, ax, deg}: op_rot(b, ax, deg, e, nd)
-    case O_unk{name}: bad(name, "node " ++ U64.show(nd), "unknown-op", "use box, cylinder, prism, plane, sketch, pad, pocket, holes, move, rotate, revolve, cone, sphere, torus, sweep, loft, chamfer, fillet, draft, offset, shell, thicken, pattern, pattern-holes, flat, bend, hem, loft-open, sweep-open, patch, thicken-open, naca4, blade or import")
+    case O_unk{name}: bad(name, "node " ++ U64.show(nd), "unknown-op", "use box, cylinder, prism, plane, sketch, pad, pocket, holes, move, rotate, mirror, revolve, cone, sphere, torus, sweep, loft, chamfer, fillet, draft, offset, shell, thicken, pattern, pattern-holes, flat, bend, hem, loft-open, sweep-open, patch, thicken-open, naca4, blade or import")
     case O_blob{fmt, payload}: op_blob(fmt, payload, nd)
     case O_revolve{rs}: op_rev(rs, e, nd)
     case O_cone{r, h}: op_rev([cone_rg(r, h)], e, nd)
     case O_sph{r}: op_rev([sph_rg(r)], e, nd)
     case O_tor{bigr, r}: op_rev([tor_rg(bigr, r)], e, nd)
-    case O_union{an, bn}: bool_run(o, b, b2, nd)
-    case O_difference{an, bn}: bool_run(o, b, b2, nd)
-    case O_intersection{an, bn}: bool_run(o, b, b2, nd)
+    case O_union{an, bn}: bool_met(bool_run(o, b, b2, nd), b)
+    case O_difference{an, bn}: bool_met(bool_run(o, b, b2, nd), b)
+    case O_intersection{an, bn}: bool_met(bool_run(o, b, b2, nd), b)
     case O_sw_line{z, rs, g, gd, tw}: op_sw_line(z, rs, g, gd, tw, e, nd)
     case O_sw_arc{deg, rs, g, gd, tw}: op_sw_arc(deg, rs, g, gd, tw, e, nd)
     case O_sw_path{rs, wall}: op_sw_path(rs, wall, e, nd)
     case O_loft{z, bot, top, twist, cont}: op_loft(z, bot, top, twist, cont, e, nd)
     case O_chamfer{base, d}: op_chamfer(base, d, b, e, nd, ns)
     case O_echamf{base, f, cx, cy, r, c, fl}: op_echamf(b, f, cx, cy, r, c, fl, e, nd)
-    case O_lchamf{base, sn, n1, n2, c}: op_lchamf(b, n1, n2, c, e, nd)
+    case O_lchamf{base, sn, n1, n2, c}: own_out(tilt(b), op_lchamf(own_in(tilt(b), b), n1, n2, c, e, nd), b)
     case O_fillet{base, r}: op_fillet(base, r, b, e, nd, ns)
     case O_fillet_e{base, n, r0, r1}: op_fillet_e(base, n, r0, r1, b, e, nd, ns)
     case O_draft{base, inset}: op_draft(base, inset, b, e, nd, ns)
@@ -7459,11 +7919,15 @@ def op_build(o: Op, +b: Body, +b2: Body, +e: X.Env, +nd: U64, +ns: List<&2, Node
     case O_prism_on{f, rs, z0, z1}: op_prism_on(f, rs, z0, z1, b, e, nd)
     case O_sketch{hh, host, sk}: op_sketch(hh, host, sk, b, e, nd)
     case O_prism_sk{sk, z0, z1}: op_prism_sk(sk, z0, z1, b, e, nd)
-    case O_rev_sk{sk}: op_rev_sk(sk, b, e, nd)
-    case O_lfillet{base, sn, n1, n2, r0, r1}: op_lfillet(b, n1, n2, r0, r1, e, nd)
+    case O_rev_sk{sk, deg}: op_rev_sk(sk, deg, b, e, nd)
+    case O_loft_sk{sk, to}: op_loft_sk(sk, to, b, b2, e, nd)
+    case O_sw_sk{sk, +to, rs}: op_sw_sk(U64.is_eq(to, 0u64), rs, b, b2, e, nd)
+    case O_lfillet{base, sn, n1, n2, r0, r1}: own_out(tilt(b), op_lfillet(own_in(tilt(b), b), n1, n2, r0, r1, e, nd), b)
+    case O_rim{base, sn, n1, n2, r, fl}: own_out(tilt(b), op_rim(own_in(tilt(b), b), n1, n2, r, fl, e, nd), b)
     case O_draft_f{base, ref, deg, fs}: op_draft_f(base, ref, deg, fs, b, b2, e, nd)
     case O_shell_f{base, t, fs}: op_shell_f(base, t, fs, b, e, nd, ns)
     case O_supp{base, txt}: op_move(b, xk(0.0f64), xk(0.0f64), xk(0.0f64), 0u64, e, nd)
+    case O_mirror{base, ax, f}: op_mirror(ax, f, b, b2, nd)
 
 def hx_hand(+u: V.Dir, +v: V.Dir, +a: V.Dir, +c: F64, +pl: Pl) -> String:
   +n = dcross(pl_dir(u, pl), pl_dir(v, pl))
@@ -7500,8 +7964,8 @@ def nds_semk(ns: List<&2, Node>, +root: Bool) -> List<&2, Node>:
       Nd{id, op_semk(o, root), it} <> nds_semk(t, root)
 
 def part_semk(+p: Part, +root: Bool) -> Part:
-  Pt{+ps, +ns, +ms, +ts, +pts, +asms} = p
-  Pt{ps, nds_semk(ns, root), ms, ts, pts, asms}
+  Pt{+ps, +ns, +ms, +ts, +pts, +asms, +tgs} = p
+  Pt{ps, nds_semk(ns, root), ms, ts, pts, asms, tgs}
 
 def tooth_s(+h: Hs, +e: X.Env, +nd: U64, +i: Nat) -> String:
   Hs{+k, +sz, +cls, x, y, r} = h
@@ -7543,11 +8007,11 @@ def op_isx(o: Op) -> Bool:
     case _: False{}
 
 def part_op(+p: Part, +nd: U64) -> Op:
-  Pt{ps, +ns, ms, ts, pts, asms} = p
+  Pt{ps, +ns, ms, ts, pts, asms, tgs} = p
   nd_op(ns, nd)
 
 def part_isx(+p: Part, +nd: U64) -> Bool:
-  Pt{ps, +ns, ms, ts, pts, asms} = p
+  Pt{ps, +ns, ms, ts, pts, asms, tgs} = p
   op_isx(nd_op(ns, nd))
 
 def part_teeth_go(fuel: Nat, go: Bool, +ns: List<&2, Node>, +e: X.Env, +nd: U64) -> String:
@@ -7561,7 +8025,7 @@ def part_teeth_go(fuel: Nat, go: Bool, +ns: List<&2, Node>, +e: X.Env, +nd: U64)
           op_teeth(o, e, nd) ++ part_teeth_go(k, op_has_base(o), ns, e, op_base(o))
 
 def part_teeth(+p: Part, +nd: U64) -> String:
-  Pt{+ps, +ns, ms, ts, pts, asms} = p
+  Pt{+ps, +ns, ms, ts, pts, asms, tgs} = p
   part_teeth_go(Nat.add(List.length(&2, Node, ns), 1n), True{}, ns, X.env_of(pvs_of(ps)), nd)
 
 def op_place(o: Op) -> Bool:
@@ -7604,8 +8068,11 @@ def op_takes_sketch(o: Op) -> Bool:
     case O_move{base, tx, ty, tz, q}: True{}
     case O_rot{base, ax, deg}: True{}
     case O_prism_sk{sk, z0, z1}: True{}
-    case O_rev_sk{sk}: True{}
+    case O_rev_sk{sk, deg}: True{}
+    case O_loft_sk{sk, to}: True{}
+    case O_sw_sk{sk, to, rs}: True{}
     case O_lfillet{base, nd, n1, n2, r0, r1}: True{}
+    case O_rim{base, nd, n1, n2, r, fl}: True{}
     case O_draft_f{base, ref, deg, fs}: True{}
     case O_shell_f{base, t, fs}: True{}
     case O_supp{base, txt}: True{}
@@ -7819,11 +8286,11 @@ def ev_go(ok: Bool, +p: Part, +old: List<&2, CE>) -> List<&2, CE>:
   match ok:
     case False{}: [CE{0u64, [], bad("part", "-", "duplicate-node-or-parameter-id", "give every node and parameter a distinct id")}]
     case True{}:
-      Pt{ps, +ns, +ms, +ts, pts, asms} = p
+      Pt{ps, +ns, +ms, +ts, pts, asms, tgs} = p
       ev_nodes(ns, X.env_of(pvs_of(ps)), old, ns)
 
 def ev_part(+p: Part, +old: List<&2, CE>) -> List<&2, CE>:
-  Pt{+ps, +ns, +ms, +ts, pts, asms} = p
+  Pt{+ps, +ns, +ms, +ts, pts, asms, tgs} = p
   ev_go(Bool.not(Bool.or(ids_dup(nd_ids(ns)), ids_dup(pm_ids(ps)))), p, old)
 
 def u_has_zz(xs: List<&2, U64>, zz: Bool, +i: U64) -> Bool:
@@ -7864,7 +8331,7 @@ def ev_sub(ok: Bool, +ps: List<&2, Param>, +sub: List<&2, Node>, +all: List<&2, 
     case True{}: ev_nodes(sub, X.env_of(pvs_of(ps)), old, all)
 
 def ev_for(+p: Part, +ids: List<&2, U64>, +old: List<&2, CE>) -> List<&2, CE>:
-  Pt{+ps, +ns, +ms, +ts, pts, asms} = p
+  Pt{+ps, +ns, +ms, +ts, pts, asms, tgs} = p
   +fuel = Nat.add(Nat.mul(3n, List.length(&2, Node, ns)), Nat.add(List.length(&2, U64, ids), 1n))
   ev_sub(Bool.not(Bool.or(ids_dup(nd_ids(ns)), ids_dup(pm_ids(ps)))), ps, nd_keep(ns, nd_need(fuel, ns, ids, [])), ns, old)
 

@@ -157,7 +157,7 @@ def main():
     span = (rm_t * 1e3 - 20.9) / (32.2 - 20.9)
     chord = lambda sec: max(p[0] for p in sec) - min(p[0] for p in sec)
     foils = jet.tur_foils()
-    bx_tur = (chord(foils[0]) + span * (chord(foils[1]) - chord(foils[0]))) * 1e-3
+    bx_tur = (chord(foils[0][0]) + span * (chord(foils[1][0]) - chord(foils[0][0]))) * 1e-3
     zweifel = 2.0 * (s_tur / bx_tur) * (math.cos(math.radians(beta3_t_deg)) ** 2) * abs(
         math.tan(math.radians(beta2_t_deg)) - math.tan(math.radians(beta3_t_deg))
     )

@@ -10,7 +10,7 @@ await journey('copilot', 8816, EDITS, async ({ page, chk, shot, rep, L, idle, un
   chk('without an assistant the panel says so', /not connected/.test(await page.locator('#acol h3').innerText()));
   await page.click('[data-sm="face"]');
   await page.mouse.click(...(await page.evaluate(() => window.bcv.screenOf([[30, 20, 10]])))[0]); await page.waitForTimeout(80);
-  chk('the selected face is shown as context', /n1\.c0\.top/.test(await page.locator('#acol .ctx').innerText()));
+  chk('the selected face is shown as context', /^Top of Box 1$/.test((await page.locator('#acol .ctx').innerText()).trim()));
   await page.fill('#ai-in', 'add 4 M4 counterbored holes on this selected face'); await page.press('#ai-in', 'Enter');
   await until(() => window.bcv.ai().info().turns.length === 1, null, 'request sent');
   chk('a request nobody hears waits and tells how to connect', (await A()).turns[0].state === 'waiting' && await page.locator('#acol .hint').count() === 1);
@@ -26,7 +26,7 @@ await journey('copilot', 8816, EDITS, async ({ page, chk, shot, rep, L, idle, un
   await until(() => window.bcv.live().doc.nodes.length === 3 && !window.bcv.live().busy, null, 'live edit'); rep.timings.agent_edit_to_screen_ms = Date.now() - t0;
   let a = await A();
   chk('its edit appears in the open viewer with the changed faces lit', ok.ok && a.lit.includes('n1.c0.top') && a.lit.some(n => /^n3\./.test(n)) && !a.lit.includes('n1.c0.wall.3.0'), { lit: a.lit, out: ok.text.slice(-300) });
-  chk('the selection stays on the face after the edit', /n1\.c0\.top/.test(await page.locator('#acol .ctx').innerText()));
+  chk('the selection stays on the face after the edit', /^Top of Box 1$/.test((await page.locator('#acol .ctx').innerText()).trim()));
   const l = await L(), bore = l.doc.faces[3].filter(x => /^n3\.c\d+\.wall/.test(x.name) && x.kind === 'cylinder');
   chk('four counterbored M4 holes are really there', bore.length === 8 && await vol() < v0 && /through_holes=4/.test(ok.text), { bore: bore.map(b => [b.name, b.radius]) });
   await agent.tool('copilot_reply', { text: `Added four M4 counterbored holes 10 mm in from the sides of [n1.c0.top], as [node 3]. One bore is [${bore[0].name}] and the outer edge is [edge 1]. [n9.c0.top] is not there.` });
@@ -47,5 +47,6 @@ await journey('copilot', 8816, EDITS, async ({ page, chk, shot, rep, L, idle, un
   chk('one click on Revert puts the file back byte for byte', cat(design) === file0 && !((await A()).lit || []).length);
   await page.click('#b-undo'); await until(() => window.bcv.live().doc.nodes.length === 3 && !window.bcv.live().busy, null, 'undo');
   chk('the revert itself can be undone', /counterbore M4/.test(cat(design)));
+  chk('the answer offers Revert again once its change is back', await page.evaluate(() => !!document.querySelector('#acol [data-rv]')));
   await shot('copilot-panel', 'after the revert was undone');
 });

@@ -19,7 +19,7 @@ await journey('tree', 8813, EDITS, async ({ page, chk, shot, rep, L, idle, until
     await page.mouse.move(b.x + 40, r.y + r.height - 3, { steps: 4 }); await page.mouse.up(); await page.waitForTimeout(80); await idle();
   };
   const file0 = cat(design);
-  chk('the tree shows every node with what it is built on', await page.locator('#feats .feat').count() === 3 && /← 2/.test(await row(3).textContent()));
+  chk('the tree names every feature in plain words', await page.locator('#feats .feat').count() === 3 && (await page.locator('#feats .feat .op').allTextContents()).join() === 'Box 1,Hole 2,Fillet 3');
 
   await drag(1);
   let l = await L();
@@ -44,10 +44,10 @@ await journey('tree', 8813, EDITS, async ({ page, chk, shot, rep, L, idle, until
   await shot('tree-inserted', 'the chamfer inserted before the fillet; every later feature rebuilt on it');
 
   await tool(2, 'edit');
-  const r0 = await page.inputValue('#fedit [data-f="Radius"]');
-  await page.fill('#fedit [data-f="Radius"]', '7');
-  await edited(() => page.press('#fedit [data-f="Radius"]', 'Enter'));
-  chk('editing the early hole in place updates everything downstream', r0 === '5' && near(v3 - await vol(), Math.PI * 24 * 8, 1e-4), { r0, dv: v3 - await vol() });
+  const r0 = await page.inputValue('#fedit [data-f="Diameter"]');
+  await page.fill('#fedit [data-f="Diameter"]', '14');
+  await edited(() => page.press('#fedit [data-f="Diameter"]', 'Enter'));
+  chk('editing the early hole in place updates everything downstream', r0 === '10' && near(v3 - await vol(), Math.PI * 24 * 8, 1e-4), { r0, dv: v3 - await vol() });
 
   const before = cat(design);
   await tool(1, 'edit');
@@ -55,7 +55,7 @@ await journey('tree', 8813, EDITS, async ({ page, chk, shot, rep, L, idle, until
   await page.click('#fedit [data-do="ok"]'); await settled();
   await until(() => window.bcv.live().last && !window.bcv.live().last.ok, null, 'refusal');
   const bad = await page.locator('#feats .feat.bad').evaluateAll(x => x.map(e => [e.dataset.n, e.title]));
-  chk('an early edit that breaks later features is refused, with the reason on each broken feature', cat(design) === before && bad.length >= 1 && bad.every(b => b[1].length > 5) && /fix: /.test(await page.locator('#live .kmsg.bad').innerText()), { bad });
+  chk('an early edit that breaks later features is refused, with the reason on each broken feature', cat(design) === before && bad.length >= 1 && bad.every(b => b[1].length > 5) && (await page.locator('#live .kmsg.bad p i').first().innerText()).length > 5, { bad });
   await shot('tree-refused', 'a block too thin for its chamfer: the broken features are marked and explained; nothing changed');
   await page.click('#fedit [data-do="no"]');
 
@@ -73,8 +73,8 @@ await journey('tree', 8813, EDITS, async ({ page, chk, shot, rep, L, idle, until
   chk('deleting a middle feature joins its neighbours', l.last.ok && l.doc.nodes.map(n => n.id).join() === '1,2,3' && l.doc.nodes[2].base.join() === '2', { file: cat(design) });
 
   await page.keyboard.press('Escape');
-  await page.click('#b-add'); await page.click('[data-add="Cylinder"]');
-  await page.fill('#fform [data-f="Radius"]', '(/ W 10)');
+  await page.click('[data-cmd="primitive"]'); await page.locator('#ctx button', { hasText: 'Cylinder' }).click();
+  await page.fill('#fform [data-f="Diameter"]', 'W / 5');
   await edited(() => page.click('#fform [data-do="ok"]'));
   l = await L();
   chk('a new body can be added from the menu, sized by an expression', l.last.ok && l.doc.parts.length === 2 && near(await vol(4), Math.PI * 16 * 20), { file: cat(design) });

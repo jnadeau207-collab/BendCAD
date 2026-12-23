@@ -15,7 +15,7 @@ await journey('workflow', 8817, [], async ({ page, chk, shot, rep, L, idle, unti
   const pick = async (m, p) => { await page.keyboard.press('Escape'); await page.click(`[data-sm="${m}"]`); await page.mouse.click(...await at(p)); await page.waitForTimeout(80); };
 
   await shot('workflow-0-empty', 'an empty design');
-  await page.click('#b-add'); await page.click('[data-sk="xy"]'); await quiet(); await still();
+  await page.click('[data-cmd="sketch"]'); await page.locator('#ctx button', { hasText: 'XY' }).click(); await quiet(); await still();
   await tool('Rectangle'); await click([0, 0]); await click([22, 13]);
   await tool('Dimension'); await click([11, 0]); await type('60'); await page.keyboard.press('f'); await still(); await page.waitForTimeout(450); await click([60, 6]); await type('40');
   let i = await I();
@@ -26,8 +26,8 @@ await journey('workflow', 8817, [], async ({ page, chk, shot, rep, L, idle, unti
 
   await pick('face', [15, 20, 12]);
   await page.locator('#props button', { hasText: /^Sketch$/ }).click(); await quiet(); await still();
-  await tool('Circle'); await click([30, 20]); await click([39, 20]); await tool('Dimension'); await click([30, 29]); await type('8');
-  await page.locator('#skp [data-mk="remove"]').click(); await page.fill('#sk-h', 'through'); await rev(() => page.click('#sk-ok'));
+  await tool('Circle'); await click([30, 20]); await click([39, 20]); await tool('Dimension'); await click([30, 29]); await type('16');
+  await page.locator('#skp [data-mk="remove"]').click(); await page.check('#sk-thru'); await rev(() => page.click('#sk-ok'));
   const V1 = (2400 - Math.PI * 64) * 12;
   chk('a circle on the top face is cut through', near(await vol(), V1), { v: await vol(), V1, out: (await L()).last.out.slice(-300) });
 
@@ -60,8 +60,9 @@ await journey('workflow', 8817, [], async ({ page, chk, shot, rep, L, idle, unti
 
   await page.click('[data-sm="part"]'); await page.mouse.click(...await at([15, 20, 12])); await idle();
   await until(() => window.bcv.live().checks && window.bcv.live().checks.node === 20, null, 'checks');
+  await page.click('#ribbon .tabs button:text-is("Inspect")'); await page.click('[data-cmd="checks"]');
   const c = await page.locator('#checks').innerText();
-  chk('the finished part passes its validity and milling checks', /ok: embedded/.test(c) && /makeable/.test(c) && !/\bFAIL\b/.test(c), { c });
+  chk('the finished part passes its validity and milling checks', /Valid closed solid/.test(c) && /Can be milled/.test(c) && !/not-analyzed|node \d/.test(c) && !/\bFAIL\b/.test(c), { c });
   await page.keyboard.press('0'); await page.waitForTimeout(700);
   await shot('workflow-2-finished', 'the finished part');
   const whole = cat(design), n = (await L()).doc.history.cur;

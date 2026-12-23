@@ -43,7 +43,7 @@ def cfree() -> Q.CL:
 
 def go(m: Bool, +fs: List<&2, SO.Fd>) -> String:
   match m:
-    case True{}: Q.modes_s(fs, 5.0f64, 200000.0f64, 0.3f64, 7.85e-9f64, cfree(), 3n, 0.0f64)
+    case True{}: Q.modes_s(fs, 5.0f64, 200000.0f64, 0.3f64, 7.85e-9f64, cfree(), 3n, 0.0f64, False{})
     case False{}: Q.spin_s(fs, 5.0f64, 200000.0f64, 0.3f64, 7.85e-9f64, cfree(), 6283.185307179586f64)
 
 def run(+src: String, +which: Nat) -> String:

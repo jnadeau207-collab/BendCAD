@@ -209,7 +209,7 @@ def c_ident():
     out, _ = fresh('n.bcd',
                    f'(node 1 {BOX10} {ICR})',
                    f'(node 2 {BOX10} {ICR})',
-                   '(node 3 (union 1 2) (intent add 0 0 1 0))')
+                   '(node 3 (union 1 2) (intent same 0 0 1 0))')
     return ('committed' in out and vol_ok(out, 3, 1000.0)
             and 'proof: k1-crossing-certified' in out, node_vol(out, 3))
 
@@ -224,15 +224,15 @@ def c_nocont():
             and 'proof: k1-crossing-certified' in out, node_vol(out, 3))
 
 
-@case('chain.failed_operand')
+@case('ok.sphere_through_box')
 def c_chain():
     out, _ = fresh('n.bcd',
                    f'(node 1 {BOX10} {ICR})',
                    '(node 2 (sphere 6) (intent create 2 0 1 0))',
-                   '(node 3 (union 1 2) (intent add 0 0 1 0))',
-                   '(node 4 (union 3 1) (intent add 0 0 1 0))')
-    k, w = node_err(out, 4)
-    return (k is not None and 'committed' not in out, (k, w))
+                   '(node 3 (union 1 2) (intent add any any any any))',
+                   '(node 4 (union 3 1) (intent same any any any any))')
+    return ('committed' in out and vol_ok(out, 3, 1000 + 7 / 8 * 288 * math.pi) and vol_ok(out, 4, 1000 + 7 / 8 * 288 * math.pi)
+            and 'node 4: ok material=same' in out, node_vol(out, 4))
 
 
 @case('ok.touch_face')

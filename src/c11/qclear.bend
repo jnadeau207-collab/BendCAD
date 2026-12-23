@@ -1413,7 +1413,7 @@ def sk_of(g: G.GVal) -> Sk:
       Sk_sp{c, F64.abs(r)}
     case G.GV_to{w}:
       G.To{+o, +a, +bigr, +r} = w
-      Sk_to{o, gu(a), F64.abs(bigr), F64.abs(r)}
+      Sk_to{o, gu(a), bigr, F64.abs(r)}
     case G.GV_bp{w}: sk_bp(KS.sf_of(G.GV_bp{w}))
     case _: Sk_no{}
 

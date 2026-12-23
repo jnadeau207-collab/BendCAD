@@ -1,5 +1,7 @@
 import Base
 import ../../src/c08/bool.bend as B
+import ../../src/c03/types.bend as G
+import ../../src/c04/types.bend as Ty
 import ./LAWS.bend as Laws
 
 def Laws.outcome_is_regularized(o, c):
@@ -323,3 +325,53 @@ def Laws.carry_skip_symmetric(ta, sa, oa, tb, sb, ob):
   %tag_share_comm(tb, ta) : {Bool.or(_, Bool.or(Bool.and(oa, Laws.tag_share(ta, sb)), Bool.and(ob, Laws.tag_share(tb, sa)))) == Laws.z_skip_spec(tb, sb, ob, ta, sa, oa) : Bool}
   %or_comm(Bool.and(ob, Laws.tag_share(tb, sa)), Bool.and(oa, Laws.tag_share(ta, sb))) : {Bool.or(Laws.tag_share(tb, ta), _) == Laws.z_skip_spec(tb, sb, ob, ta, sa, oa) : Bool}
   {==}
+
+def Laws.mirror_turns_a_plane_over(w, same):
+  {==}
+
+def Laws.mirror_turns_a_patch_over(w, same):
+  {==}
+
+def not_not(b: Bool) -> {Bool.not(Bool.not(b)) == b : Bool}:
+  match b:
+    case True{}: {==}
+    case False{}: {==}
+
+def Laws.mirror_twice_restores_every_face(s, same):
+  match s:
+    case G.GV_pl{w}: not_not(same)
+    case G.GV_bp{w}: not_not(same)
+    case G.GV_f{w}: {==}
+    case G.GV_p{w}: {==}
+    case G.GV_d{w}: {==}
+    case G.GV_v2{w}: {==}
+    case G.GV_dom{w}: {==}
+    case G.GV_ln{w}: {==}
+    case G.GV_cc{w}: {==}
+    case G.GV_bz{w}: {==}
+    case G.GV_rq{w}: {==}
+    case G.GV_sp{w}: {==}
+    case G.GV_cy{w}: {==}
+    case G.GV_co{w}: {==}
+    case G.GV_to{w}: {==}
+    case G.GV_bb{w}: {==}
+    case G.GV_nb{w}: {==}
+    case G.GV_ts{w}: {==}
+    case G.GV_tb{w}: {==}
+    case G.GV_hx{w}: {==}
+    case G.GV_sh{w}: {==}
+
+def ce_twice(c: Ty.Coedge) -> {B.ce_flip(B.ce_flip(c)) == c : Ty.Coedge}:
+  match c:
+    case Ty.Ce{+g, +e, f, +tr}:
+      match f:
+        case True{}: {==}
+        case False{}: {==}
+
+def Laws.mirror_twice_restores_every_coedge(xs):
+  match xs:
+    case []: {==}
+    case +h <> +t:
+      %ce_twice(h) : {B.ce_flip(B.ce_flip(h)) <> B.ces_mir(B.ces_mir(t)) == _ <> t : List<&2, Ty.Coedge>}
+      %Laws.mirror_twice_restores_every_coedge(t) : {B.ce_flip(B.ce_flip(h)) <> B.ces_mir(B.ces_mir(t)) == B.ce_flip(B.ce_flip(h)) <> _ : List<&2, Ty.Coedge>}
+      {==}

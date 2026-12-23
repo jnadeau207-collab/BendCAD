@@ -1,0 +1,236 @@
+{
+ "binary": "/home/jesse/bc/bendcad-r209",
+ "passed": 22,
+ "total": 22,
+ "cases": [
+  {
+   "name": "straight bar",
+   "ok": true,
+   "bad": [],
+   "volume": [
+    2010.6192982867867,
+    2010.6192983081494
+   ],
+   "formula": 2010.6192982974676,
+   "area": 1105.840614063607,
+   "seconds": 0.88
+  },
+  {
+   "name": "one bend, round bar",
+   "ok": true,
+   "bad": [],
+   "volume": [
+    3460.756139370957,
+    3460.756151381874
+   ],
+   "formula": 3460.7561453764124,
+   "area": 1830.9090376030795,
+   "seconds": 1.14
+  },
+  {
+   "name": "one bend, tube",
+   "ok": true,
+   "bad": [],
+   "volume": [
+    1946.675316769256,
+    1946.6753467792118
+   ],
+   "formula": 1946.6753317742323,
+   "area": 3949.8993313130804,
+   "seconds": 1.29
+  },
+  {
+   "name": "right hand bend, tube",
+   "ok": true,
+   "bad": [],
+   "volume": [
+    2299.1331703494025,
+    2299.1331886891257
+   ],
+   "formula": 2299.133179519264,
+   "area": 3145.6215186922245,
+   "seconds": 1.14
+  },
+  {
+   "name": "s bend, tube",
+   "ok": true,
+   "bad": [],
+   "volume": [
+    1174.6775745159762,
+    1174.6775789421895
+   ],
+   "formula": 1174.677576729083,
+   "area": 2393.3374506084233,
+   "seconds": 1.44
+  },
+  {
+   "name": "starts and ends in arcs",
+   "ok": true,
+   "bad": [],
+   "volume": [
+    1389.4735081276624,
+    1389.473514004438
+   ],
+   "formula": 1389.4735110660495,
+   "area": 982.8643418086493,
+   "seconds": 1.32
+  },
+  {
+   "name": "u bend, tube",
+   "ok": true,
+   "bad": [],
+   "volume": [
+    2495.897961777414,
+    2495.8980170760433
+   ],
+   "formula": 2495.897989426727,
+   "area": 5048.3446466180685,
+   "seconds": 0.66
+  },
+  {
+   "name": "serpentine of four u bends",
+   "ok": true,
+   "bad": [],
+   "volume": [
+    5792.807358485398,
+    5792.807677729986
+   ],
+   "formula": 5792.807518107698,
+   "area": 14528.263039130085,
+   "seconds": 1.55
+  },
+  {
+   "name": "flat strip on a bend",
+   "ok": true,
+   "bad": [],
+   "volume": [
+    2891.6813487001536,
+    2891.6813487091076
+   ],
+   "formula": 2891.6813487046275,
+   "area": 2424.8849013323174,
+   "seconds": 0.35
+  },
+  {
+   "name": "square tube on an s bend",
+   "ok": true,
+   "bad": [],
+   "volume": [
+    2519.203371758038,
+    2519.2033717651075
+   ],
+   "formula": 2519.2033717615695,
+   "area": 5110.406743523139,
+   "seconds": 0.56
+  },
+  {
+   "name": "offset section keeps its side of the path",
+   "ok": true,
+   "bad": [],
+   "volume": [
+    1676.2831250021097,
+    1676.283125034837
+   ],
+   "formula": 1676.283125018473,
+   "area": 1350.654824574367,
+   "seconds": 0.38
+  },
+  {
+   "name": "strip with two holes",
+   "ok": true,
+   "bad": [],
+   "volume": [
+    7082.365082547371,
+    7082.365087990149
+   ],
+   "formula": 7082.365085268754,
+   "area": 5240.8912744646295,
+   "seconds": 0.88
+  },
+  {
+   "name": "on a tilted plane",
+   "ok": true,
+   "bad": [],
+   "volume": [
+    1946.675316769256,
+    1946.6753467792118
+   ],
+   "formula": 1946.6753317742323,
+   "area": 3949.8993313130804,
+   "seconds": 0.76
+  },
+  {
+   "name": "on the front plane",
+   "ok": true,
+   "bad": [],
+   "volume": [
+    1946.675316769256,
+    1946.6753467792118
+   ],
+   "formula": 1946.6753317742323,
+   "area": 3949.8993313130804,
+   "seconds": 0.75
+  },
+  {
+   "name": "closed racetrack ring",
+   "ok": true,
+   "bad": [],
+   "volume": [
+    6805.857037451535,
+    6805.8570374774945
+   ],
+   "formula": 6805.857037464515,
+   "area": 3402.9285187322575,
+   "seconds": 0.44
+  },
+  {
+   "name": "section from a sketch",
+   "ok": true,
+   "bad": [],
+   "volume": [
+    1613.3949752896156,
+    1613.3949783729695
+   ],
+   "formula": 1613.3949768312918,
+   "area": 2564.4456372323148,
+   "seconds": 0.57
+  },
+  {
+   "name": "joins a flange",
+   "ok": true,
+   "bad": [],
+   "volume": [
+    5407.43146691129,
+    5407.431487390002
+   ],
+   "formula": 5407.431477150645,
+   "area": 2320.0522235397475,
+   "seconds": 0.47
+  },
+  {
+   "name": "refuses a u bend whose legs overlap",
+   "ok": true,
+   "out": "ea=[0, 0] bbox=[-5e-324, 5e-324]x[-5e-324, 5e-324]x[-5e-324, 5e-324] vertices=0 edges=0 faces=0 solids=0 genus=0 linear_uncertainty=0 | proof: sketch dof=0 red=[] regions=1\nnode 50: error invalid-input | sweep path @ loop 0 segment 0 | why: path-too-close-to-itself | fix: keep parts of the path further apart than the profile is wide, or use a narrower profile\n\nrejected: the design was not changed\n"
+  },
+  {
+   "name": "refuses a path that crosses itself",
+   "ok": true,
+   "out": "ea=[0, 0] bbox=[-5e-324, 5e-324]x[-5e-324, 5e-324]x[-5e-324, 5e-324] vertices=0 edges=0 faces=0 solids=0 genus=0 linear_uncertainty=0 | proof: sketch dof=0 red=[] regions=1\nnode 50: error invalid-input | sweep path @ loop 0 segment 0 | why: path-too-close-to-itself | fix: keep parts of the path further apart than the profile is wide, or use a narrower profile\n\nrejected: the design was not changed\n"
+  },
+  {
+   "name": "refuses a bend tighter than the section",
+   "ok": true,
+   "out": "rtices=0 edges=0 faces=0 solids=0 genus=0 linear_uncertainty=0 | proof: sketch dof=0 red=[] regions=1\nnode 50: error invalid-input | sweep path @ loop 0 segment 0 | why: profile-reaches-path-turn-axis | fix: keep every path arc radius larger than the profile's reach toward its centre (radius + u > 0 on counter-clockwise arcs, radius - u > 0 on clockwise arcs)\n\nrejected: the design was not changed\n"
+  },
+  {
+   "name": "refuses a sharp corner",
+   "ok": true,
+   "out": "0 through_holes=0 | volume=[0, 0] area=[0, 0] bbox=[-5e-324, 5e-324]x[-5e-324, 5e-324]x[-5e-324, 5e-324] vertices=0 edges=0 faces=0 solids=0 genus=0 linear_uncertainty=0 | proof: sketch dof=0 red=[] regions=1\nnode 50: error invalid-input | sweep path @ loop 0 segment 0 | why: path-not-tangent-continuous | fix: join consecutive path lines and arcs tangentially\n\nrejected: the design was not changed\n"
+  },
+  {
+   "name": "refuses two outlines as a section",
+   "ok": true,
+   "out": "[0, 0] area=[0, 0] bbox=[-5e-324, 5e-324]x[-5e-324, 5e-324]x[-5e-324, 5e-324] vertices=0 edges=0 faces=0 solids=0 genus=0 linear_uncertainty=0 | proof: sketch dof=0 red=[] regions=1\nnode 50: error invalid-input | sweep @ node 50 | why: sweep-needs-one-outline: the section must be one closed outline, with or without holes | fix: keep one outline in the section\n\nrejected: the design was not changed\n"
+  }
+ ]
+}

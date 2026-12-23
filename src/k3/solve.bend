@@ -550,22 +550,6 @@ def bad_w(+oa: Bool, +ob: Bool, +ta: K.TR, +tb: K.TR, +tc: K.TR) -> U64:
 def bad_h(+oa: Bool, +ob: Bool, +h: F64) -> F64:
   Bool.pick(F64, Bool.not(oa), h, Bool.pick(F64, Bool.not(ob), F64.div(h, cbrt2()), F64.div(F64.div(h, cbrt2()), cbrt2())))
 
-def modes_t(+ta: K.TR, +tb: K.TR, +tc: K.TR, +h: F64, +e: F64, +nu: F64, +rho: F64, +c: CL, +k: Nat, +w: F64, +oa: Bool, +ob: Bool, ok: Bool) -> String:
-  match ok:
-    case True{}:
-      +a = lv_tr(ta, e, nu, rho, c, k, w, ws_none(), h)
-      +b = lv_tr(tb, e, nu, rho, c, k, w, lv_w(a), F64.div(h, cbrt2()))
-      modes3(a, b, lv_tr(tc, e, nu, rho, c, k, w, lv_w(b), F64.div(F64.div(h, cbrt2()), cbrt2())), h, w)
-    case False{}: mesh_ref(bad_h(oa, ob, h), bad_w(oa, ob, ta, tb, tc))
-
-def modes_s(+fs: List<&2, SO.Fd>, +h: F64, +e: F64, +nu: F64, +rho: F64, +c: CL, +k: Nat, +w: F64) -> String:
-  +ta = K.tm_of(fs, h)
-  +tb = K.tm_of(fs, F64.div(h, cbrt2()))
-  +tc = K.tm_of(fs, F64.div(F64.div(h, cbrt2()), cbrt2()))
-  +oa = tr_ok(ta)
-  +ob = tr_ok(tb)
-  modes_t(ta, tb, tc, h, e, nu, rho, c, k, w, oa, ob, Bool.and(oa, Bool.and(ob, tr_ok(tc))))
-
 type VC is Data:
   VC{ u: B.Tb<&2, F64>, lam: F64, mu: F64 }
 
@@ -1039,7 +1023,7 @@ def spin_s(+fs: List<&2, SO.Fd>, +h: F64, +e: F64, +nu: F64, +rho: F64, +c: CL, 
   spin3(sp_lv(fs, h, e, nu, rho, c, w, bal), sp_lv(fs, h1, e, nu, rho, c, w, bal), sp_lv(fs, h2, e, nu, rho, c, w, bal), h)
 
 type LD is Data:
-  LD{ f: V.Dir, lo: V.Point, hi: V.Point }
+  LD{ f: V.Dir, lo: V.Point, hi: V.Point, fld: Bool }
 
 def in_box(+p: V.Point, +lo: V.Point, +hi: V.Point) -> Bool:
   V.Pt{+x, +y, +z} = p
@@ -1178,19 +1162,242 @@ def umax(xs: List<&2, F64>, +acc: F64) -> F64:
             case []: acc
             case +z <> +t3: umax(t3, F64.max(acc, F64.sqrt(F64.add(F64.add(F64.mul(x, x), F64.mul(y, y)), F64.mul(z, z)))))
 
-type LO is Data:
-  LO{ ok: Bool, nn: Nat, ne: Nat, nh: Nat, ar: F64, vm: F64, va: F64, um: F64, wk: F64 }
+type SG is Data:
+  SG{ x: F64, y: F64, z: F64, xy: F64, xz: F64, yz: F64 }
 
-def lo_sv(+sv: F.SV, +f: List<&2, F64>, +ps: List<&2, V.Point>, +es: List<&2, F.EL>, +lam: F64, +mu: F64, +mask: List<&2, F64>, +c: CL, +ok: Bool, +nn: Nat, +ne: Nat, +ar: F64) -> LO:
+def sg_z() -> SG:
+  SG{0.0f64, 0.0f64, 0.0f64, 0.0f64, 0.0f64, 0.0f64}
+
+def sg_of(+h: F.M9, +lam: F64, +mu: F64) -> SG:
+  F.M9{+a, +b, +c, +d, +e, +f, +g, +hh, +i} = h
+  +tr = F64.mul(lam, F64.add(F64.add(a, e), i))
+  +m2 = F64.mul(2.0f64, mu)
+  SG{F64.add(tr, F64.mul(m2, a)), F64.add(tr, F64.mul(m2, e)), F64.add(tr, F64.mul(m2, i)), F64.mul(mu, F64.add(b, d)), F64.mul(mu, F64.add(c, g)), F64.mul(mu, F64.add(f, hh))}
+
+def lin2(+p: F64, +a: F64, +q: F64, +b: F64) -> F64:
+  F64.add(F64.mul(p, a), F64.mul(q, b))
+
+def sg_lin(+p: F64, +s: SG, +q: F64, +t: SG) -> SG:
+  SG{+a, +b, +c, +d, +e, +f} = s
+  SG{+a2, +b2, +c2, +d2, +e2, +f2} = t
+  SG{lin2(p, a, q, a2), lin2(p, b, q, b2), lin2(p, c, q, c2), lin2(p, d, q, d2), lin2(p, e, q, e2), lin2(p, f, q, f2)}
+
+def sg_vm(+s: SG) -> F64:
+  SG{+x, +y, +z, +xy, +xz, +yz} = s
+  F64.sqrt(F64.add(F64.mul(0.5f64, F64.add(F64.add(sq(F64.sub(x, y)), sq(F64.sub(y, z))), sq(F64.sub(z, x)))),
+    F64.mul(3.0f64, F64.add(F64.add(sq(xy), sq(xz)), sq(yz)))))
+
+def sg_nth(xs: List<&2, SG>, +i: Nat) -> SG:
+  match xs:
+    case []: sg_z()
+    case +h <> +t:
+      match i:
+        case 0n: h
+        case 1n+j: sg_nth(t, j)
+
+def fpush(+x: F64, +acc: String) -> String:
+  SCon{' ', F64.show(x) ++ acc}
+
+def fd_dir(+d: V.Dir, +acc: String) -> String:
+  fpush(S.dx(d), fpush(S.dy(d), fpush(S.dz(d), acc)))
+
+def fd_us(us: List<&2, B.Tb<&2, F64>>, +n: Nat, +acc: String) -> String:
+  match us:
+    case []: acc
+    case +u <> +t: fd_dir(fud(u, n), fd_us(t, n, acc))
+
+def bf_ids(+f: BF, +acc: List<&2, NW>) -> List<&2, NW>:
+  BF{a, b, c, +n0, +n1, +n2, +n3, +n4, +n5} = f
+  NW{n0, 1.0f64} <> NW{n1, 1.0f64} <> NW{n2, 1.0f64} <> NW{n3, 1.0f64} <> NW{n4, 1.0f64} <> NW{n5, 1.0f64} <> acc
+
+def bfs_ids(fs: List<&2, BF>, +acc: List<&2, NW>) -> List<&2, NW>:
+  match fs:
+    case []: acc
+    case +f <> +r: bfs_ids(r, bf_ids(f, acc))
+
+def nw_uniq(+xs: List<&2, NW>) -> List<&2, NW>:
+  nw_first(so_nw(B.msort(~NW, ~nw_cmp, xs)))
+
+def fd_end(+hd: B.Tb<&2, F64>, +k: U32, +acc: String) -> String:
+  Bool.pick(String, F64.is_eq(B.tb_get(F64, hd, k), 0.0f64), " clamp\n" ++ acc, SCon{'\n', acc})
+
+def fd_nodes(ns: List<&2, NW>, +pt: B.Tb<&2, V.Point>, +us: List<&2, B.Tb<&2, F64>>, +on: Bool, +sm: B.Tb<&2, SG>, +cn: B.Tb<&2, F64>, +hd: B.Tb<&2, F64>, +acc: String) -> String:
+  match ns:
+    case []: acc
+    case +x <> +r:
+      +n = nw_n(x)
+      +k = U32.from_nat(n)
+      +end = Bool.pick(String, on, fpush(F64.div(sg_vm(B.tb_get(SG, sm, k)), B.tb_get(F64, cn, k)), fd_end(hd, k, acc)), SCon{'\n', acc})
+      fd_nodes(r, pt, us, on, sm, cn, hd, "n " ++ Nat.show(n) ++ fd_dir(fpd(pt, n), fd_us(us, n, end)))
+
+def npush(+n: Nat, +acc: String) -> String:
+  SCon{' ', Nat.show(n) ++ acc}
+
+def fd_tris(fs: List<&2, BF>, +acc: String) -> String:
+  match fs:
+    case []: acc
+    case +f <> +r:
+      BF{a, b, c, +n0, +n1, +n2, +n3, +n4, +n5} = f
+      fd_tris(r, "t" ++ npush(n0, npush(n1, npush(n2, npush(n3, npush(n4, npush(n5, SCon{'\n', acc})))))))
+
+def fd_s(+ts: List<&2, K.T10>, +ps: List<&2, V.Point>, +us: List<&2, B.Tb<&2, F64>>, +on: Bool, +sm: B.Tb<&2, SG>, +cn: B.Tb<&2, F64>, +hd: B.Tb<&2, F64>) -> String:
+  +bs = bfaces(ts)
+  +ns = nw_uniq(bfs_ids(bs, []))
+  "field nodes=" ++ Nat.show(List.length(&2, NW, ns)) ++ " faces=" ++ Nat.show(List.length(&2, BF, bs)) ++ " shapes=" ++ Nat.show(List.length(&2, B.Tb<&2, F64>, us)) ++
+    " stress=" ++ Bool.pick(String, on, "von-mises-mpa", "none") ++ "\n" ++
+    fd_nodes(List.reverse(&2, NW, ns), B.tb_of(V.Point, ps, org()), us, on, sm, cn, hd, fd_tris(bs, ""))
+
+type QV is Data:
+  QV{ v: List<&2, SG>, w: F64 }
+
+def qv_v(+q: QV) -> List<&2, SG>:
+  QV{+v, w} = q
+  v
+
+def qv_w(+q: QV) -> F64:
+  QV{v, +w} = q
+  w
+
+def qv_aff(qs: List<&2, List<&2, F64>>, +gl: List<&2, V.Dir>, +us: List<&2, V.Dir>, +lam: F64, +mu: F64) -> List<&2, SG>:
+  match qs:
+    case []: []
+    case +q <> +t: sg_of(gu(F.grads(q, gl), us, F.m9z()), lam, mu) <> qv_aff(t, gl, us, lam, mu)
+
+def qv_put(+g: F.QG, +us: List<&2, V.Dir>, +lam: F64, +mu: F64, +q: QV) -> QV:
+  F.QG{+gs, +w} = g
+  QV{sg_of(gu(gs, us, F.m9z()), lam, mu) <> qv_v(q), F64.add(w, qv_w(q))}
+
+def qv_cur(qs: List<&2, List<&2, F64>>, +ps: List<&2, V.Point>, +us: List<&2, V.Dir>, +lam: F64, +mu: F64) -> QV:
+  match qs:
+    case []: QV{[], 0.0f64}
+    case +q <> +t: qv_put(F.qg_of(ps, q), us, lam, mu, qv_cur(t, ps, us, lam, mu))
+
+def gw() -> List<&2, List<&2, F64>>:
+  +a = {0.5854101966249685f64 : F64}
+  +b = {0.1381966011250105f64 : F64}
+  +w = {0.25f64 : F64}
+  [[a, b, b, b, w], [b, a, b, b, w], [b, b, a, b, w], [b, b, b, a, w]]
+
+def qv_el(+c: VC, e: F.EL) -> QV:
+  VC{+u, +lam, +mu} = c
+  match e:
+    case F.EL{+ns, +gl, +v}: QV{qv_aff(F.gq(), gl, uds(ns, u), lam, mu), v}
+    case F.EC{+ns, +ps}: qv_cur(gw(), ps, uds(ns, u), lam, mu)
+
+def mid(+a: SG, +b: SG) -> SG:
+  sg_lin(0.5f64, a, 0.5f64, b)
+
+def vn_mid(+a: SG, +b: SG, +c: SG, +d: SG) -> List<&2, SG>:
+  [a, b, c, d, mid(a, b), mid(b, c), mid(a, c), mid(a, d), mid(b, d), mid(c, d)]
+
+def vn_c(+q: SG, +s: SG) -> SG:
+  sg_lin(2.23606797749979f64, q, F64.neg(0.3090169943749474f64), s)
+
+def vn_ext(+a: SG, +b: SG, +c: SG, +d: SG) -> List<&2, SG>:
+  +s = sg_lin(1.0f64, sg_lin(1.0f64, a, 1.0f64, b), 1.0f64, sg_lin(1.0f64, c, 1.0f64, d))
+  vn_mid(vn_c(a, s), vn_c(b, s), vn_c(c, s), vn_c(d, s))
+
+def vn_q(+q: QV) -> List<&2, SG>:
+  +v = qv_v(q)
+  vn_ext(sg_nth(v, 0n), sg_nth(v, 1n), sg_nth(v, 2n), sg_nth(v, 3n))
+
+type SC is Data:
+  SC{ s: B.Tb<&2, SG>, c: B.Tb<&2, F64> }
+
+def sc_put(ns: List<&2, U32>, vs: List<&2, SG>, +w: F64, +a: SC) -> SC:
+  match ns:
+    case []: a
+    case +n <> +nt:
+      match vs:
+        case []: a
+        case +v <> +vt:
+          SC{+s, +c} = a
+          +x = B.tb_get(SG, s, n)
+          +k = B.tb_get(F64, c, n)
+          sc_put(nt, vt, w, SC{B.tb_set(SG, s, n, sg_lin(1.0f64, x, w, v)), B.tb_set(F64, c, n, F64.add(k, w))})
+
+def sc_el(+ns: List<&2, U32>, +q: QV, +a: SC) -> SC:
+  sc_put(ns, vn_q(q), F64.max(qv_w(q), 1.0e-300f64), a)
+
+def sc_els(es: List<&2, F.EL>, +c: VC, +a: SC) -> SC:
+  match es:
+    case []: a
+    case +e <> +t: sc_els(t, c, sc_el(el_ns(e), qv_el(c, e), a))
+
+def els_by(es: List<&2, F.EL>, +hm: B.Tb<&2, F64>, +held: Bool) -> List<&2, F.EL>:
+  match es:
+    case []: []
+    case +e <> +t:
+      +r = els_by(t, hm, held)
+      Bool.pick(List<&2, F.EL>, Bool.not(Bool.xor(held_any(el_ns(e), hm), held)), e <> r, r)
+
+def sc_one(on: Bool, +n: U32, +v: SG, +w: F64, +a: SC) -> SC:
+  match on:
+    case False{}: a
+    case True{}:
+      SC{+s, +c} = a
+      SC{B.tb_set(SG, s, n, sg_lin(1.0f64, B.tb_get(SG, s, n), w, v)), B.tb_set(F64, c, n, F64.add(B.tb_get(F64, c, n), w))}
+
+def sc_fill(ns: List<&2, U32>, vs: List<&2, SG>, +w: F64, +had: B.Tb<&2, F64>, +a: SC) -> SC:
+  match ns:
+    case []: a
+    case +n <> +nt:
+      match vs:
+        case []: a
+        case +v <> +vt: sc_fill(nt, vt, w, had, sc_one(F64.is_eq(B.tb_get(F64, had, n), 0.0f64), n, v, w, a))
+
+def sc_fel(+ns: List<&2, U32>, +q: QV, +had: B.Tb<&2, F64>, +a: SC) -> SC:
+  sc_fill(ns, vn_q(q), F64.max(qv_w(q), 1.0e-300f64), had, a)
+
+def sc_fills(es: List<&2, F.EL>, +c: VC, +had: B.Tb<&2, F64>, +a: SC) -> SC:
+  match es:
+    case []: a
+    case +e <> +t: sc_fills(t, c, had, sc_fel(el_ns(e), qv_el(c, e), had, a))
+
+def sc_c(+x: SC) -> B.Tb<&2, F64>:
+  SC{s, +c} = x
+  c
+
+def sc_both(+es: List<&2, F.EL>, +c: VC, +a: SC) -> SC:
+  sc_fills(es, c, sc_c(a), a)
+
+def fd_sc(+x: SC, +ts: List<&2, K.T10>, +ps: List<&2, V.Point>, +u: B.Tb<&2, F64>, +hd: B.Tb<&2, F64>) -> String:
+  SC{+s, +c} = x
+  fd_s(ts, ps, [u], True{}, s, c, hd)
+
+def fd_two(+a: SC, +hs: List<&2, F.EL>, +c: VC, +ts: List<&2, K.T10>, +ps: List<&2, V.Point>, +u: B.Tb<&2, F64>) -> String:
+  fd_sc(sc_both(hs, c, a), ts, ps, u, sc_c(a))
+
+def zeros_of(ps: List<&2, V.Point>) -> List<&2, F64>:
+  match ps:
+    case []: []
+    case p <> +t: 0.0f64 <> zeros_of(t)
+
+def sgs_of(ps: List<&2, V.Point>) -> List<&2, SG>:
+  match ps:
+    case []: []
+    case p <> +t: sg_z() <> sgs_of(t)
+
+def fd_load(on: Bool, +ts: List<&2, K.T10>, +ps: List<&2, V.Point>, +es: List<&2, F.EL>, +hm: B.Tb<&2, F64>, +u: B.Tb<&2, F64>, +lam: F64, +mu: F64) -> String:
+  match on:
+    case False{}: ""
+    case True{}:
+      fd_two(sc_els(els_by(es, hm, False{}), VC{u, lam, mu}, SC{B.tb_of(SG, sgs_of(ps), sg_z()), B.tb_of(F64, zeros_of(ps), 0.0f64)}), els_by(es, hm, True{}), VC{u, lam, mu}, ts, ps, u)
+
+type LO is Data:
+  LO{ ok: Bool, nn: Nat, ne: Nat, nh: Nat, ar: F64, vm: F64, va: F64, um: F64, wk: F64, fd: String }
+
+def lo_sv(+sv: F.SV, +f: List<&2, F64>, +ps: List<&2, V.Point>, +es: List<&2, F.EL>, +lam: F64, +mu: F64, +mask: List<&2, F64>, +c: CL, +ok: Bool, +nn: Nat, +ne: Nat, +ar: F64, +ts: List<&2, K.T10>, +fld: Bool) -> LO:
   F.SV{+x, rz} = sv
   +ul = hd_l(x)
   +u = B.tb_of(F64, ul, 0.0f64)
   +vv = vm_scan(es, VC{u, lam, mu}, B.tb_of(F64, mask, 0.0f64), 0.0f64, 0.0f64)
-  LO{Bool.and(ok, F64.is_lt(0.0f64, ar)), nn, ne, n_held(ps, c, 0n), ar, va_a(vv), va_f(vv), umax(ul, 0.0f64), F.dot_l(f, ul, 0.0f64)}
+  LO{Bool.and(ok, F64.is_lt(0.0f64, ar)), nn, ne, n_held(ps, c, 0n), ar, va_a(vv), va_f(vv), umax(ul, 0.0f64), F.dot_l(f, ul, 0.0f64),
+    fd_load(fld, ts, ps, es, B.tb_of(F64, mask, 0.0f64), u, lam, mu)}
 
 def lo_go(+tm: K.TM, +ok: Bool, +e: F64, +nu: F64, +rho: F64, +c: CL, +ld: LD) -> LO:
   K.TM{+ts, +ps, +nn, +nb, +nf, +dv, nl} = tm
-  LD{+fv, +lo, +hi} = ld
+  LD{+fv, +lo, +hi, +fld} = ld
   +pt = B.tb_of(V.Point, ps, org())
   +es = K.fe_els(ts, pt, 1.0e-12f64)
   +mask = cl_mask(ps, c)
@@ -1198,34 +1405,38 @@ def lo_go(+tm: K.TM, +ok: Bool, +e: F64, +nu: F64, +rho: F64, +c: CL, +ld: LD) -
   +nws = nw_first(so_nw(B.msort(~NW, ~nw_cmp, bfs_nw(bf_sel(bfaces(ts), pt, lo, hi, []), pt, []))))
   +ar = F64.max(nw_sum(nws, 0.0f64), 1.0e-300f64)
   +f = F.hadam(mask, dense(nn, 0n, nws, F64.div(S.dx(fv), ar), F64.div(S.dy(fv), ar), F64.div(S.dz(fv), ar), []))
-  lo_sv(F.bsolve_tol(fm, mask, [f], 40000n, 1.0e-10f64), f, ps, es, lame(e, nu), shear(e, nu), mask, c, Bool.and(ok, cl_on(c)), nn, List.length(&2, K.T10, ts), nw_sum(nws, 0.0f64))
+  lo_sv(F.bsolve_tol(fm, mask, [f], 40000n, 1.0e-10f64), f, ps, es, lame(e, nu), shear(e, nu), mask, c, Bool.and(ok, cl_on(c)), nn, List.length(&2, K.T10, ts), nw_sum(nws, 0.0f64), ts, fld)
 
 def lo_tr(+t: K.TR, +e: F64, +nu: F64, +rho: F64, +c: CL, +ld: LD) -> LO:
   K.TR{+ok, +tm, tw} = t
   lo_go(tm, ok, e, nu, rho, c, ld)
 
 def lo_ok(+s: LO) -> Bool:
-  LO{+ok, nn, ne, nh, ar, vm, va, um, wk} = s
+  LO{+ok, nn, ne, nh, ar, vm, va, um, wk, fd} = s
   ok
 
 def lo_vm(+s: LO) -> F64:
-  LO{ok, nn, ne, nh, ar, +vm, va, um, wk} = s
+  LO{ok, nn, ne, nh, ar, +vm, va, um, wk, fd} = s
   vm
 
 def lo_va(+s: LO) -> F64:
-  LO{ok, nn, ne, nh, ar, vm, +va, um, wk} = s
+  LO{ok, nn, ne, nh, ar, vm, +va, um, wk, fd} = s
   va
 
 def lo_um(+s: LO) -> F64:
-  LO{ok, nn, ne, nh, ar, vm, va, +um, wk} = s
+  LO{ok, nn, ne, nh, ar, vm, va, +um, wk, fd} = s
   um
 
 def lo_wk(+s: LO) -> F64:
-  LO{ok, nn, ne, nh, ar, vm, va, um, +wk} = s
+  LO{ok, nn, ne, nh, ar, vm, va, um, +wk, fd} = s
   wk
 
+def lo_fd(+s: LO) -> String:
+  LO{ok, nn, ne, nh, ar, vm, va, um, wk, +fd} = s
+  fd
+
 def lo_s(+s: LO, +h: F64) -> String:
-  LO{ok, +nn, +ne, +nh, +ar, +vm, +va, +um, wk} = s
+  LO{ok, +nn, +ne, +nh, +ar, +vm, +va, +um, wk, fd} = s
   "level h=" ++ F64.show(h) ++ " nodes=" ++ Nat.show(nn) ++ " tets=" ++ Nat.show(ne) ++ " held=" ++ Nat.show(nh) ++ " load_area_mm2=" ++ F64.show(ar) ++
     " vm_max=" ++ F64.show(vm) ++ " vm_away_from_clamp=" ++ F64.show(va) ++ " u_max=" ++ F64.show(um) ++ "\n"
 
@@ -1236,10 +1447,67 @@ def load3(+a: LO, +b: LO, +c: LO, +h: F64) -> String:
     lo_s(a, h) ++ lo_s(b, h1) ++ lo_s(c, h2) ++ q_line("max_von_mises_mpa", lo_vm(a), lo_vm(b), lo_vm(c)) ++
       q_line("max_von_mises_away_from_clamp_mpa", lo_va(a), lo_va(b), lo_va(c)) ++ q_line("max_displacement_mm", lo_um(a), lo_um(b), lo_um(c)) ++
       q_line("work_nmm", lo_wk(a), lo_wk(b), lo_wk(c)) ++
-      "method=T10 isosurface-stuffing mesh, clamped nodes held, the force spread as a uniform traction F/A over the boundary triangles whose centroid lies in the box (quadratic triangles, 7-point rule), PCG; bound from three levels; away_from_clamp excludes tetrahedra with a held node\n",
+      "method=T10 isosurface-stuffing mesh, clamped nodes held, the force spread as a uniform traction F/A over the boundary triangles whose centroid lies in the box (quadratic triangles, 7-point rule), PCG; bound from three levels; away_from_clamp excludes tetrahedra with a held node\n" ++ lo_fd(c),
     "refused load-unsupported | load | why: the mesh did not certify, no boundary triangle has its centroid in the load box, or no node is held | fix: give a box that holds part of the surface and a clamp that holds nodes, or change H slightly\n")
+
+def ld_fld(+x: LD) -> Bool:
+  LD{f, lo, hi, +fld} = x
+  fld
+
+def ld_field(+x: LD, +on: Bool) -> LD:
+  LD{+f, +lo, +hi, +fld} = x
+  LD{f, lo, hi, Bool.and(fld, on)}
 
 def load_s(+fs: List<&2, SO.Fd>, +h: F64, +e: F64, +nu: F64, +rho: F64, +c: CL, +ld: LD) -> String:
   +h1 = F64.div(h, cbrt2())
   +h2 = F64.div(h1, cbrt2())
-  load3(lo_tr(K.tm_of(fs, h), e, nu, rho, c, ld), lo_tr(K.tm_of(fs, h1), e, nu, rho, c, ld), lo_tr(K.tm_of(fs, h2), e, nu, rho, c, ld), h)
+  load3(lo_tr(K.tm_of(fs, h), e, nu, rho, c, ld_field(ld, False{})), lo_tr(K.tm_of(fs, h1), e, nu, rho, c, ld_field(ld, False{})), lo_tr(K.tm_of(fs, h2), e, nu, rho, c, ld), h)
+
+def tbs_of(xs: List<&2, List<&2, F64>>) -> List<&2, B.Tb<&2, F64>>:
+  match xs:
+    case []: []
+    case +x <> +t: B.tb_of(F64, x, 0.0f64) <> tbs_of(t)
+
+def take_l(n: Nat, xs: List<&2, List<&2, F64>>) -> List<&2, List<&2, F64>>:
+  match n:
+    case 0n: []
+    case 1n+(+m):
+      match xs:
+        case []: []
+        case +x <> +t: x <> take_l(m, t)
+
+def tr_ts(+t: K.TR) -> List<&2, K.T10>:
+  K.TR{ok, +tm, w} = t
+  K.TM{+ts, ps, nn, nb, nf, dv, nl} = tm
+  ts
+
+def fd_ws(+ts: List<&2, K.T10>, +ws: WS, +nb: Nat, +k: Nat) -> String:
+  WS{on, +ps, +xs, h} = ws
+  +z = B.tb_of(F64, [0.0f64], 0.0f64)
+  fd_s(ts, ps, tbs_of(take_l(k, drop_l(nb, xs))), False{}, B.tb_of(SG, [sg_z()], sg_z()), z, z)
+
+def lv_nb(+l: LV) -> Nat:
+  LV{ok, nn, ne, nc, nh, +rig, it, hz, w, res, orph} = l
+  Nat.sub(rig, 6n)
+
+def fd_modes(on: Bool, +ts: List<&2, K.T10>, +l: LV, +k: Nat) -> String:
+  match on:
+    case False{}: ""
+    case True{}: fd_ws(ts, lv_w(l), lv_nb(l), k)
+
+def modes_t(+ta: K.TR, +tb: K.TR, +tc: K.TR, +h: F64, +e: F64, +nu: F64, +rho: F64, +c: CL, +k: Nat, +w: F64, +oa: Bool, +ob: Bool, ok: Bool, +fld: Bool) -> String:
+  match ok:
+    case True{}:
+      +a = lv_tr(ta, e, nu, rho, c, k, w, ws_none(), h)
+      +b = lv_tr(tb, e, nu, rho, c, k, w, lv_w(a), F64.div(h, cbrt2()))
+      +d = lv_tr(tc, e, nu, rho, c, k, w, lv_w(b), F64.div(F64.div(h, cbrt2()), cbrt2()))
+      modes3(a, b, d, h, w) ++ fd_modes(Bool.and(fld, Bool.and(lv_ok(a), Bool.and(lv_ok(b), lv_ok(d)))), tr_ts(tc), d, k)
+    case False{}: mesh_ref(bad_h(oa, ob, h), bad_w(oa, ob, ta, tb, tc))
+
+def modes_s(+fs: List<&2, SO.Fd>, +h: F64, +e: F64, +nu: F64, +rho: F64, +c: CL, +k: Nat, +w: F64, +fld: Bool) -> String:
+  +ta = K.tm_of(fs, h)
+  +tb = K.tm_of(fs, F64.div(h, cbrt2()))
+  +tc = K.tm_of(fs, F64.div(F64.div(h, cbrt2()), cbrt2()))
+  +oa = tr_ok(ta)
+  +ob = tr_ok(tb)
+  modes_t(ta, tb, tc, h, e, nu, rho, c, k, w, oa, ob, Bool.and(oa, Bool.and(ob, tr_ok(tc))), fld)

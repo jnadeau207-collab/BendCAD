@@ -2149,6 +2149,23 @@ def fl_ok_vx(+va: VX, +vb: VX, +vc: VX, +vd: VX) -> Bool:
   +s = Bool.pick(F64, F64.is_lt(0.0f64, o), 1.0f64, F64.neg(1.0f64))
   fl_ok_1(uv_fat_vx(s, va, vd, vc), s, va, vb, vc, vd)
 
+def at_tip(+sf: KS.SF, +p: V.Point) -> Bool:
+  +o = KS.sf_o(sf)
+  F64.is_le(KS.dist(p, o), F64.mul(1.0e-9f64, F64.add(1.0f64, F64.add(F64.abs(V.pt_x(o)), F64.add(F64.abs(V.pt_y(o)), F64.abs(V.pt_z(o)))))))
+
+def two_of(+a: Bool, +b: Bool, +c: Bool) -> Bool:
+  Bool.or(Bool.and(a, b), Bool.or(Bool.and(b, c), Bool.and(c, a)))
+
+def pinched(+k: U64, +sf: KS.SF, +a: VX, +b: VX, +c: VX) -> Bool:
+  Bool.and(U64.is_eq(k, 3u64), two_of(at_tip(sf, vx_p(a)), at_tip(sf, vx_p(b)), at_tip(sf, vx_p(c))))
+
+def tip_u(+sf: KS.SF, +a: VX, +b: VX, +c: VX) -> F64:
+  +sp = F64.sub(F64.max(vx_u(b), vx_u(c)), F64.min(vx_u(b), vx_u(c)))
+  Bool.pick(F64, at_tip(sf, vx_p(a)), sp, 1.0e300f64)
+
+def cone_du(+sf: KS.SF, +a: VX, +b: VX, +c: VX, +du: F64) -> F64:
+  F64.min(du, F64.min(tip_u(sf, a, b, c), F64.min(tip_u(sf, b, c, a), tip_u(sf, c, a, b))))
+
 def ct_cn(+sf: KS.SF, +nf: V.Dir, +ln: F64, +p: V.Point) -> F64:
   +g = KS.sf_grad(sf, p)
   +lg = KS.dlen(g)
@@ -2157,7 +2174,7 @@ def ct_cn(+sf: KS.SF, +nf: V.Dir, +ln: F64, +p: V.Point) -> F64:
 def ct_cs(+k: U64, +sf: KS.SF, +a: VX, +b: VX, +c: VX) -> F64:
   +nf = KS.cross(KS.psub(vx_p(b), vx_p(a)), KS.psub(vx_p(c), vx_p(a)))
   +ln = KS.dlen(nf)
-  Bool.pick(F64, U64.is_eq(k, 1u64), 1.0f64, F64.min(ct_cn(sf, nf, ln, vx_p(a)), F64.min(ct_cn(sf, nf, ln, vx_p(b)), ct_cn(sf, nf, ln, vx_p(c)))))
+  Bool.pick(F64, Bool.or(U64.is_eq(k, 1u64), pinched(k, sf, a, b, c)), 1.0f64, F64.min(ct_cn(sf, nf, ln, vx_p(a)), F64.min(ct_cn(sf, nf, ln, vx_p(b)), ct_cn(sf, nf, ln, vx_p(c)))))
 
 type FM is Data:
   FM_cot{}
@@ -2173,10 +2190,14 @@ def gb_len(+gb: ByteBuf, +i: Nat) -> F64:
 def ct_cn_g(+nf: V.Dir, +ln: F64, +g: V.Dir, +lg: F64) -> F64:
   Bool.pick(F64, F64.is_lt(lg, 1.0e-12f64), 1.0f64, F64.div(F64.abs(KS.dot(nf, g)), F64.max(F64.mul(ln, lg), 1.0e-300f64)))
 
-def ct_cs_g(+k: U64, +gb: ByteBuf, +ia: Nat, +ib: Nat, +ic: Nat, +a: VX, +b: VX, +c: VX) -> F64:
+def ct_cs_n(+k: U64, +gb: ByteBuf, +ia: Nat, +ib: Nat, +ic: Nat, +a: VX, +b: VX, +c: VX) -> F64:
   +nf = KS.cross(KS.psub(vx_p(b), vx_p(a)), KS.psub(vx_p(c), vx_p(a)))
   +ln = KS.dlen(nf)
   Bool.pick(F64, U64.is_eq(k, 1u64), 1.0f64, F64.min(ct_cn_g(nf, ln, gb_dir(gb, ia), gb_len(gb, ia)), F64.min(ct_cn_g(nf, ln, gb_dir(gb, ib), gb_len(gb, ib)), ct_cn_g(nf, ln, gb_dir(gb, ic), gb_len(gb, ic)))))
+
+def ct_cs_g(+k: U64, +gb: ByteBuf, +ia: Nat, +ib: Nat, +ic: Nat, +a: VX, +b: VX, +c: VX) -> F64:
+  +z = two_of(F64.is_lt(gb_len(gb, ia), 1.0e-12f64), F64.is_lt(gb_len(gb, ib), 1.0e-12f64), F64.is_lt(gb_len(gb, ic), 1.0e-12f64))
+  Bool.pick(F64, Bool.and(U64.is_eq(k, 3u64), z), 1.0f64, ct_cs_n(k, gb, ia, ib, ic, a, b, c))
 
 def fn_ok_2(ok2: Bool, +k: U64, +gb: ByteBuf, +a: Nat, +b: Nat, +c: Nat, +d: Nat, +va: VX, +vb: VX, +vc: VX, +vd: VX) -> Bool:
   match ok2:
@@ -2874,6 +2895,7 @@ def tl_c2(+tol: TL) -> F64:
 
 def ct_tri(+k: U64, +sf: KS.SF, +a: VX, +b: VX, +c: VX) -> F64:
   +du = IV.isub(IV.ipt(F64.max(vx_u(a), F64.max(vx_u(b), vx_u(c)))), IV.ipt(F64.min(vx_u(a), F64.min(vx_u(b), vx_u(c)))))
+  +dc = IV.ipt(IV.up(cone_du(sf, a, b, c, IV.i_hi(du))))
   +dv = IV.isub(IV.ipt(F64.max(vx_v(a), F64.max(vx_v(b), vx_v(c)))), IV.ipt(F64.min(vx_v(a), F64.min(vx_v(b), vx_v(c)))))
   +vm = F64.max(F64.abs(vx_v(a)), F64.max(F64.abs(vx_v(b)), F64.abs(vx_v(c))))
   +r = IV.ipt(F64.abs(KS.sf_r(sf)))
@@ -2881,12 +2903,12 @@ def ct_tri(+k: U64, +sf: KS.SF, +a: VX, +b: VX, +c: VX) -> F64:
   +wide = F64.is_le(KS.pi(), IV.i_hi(du))
   +flat = F64.is_le(KS.dlen(KS.cross(KS.psub(vx_p(b), vx_p(a)), KS.psub(vx_p(c), vx_p(a)))), 4.0e-12f64)
   +rul = IV.i_hi(IV.iscale(IV.imul(r, IV.isq(du)), 0.125f64))
-  +con = IV.i_hi(IV.iscale(IV.imul(IV.imul(r, IV.ipt(vm)), IV.isq(du)), 0.125f64))
+  +con = IV.i_hi(IV.iscale(IV.imul(IV.imul(r, IV.ipt(vm)), IV.isq(dc)), 0.125f64))
   +tor = IV.i_hi(IV.iscale(IV.iadd(IV.iadd(IV.imul(IV.iadd(r, r2), IV.isq(du)), IV.imul(IV.iscale(r2, 2.0f64), IV.imul(du, dv))), IV.imul(r2, IV.isq(dv))), 0.125f64))
   +off = F64.max(ct_off(k, sf, vx_p(a)), F64.max(ct_off(k, sf, vx_p(b)), ct_off(k, sf, vx_p(c))))
-  +x = Bool.pick(F64, flat, f_inf(), Bool.pick(F64, U64.is_eq(k, 1u64), 0.0f64,
+  +x = Bool.pick(F64, flat, Bool.pick(F64, pinched(k, sf, a, b, c), 0.0f64, f_inf()), Bool.pick(F64, U64.is_eq(k, 1u64), 0.0f64,
     Bool.pick(F64, U64.is_eq(k, 2u64), Bool.pick(F64, wide, f_inf(), rul),
-      Bool.pick(F64, U64.is_eq(k, 3u64), Bool.pick(F64, wide, f_inf(), con),
+      Bool.pick(F64, U64.is_eq(k, 3u64), Bool.pick(F64, F64.is_le(KS.pi(), IV.i_hi(dc)), f_inf(), con),
         Bool.pick(F64, U64.is_eq(k, 4u64), ct_sph(F64.abs(KS.sf_r(sf)), vx_p(a), vx_p(b), vx_p(c)),
           Bool.pick(F64, U64.is_eq(k, 5u64), tor, f_inf()))))))
   IV.up(F64.add(x, off))
@@ -3971,7 +3993,8 @@ def gen_core(+rs: List<&2, List<&2, TP>>, +g: GS, +qs: List<&2, List<&2, QP>>, +
 def is_pole(+g: GS, +p: V.Point) -> Bool:
   +sf = gs_sf(g)
   +h = F64.abs(KS.dot(KS.psub(p, KS.sf_o(sf)), KS.sf_a(sf)))
-  Bool.and(gs_pu(g), Bool.and(KS.is_sph(sf), F64.is_le(F64.mul(KS.sf_r(sf), F64.sub(1.0f64, 1.0e-9f64)), h)))
+  Bool.and(gs_pu(g), Bool.or(Bool.and(KS.is_sph(sf), F64.is_le(F64.mul(KS.sf_r(sf), F64.sub(1.0f64, 1.0e-9f64)), h)),
+    Bool.and(U64.is_eq(KS.sf_kind(sf), 3u64), at_tip(sf, p))))
 
 def pole_k() -> Nat:
   16n
@@ -3986,10 +4009,34 @@ def dup_poles(r: List<&2, TP>, +g: GS) -> List<&2, TP>:
     case []: []
     case +h <> t: List.append(&2, TP, Bool.pick(List<&2, TP>, is_pole(g, tp_p(h)), tp_rep(pole_k(), h), [h]), dup_poles(t, g))
 
+def pole_end(r: List<&2, TP>, +zz: Bool, +g: GS) -> Bool:
+  match r:
+    case []: zz
+    case +h <> t: pole_end(t, is_pole(g, tp_p(h)), g)
+
+def pole_tip(+r: List<&2, TP>, +g: GS) -> Bool:
+  Bool.or(is_pole(g, tp_p(tp0(r))), pole_end(r, False{}, g))
+
+def off_pole_go(n: Nat, r: List<&2, TP>, pl: Bool, +g: GS) -> List<&2, TP>:
+  match n:
+    case 0n: r
+    case 1n+m:
+      match r:
+        case []: []
+        case +h <> +t:
+          match pl:
+            case False{}: h <> t
+            case True{}:
+              +u = List.append(&2, TP, t, [h])
+              off_pole_go(m, u, pole_tip(u, g), g)
+
+def off_pole(+r: List<&2, TP>, +g: GS) -> List<&2, TP>:
+  off_pole_go(List.length(&2, TP, r), r, pole_tip(r, g), g)
+
 def dup_rings(rs: List<&2, List<&2, TP>>, +g: GS) -> List<&2, List<&2, TP>>:
   match rs:
     case []: []
-    case +r <> t: dup_poles(r, g) <> dup_rings(t, g)
+    case +r <> t: dup_poles(off_pole(r, g), g) <> dup_rings(t, g)
 
 def jmp(+a: F64, +b: F64, +ch: F64) -> F64:
   +d = KS.ang_diff(a, b)
@@ -6135,7 +6182,7 @@ def obj_es_go(es: List<&2, Ty.Edge>, ss: List<&2, List<&2, V.Point>>, +ei: Nat, 
         case +s <> u: e_line(e, ei, adj, ftb, nf, s, vt, pl, obj_es_go(t, u, Nat.add(ei, 1n), adj, ftb, nf, vt, pl))
 
 def obj_es(+br: Ty.Brep, +fns: List<&2, BD.Fn>, ss: List<&2, List<&2, V.Point>>, +vt: B.Tb<&2, V.Point>, +pl: M.Pl) -> String:
-  obj_es_go(Ty.brep_es(br), ss, 0n, ED.adj_of(br), ED.fns_tb_of(fns), List.length(&2, BD.Fn, fns), vt, pl)
+  obj_es_go(Ty.brep_es(br), ss, 0n, ED.adj_soft(br), ED.fns_tb_of(fns), List.length(&2, BD.Fn, fns), vt, pl)
 
 def pri_emit(+b: M.Body, +q: M10.Q, +est: Nat, +ss: List<&2, List<&2, V.Point>>, +x: Ctx, +eg: List<&2, EG>) -> M10.Tres:
   +br = M.bd_brep(b)
@@ -6179,18 +6226,46 @@ def ar_kind(+ax: F64, +px: F64, +w: F64, +bx: F64) -> String:
   Bool.pick(String, F64.is_lt(F64.abs(cx), 0.0000001f64), "sphere", "torus")
 
 def pc_h(+pi: Nat) -> String:
-  "g p" ++ Nat.show(pi) ++ " "
+  "g f" ++ Nat.show(pi) ++ " "
+
+def on_axis(+ax: F64, +bx: F64) -> Bool:
+  Bool.and(F64.is_eq(ax, 0.0f64), F64.is_eq(bx, 0.0f64))
+
+def sg_w(s: F.Sg) -> Nat:
+  match s:
+    case F.G_ln{p}:
+      match p:
+        case F.P_ln{+ax, ay, +bx, by}: Bool.pick(Nat, on_axis(ax, bx), 0n, 2n)
+        case _: 2n
+    case _: 2n
+
+def sgs_w(ss: List<&2, F.Sg>, +n: Nat) -> Nat:
+  match ss:
+    case []: n
+    case s <> +t: sgs_w(t, Nat.add(n, sg_w(s)))
 
 def pc_tags(p: F.Pc, +q: M10.Q, +pi: Nat) -> List<&2, String>:
   match p:
-    case F.P_ln{+ax, +ay, +bx, +by}: [pc_h(pi) ++ ln_kind(ax, ay, bx, by) ++ "\n"]
+    case F.P_ln{+ax, +ay, +bx, +by}: [Bool.pick(String, on_axis(ax, bx), "", pc_h(pi) ++ ln_kind(ax, ay, bx, by) ++ "\n")]
     case F.P_ar{+ax, +ay, +px, +py, +w, +bx, +by}:
       (pc_h(pi) ++ ar_kind(ax, px, w, bx) ++ "\n") <> s_rep(Nat.sub(arc_segs(ax, ay, px, py, w, bx, by, q), 1n), "")
 
-def lath_tags(ps: List<&2, F.Pc>, +q: M10.Q, +pi: Nat) -> List<&2, String>:
+def pcs_tags(ps: List<&2, F.Pc>, +q: M10.Q, +pi: Nat, +first: Bool) -> List<&2, String>:
   match ps:
     case []: []
-    case p <> t: List.append(&2, String, pc_tags(p, q, pi), lath_tags(t, q, Nat.add(pi, 1n)))
+    case +p <> t:
+      +ts = pc_tags(p, q, pi)
+      List.append(&2, String, Bool.pick(List<&2, String>, first, ts, s_rep(List.length(&2, String, ts), "")), pcs_tags(t, q, pi, False{}))
+
+def lath_tags(ss: List<&2, F.Sg>, +q: M10.Q, +pi: Nat) -> List<&2, String>:
+  match ss:
+    case []: []
+    case +s <> t: List.append(&2, String, pcs_tags(F.sg_pcs(s), q, pi, True{}), lath_tags(t, q, Nat.add(pi, sg_w(s))))
+
+def loop_sgs(l: F.Lp) -> List<&2, F.Sg>:
+  match l:
+    case F.K_path{sgs}: sgs
+    case _: []
 
 def lath_pcs(ps: List<&2, F.Pc>, +q: M10.Q) -> List<&2, V.Vec2>:
   match ps:
@@ -6346,8 +6421,8 @@ def la_add(a: LA, +l: F.Lp, +q: M10.Q) -> LA:
   +ids = ids_of(rs, b, n)
   +bl = bands(ids, nl_hd(ids))
   LA{Nat.add(b, List.length(&2, V.Point, p)), List.append(&2, V.Point, ps, p),
-    List.append(&2, Tri, ts, tl_cat(bl)), LXT{bl, lath_tags(F.lp_pcs(l), q, np)} <> s,
-    Nat.add(np, List.length(&2, F.Pc, F.lp_pcs(l)))}
+    List.append(&2, Tri, ts, tl_cat(bl)), LXT{bl, lath_tags(loop_sgs(l), q, np)} <> s,
+    sgs_w(loop_sgs(l), np)}
 
 def lath_go(ls: List<&2, F.Lp>, +a: LA, +q: M10.Q) -> LA:
   match ls:
@@ -6700,7 +6775,7 @@ def obj_es_buf_go(es: List<&2, Ty.Edge>, ss: List<&2, List<&2, V.Point>>, +ei: N
         case +s <> u: obj_es_buf_go(t, u, Nat.add(ei, 1n), adj, ftb, nf, vt, pl, e_line_buf(e, ei, adj, ftb, nf, s, vt, pl, acc))
 
 def obj_es_buf(+br: Ty.Brep, +fns: List<&2, BD.Fn>, ss: List<&2, List<&2, V.Point>>, +vt: B.Tb<&2, V.Point>, +pl: M.Pl) -> ByteBuf:
-  obj_es_buf_go(Ty.brep_es(br), ss, 0n, ED.adj_of(br), ED.fns_tb_of(fns), List.length(&2, BD.Fn, fns), vt, pl, ByteBuf.with_cap(4096))
+  obj_es_buf_go(Ty.brep_es(br), ss, 0n, ED.adj_soft(br), ED.fns_tb_of(fns), List.length(&2, BD.Fn, fns), vt, pl, ByteBuf.with_cap(4096))
 
 def pw_z(c: U32, x: PW) -> Nat:
   0n

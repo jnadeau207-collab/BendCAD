@@ -1940,9 +1940,70 @@ def hxs_pts(hs: List<&2, HX>) -> List<&2, V.Point>:
     case []: []
     case +h <> +t: hx_p(h) <> hxs_pts(t)
 
+def rad_of(+s: S.SF, +p: V.Point) -> V.Dir:
+  +v = S.psub(p, S.sf_o(s))
+  +a = S.sf_a(s)
+  +k = S.sf_kind(s)
+  +l = F64.neg(F64.div(S.dot(v, a), S.dot(a, a)))
+  S.dunit(Bool.pick(V.Dir, U64.is_eq(k, S.k_plane()), a, Bool.pick(V.Dir, U64.is_eq(k, S.k_sph()), v,
+    V.Dr{F64.add(S.dx(v), F64.mul(l, S.dx(a))), F64.add(S.dy(v), F64.mul(l, S.dy(a))), F64.add(S.dz(v), F64.mul(l, S.dz(a)))})))
+
+def round_k(+k: U64) -> Bool:
+  Bool.or(U64.is_eq(k, S.k_plane()), Bool.or(U64.is_eq(k, S.k_cyl()), U64.is_eq(k, S.k_sph())))
+
+def one_pt(+s1: S.SF, +s2: S.SF) -> Bool:
+  +k1 = S.sf_kind(s1)
+  +k2 = S.sf_kind(s2)
+  Bool.and(Bool.and(round_k(k1), round_k(k2)), Bool.or(Bool.or(U64.is_eq(k1, S.k_sph()), U64.is_eq(k2, S.k_sph())),
+    Bool.and(Bool.and(U64.is_eq(k1, S.k_cyl()), U64.is_eq(k2, S.k_cyl())), Bool.not(SS.par_14(S.sf_a(s1), S.sf_a(s2))))))
+
+def kiss_at(+s1: S.SF, +s2: S.SF, +p: V.Point) -> Bool:
+  +u = rad_of(s1, p)
+  +w = rad_of(s2, p)
+  +flat = Bool.or(U64.is_eq(S.sf_kind(s1), S.k_plane()), U64.is_eq(S.sf_kind(s2), S.k_plane()))
+  Bool.and(F64.is_le(S.dlen(S.cross(u, w)), 1.0e-12f64), Bool.or(flat, F64.is_lt(S.dot(u, w), 0.0f64)))
+
+def es_vs(es: List<&2, Nat>, +b: FB.KB) -> List<&2, V.Point>:
+  match es:
+    case []: []
+    case +h <> +t:
+      +e = FB.kb_e(b, h)
+      FB.vpt(b, Ty.ed_v0(e)) <> FB.vpt(b, Ty.ed_v1(e)) <> es_vs(t, b)
+
+def has_pt(ps: List<&2, V.Point>, hit: Bool, +p: V.Point) -> Bool:
+  match ps:
+    case []: hit
+    case +h <> +t:
+      match hit:
+        case True{}: True{}
+        case False{}: has_pt(t, psame(h, p, same_tol(p)), p)
+
+def kiss_any(ps: List<&2, V.Point>, hit: Bool, +qs: List<&2, V.Point>, +s1: S.SF, +s2: S.SF) -> Bool:
+  match ps:
+    case []: hit
+    case +p <> +t:
+      match hit:
+        case True{}: True{}
+        case False{}: kiss_any(t, Bool.and(kiss_at(s1, s2, p), has_pt(qs, False{}, p)), qs, s1, s2)
+
+def kiss_go(on: Bool, +s1: S.SF, +s2: S.SF, +ba: FB.KB, +fa: Nat, +bb: FB.KB, +fb: Nat) -> Bool:
+  match on:
+    case False{}: False{}
+    case True{}: kiss_any(es_vs(face_es(ba, fa), ba), False{}, es_vs(face_es(bb, fb), bb), s1, s2)
+
+def kissing(+ba: FB.KB, +fa: Nat, +bb: FB.KB, +fb: Nat) -> Bool:
+  +s1 = FB.face_sf(ba, fa)
+  +s2 = FB.face_sf(bb, fb)
+  kiss_go(one_pt(s1, s2), s1, s2, ba, fa, bb, fb)
+
+def pj_ics(kiss: Bool, +hs: List<&2, HX>, +ba: FB.KB, +fa: Nat, +bb: FB.KB, +fb: Nat) -> SS.ICS:
+  match kiss:
+    case True{}: SS.ICS{[], 0u64}
+    case False{}: SS.ssi_bh(FB.face_surf(ba, fa), FB.face_surf(bb, fb), pj_box(FB.face_bb(ba, fa), FB.face_bb(bb, fb)), hxs_pts(hs))
+
 def pj_mk(+hs: List<&2, HX>, +ba: FB.KB, +fa: Nat, +bb: FB.KB, +fb: Nat) -> PJ:
   +ph = pair_hits(hs, face_es(ba, fa), fa, face_es(bb, fb), fb)
-  PJ{fa, fb, SS.ssi_bh(FB.face_surf(ba, fa), FB.face_surf(bb, fb), pj_box(FB.face_bb(ba, fa), FB.face_bb(bb, fb)), hxs_pts(ph)), ph}
+  PJ{fa, fb, pj_ics(kissing(ba, fa, bb, fb), ph, ba, fa, bb, fb), ph}
 
 type PQ is Data:
   PQ{ fa: Nat, fb: Nat }
@@ -2062,6 +2123,53 @@ def L_pp0_p(xs: List<&2, V.Point>) -> V.Point:
   match xs:
     case []: S.pt(0.0f64, 0.0f64, 0.0f64)
     case +h <> +t: h
+
+def bow(+s: S.SF, +same: Bool) -> F64:
+  +k = Bool.pick(F64, U64.is_eq(S.sf_kind(s), S.k_plane()), 0.0f64, F64.div(1.0f64, S.sf_r(s)))
+  Bool.pick(F64, same, k, F64.neg(k))
+
+def thin(+op: U64, +along: Bool, +ka: F64, +kb: F64) -> Bool:
+  Bool.pick(Bool, along, Bool.and(U64.is_eq(op, 15u64), F64.is_lt(ka, kb)),
+    Bool.pick(Bool, U64.is_eq(op, 14u64), F64.is_lt(0.0f64, F64.add(ka, kb)),
+      Bool.and(U64.is_eq(op, 16u64), F64.is_lt(F64.add(ka, kb), 0.0f64))))
+
+def rolls(+s: S.SF) -> Bool:
+  Bool.or(U64.is_eq(S.sf_kind(s), S.k_plane()), U64.is_eq(S.sf_kind(s), S.k_cyl()))
+
+def graze_at(+op: U64, +s1: S.SF, +s2: S.SF, +e1: Bool, +e2: Bool, +p: V.Point) -> Bool:
+  +u = rad_of(s1, p)
+  +w = rad_of(s2, p)
+  +along = Bool.xor(Bool.xor(e1, e2), F64.is_lt(0.0f64, S.dot(u, w)))
+  Bool.and(F64.is_le(S.dlen(S.cross(u, w)), 1.0e-9f64), Bool.not(thin(op, along, bow(s1, e1), bow(s2, e2))))
+
+def ln_seg(ss: List<&2, SEG>) -> Bool:
+  match ss:
+    case SEG{a, b, Ty.EK_curve{G.GV_ln{w}, d}} <> []: True{}
+    case _: False{}
+
+def graze_go(on: Bool, +op: U64, +c: CH, +ba: FB.KB, +bb: FB.KB) -> Bool:
+  match on:
+    case False{}: False{}
+    case True{}:
+      +s1 = FB.face_sf(ba, ch_fa(c))
+      +s2 = FB.face_sf(bb, ch_fb(c))
+      +ps = ch_pts(c)
+      +a = L_pp0_p(ps)
+      +m = S.padd(a, 0.5f64, S.psub(L_pp0_p(List.reverse(&2, V.Point, ps)), a))
+      Bool.and(Bool.and(rolls(s1), rolls(s2)), graze_at(op, s1, s2, FB.face_same(ba, ch_fa(c)), FB.face_same(bb, ch_fb(c)), m))
+
+def graze(+op: U64, +c: CH, +ba: FB.KB, +bb: FB.KB) -> Bool:
+  graze_go(Bool.and(ln_seg(ch_segs(c)), Bool.and(Bool.not(Nat.is_eq(ch_fa(c), no_face())), Bool.not(Nat.is_eq(ch_fb(c), no_face())))), op, c, ba, bb)
+
+def chs_part(cs: List<&2, CH>, +op: U64, +ba: FB.KB, +bb: FB.KB) -> List<&2, CH>:
+  match cs:
+    case []: []
+    case +h <> +t:
+      +r = chs_part(t, op, ba, bb)
+      Bool.pick(List<&2, CH>, graze(op, h, ba, bb), r, h <> r)
+
+def part_chains(+op: U64, +ba: FB.KB, +bb: FB.KB, +r: CR) -> CR:
+  CR{chs_part(cr_chs(r), op, ba, bb), cr_g(r), cr_ok(r), cr_why(r)}
 
 def ch_dv(+c: CH) -> F64:
   CH{fa, fb, segs, pts, closed, dv} = c

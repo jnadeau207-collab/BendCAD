@@ -141,9 +141,6 @@ def pdot(+a: V.Point, +b: V.Point, +d: V.Dir) -> F64:
 def pdist(+a: V.Point, +b: V.Point) -> F64:
   dlen(vsub(b, a))
 
-def pmid(+a: V.Point, +b: V.Point) -> V.Point:
-  plerp(a, b, 0.5f64)
-
 def f_pos(+x: F64) -> Bool:
   Bool.and(T.is_finite(x), F64.is_lt(0.0f64, x))
 
@@ -211,6 +208,92 @@ def adj_of(+br: Ty.Brep) -> B.Tb<&2, EF2>:
   +tb0 = B.tb_of(EF2, ef2_rep(ne, []), EF2{0n, 0n, 0n})
   adj_fas(Ty.brep_fas(br), tl, tc, ne, 0n, tb0)
 
+def ed_join(+tf: B.Tb<&2, Ty.Face>, +tv: B.Tb<&2, Ty.Vertex>, +e: Ty.Edge, +a: Nat, +b: Nat) -> Nat:
+  KSF.sf_join(KSF.sf_of(Ty.fa_surf(B.tb_get(Ty.Face, tf, U32.from_nat(a)))), KSF.sf_of(Ty.fa_surf(B.tb_get(Ty.Face, tf, U32.from_nat(b)))),
+    Ty.vx_p(B.tb_get(Ty.Vertex, tv, U32.from_nat(Ty.hv_idx(Ty.ed_v0(e))))), Ty.vx_p(B.tb_get(Ty.Vertex, tv, U32.from_nat(Ty.hv_idx(Ty.ed_v1(e))))))
+
+type Nb is Data:
+  Nb{ tf: B.Tb<&2, Ty.Face>, tl: B.Tb<&2, Ty.Loop>, tc: B.Tb<&2, Ty.Coedge>, te: B.Tb<&2, Ty.Edge>, tv: B.Tb<&2, Ty.Vertex> }
+
+def vx_at(+tv: B.Tb<&2, Ty.Vertex>, +h: Ty.HVertex) -> V.Point:
+  Ty.vx_p(B.tb_get(Ty.Vertex, tv, U32.from_nat(Ty.hv_idx(h))))
+
+def gap_v(+p: V.Point, +a: V.Point, +b: V.Point, +m: F64) -> F64:
+  F64.max(m, F64.min(dlen(vsub(p, a)), dlen(vsub(p, b))))
+
+def gap_e(+e: Ty.Edge, +tv: B.Tb<&2, Ty.Vertex>, +a: V.Point, +b: V.Point, +m: F64) -> F64:
+  gap_v(vx_at(tv, Ty.ed_v0(e)), a, b, gap_v(vx_at(tv, Ty.ed_v1(e)), a, b, m))
+
+def gap_ces(hs: List<&2, Ty.HCoedge>, +tc: B.Tb<&2, Ty.Coedge>, +te: B.Tb<&2, Ty.Edge>, +tv: B.Tb<&2, Ty.Vertex>, +a: V.Point, +b: V.Point, +m: F64) -> F64:
+  match hs:
+    case []: m
+    case +h <> t:
+      gap_ces(t, tc, te, tv, a, b, gap_e(B.tb_get(Ty.Edge, te, U32.from_nat(Ty.he_idx(Ty.ce_edge(B.tb_get(Ty.Coedge, tc, U32.from_nat(Ty.hc_idx(h))))))), tv, a, b, m))
+
+def gap_lps(ls: List<&2, Ty.HLoop>, +tl: B.Tb<&2, Ty.Loop>, +tc: B.Tb<&2, Ty.Coedge>, +te: B.Tb<&2, Ty.Edge>, +tv: B.Tb<&2, Ty.Vertex>, +a: V.Point, +b: V.Point, +m: F64) -> F64:
+  match ls:
+    case []: m
+    case +h <> t:
+      gap_lps(t, tl, tc, te, tv, a, b, gap_ces(Ty.lp_ces(B.tb_get(Ty.Loop, tl, U32.from_nat(Ty.hlp_idx(h)))), tc, te, tv, a, b, m))
+
+def run_dir(k: Ty.EdgeKind, +p: V.Point, +q: V.Point) -> V.Dir:
+  match k:
+    case Ty.EK_curve{G.GV_cc{G.Cc{+c, +u, +v, r}}, d}: dunit(dcross(dcross(u, v), vsub(p, c)))
+    case _: dunit(vsub(q, p))
+
+def turn_at(+s: KSF.SF, +n: V.Dir, +p: V.Point, +d: V.Dir, +h: F64) -> F64:
+  F64.div(ddot(KSF.sf_normal(s, pmove(p, h, d)), d), F64.mul(h, Bool.pick(F64, F64.is_lt(ddot(n, KSF.sf_normal(s, p)), 0.0f64), F64.neg(1.0f64), 1.0f64)))
+
+def flow_on(+a: KSF.SF, +b: KSF.SF, +p: V.Point, +n: V.Dir, +t: V.Dir, +l: F64) -> Bool:
+  +d = dunit(dcross(n, t))
+  +h = F64.mul(1.0e-4f64, l)
+  +j = F64.abs(F64.sub(turn_at(a, n, p, d, h), turn_at(b, n, p, d, h)))
+  Bool.and(F64.is_lt(0.5f64, dlen(d)), Bool.and(F64.is_lt(0.0f64, l), F64.is_lt(F64.mul(j, l), 0.3f64)))
+
+def flow_f(+fa: Ty.Face, +fb: Ty.Face, +t: Nb, +e: Ty.Edge, +p: V.Point, +q: V.Point) -> Bool:
+  Nb{tf, +tl, +tc, +te, +tv} = t
+  +a = KSF.sf_of(Ty.fa_surf(fa))
+  flow_on(a, KSF.sf_of(Ty.fa_surf(fb)), p, KSF.sf_normal(a, p), run_dir(Ty.ed_kind(e), p, q),
+    F64.min(gap_lps(Ty.fa_loops(fa), tl, tc, te, tv, p, q, 0.0f64), gap_lps(Ty.fa_loops(fb), tl, tc, te, tv, p, q, 0.0f64)))
+
+def flow_if(j: Nat, +t: Nb, +e: Ty.Edge, +a: Nat, +b: Nat) -> Nat:
+  match j:
+    case 2n:
+      Nb{+tf, tl, tc, te, +tv} = t
+      Bool.pick(Nat, flow_f(B.tb_get(Ty.Face, tf, U32.from_nat(a)), B.tb_get(Ty.Face, tf, U32.from_nat(b)), t, e, vx_at(tv, Ty.ed_v0(e)), vx_at(tv, Ty.ed_v1(e))), 3n, 2n)
+    case +k: k
+
+def flow_of(+t: Nb, +e: Ty.Edge, +a: Nat, +b: Nat) -> Nat:
+  Nb{+tf, tl, tc, te, +tv} = t
+  flow_if(ed_join(tf, tv, e, a, b), t, e, a, b)
+
+def soft_join(on: Bool, +x: EF2, +t: Nb, +e: Ty.Edge) -> EF2:
+  match on:
+    case False{}: x
+    case True{}:
+      EF2{+n, +a, +b} = x
+      EF2{Nat.add(n, flow_of(t, e, a, b)), a, b}
+
+def ef2_two(x: EF2) -> Bool:
+  EF2{+n, +a, +b} = x
+  Bool.and(Nat.is_eq(n, 2n), Bool.not(Nat.is_eq(a, b)))
+
+def soft_go(es: List<&2, Ty.Edge>, +i: Nat, +adj: B.Tb<&2, EF2>, +nb: Nb) -> List<&2, EF2>:
+  match es:
+    case []: []
+    case +e <> t:
+      +x = B.tb_get(EF2, adj, U32.from_nat(i))
+      soft_join(ef2_two(x), x, nb, e) <> soft_go(t, Nat.add(i, 1n), adj, nb)
+
+def adj_soft(+br: Ty.Brep) -> B.Tb<&2, EF2>:
+  B.tb_of(EF2, soft_go(Ty.brep_es(br), 0n, adj_of(br), Nb{B.tb_of(Ty.Face, Ty.brep_fas(br), Ty.fa_dflt()),
+    B.tb_of(Ty.Loop, Ty.brep_lps(br), Ty.Lp{0u64, [], Ty.LK_outer{}}), B.tb_of(Ty.Coedge, Ty.brep_ces(br), Ty.Ce{0u64, Ty.HE{0n, 0u64}, True{}, G.GV_f{0.0f64}}),
+    B.tb_of(Ty.Edge, Ty.brep_es(br), Ty.Ed{0u64, Ty.HV{0n, 0u64}, Ty.HV{0n, 0u64}, Ty.EK_degenerate{}}), B.tb_of(Ty.Vertex, Ty.brep_vs(br), Ty.Vx{0u64, V.Pt{0.0f64, 0.0f64, 0.0f64}})}), EF2{0n, 0n, 0n})
+
+def ef2_mark(x: EF2) -> String:
+  EF2{+n, +a, +b} = x
+  Bool.pick(String, Nat.is_eq(n, 3n), " smooth " ++ Nat.show(a) ++ " " ++ Nat.show(b), Bool.pick(String, Nat.is_eq(n, 4n), " tangent", Bool.pick(String, Nat.is_eq(n, 5n), " flow", "")))
+
 def fns_names_list(fns: List<&2, BD.Fn>) -> List<&2, String>:
   match fns:
     case []: []
@@ -271,14 +354,14 @@ def edge_pair(+ei: Nat, +adj: B.Tb<&2, EF2>, +ftb: B.Tb<&2, String>, +nf: Nat) -
 
 def edge_group_str(+ei: Nat, +adj: B.Tb<&2, EF2>, +ftb: B.Tb<&2, String>, +nf: Nat) -> String:
   +ep = edge_pair(ei, adj, ftb, nf)
-  "g e" ++ Nat.show(ei) ++ " " ++ ep_fa(ep) ++ " " ++ ep_fb(ep) ++ "\n"
+  "g e" ++ Nat.show(ei) ++ " " ++ ep_fa(ep) ++ " " ++ ep_fb(ep) ++ ef2_mark(B.tb_get(EF2, adj, U32.from_nat(ei))) ++ "\n"
 
 def edge_group_buf(acc: ByteBuf, +ei: Nat, +adj: B.Tb<&2, EF2>, +ftb: B.Tb<&2, String>, +nf: Nat) -> ByteBuf:
   +ep = edge_pair(ei, adj, ftb, nf)
   +b1 = ByteBuf.push_u64(ByteBuf.push_str(acc, "g e"), U64.from_nat(ei))
   +b2 = ByteBuf.push_str(ByteBuf.push_u8(b1, 32), ep_fa(ep))
   +b3 = ByteBuf.push_str(ByteBuf.push_u8(b2, 32), ep_fb(ep))
-  ByteBuf.push_u8(b3, 10)
+  ByteBuf.push_u8(ByteBuf.push_str(b3, ef2_mark(B.tb_get(EF2, adj, U32.from_nat(ei)))), 10)
 
 def fa_out_n_sf(s: G.GVal, +same: Bool) -> EFr:
   match s:
@@ -324,10 +407,6 @@ def efr_n(f: EFr) -> V.Dir:
 def ts_ok(s: ToolSpec) -> Bool:
   ToolSpec{ok, u, fr, rg, z0, z1} = s
   ok
-
-def ts_union(s: ToolSpec) -> Bool:
-  ToolSpec{ok, u, fr, rg, z0, z1} = s
-  u
 
 def ts_fr(s: ToolSpec) -> EFr:
   ToolSpec{ok, u, fr, rg, z0, z1} = s
@@ -410,30 +489,67 @@ def ed_kind_name(+c: U64) -> String:
     case 3u64: "bez3"
     case _: "curve"
 
-def bz_len_go(n: Nat, +i: Nat, +w: G.Bez3, +prev: V.Point, +acc: F64) -> F64:
+def cv_pt(cv: G.GVal, +t: F64) -> V.Point:
+  match cv:
+    case G.GV_bz{+w}: G.gres_p(GO.bez3_eval(w, t))
+    case G.GV_rq{+w}: G.gres_p(GO.rqb_eval(w, t))
+    case _: V.Pt{0.0f64, 0.0f64, 0.0f64}
+
+def cv_len_go(n: Nat, +i: Nat, +k: F64, +cv: G.GVal, +prev: V.Point, +acc: F64) -> F64:
   match n:
     case 0n: acc
     case 1n+m:
-      +t = F64.div(U64.to_f64(U64.from_nat(i)), 16.0f64)
-      +q = G.gres_p(GO.bez3_eval(w, t))
-      bz_len_go(m, Nat.add(i, 1n), w, q, F64.add(acc, pdist(prev, q)))
+      +q = cv_pt(cv, F64.div(U64.to_f64(U64.from_nat(i)), k))
+      cv_len_go(m, Nat.add(i, 1n), k, cv, q, F64.add(acc, pdist(prev, q)))
 
-def ed_len_bz(lin: Bool, +w: G.Bez3, +p0: V.Point, +p1: V.Point) -> F64:
-  match lin:
-    case True{}: pdist(p0, p1)
-    case False{}:
-      +q0 = G.gres_p(GO.bez3_eval(w, 0.0f64))
-      bz_len_go(16n, 1n, w, q0, 0.0f64)
+def cv_chords(+n: Nat, +cv: G.GVal) -> F64:
+  cv_len_go(n, 1n, U64.to_f64(U64.from_nat(n)), cv, cv_pt(cv, 0.0f64), 0.0f64)
 
-def ed_len_cv(cv: G.GVal, dom: G.Dom, +p0: V.Point, +p1: V.Point) -> F64:
+def cv_len(+cv: G.GVal) -> F64:
+  +a = cv_chords(32n, cv)
+  F64.add(a, F64.div(F64.sub(a, cv_chords(16n, cv)), 3.0f64))
+
+def rq_rad(+w: G.RQBez) -> F64:
+  G.Rq{+p0, +p1, +p2, +w0, +w1, +w2} = w
+  +h = F64.mul(0.5f64, pdist(p0, p2))
+  +l = pdist(p0, p1)
+  +c = F64.div(h, l)
+  +s = F64.sqrt(F64.max(0.0f64, F64.sub(1.0f64, F64.mul(c, c))))
+  +round = Bool.and(F64.is_le(F64.abs(F64.sub(l, pdist(p1, p2))), F64.mul(1.0e-9f64, l)), F64.is_le(F64.abs(F64.sub(F64.div(w1, F64.sqrt(F64.mul(w0, w2))), c)), 1.0e-9f64))
+  Bool.pick(F64, Bool.and(round, F64.is_lt(1.0e-6f64, s)), F64.div(h, s), 0.0f64)
+
+def rq_len_if(round: Bool, +r: F64, +w: G.RQBez) -> F64:
+  match round:
+    case False{}: cv_len(G.GV_rq{w})
+    case True{}:
+      G.Rq{+p0, p1, +p2, w0, w1, w2} = w
+      +s = F64.div(F64.mul(0.5f64, pdist(p0, p2)), r)
+      F64.mul(F64.mul(2.0f64, r), KSF.fatan2(s, F64.sqrt(F64.max(0.0f64, F64.sub(1.0f64, F64.mul(s, s))))))
+
+def rq_len(+w: G.RQBez) -> F64:
+  +r = rq_rad(w)
+  rq_len_if(F64.is_lt(0.0f64, r), r, w)
+
+def dia_s(+r: F64) -> String:
+  Bool.pick(String, F64.is_lt(0.0f64, r), " dia=" ++ NU.f_show(F64.mul(2.0f64, r)), "")
+
+def cc_angle(+lo: F64, +hi: F64) -> F64:
+  F64.mul(4.0f64, F64.abs(F64.sub(KSF.fatan2(hi, 1.0f64), KSF.fatan2(lo, 1.0f64))))
+
+def ed_len_cv(+cv: G.GVal, dom: G.Dom, +p0: V.Point, +p1: V.Point) -> F64:
   match cv:
-    case G.GV_ln{w}: pdist(p0, p1)
-    case G.GV_cc{w}:
-      G.Cc{c, u, v, +r} = w
+    case G.GV_cc{G.Cc{c, u, v, +r}}:
       G.Dom{+lo, +hi} = dom
-      F64.mul(r, F64.abs(F64.sub(hi, lo)))
-    case G.GV_bz{+w}: ed_len_bz(bz_is_line(w), w, p0, p1)
+      F64.mul(r, cc_angle(lo, hi))
+    case G.GV_bz{+w}: Bool.pick(F64, bz_is_line(w), pdist(p0, p1), cv_len(G.GV_bz{w}))
+    case G.GV_rq{+w}: rq_len(w)
     case _: pdist(p0, p1)
+
+def ed_dia(k: Ty.EdgeKind) -> String:
+  match k:
+    case Ty.EK_curve{G.GV_cc{G.Cc{c, u, v, +r}}, d}: dia_s(r)
+    case Ty.EK_curve{G.GV_rq{+w}, d}: dia_s(rq_rad(w))
+    case _: ""
 
 def ed_len(k: Ty.EdgeKind, +p0: V.Point, +p1: V.Point) -> F64:
   match k:
@@ -557,11 +673,6 @@ def ed_cc_u(k: Ty.EdgeKind) -> V.Dir:
     case Ty.EK_curve{G.GV_cc{G.Cc{c, u, v, r}}, d}: dunit(u)
     case _: dr3(1.0f64, 0.0f64, 0.0f64)
 
-def ed_cc_v(k: Ty.EdgeKind) -> V.Dir:
-  match k:
-    case Ty.EK_curve{G.GV_cc{G.Cc{c, u, v, r}}, d}: dunit(v)
-    case _: dr3(0.0f64, 1.0f64, 0.0f64)
-
 def ed_cc_r(k: Ty.EdgeKind) -> F64:
   match k:
     case Ty.EK_curve{G.GV_cc{G.Cc{c, u, v, r}}, d}: r
@@ -573,7 +684,11 @@ def sense_word(+s: U64) -> String:
     case 2u64: "concave"
     case 3u64: "seam"
     case 4u64: "open"
+    case 5u64: "sharp"
     case _: "smooth"
+
+def join_code(+s: U64, +j: Nat) -> U64:
+  Bool.pick(U64, Bool.and(U64.is_eq(s, 0u64), Nat.is_eq(j, 0n)), 5u64, s)
 
 def ed_sense_ln(ok: Bool, +n1: V.Dir, +n2: V.Dir, +p0: V.Point, +p1: V.Point, +fa0: Ty.Face, +tl: B.Tb<&2, Ty.Loop>, +tc: B.Tb<&2, Ty.Coedge>, +ei: Nat) -> U64:
   match ok:
@@ -659,8 +774,8 @@ def edges_rep_one(deg: Bool, +kc: U64, +e: Ty.Edge, +ei: Nat,
       +w0 = pl_pt_m(p0, m, tx, ty, tz)
       +w1 = pl_pt_m(p1, m, tx, ty, tz)
       "e" ++ Nat.show(ei) ++ " (edge " ++ U64.show(nd) ++ " " ++ ep_fa(ep) ++ " " ++ ep_fb(ep) ++ ") " ++
-        ed_kind_name(kc) ++ " len=" ++ NU.f_show(len) ++ " " ++ sense_word(sns) ++ ed_deg_str(kc, ep, tf) ++
-        " p0=" ++ pt_str(w0) ++ " p1=" ++ pt_str(w1) ++ "\n"
+        ed_kind_name(kc) ++ " len=" ++ NU.f_show(len) ++ " " ++ sense_word(join_code(sns, ed_join(tf, tv, e, ep_f0(ep), ep_f1(ep)))) ++ ed_deg_str(kc, ep, tf) ++
+        " p0=" ++ pt_str(w0) ++ " p1=" ++ pt_str(w1) ++ ed_dia(Ty.ed_kind(e)) ++ "\n"
 
 def edges_rep_go(es: List<&2, Ty.Edge>, +ei: Nat, +adj: B.Tb<&2, EF2>, +ftb: B.Tb<&2, String>, +nf: Nat,
     +tf: B.Tb<&2, Ty.Face>, +tl: B.Tb<&2, Ty.Loop>, +tc: B.Tb<&2, Ty.Coedge>, +te: B.Tb<&2, Ty.Edge>, +tv: B.Tb<&2, Ty.Vertex>,
@@ -719,6 +834,10 @@ def ei_code(x: EInfo) -> U64:
   EInfo{c, ei, k, f1, f2, p0, p1, d, l, n1, n2, s, cc, u, v, r, pfi, ho} = x
   c
 
+def ei_ei(x: EInfo) -> Nat:
+  EInfo{code, +ei, kind, f1, f2, p0, p1, dir, len, n1, n2, sense, c, u, v, r, pfi, hole} = x
+  ei
+
 def ei_kind(x: EInfo) -> U64:
   EInfo{c, ei, k, f1, f2, p0, p1, d, l, n1, n2, s, cc, u, v, r, pfi, ho} = x
   k
@@ -767,13 +886,57 @@ def ei_r(x: EInfo) -> F64:
   EInfo{c, ei, k, f1, f2, p0, p1, d, l, n1, n2, s, cc, u, v, r, pfi, ho} = x
   r
 
-def ei_pfi(x: EInfo) -> Nat:
-  EInfo{c, ei, k, f1, f2, p0, p1, d, l, n1, n2, s, cc, u, v, r, pfi, ho} = x
-  pfi
-
 def ei_hole(x: EInfo) -> Bool:
   EInfo{c, ei, k, f1, f2, p0, p1, d, l, n1, n2, s, cc, u, v, r, pfi, ho} = x
   ho
+
+def ei_f1(x: EInfo) -> Nat:
+  EInfo{c, ei, k, +f1, f2, p0, p1, d, l, n1, n2, s, cc, u, v, r, pfi, ho} = x
+  f1
+
+def ei_f2(x: EInfo) -> Nat:
+  EInfo{c, ei, k, f1, +f2, p0, p1, d, l, n1, n2, s, cc, u, v, r, pfi, ho} = x
+  f2
+
+def fn_at(+fns: List<&2, BD.Fn>, +i: Nat) -> String:
+  fn_get(fns_tb_of(fns), List.length(&2, BD.Fn, fns), i)
+
+def edge_gap_kd(line: Bool, +z: F64, +rho: F64, +r: F64) -> F64:
+  match line:
+    case True{}: rho
+    case False{}: F64.sqrt(F64.add(F64.mul(z, z), F64.mul(F64.sub(rho, r), F64.sub(rho, r))))
+
+def edge_gap(+inf: EInfo, +p: V.Point) -> F64:
+  +w = vsub(p, ei_p0(inf))
+  +z = ddot(w, ei_dir(inf))
+  edge_gap_kd(U64.is_eq(ei_kind(inf), 0u64), z, dlen(dsub(w, dsc(z, ei_dir(inf)))), ei_r(inf))
+
+def reach_hcs(hs: List<&2, Ty.HCoedge>, +tc: B.Tb<&2, Ty.Coedge>, +te: B.Tb<&2, Ty.Edge>, +tv: B.Tb<&2, Ty.Vertex>, +inf: EInfo, +acc: F64) -> F64:
+  match hs:
+    case []: acc
+    case +h <> t:
+      +ed = B.tb_get(Ty.Edge, te, U32.from_nat(Ty.he_idx(Ty.ce_edge(B.tb_get(Ty.Coedge, tc, U32.from_nat(Ty.hc_idx(h)))))))
+      +g0 = edge_gap(inf, Ty.vx_p(B.tb_get(Ty.Vertex, tv, U32.from_nat(Ty.hv_idx(Ty.ed_v0(ed))))))
+      +g1 = edge_gap(inf, Ty.vx_p(B.tb_get(Ty.Vertex, tv, U32.from_nat(Ty.hv_idx(Ty.ed_v1(ed))))))
+      reach_hcs(t, tc, te, tv, inf, F64.max(acc, F64.max(g0, g1)))
+
+def reach_hls(ls: List<&2, Ty.HLoop>, +tl: B.Tb<&2, Ty.Loop>, +tc: B.Tb<&2, Ty.Coedge>, +te: B.Tb<&2, Ty.Edge>, +tv: B.Tb<&2, Ty.Vertex>, +inf: EInfo, +acc: F64) -> F64:
+  match ls:
+    case []: acc
+    case +h <> t: reach_hls(t, tl, tc, te, tv, inf, reach_hcs(Ty.lp_ces(B.tb_get(Ty.Loop, tl, U32.from_nat(Ty.hlp_idx(h)))), tc, te, tv, inf, acc))
+
+def face_reach(+br: Ty.Brep, +fi: Nat, +inf: EInfo) -> F64:
+  +tf = B.tb_of(Ty.Face, Ty.brep_fas(br), Ty.Fa{0u64, G.GV_f{0.0f64}, [], True{}, 0.0f64, 0.0f64})
+  +tl = B.tb_of(Ty.Loop, Ty.brep_lps(br), Ty.Lp{0u64, [], Ty.LK_outer{}})
+  +tc = B.tb_of(Ty.Coedge, Ty.brep_ces(br), Ty.Ce{0u64, Ty.HE{0n, 0u64}, True{}, G.GV_f{0.0f64}})
+  +te = B.tb_of(Ty.Edge, Ty.brep_es(br), Ty.Ed{0u64, Ty.HV{0n, 0u64}, Ty.HV{0n, 0u64}, Ty.EK_degenerate{}})
+  +tv = B.tb_of(Ty.Vertex, Ty.brep_vs(br), Ty.Vx{0u64, pt3(0.0f64, 0.0f64, 0.0f64)})
+  +far = reach_hls(Ty.fa_loops(B.tb_get(Ty.Face, tf, U32.from_nat(fi))), tl, tc, te, tv, inf, 0.0f64)
+  Bool.pick(F64, F64.is_le(far, F64.mul(0.000000001f64, ei_r(inf))), ei_r(inf), far)
+
+def blend_setback(+inf: EInfo, +sz: F64, +fil: Bool) -> F64:
+  +turn = F64.div(dlen(dcross(ei_n1(inf), ei_n2(inf))), F64.add(1.0f64, ddot(ei_n1(inf), ei_n2(inf))))
+  Bool.pick(F64, Bool.and(fil, U64.is_eq(ei_kind(inf), 0u64)), F64.mul(sz, turn), sz)
 
 def einfo_circ(+ei: Nat, +f1: Nat, +f2: Nat, +pfi: Nat, +fa_pl: Ty.Face, +fa_cv: Ty.Face, +e: Ty.Edge,
     +tl: B.Tb<&2, Ty.Loop>, +tc: B.Tb<&2, Ty.Coedge>, +te: B.Tb<&2, Ty.Edge>, +tv: B.Tb<&2, Ty.Vertex>) -> EInfo:
@@ -912,6 +1075,35 @@ def split_edge_zz(left: Nat, done: Bool, +ei: Nat, +adj: B.Tb<&2, EF2>, +ftb: B.
           +code = piece_pair_match(B.tb_get(EF2, adj, U32.from_nat(ei)), ftb, nf, n1, n2)
           +hit = Bool.not(U64.is_eq(code, 0u64))
           split_edge_zz(m, hit, Bool.pick(Nat, hit, ei, Nat.add(ei, 1n)), adj, ftb, nf, n1, n2)
+
+def circ_at(+k: Ty.EdgeKind, +o: V.Point, +r: F64) -> Bool:
+  +tol = F64.mul(1.0e-9f64, F64.add(1.0f64, r))
+  Bool.and(U64.is_eq(ed_kind_code(k), 1u64), Bool.and(F64.is_le(pdist(ed_cc_c(k), o), tol), F64.is_le(F64.abs(F64.sub(ed_cc_r(k), r)), tol)))
+
+def circ_find_zz(es: List<&2, Ty.Edge>, done: Bool, +i: Nat, +hit: Nat, +o: V.Point, +r: F64) -> Nat:
+  match es:
+    case []: hit
+    case e <> t:
+      match done:
+        case True{}: hit
+        case False{}:
+          +ok = circ_at(Ty.ed_kind(e), o, r)
+          circ_find_zz(t, ok, Nat.add(i, 1n), Bool.pick(Nat, ok, i, hit), o, r)
+
+def circ_find_ef(x: EF2, +br: Ty.Brep, +ei: Nat) -> EInfo:
+  EF2{n, +a, +b} = x
+  edge_find_hit(Nat.is_eq(n, 2n), br, ei, a, b)
+
+def circ_find_go(ok: Bool, +br: Ty.Brep, +ei: Nat) -> EInfo:
+  match ok:
+    case False{}: einfo_err(2u64)
+    case True{}:
+      circ_find_ef(B.tb_get(EF2, adj_of(br), U32.from_nat(ei)), br, ei)
+
+def circ_find(+br: Ty.Brep, +o: V.Point, +r: F64) -> EInfo:
+  +n = List.length(&2, Ty.Edge, Ty.brep_es(br))
+  +ei = circ_find_zz(Ty.brep_es(br), False{}, 0n, n, o, r)
+  circ_find_go(Nat.is_lt(ei, n), br, ei)
 
 def edge_find_split_ef(x: EF2, +br: Ty.Brep, +ei: Nat, +ftb: B.Tb<&2, String>, +nf: Nat, +n1: String, +n2: String) -> EInfo:
   EF2{n, +a, +b} = x
@@ -1380,14 +1572,6 @@ def f_at(xs: List<&2, F64>, +i: Nat) -> F64:
         case 0n: x
         case 1n+j: f_at(t, j)
 
-def s_at(xs: List<&2, String>, +i: Nat) -> String:
-  match xs:
-    case []: ""
-    case x <> t:
-      match i:
-        case 0n: x
-        case 1n+j: s_at(t, j)
-
 def str_has_zz(xs: List<&2, String>, zz: Bool, +s: String) -> Bool:
   match xs:
     case []: zz
@@ -1619,404 +1803,6 @@ def draft_wedge_spec(+o_f: V.Point, +n_f: V.Dir, +fp: V.Point, +o_r: V.Point, +n
   +ok = Bool.and(F64.is_lt(1.0e-6f64, l), Bool.and(F64.is_lt(1.0e-6f64, cs), F64.is_lt(1.0e-6f64, sn)))
   +fr = {EFr{ok, oh, n_f, np, zax} : EFr}
   ToolSpec{ok, False{}, fr, draft_wedge_rg(xbot, eb, h, xtop), F64.neg(h), h}
-
-def p_dot_n(+p: V.Point, +n: V.Dir) -> F64:
-  F64.add(F64.add(F64.mul(V.pt_x(p), V.dr_x(n)), F64.mul(V.pt_y(p), V.dr_y(n))), F64.mul(V.pt_z(p), V.dr_z(n)))
-
-def clip_edge_go(ina: Bool, inb: Bool, +b: V.Point, +q: V.Point, +db: F64, +eps: F64, +pts: List<&2, V.Point>, +cuts: List<&2, V.Point>) -> ClipF:
-  match ina:
-    case True{}:
-      match inb:
-        case True{}: ClipF{b <> pts, Bool.pick(List<&2, V.Point>, F64.is_le(F64.abs(db), eps), b <> cuts, cuts)}
-        case False{}: ClipF{q <> pts, q <> cuts}
-    case False{}:
-      match inb:
-        case True{}: ClipF{b <> q <> pts, q <> cuts}
-        case False{}: ClipF{pts, cuts}
-
-def clip_edge_step(+a: V.Point, +b: V.Point, +da: F64, +db: F64, +eps: F64, acc: ClipF) -> ClipF:
-  ClipF{+pts, +cuts} = acc
-  +t = F64.div(da, F64.sub(da, db))
-  +q = plerp(a, b, t)
-  clip_edge_go(F64.is_le(da, eps), F64.is_le(db, eps), b, q, db, eps, pts, cuts)
-
-def clip_loop_go(ps: List<&2, V.Point>, +first: V.Point, +n: V.Dir, +d: F64, +eps: F64, +acc: ClipF) -> ClipF:
-  match ps:
-    case []: acc
-    case +a <> t:
-      match t:
-        case []: clip_edge_step(a, first, F64.sub(p_dot_n(a, n), d), F64.sub(p_dot_n(first, n), d), eps, acc)
-        case +b <> u: clip_loop_go(b <> u, first, n, d, eps, clip_edge_step(a, b, F64.sub(p_dot_n(a, n), d), F64.sub(p_dot_n(b, n), d), eps, acc))
-
-def is_nil_pt(ps: List<&2, V.Point>) -> Bool:
-  match ps:
-    case []: True{}
-    case _ <> _: False{}
-
-def dedup_ring(ps: List<&2, V.Point>, +prev: V.Point, +first: V.Point, +eps: F64, +acc: List<&2, V.Point>) -> List<&2, V.Point>:
-  match ps:
-    case []: List.reverse(&2, V.Point, acc)
-    case +p <> +t:
-      +endp = is_nil_pt(t)
-      +dup = Bool.or(F64.is_le(pdist(p, prev), eps), Bool.and(endp, F64.is_le(pdist(p, first), eps)))
-      dedup_ring(t, Bool.pick(V.Point, dup, prev, p), first, eps, Bool.pick(List<&2, V.Point>, dup, acc, p <> acc))
-
-def clean_ring(ps: List<&2, V.Point>, +eps: F64) -> List<&2, V.Point>:
-  match ps:
-    case []: []
-    case +h <> t: dedup_ring(t, h, h, eps, [h])
-
-def clip_face_fin(r: ClipF) -> ClipF:
-  ClipF{raw, cuts} = r
-  ClipF{clean_ring(List.reverse(&2, V.Point, raw), 1.0e-8f64), cuts}
-
-def clip_face_pl(ps: List<&2, V.Point>, +n: V.Dir, +d: F64) -> ClipF:
-  match ps:
-    case []: ClipF{[], []}
-    case +h <> t: clip_face_fin(clip_loop_go(h <> t, h, n, d, 1.0e-9f64, ClipF{[], []}))
-
-def pt_in_list_zz(ps: List<&2, V.Point>, zz: Bool, +q: V.Point, +eps: F64) -> Bool:
-  match ps:
-    case []: zz
-    case +h <> t:
-      match zz:
-        case True{}: True{}
-        case False{}: pt_in_list_zz(t, F64.is_le(pdist(h, q), eps), q, eps)
-
-def uniq_add(has: Bool, +h: V.Point, +acc: List<&2, V.Point>) -> List<&2, V.Point>:
-  match has:
-    case True{}: acc
-    case False{}: h <> acc
-
-def uniq_pts(ps: List<&2, V.Point>, +eps: F64, +acc: List<&2, V.Point>) -> List<&2, V.Point>:
-  match ps:
-    case []: List.reverse(&2, V.Point, acc)
-    case +h <> t: uniq_pts(t, eps, uniq_add(pt_in_list_zz(acc, False{}, h, eps), h, acc))
-
-def pts_sum(ps: List<&2, V.Point>, +ax: F64, +ay: F64, +az: F64) -> V.Point:
-  match ps:
-    case []: pt3(ax, ay, az)
-    case +p <> +t: pts_sum(t, F64.add(ax, V.pt_x(p)), F64.add(ay, V.pt_y(p)), F64.add(az, V.pt_z(p)))
-
-def pts_cent(+ps: List<&2, V.Point>) -> V.Point:
-  +n = U64.to_f64(U64.from_nat(List.length(&2, V.Point, ps)))
-  +s = pts_sum(ps, 0.0f64, 0.0f64, 0.0f64)
-  pt3(F64.div(V.pt_x(s), n), F64.div(V.pt_y(s), n), F64.div(V.pt_z(s), n))
-
-def orth_u(+n: V.Dir) -> V.Dir:
-  +ax = Bool.pick(V.Dir, F64.is_lt(F64.abs(V.dr_x(n)), 0.9f64), dr3(1.0f64, 0.0f64, 0.0f64), dr3(0.0f64, 1.0f64, 0.0f64))
-  dunit(dcross(n, ax))
-
-def angp_a(x: AngP) -> F64:
-  AngP{a, p} = x
-  a
-
-def ang_ins_end(done: Bool, +x: AngP, +acc: List<&2, AngP>) -> List<&2, AngP>:
-  match done:
-    case True{}: List.reverse(&2, AngP, acc)
-    case False{}: List.reverse(&2, AngP, x <> acc)
-
-def ang_ins_zz(xs: List<&2, AngP>, done: Bool, +xa: F64, +x: AngP, +acc: List<&2, AngP>) -> List<&2, AngP>:
-  match xs:
-    case []: ang_ins_end(done, x, acc)
-    case +h <> t:
-      match done:
-        case True{}: List.append(&2, AngP, List.reverse(&2, AngP, acc), h <> t)
-        case False{}:
-          +le = F64.is_le(xa, angp_a(h))
-          ang_ins_zz(t, le, xa, x, Bool.pick(List<&2, AngP>, le, h <> x <> acc, h <> acc))
-
-def ang_ins(+x: AngP, xs: List<&2, AngP>) -> List<&2, AngP>:
-  ang_ins_zz(xs, False{}, angp_a(x), x, [])
-
-def ang_sort(ps: List<&2, V.Point>, +c: V.Point, +u: V.Dir, +v: V.Dir, +acc: List<&2, AngP>) -> List<&2, AngP>:
-  match ps:
-    case []: acc
-    case +p <> +t:
-      +ang = KSF.fatan2(pdot(c, p, v), pdot(c, p, u))
-      ang_sort(t, c, u, v, ang_ins(AngP{ang, p}, acc))
-
-def ang_un(xs: List<&2, AngP>) -> List<&2, V.Point>:
-  match xs:
-    case []: []
-    case AngP{a, p} <> t: p <> ang_un(t)
-
-def cap_poly_go(ok: Bool, +us: List<&2, V.Point>, +n: V.Dir) -> List<&2, V.Point>:
-  match ok:
-    case False{}: []
-    case True{}:
-      +c = pts_cent(us)
-      +u = orth_u(n)
-      +v = dcross(n, u)
-      ang_un(ang_sort(us, c, u, v, []))
-
-def cap_poly(+cuts: List<&2, V.Point>, +n: V.Dir) -> List<&2, V.Point>:
-  +us = uniq_pts(cuts, 1.0e-7f64, [])
-  cap_poly_go(Nat.is_le(3n, List.length(&2, V.Point, us)), us, n)
-
-def clip_faces_acc(cf: ClipF, +kept: List<&2, List<&2, V.Point>>, +all_c: List<&2, V.Point>) -> ClipP:
-  ClipF{+pts, cuts} = cf
-  +npts = List.length(&2, V.Point, pts)
-  +kept2 = Bool.pick(List<&2, List<&2, V.Point>>, Nat.is_le(3n, npts), pts <> kept, kept)
-  ClipP{kept2, List.append(&2, V.Point, cuts, all_c)}
-
-def clip_faces_go(fs: List<&2, List<&2, V.Point>>, +n: V.Dir, +d: F64, acc: ClipP) -> ClipP:
-  match fs:
-    case []: acc
-    case f <> t:
-      ClipP{kept, all_c} = acc
-      clip_faces_go(t, n, d, clip_faces_acc(clip_face_pl(f, n, d), kept, all_c))
-
-def clip_poly_fin(cp: ClipP, +n: V.Dir) -> List<&2, List<&2, V.Point>>:
-  ClipP{+kept, cuts} = cp
-  +cap = cap_poly(cuts, n)
-  +nc = List.length(&2, V.Point, cap)
-  Bool.pick(List<&2, List<&2, V.Point>>, Nat.is_le(3n, nc), cap <> kept, kept)
-
-def clip_poly_plane(+fs: List<&2, List<&2, V.Point>>, +n: V.Dir, +d: F64) -> List<&2, List<&2, V.Point>>:
-  clip_poly_fin(clip_faces_go(fs, n, d, ClipP{[], []}), n)
-
-def box_poly(+x0: F64, +x1: F64, +y0: F64, +y1: F64, +z0: F64, +z1: F64) -> List<&2, List<&2, V.Point>>:
-  +p0 = pt3(x0, y0, z0)
-  +p1 = pt3(x1, y0, z0)
-  +p2 = pt3(x1, y1, z0)
-  +p3 = pt3(x0, y1, z0)
-  +p4 = pt3(x0, y0, z1)
-  +p5 = pt3(x1, y0, z1)
-  +p6 = pt3(x1, y1, z1)
-  +p7 = pt3(x0, y1, z1)
-  [[p0, p3, p2, p1], [p4, p5, p6, p7], [p0, p1, p5, p4], [p1, p2, p6, p5], [p2, p3, p7, p6], [p3, p0, p4, p7]]
-
-def clip_by_fa_one(ok: Bool, +fr: EFr, +fn: BD.Fn, +open_fs: List<&2, String>, +t: F64, +poly: List<&2, List<&2, V.Point>>) -> List<&2, List<&2, V.Point>>:
-  match ok:
-    case False{}: []
-    case True{}:
-      +n = efr_n(fr)
-      +o = efr_o(fr)
-      +is_op = str_has(open_fs, BD.fn_name(fn))
-      +d = F64.add(p_dot_n(o, n), Bool.pick(F64, is_op, t, F64.neg(t)))
-      clip_poly_plane(poly, n, d)
-
-def clip_by_fas(fas: List<&2, Ty.Face>, fns: List<&2, BD.Fn>, +open_fs: List<&2, String>, +t: F64, +poly: List<&2, List<&2, V.Point>>) -> List<&2, List<&2, V.Point>>:
-  match fas:
-    case []: poly
-    case +fa <> ft:
-      match fns:
-        case []: poly
-        case +fn <> nt:
-          +fr = fa_out_n(fa)
-          clip_by_fas(ft, nt, open_fs, t, clip_by_fa_one(efr_ok(fr), fr, fn, open_fs, t, poly))
-
-def v_find_zz(vs: List<&2, V.Point>, done: Bool, +i: Nat, +acc: Nat, +q: V.Point) -> Nat:
-  match vs:
-    case []: acc
-    case +p <> +t:
-      match done:
-        case True{}: acc
-        case False{}:
-          +hit = F64.is_le(pdist(p, q), 1.0e-7f64)
-          v_find_zz(t, hit, Nat.add(i, 1n), Bool.pick(Nat, hit, i, acc), q)
-
-def v_intern_go(found: Bool, +vs: List<&2, V.Point>, +k: Nat, +n: Nat, +q: V.Point) -> VUniq:
-  match found:
-    case True{}: VUniq{vs, k}
-    case False{}: VUniq{List.append(&2, V.Point, vs, [q]), n}
-
-def v_intern(+vs: List<&2, V.Point>, +q: V.Point) -> VUniq:
-  +n = List.length(&2, V.Point, vs)
-  +k = v_find_zz(vs, False{}, 0n, n, q)
-  v_intern_go(Nat.is_lt(k, n), vs, k, n, q)
-
-def vuniq_vs(u: VUniq) -> List<&2, V.Point>:
-  VUniq{vs, k} = u
-  vs
-
-def vs_of_ring(ps: List<&2, V.Point>, +vs: List<&2, V.Point>) -> List<&2, V.Point>:
-  match ps:
-    case []: vs
-    case +p <> +t: vs_of_ring(t, vuniq_vs(v_intern(vs, p)))
-
-def vs_of_poly(fs: List<&2, List<&2, V.Point>>, +vs: List<&2, V.Point>) -> List<&2, V.Point>:
-  match fs:
-    case []: vs
-    case f <> t: vs_of_poly(t, vs_of_ring(f, vs))
-
-def e_find_zz(es: List<&2, EEdge>, done: Bool, +i: Nat, +acc: EBuild, +a: Nat, +b: Nat) -> EBuild:
-  match es:
-    case []: acc
-    case EEdge{+ea, +eb} <> t:
-      match done:
-        case True{}: acc
-        case False{}:
-          +f = Bool.and(Nat.is_eq(ea, a), Nat.is_eq(eb, b))
-          +r = Bool.and(Nat.is_eq(ea, b), Nat.is_eq(eb, a))
-          +hit = Bool.or(f, r)
-          e_find_zz(t, hit, Nat.add(i, 1n), Bool.pick(EBuild, hit, EBuild{[], i, f}, acc), a, b)
-
-def e_intern_hit(found: Bool, +es: List<&2, EEdge>, +idx: Nat, +fwd: Bool, +n: Nat, +a: Nat, +b: Nat) -> EBuild:
-  match found:
-    case True{}: EBuild{es, idx, fwd}
-    case False{}: EBuild{List.append(&2, EEdge, es, [EEdge{a, b}]), n, True{}}
-
-def e_intern_res(r: EBuild, +es: List<&2, EEdge>, +n: Nat, +a: Nat, +b: Nat) -> EBuild:
-  EBuild{dmy, +idx, +fwd} = r
-  e_intern_hit(Nat.is_lt(idx, n), es, idx, fwd, n, a, b)
-
-def e_intern(+es: List<&2, EEdge>, +a: Nat, +b: Nat) -> EBuild:
-  +n = List.length(&2, EEdge, es)
-  e_intern_res(e_find_zz(es, False{}, 0n, EBuild{[], n, True{}}, a, b), es, n, a, b)
-
-def pt_at_l(vs: List<&2, V.Point>, +i: Nat) -> V.Point:
-  match vs:
-    case []: pt3(0.0f64, 0.0f64, 0.0f64)
-    case p <> t:
-      match i:
-        case 0n: p
-        case 1n+j: pt_at_l(t, j)
-
-def next_pt_of(t: List<&2, V.Point>, +first: V.Point) -> V.Point:
-  match t:
-    case []: first
-    case +h <> u: h
-
-def eb_es(x: EBuild) -> List<&2, EEdge>:
-  EBuild{es, idx, fwd} = x
-  es
-
-def eb_idx(x: EBuild) -> Nat:
-  EBuild{es, idx, fwd} = x
-  idx
-
-def eb_fwd(x: EBuild) -> Bool:
-  EBuild{es, idx, fwd} = x
-  fwd
-
-def fb_es(x: FBuild) -> List<&2, EEdge>:
-  FBuild{es, uses} = x
-  es
-
-def fb_uses(x: FBuild) -> List<&2, BD.Use>:
-  FBuild{es, uses} = x
-  uses
-
-def ring_uses_go(ps: List<&2, V.Point>, +first: V.Point, +vs: List<&2, V.Point>, +nvs: Nat, +pl: G.GVal, +es: List<&2, EEdge>, +uses: List<&2, BD.Use>) -> FBuild:
-  match ps:
-    case []: FBuild{es, List.reverse(&2, BD.Use, uses)}
-    case +a <> +t:
-      +b = next_pt_of(t, first)
-      +ia = v_find_zz(vs, False{}, 0n, nvs, a)
-      +ib = v_find_zz(vs, False{}, 0n, nvs, b)
-      +eb = e_intern(es, ia, ib)
-      +fwd = eb_fwd(eb)
-      +pa = pt_at_l(vs, Bool.pick(Nat, fwd, ia, ib))
-      +pb = pt_at_l(vs, Bool.pick(Nat, fwd, ib, ia))
-      ring_uses_go(t, first, vs, nvs, pl, eb_es(eb), pl_use(eb_idx(eb), fwd, pa, pb, pl) <> uses)
-
-def poly_pl_3(ps: List<&2, V.Point>, +a: V.Point, +b: V.Point) -> G.GVal:
-  match ps:
-    case +c <> t: pl_from_3(a, b, c)
-    case []: G.GV_pl{G.Pl{pt3(0.0f64, 0.0f64, 0.0f64), dr3(1.0f64, 0.0f64, 0.0f64), dr3(0.0f64, 1.0f64, 0.0f64)}}
-
-def poly_pl_2(ps: List<&2, V.Point>, +a: V.Point) -> G.GVal:
-  match ps:
-    case +b <> t: poly_pl_3(t, a, b)
-    case []: G.GV_pl{G.Pl{pt3(0.0f64, 0.0f64, 0.0f64), dr3(1.0f64, 0.0f64, 0.0f64), dr3(0.0f64, 1.0f64, 0.0f64)}}
-
-def poly_pl_of(ps: List<&2, V.Point>) -> G.GVal:
-  match ps:
-    case +a <> t: poly_pl_2(t, a)
-    case []: G.GV_pl{G.Pl{pt3(0.0f64, 0.0f64, 0.0f64), dr3(1.0f64, 0.0f64, 0.0f64), dr3(0.0f64, 1.0f64, 0.0f64)}}
-
-def poly_fs_go(faces: List<&2, List<&2, V.Point>>, +fi: Nat, +vs: List<&2, V.Point>, +nvs: Nat, +nd: U64, +es: List<&2, EEdge>, +fs: List<&2, BD.FS>) -> PBuild:
-  match faces:
-    case []: PBuild{es, List.reverse(&2, BD.FS, fs)}
-    case +f <> t:
-      match f:
-        case []: poly_fs_go(t, fi, vs, nvs, nd, es, fs)
-        case +h <> +u:
-          +pl = poly_pl_of(h <> u)
-          +fb = ring_uses_go(h <> u, h, vs, nvs, pl, es, [])
-          poly_fs_go(t, Nat.add(fi, 1n), vs, nvs, nd, fb_es(fb), F9.face1(pl, fb_uses(fb), nd, fi) <> fs)
-
-def pts_to_vxs(ps: List<&2, V.Point>) -> List<&2, Ty.Vertex>:
-  match ps:
-    case []: []
-    case p <> t: Ty.Vx{0u64, p} <> pts_to_vxs(t)
-
-def eedges_to_eds(es: List<&2, EEdge>, +vs: List<&2, V.Point>) -> List<&2, Ty.Edge>:
-  match es:
-    case []: []
-    case EEdge{+a, +b} <> t: F9.ed_ln(a, b, pt_at_l(vs, a), pt_at_l(vs, b)) <> eedges_to_eds(t, vs)
-
-def sb_ok(s: ShellBt) -> Bool:
-  ShellBt{ok, bt} = s
-  ok
-
-def sb_bt(s: ShellBt) -> BD.Bt:
-  ShellBt{ok, bt} = s
-  bt
-
-def halfspace_pack(pb: PBuild, +vs: List<&2, V.Point>) -> ShellBt:
-  PBuild{+es, +fs} = pb
-  ShellBt{True{}, F9.pack(pts_to_vxs(vs), eedges_to_eds(es, vs), fs)}
-
-def halfspace_fin(ok: Bool, +poly: List<&2, List<&2, V.Point>>, +nd: U64) -> ShellBt:
-  match ok:
-    case False{}: ShellBt{False{}, F9.pack([], [], [])}
-    case True{}:
-      +vs = vs_of_poly(poly, [])
-      +nvs = List.length(&2, V.Point, vs)
-      halfspace_pack(poly_fs_go(poly, 0n, vs, nvs, nd, [], []), vs)
-
-def halfspace_shell_bt(+br: Ty.Brep, +fns: List<&2, BD.Fn>, +open_fs: List<&2, String>, +t: F64,
-    +x0: F64, +x1: F64, +y0: F64, +y1: F64, +z0: F64, +z1: F64, +nd: U64) -> ShellBt:
-  +pad = F64.add(F64.mul(2.0f64, t), 1.0f64)
-  +p0 = box_poly(F64.sub(x0, pad), F64.add(x1, pad), F64.sub(y0, pad), F64.add(y1, pad), F64.sub(z0, pad), F64.add(z1, pad))
-  +poly = clip_by_fas(Ty.brep_fas(br), fns, open_fs, t, p0)
-  halfspace_fin(Nat.is_le(4n, List.length(&2, List<&2, V.Point>, poly)), poly, nd)
-
-def all_faces_planar_zz(fas: List<&2, Ty.Face>, zz: Bool) -> Bool:
-  match fas:
-    case []: zz
-    case +f <> t:
-      match zz:
-        case False{}: False{}
-        case True{}: all_faces_planar_zz(t, efr_ok(fa_out_n(f)))
-
-def all_faces_planar(fas: List<&2, Ty.Face>) -> Bool:
-  all_faces_planar_zz(fas, True{})
-
-def poly_convex_zz(left: Nat, zz: Bool, +i: Nat, +n: Nat, +xs: List<&2, F64>, +ys: List<&2, F64>, +sgn: F64) -> Bool:
-  match left:
-    case 0n: zz
-    case 1n+m:
-      match zz:
-        case False{}: False{}
-        case True{}:
-          +i1 = mod_n(Nat.add(i, 1n), n)
-          +i2 = mod_n(Nat.add(i, 2n), n)
-          +ax = F64.sub(f_at(xs, i1), f_at(xs, i))
-          +ay = F64.sub(f_at(ys, i1), f_at(ys, i))
-          +bx = F64.sub(f_at(xs, i2), f_at(xs, i1))
-          +by = F64.sub(f_at(ys, i2), f_at(ys, i1))
-          +cr = F64.mul(sgn, F64.sub(F64.mul(ax, by), F64.mul(ay, bx)))
-          poly_convex_zz(m, F64.is_lt(F64.neg(1.0e-9f64), cr), Nat.add(i, 1n), n, xs, ys, sgn)
-
-def poly_convex_n(okn: Bool, +n: Nat, +xs: List<&2, F64>, +ys: List<&2, F64>) -> Bool:
-  match okn:
-    case False{}: False{}
-    case True{}:
-      +ar = poly_area_go(n, 0n, n, xs, ys, 0.0f64)
-      +sgn = Bool.pick(F64, F64.is_lt(0.0f64, ar), 1.0f64, F64.neg(1.0f64))
-      poly_convex_zz(n, True{}, 0n, n, xs, ys, sgn)
-
-def poly_is_convex(p: Poly2) -> Bool:
-  Poly2{ok, +xs, +ys} = p
-  match ok:
-    case False{}: False{}
-    case True{}:
-      +n = List.length(&2, F64, xs)
-      poly_convex_n(Nat.is_le(3n, n), n, xs, ys)
 
 def open_wall_match(+fa: Ty.Face, +fn: BD.Fn, +open_fs: List<&2, String>, +mx: F64, +my: F64, +ox: F64, +oy: F64) -> Bool:
   +in_op = str_has(open_fs, BD.fn_name(fn))

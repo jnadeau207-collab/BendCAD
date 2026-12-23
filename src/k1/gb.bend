@@ -165,6 +165,16 @@ def bz_rebuild(+w: G.Bez3, +a: F64, +b: F64, +pa: V.Point, +pb: V.Point) -> Ty.E
   +h = F64.div(F64.sub(b, a), 3.0f64)
   Ty.EK_curve{G.GV_bz{G.Bz{pa, S.padd(pa, h, bz_d(p0, p1, p2, p3, a)), S.padd(pb, F64.neg(h), bz_d(p0, p1, p2, p3, b)), pb}}, G.Dom{0.0f64, 1.0f64}}
 
+def rq_rebuild(round: Bool, w: G.RQBez, +a: F64, +b: F64, +pa: V.Point, +pb: V.Point, +pm: V.Point) -> List<&2, Ty.EdgeKind>:
+  match round:
+    case False{}: [EF.cn_sub(w, a, b, pa, pb)]
+    case True{}:
+      G.Rq{+p0, +p1, +p2, +w0, +w1, +w2} = w
+      +m = S.padd(p0, 0.5f64, S.psub(p2, p0))
+      +kk = F64.div(F64.mul(w1, w1), F64.sub(1.0f64, F64.mul(w1, w1)))
+      +c0 = S.padd(m, kk, S.psub(m, p1))
+      arc_rebuild(c0, S.dunit(S.cross(S.psub(p0, c0), S.psub(p1, c0))), pa, pb, pm)
+
 def rebuild_go(+c: G.GVal, +a: F64, +b: F64, +pa: V.Point, +pb: V.Point, +pm: V.Point) -> List<&2, Ty.EdgeKind>:
   match c:
     case G.GV_bz{w}: [bz_rebuild(w, a, b, pa, pb)]
@@ -172,12 +182,7 @@ def rebuild_go(+c: G.GVal, +a: F64, +b: F64, +pa: V.Point, +pb: V.Point, +pm: V.
     case G.GV_cc{w}:
       G.Cc{+c0, +u, +v, +r} = w
       arc_rebuild(c0, S.dunit(S.cross(u, v)), pa, pb, pm)
-    case G.GV_rq{w}:
-      G.Rq{+p0, +p1, +p2, +w0, +w1, +w2} = w
-      +m = S.padd(p0, 0.5f64, S.psub(p2, p0))
-      +kk = F64.div(F64.mul(w1, w1), F64.sub(1.0f64, F64.mul(w1, w1)))
-      +c0 = S.padd(m, kk, S.psub(m, p1))
-      arc_rebuild(c0, S.dunit(S.cross(S.psub(p0, c0), S.psub(p1, c0))), pa, pb, pm)
+    case G.GV_rq{+w}: rq_rebuild(EF.rq_round(w), w, a, b, pa, pb, pm)
     case G.GV_sh{w}: [Ty.EK_curve{G.GV_sh{w}, G.Dom{a, b}}]
     case _: []
 
@@ -1137,7 +1142,7 @@ def gbrun_ch(none: Bool, +hok: Bool, +hwhy: U64, +cok: Bool, +op: U64, +ra: Ty.B
   match none:
     case True{}: K1.KR{False{}, Bool.pick(U64, hok, Bool.pick(U64, cok, 98u64, 97u64), hwhy), ra, 0n, 0n, 0n, 0n, []}
     case False{}:
-      +cr = PX.all_chains(hs2, ba, bb, g)
+      +cr = PX.part_chains(op, ba, bb, PX.all_chains(hs2, ba, bb, g))
       +ok = Bool.and(Bool.and(hok, cok), PX.cr_ok(cr))
       +why = Bool.pick(U64, hok, Bool.pick(U64, cok, PX.cr_why(cr), 97u64), hwhy)
       gbrun_fin(ok, why, op, ra, rb, ba, bb, va, vb, hs2, cr, cps, fda, fdb)

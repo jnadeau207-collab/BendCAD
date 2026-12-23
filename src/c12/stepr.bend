@@ -982,6 +982,7 @@ def sr_kind_nm(+s: String) -> U64:
                                               Bool.pick(U64, String.eq(s, "VERTEX_LOOP"), 23u64,
                                                 Bool.pick(U64, String.eq(s, "SURFACE_CURVE"), 24u64,
                                                   Bool.pick(U64, String.eq(s, "SEAM_CURVE"), 25u64,
+                                                    Bool.pick(U64, String.eq(s, "SURFACE_OF_REVOLUTION"), 32u64,
                                                     Bool.pick(U64, String.eq(s, "BREP_WITH_VOIDS"), 30u64,
                                                       Bool.pick(U64, String.eq(s, "MAPPED_ITEM"), 31u64,
                                                         Bool.pick(U64, String.eq(s, "REPRESENTATION_MAP"), 31u64,
@@ -989,7 +990,7 @@ def sr_kind_nm(+s: String) -> U64:
                                                             Bool.pick(U64, String.eq(s, "CONTEXT_DEPENDENT_SHAPE_REPRESENTATION"), 31u64,
                                                               Bool.pick(U64, String.eq(s, "NEXT_ASSEMBLY_USAGE_OCCURRENCE"), 31u64,
                                                                 Bool.pick(U64, String.eq(s, "REPRESENTATION_RELATIONSHIP_WITH_TRANSFORMATION"), 31u64,
-                                                                  0u64))))))))))))))))))))))))))))))))
+                                                                  0u64)))))))))))))))))))))))))))))))))
 
 def sr_kind_cx3(+bsk: Bool, +ps: List<&2, SPt>) -> U64:
   match bsk:
@@ -1950,17 +1951,37 @@ def sr_circ_tr3(+w: Bool, +c: V.Point, +u: V.Dir, +v: V.Dir, +r: F64, +t0: F64,
     case False{}: sr_c_fail()
     case True{}: SR_C{True{}, G.GV_cc{G.Cc{c, u, sr_dneg(v), r}}, F64.neg(t0), F64.neg(t1)}
 
-def sr_circ_tr(+esense: Bool, +c: V.Point, +u: V.Dir, +v: V.Dir, +r: F64, +t0: F64,
-    +t1: F64) -> SR_C:
+def sr_circ_seat(esense: Bool, +c: V.Point, +u: V.Dir, +v: V.Dir, +r: F64, +ok: Bool, +t: F64) -> SR_C:
   match esense:
-    case True{}: sr_circ_tr2(F64.is_lt(t0, t1), c, u, v, r, t0, t1)
-    case False{}: sr_circ_tr3(F64.is_lt(t1, t0), c, u, v, r, t0, t1)
+    case True{}: sr_circ_tr2(ok, c, u, v, r, F64.neg(1.0f64), t)
+    case False{}: sr_circ_tr3(ok, c, u, v, r, t, F64.neg(1.0f64))
 
-def sr_circ_tm(+w: Bool, +esense: Bool, +c: V.Point, +u: V.Dir, +v: V.Dir, +r: F64, +t0: F64,
-    +t1: F64) -> SR_C:
+def sr_circ_wrap2(+w: Bool, +esense: Bool, +c: V.Point, +u: V.Dir, +ww: V.Dir, +r: F64, +far: V.Point) -> SR_C:
   match w:
     case False{}: sr_c_fail()
-    case True{}: sr_circ_tr(esense, c, u, v, r, t0, t1)
+    case True{}:
+      +v = BL.cross3(V.dr_x(ww), V.dr_y(ww), V.dr_z(ww), V.dr_x(u), V.dr_y(u), V.dr_z(u))
+      +t = sr_circ_t(far, c, u, v, r)
+      sr_circ_seat(esense, c, u, v, r, Bool.and(sr_n_ok(t), F64.is_lt(F64.neg(1.0f64), sr_n_v(t))), sr_n_v(t))
+
+def sr_circ_wrap(+esense: Bool, +c: V.Point, +u: V.Dir, +v: V.Dir, +r: F64, +near: V.Point, +far: V.Point) -> SR_C:
+  V.Pt{+cx, +cy, +cz} = c
+  V.Pt{+px, +py, +pz} = near
+  +rn = sr_norm(V.Dr{F64.sub(cx, px), F64.sub(cy, py), F64.sub(cz, pz)})
+  sr_circ_wrap2(sr_d_ok(rn), esense, c, sr_d_v(rn), BL.cross3(V.dr_x(u), V.dr_y(u), V.dr_z(u), V.dr_x(v), V.dr_y(v), V.dr_z(v)), r, far)
+
+def sr_circ_run(+fwd: Bool, +esense: Bool, +c: V.Point, +u: V.Dir, +v: V.Dir, +r: F64, +t0: F64, +t1: F64, +v0: V.Point, +v1: V.Point) -> SR_C:
+  match fwd esense:
+    case True{} True{}: sr_circ_tr2(True{}, c, u, v, r, t0, t1)
+    case True{} False{}: sr_circ_tr3(True{}, c, u, v, r, t0, t1)
+    case False{} True{}: sr_circ_wrap(True{}, c, u, v, r, v0, v1)
+    case False{} False{}: sr_circ_wrap(False{}, c, u, v, r, v1, v0)
+
+def sr_circ_tm(+w: Bool, +esense: Bool, +c: V.Point, +u: V.Dir, +v: V.Dir, +r: F64, +t0: F64,
+    +t1: F64, +v0: V.Point, +v1: V.Point) -> SR_C:
+  match w:
+    case False{}: sr_c_fail()
+    case True{}: sr_circ_run(Bool.pick(Bool, esense, F64.is_lt(t0, t1), F64.is_lt(t1, t0)), esense, c, u, v, r, t0, t1, v0, v1)
 
 def sr_circ_cl(+closed: Bool, +esense: Bool, +c: V.Point, +u: V.Dir, +v: V.Dir, +r: F64,
     +v0: V.Point, +v1: V.Point) -> SR_C:
@@ -1969,7 +1990,7 @@ def sr_circ_cl(+closed: Bool, +esense: Bool, +c: V.Point, +u: V.Dir, +v: V.Dir, 
     case False{}:
       +r0 = sr_circ_t(v0, c, u, v, r)
       +r1 = sr_circ_t(v1, c, u, v, r)
-      sr_circ_tm(Bool.and(sr_n_ok(r0), sr_n_ok(r1)), esense, c, u, v, r, sr_n_v(r0), sr_n_v(r1))
+      sr_circ_tm(Bool.and(sr_n_ok(r0), sr_n_ok(r1)), esense, c, u, v, r, sr_n_v(r0), sr_n_v(r1), v0, v1)
 
 def sr_circ_cv2(+w: Bool, +cc: SR_CC, +v0: V.Point, +v1: V.Point, +esense: Bool) -> SR_C:
   match w:
@@ -2932,6 +2953,85 @@ def sr_co_of(+st: ST, +e: SE) -> SR_S:
   +r = sr_p0(ps)
   sr_co_x(sr_px_ok(r), sr_px_xs(r), st)
 
+def sr_a1_mk(+w: Bool, +o: V.Point, +d: V.Dir) -> SR_AX:
+  SR_AX{w, o, d, d}
+
+def sr_a1_n(+w: Bool, +o: V.Point, +d: SR_D) -> SR_AX:
+  sr_a1_mk(Bool.and(w, sr_d_ok(d)), o, sr_d_v(d))
+
+def sr_a1_two(+st: ST, +p: U64, +d: U64) -> SR_AX:
+  +pt = sr_pt_ent(st, p)
+  +dr = sr_dr_ent(st, d)
+  sr_a1_n(Bool.and(sr_p_ok(pt), sr_d_ok(dr)), sr_p_v(pt), sr_norm(sr_d_v(dr)))
+
+def sr_ref_of(+a: SA) -> U64:
+  match a:
+    case SA_ref{+id}: id
+    case _: 0u64
+
+def sr_a1_x(+st: ST, +xs: List<&2, SA>) -> SR_AX:
+  sr_a1_two(st, sr_ref_of(sr_a_v(sr_nth(xs, 1n))), sr_ref_of(sr_a_v(sr_nth(xs, 2n))))
+
+def sr_a1_e(+e: SE, +st: ST) -> SR_AX:
+  SE{+id, +ps} = e
+  sr_a1_x(st, sr_px_xs(sr_p0(ps)))
+
+def sr_none_ax() -> SR_AX:
+  SR_AX{False{}, V.Pt{0.0f64, 0.0f64, 0.0f64}, V.Dr{0.0f64, 0.0f64, 0.0f64}, V.Dr{0.0f64, 0.0f64, 0.0f64}}
+
+def sr_a1_ent(+w: Bool, +st: ST, +pos: Nat) -> SR_AX:
+  match w:
+    case False{}: sr_none_ax()
+    case True{}: sr_a1_e(sr_ent_at(st, pos), st)
+
+def sr_spin_cc(+w: Bool, +st: ST, +pos: Nat) -> SR_CC:
+  match w:
+    case False{}: sr_cc_fail()
+    case True{}: sr_circ_of(st, sr_ent_at(st, pos))
+
+def sr_spin_go(+ok: Bool, +o: V.Point, +R: F64, +r: F64, +a: V.Dir) -> SR_S:
+  match ok:
+    case False{}: sr_s_fail()
+    case True{}: SR_S{True{}, G.GV_to{G.To{o, a, R, r}}}
+
+def sr_spin_n(+on: Bool, +n: SR_D, +o: V.Point, +a: V.Dir, +c: V.Point, +r: F64) -> SR_S:
+  +w = KS.psub(c, o)
+  +nv = sr_d_v(n)
+  +R = KS.dot(w, KS.cross(a, nv))
+  +sz = F64.mul(1.0e-9f64, F64.add(1.0f64, F64.add(F64.abs(R), r)))
+  +flat = Bool.and(F64.is_le(F64.abs(KS.dot(nv, a)), 1.0e-9f64), F64.is_le(F64.abs(KS.dot(w, nv)), sz))
+  sr_spin_go(Bool.and(Bool.and(on, sr_d_ok(n)), Bool.and(flat, Bool.and(F64.is_lt(0.0f64, r), F64.is_lt(F64.neg(r), R)))),
+    KS.padd(o, KS.dot(w, a), a), R, r, a)
+
+def sr_spin_ax(+cc: SR_CC, +ax: SR_AX) -> SR_S:
+  sr_spin_n(Bool.and(sr_cc_ok(cc), sr_ax_ok(ax)), sr_norm(KS.cross(sr_cc_u2(cc), sr_cc_v(cc))), sr_ax_o(ax), sr_ax_w(ax), sr_cc_c(cc), sr_cc_rv(cc))
+
+def sr_base_e(+e: SE) -> U64:
+  SE{+id, +ps} = e
+  sr_ref_of(sr_a_v(sr_nth(sr_px_xs(sr_p0(ps)), 1n)))
+
+def sr_base_go(+on: Bool, +st: ST, +c: U64, +pos: Nat) -> U64:
+  match on:
+    case False{}: c
+    case True{}: sr_base_e(sr_ent_at(st, pos))
+
+def sr_base(+st: ST, +c: U64) -> U64:
+  +f = sr_find(st, c)
+  sr_base_go(Bool.and(sr_f_ok(f), U64.is_eq(sr_kr_kind(sr_kr_at(st, sr_f_pos(f))), 6u64)), st, c, sr_f_pos(f))
+
+def sr_spin_two(+st: ST, +c: U64, +a: U64) -> SR_S:
+  +fc = sr_find(st, c)
+  +fa = sr_find(st, a)
+  sr_spin_ax(sr_spin_cc(Bool.and(sr_f_ok(fc), U64.is_eq(sr_kr_kind(sr_kr_at(st, sr_f_pos(fc))), 5u64)), st, sr_f_pos(fc)),
+    sr_a1_ent(sr_f_ok(fa), st, sr_f_pos(fa)))
+
+def sr_spin_xs(+st: ST, +xs: List<&2, SA>) -> SR_S:
+  sr_spin_two(st, sr_base(st, sr_ref_of(sr_a_v(sr_nth(xs, 1n)))), sr_ref_of(sr_a_v(sr_nth(xs, 2n))))
+
+def sr_spin_of(+st: ST, +e: SE) -> SR_S:
+  SE{+id, +ps} = e
+  sr_spin_xs(st, sr_px_xs(sr_p0(ps)))
+
 def sr_surf_kd(+kind: U64, +st: ST, +e: SE) -> SR_S:
   match kind:
     case 10u64: sr_pl_of(st, e)
@@ -2939,6 +3039,7 @@ def sr_surf_kd(+kind: U64, +st: ST, +e: SE) -> SR_S:
     case 12u64: sr_cy_of(st, e)
     case 13u64: sr_to_of(st, e)
     case 27u64: sr_co_of(st, e)
+    case 32u64: sr_spin_of(st, e)
     case _: sr_s_fail()
 
 def sr_surf_f(+w: Bool, +st: ST, +pos: Nat) -> SR_S:
@@ -2998,12 +3099,17 @@ def sr_sf_to(+w: G.Torus) -> BL.ES:
     case G.To{+o, +a, +R, +r}: BL.es_ok("13," ++ BL.pt_s(o) ++ "," ++ BL.dr_s(a) ++ "," ++
       N.f_show(R) ++ "," ++ N.f_show(r))
 
+def sr_sf_co(+w: G.Cone) -> BL.ES:
+  match w:
+    case G.Co{+o, +a, +k}: BL.es_ok("15," ++ BL.pt_s(o) ++ "," ++ BL.dr_s(a) ++ "," ++ N.f_show(k))
+
 def sr_sf_of(+g: G.GVal) -> BL.ES:
   match g:
     case G.GV_pl{+w}: sr_sf_pl(w)
     case G.GV_sp{+w}: sr_sf_sp(w)
     case G.GV_cy{+w}: sr_sf_cy(w)
     case G.GV_to{+w}: sr_sf_to(w)
+    case G.GV_co{+w}: sr_sf_co(w)
     case _: BL.es_fail("step-surface-kind-not-in-profile")
 
 def sr_pnth_go(xs: List<&2, V.Point>, +i: Nat) -> SR_P:
@@ -4198,6 +4304,7 @@ def sr_ce_tm(+g: G.GVal, +ps: V.Point, +pe: V.Point, +e: Nat, +fwd: Bool) -> BL.
     case G.GV_sp{+w}: BL.es_ok(sr_ce_zero(e, fwd))
     case G.GV_cy{+w}: BL.es_ok(sr_ce_zero(e, fwd))
     case G.GV_to{+w}: BL.es_ok(sr_ce_zero(e, fwd))
+    case G.GV_co{+w}: BL.es_ok(sr_ce_zero(e, fwd))
     case _: BL.es_fail("step-trim-surface-not-in-profile")
 
 def sr_ce_ends4(+w: Bool, +g: G.GVal, +v0c: V.Point, +v1c: V.Point, +e: Nat, +fwd: Bool) ->
@@ -4682,6 +4789,7 @@ def sr_fail_surf(+kind: U64, +sid: U64) -> BL.PR:
     case 10u64: BL.pr_fail("step-plane-recovery-failed #" ++ U64.show(sid))
     case 11u64: BL.pr_fail("step-sphere-recovery-failed #" ++ U64.show(sid))
     case 12u64: BL.pr_fail("step-cylinder-recovery-failed #" ++ U64.show(sid))
+    case 32u64: BL.pr_fail("step-revolved-surface-not-a-circle #" ++ U64.show(sid))
     case 13u64: BL.pr_fail("step-torus-recovery-failed #" ++ U64.show(sid))
     case _: BL.pr_fail("step-surface-not-in-profile #" ++ U64.show(sid))
 

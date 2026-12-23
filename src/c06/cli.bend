@@ -29,6 +29,9 @@ import ../k2/kgap.bend as KG
 import ../c12/blob.bend as BL
 import ../c12/stepw.bend as SW
 import ../c12/stepr.bend as SR
+import ../c12/norm.bend as SN
+import ../c12/heal.bend as HL
+import ../c08/bool.bend as B8
 import ../c12/mesh.bend as MO
 import ../c14/asm.bend as AS
 import ../c15/pmi.bend as PM
@@ -48,6 +51,7 @@ import ../c13/req.bend as R
 import ./vsrv.bend as VS
 import ./draw.bend as DW
 import ./make.bend as MK
+import ./holes.bend as HO
 import ../k2/fasten.bend as FZ
 import ../k2/fan.bend as FN
 import ../k2/seal.bend as SL
@@ -102,7 +106,7 @@ def nr_s(r: M.NR) -> String:
     case M.NR_err{k, d}:
       M.Dg{w, l, y, f} = d
       E.line(k, w, l, y, f)
-    case M.NR_ok{+b, fx}: "ok " ++ M.fx_show(fx) ++ " | " ++ ms_s(M.body_ms(b)) ++ proof_s(M.xb_pr(M.bd_xb(b)))
+    case M.NR_ok{+b, fx}: "ok " ++ M.fx_show(fx) ++ " | " ++ ms_s(M.body_msx(b)) ++ proof_s(M.xb_pr(M.bd_xb(b)))
 
 def hx_why(r: M.NR) -> Bool:
   match r:
@@ -266,57 +270,115 @@ def cls_dim(+c: String, +nom: F64) -> M.Dim:
   M.Dm{nom, V.v2_x(v), V.v2_y(v)}
 
 def edit_param(+p: M.Part, +xs: List<&2, S.Sx>) -> M.Part:
-  M.Pt{+ps, +ns, +ms, +ts, +pts, +asms} = p
+  M.Pt{+ps, +ns, +ms, +ts, +pts, +asms, +tgs} = p
   +name = S.sx_s(S.sx_nth(xs, 1n))
   +four = Nat.is_eq(List.length(&2, S.Sx, xs), 4n)
   +c = Bool.pick(String, four, S.sx_s(S.sx_nth(xs, 3n)), "")
   +d = Bool.pick(M.Dim, four, cls_dim(c, S.some_v(S.num(S.sx_s(S.sx_nth(xs, 2n))))), dim_of(xs))
-  Bool.pick(M.Part, pm_has(ps, name), M.Pt{pm_set(ps, name, d, c), ns, ms, ts, pts, asms},
-    M.Pt{List.append(&2, M.Param, ps, [M.Pm{(max_id(ps, 0u64) + 1u64 : U64), name, d, c}]), ns, ms, ts, pts, asms})
+  Bool.pick(M.Part, pm_has(ps, name), M.Pt{pm_set(ps, name, d, c), ns, ms, ts, pts, asms, tgs},
+    M.Pt{List.append(&2, M.Param, ps, [M.Pm{(max_id(ps, 0u64) + 1u64 : U64), name, d, c}]), ns, ms, ts, pts, asms, tgs})
 
 def edit_node(+p: M.Part, +x: S.Sx) -> M.Part:
-  M.Pt{+ps, ns, +ms, +ts, +pts, +asms} = p
+  M.Pt{+ps, ns, +ms, +ts, +pts, +asms, +tgs} = p
   +xs = S.sx_xs(x)
   +ni = S.nis_of(ps)
-  M.Pt{ps, nd_set(ns, M.Nd{S.u64_of(S.sx_nth(xs, 1n)), S.op_of(S.sx_nth(xs, 2n), ni), S.it_of(S.sx_nth(xs, 3n))}), ms, ts, pts, asms}
+  M.Pt{ps, nd_set(ns, M.Nd{S.u64_of(S.sx_nth(xs, 1n)), S.op_of(S.sx_nth(xs, 2n), ni), S.it_of(S.sx_nth(xs, 3n))}), ms, ts, pts, asms, tgs}
 
 def edit_del(+p: M.Part, +xs: List<&2, S.Sx>) -> M.Part:
-  M.Pt{ps, ns, +ms, +ts, +pts, +asms} = p
-  M.Pt{ps, nd_del(ns, S.u64_of(S.sx_nth(xs, 1n))), ms, ts, pts, asms}
+  M.Pt{ps, ns, +ms, +ts, +pts, +asms, +tgs} = p
+  +id = S.u64_of(S.sx_nth(xs, 1n))
+  M.Pt{ps, nd_del(ns, id), ms, ts, pts, asms, M.tg_drop(tgs, id)}
 
 def edit_mat(+p: M.Part, +x: S.Sx) -> M.Part:
-  M.Pt{+ps, +ns, +ms, +ts, +pts, +asms} = p
-  M.Pt{ps, ns, KM.mat_set(ms, S.mt_of(x)), ts, pts, asms}
+  M.Pt{+ps, +ns, +ms, +ts, +pts, +asms, +tgs} = p
+  M.Pt{ps, ns, KM.mat_set(ms, S.mt_of(x)), ts, pts, asms, tgs}
 
 def edit_thr(+p: M.Part, +x: S.Sx) -> M.Part:
-  M.Pt{+ps, +ns, +ms, +ts, +pts, +asms} = p
-  M.Pt{ps, ns, ms, KT.th_set(ts, S.th_of(x)), pts, asms}
+  M.Pt{+ps, +ns, +ms, +ts, +pts, +asms, +tgs} = p
+  M.Pt{ps, ns, ms, KT.th_set(ts, S.th_of(x)), pts, asms, tgs}
 
 def edit_part(+p: M.Part, +x: S.Sx) -> M.Part:
-  M.Pt{+ps, +ns, +ms, +ts, +pts, +asms} = p
-  M.Pt{ps, ns, ms, ts, M.pr_set(pts, S.pr_of(x)), asms}
+  M.Pt{+ps, +ns, +ms, +ts, +pts, +asms, +tgs} = p
+  M.Pt{ps, ns, ms, ts, M.pr_set(pts, S.pr_of(x)), asms, tgs}
 
 def edit_del_part(+p: M.Part, +xs: List<&2, S.Sx>) -> M.Part:
-  M.Pt{+ps, +ns, +ms, +ts, +pts, +asms} = p
-  M.Pt{ps, ns, ms, ts, M.pr_del(pts, S.sx_s(S.sx_nth(xs, 1n))), asms}
+  M.Pt{+ps, +ns, +ms, +ts, +pts, +asms, +tgs} = p
+  M.Pt{ps, ns, ms, ts, M.pr_del(pts, S.sx_s(S.sx_nth(xs, 1n))), asms, tgs}
 
 def edit_asm(+p: M.Part, +x: S.Sx) -> M.Part:
-  M.Pt{+ps, +ns, +ms, +ts, +pts, +asms} = p
-  M.Pt{ps, ns, ms, ts, pts, M.ad_set(asms, S.ad_of(x))}
+  M.Pt{+ps, +ns, +ms, +ts, +pts, +asms, +tgs} = p
+  M.Pt{ps, ns, ms, ts, pts, M.ad_set(asms, S.ad_of(x)), tgs}
 
 def edit_del_asm(+p: M.Part, +xs: List<&2, S.Sx>) -> M.Part:
-  M.Pt{+ps, +ns, +ms, +ts, +pts, +asms} = p
-  M.Pt{ps, ns, ms, ts, pts, M.ad_del(asms, S.sx_s(S.sx_nth(xs, 1n)))}
+  M.Pt{+ps, +ns, +ms, +ts, +pts, +asms, +tgs} = p
+  M.Pt{ps, ns, ms, ts, pts, M.ad_del(asms, S.sx_s(S.sx_nth(xs, 1n))), tgs}
 
-def edit_one_9(is_da: Bool, +p: M.Part, +xs: List<&2, S.Sx>) -> M.Part:
+def edit_tag(+p: M.Part, +x: S.Sx) -> M.Part:
+  M.Pt{+ps, +ns, +ms, +ts, +pts, +asms, +tgs} = p
+  M.Pt{ps, ns, ms, ts, pts, asms, M.tg_set(tgs, S.tg_of(x))}
+
+def edit_del_tag(+p: M.Part, +xs: List<&2, S.Sx>) -> M.Part:
+  M.Pt{+ps, +ns, +ms, +ts, +pts, +asms, +tgs} = p
+  M.Pt{ps, ns, ms, ts, pts, asms, M.tg_del(tgs, S.u64_of(S.sx_nth(xs, 1n)), S.sx_s(S.sx_nth(xs, 2n)))}
+
+def pm_ren(ps: List<&2, M.Param>, +old: String, +new: String) -> List<&2, M.Param>:
+  match ps:
+    case []: []
+    case M.Pm{id, +name, dim, cls} <> t: M.Pm{id, Bool.pick(String, String.eq(name, old), new, name), dim, cls} <> pm_ren(t, old, new)
+
+def pm_del(ps: List<&2, M.Param>, +nm: String) -> List<&2, M.Param>:
+  match ps:
+    case []: []
+    case M.Pm{+id, +name, +dim, +cls} <> t:
+      +r = pm_del(t, nm)
+      Bool.pick(List<&2, M.Param>, String.eq(name, nm), r, M.Pm{id, name, dim, cls} <> r)
+
+def edit_ren_pm(+p: M.Part, +xs: List<&2, S.Sx>) -> M.Part:
+  M.Pt{+ps, +ns, +ms, +ts, +pts, +asms, +tgs} = p
+  M.Pt{pm_ren(ps, S.sx_s(S.sx_nth(xs, 1n)), S.sx_s(S.sx_nth(xs, 2n))), ns, ms, ts, pts, asms, tgs}
+
+def edit_del_pm(+p: M.Part, +xs: List<&2, S.Sx>) -> M.Part:
+  M.Pt{+ps, +ns, +ms, +ts, +pts, +asms, +tgs} = p
+  M.Pt{pm_del(ps, S.sx_s(S.sx_nth(xs, 1n))), ns, ms, ts, pts, asms, tgs}
+
+def edit_del_mat(+p: M.Part, +xs: List<&2, S.Sx>) -> M.Part:
+  M.Pt{+ps, +ns, +ms, +ts, +pts, +asms, +tgs} = p
+  M.Pt{ps, ns, KM.mat_del(ms, S.u64_of(S.sx_nth(xs, 1n))), ts, pts, asms, tgs}
+
+def edit_one_14(h: Bool, +p: M.Part, +xs: List<&2, S.Sx>) -> M.Part:
+  match h:
+    case True{}: edit_del_mat(p, xs)
+    case False{}: p
+
+def edit_one_13(h: Bool, +p: M.Part, +x: S.Sx, +xs: List<&2, S.Sx>) -> M.Part:
+  match h:
+    case True{}: edit_del_pm(p, xs)
+    case False{}: edit_one_14(S.head_is(x, "delete-material"), p, xs)
+
+def edit_one_12(h: Bool, +p: M.Part, +x: S.Sx, +xs: List<&2, S.Sx>) -> M.Part:
+  match h:
+    case True{}: edit_ren_pm(p, xs)
+    case False{}: edit_one_13(S.head_is(x, "delete-param"), p, x, xs)
+
+def edit_one_11(h: Bool, +p: M.Part, +x: S.Sx, +xs: List<&2, S.Sx>) -> M.Part:
+  match h:
+    case True{}: edit_del_tag(p, xs)
+    case False{}: edit_one_12(S.head_is(x, "rename-param"), p, x, xs)
+
+def edit_one_10(h: Bool, +p: M.Part, +x: S.Sx, +xs: List<&2, S.Sx>) -> M.Part:
+  match h:
+    case True{}: edit_tag(p, x)
+    case False{}: edit_one_11(S.head_is(x, "delete-tag"), p, x, xs)
+
+def edit_one_9(is_da: Bool, +p: M.Part, +x: S.Sx, +xs: List<&2, S.Sx>) -> M.Part:
   match is_da:
     case True{}: edit_del_asm(p, xs)
-    case False{}: p
+    case False{}: edit_one_10(S.head_is(x, "tag"), p, x, xs)
 
 def edit_one_8(is_as: Bool, +p: M.Part, +x: S.Sx, +xs: List<&2, S.Sx>) -> M.Part:
   match is_as:
     case True{}: edit_asm(p, x)
-    case False{}: edit_one_9(S.head_is(x, "delete-assembly"), p, xs)
+    case False{}: edit_one_9(S.head_is(x, "delete-assembly"), p, x, xs)
 
 def edit_one_7(is_dp: Bool, +p: M.Part, +x: S.Sx, +xs: List<&2, S.Sx>) -> M.Part:
   match is_dp:
@@ -436,15 +498,48 @@ def asm_edit_ok(+xs: List<&2, S.Sx>) -> Bool:
   +nm = S.sx_s(S.sx_nth(xs, 1n))
   Bool.and(Nat.is_le(3n, List.length(&2, S.Sx, xs)), Bool.not(String.is_empty(nm)))
 
-def edit_ok_9(h: Bool, +xs: List<&2, S.Sx>) -> Bool:
+def tag_edit_ok(+xs: List<&2, S.Sx>, +n: Nat) -> Bool:
+  Bool.and(Nat.is_eq(List.length(&2, S.Sx, xs), n), Bool.and(S.nat_ok(S.sx_nth(xs, 1n)),
+    Bool.and(Bool.not(String.is_empty(S.sx_s(S.sx_nth(xs, 2n)))), Bool.not(String.is_empty(S.sx_s(S.sx_nth(xs, Nat.sub(n, 1n))))))))
+
+def ren_edit_ok(+xs: List<&2, S.Sx>) -> Bool:
+  +nm = S.sx_s(S.sx_nth(xs, 2n))
+  Bool.and(Nat.is_eq(List.length(&2, S.Sx, xs), 3n), Bool.and(Bool.not(String.is_empty(nm)), Bool.not(S.is_some(S.num(nm)))))
+
+def edit_ok_14(h: Bool, +xs: List<&2, S.Sx>) -> Bool:
+  match h:
+    case True{}: Bool.and(Nat.is_eq(List.length(&2, S.Sx, xs), 2n), S.nat_ok(S.sx_nth(xs, 1n)))
+    case False{}: False{}
+
+def edit_ok_13(h: Bool, +x: S.Sx, +xs: List<&2, S.Sx>) -> Bool:
   match h:
     case True{}: del_nm_ok(xs)
-    case False{}: False{}
+    case False{}: edit_ok_14(S.head_is(x, "delete-material"), xs)
+
+def edit_ok_12(h: Bool, +x: S.Sx, +xs: List<&2, S.Sx>) -> Bool:
+  match h:
+    case True{}: ren_edit_ok(xs)
+    case False{}: edit_ok_13(S.head_is(x, "delete-param"), x, xs)
+
+def edit_ok_11(h: Bool, +x: S.Sx, +xs: List<&2, S.Sx>) -> Bool:
+  match h:
+    case True{}: tag_edit_ok(xs, 3n)
+    case False{}: edit_ok_12(S.head_is(x, "rename-param"), x, xs)
+
+def edit_ok_10(h: Bool, +x: S.Sx, +xs: List<&2, S.Sx>) -> Bool:
+  match h:
+    case True{}: tag_edit_ok(xs, 4n)
+    case False{}: edit_ok_11(S.head_is(x, "delete-tag"), x, xs)
+
+def edit_ok_9(h: Bool, +x: S.Sx, +xs: List<&2, S.Sx>) -> Bool:
+  match h:
+    case True{}: del_nm_ok(xs)
+    case False{}: edit_ok_10(S.head_is(x, "tag"), x, xs)
 
 def edit_ok_8(h: Bool, +x: S.Sx, +xs: List<&2, S.Sx>) -> Bool:
   match h:
     case True{}: asm_edit_ok(xs)
-    case False{}: edit_ok_9(S.head_is(x, "delete-assembly"), xs)
+    case False{}: edit_ok_9(S.head_is(x, "delete-assembly"), x, xs)
 
 def edit_ok_7(h: Bool, +x: S.Sx, +xs: List<&2, S.Sx>) -> Bool:
   match h:
@@ -652,7 +747,7 @@ def mat_r(r: M.NR, +m: Maybe<&2, M.Grade>) -> String:
     case M.NR_ok{+b, fx}: KM.mass_line(m, M.ms_vol(M.body_ms(b)))
 
 def threads_out(+p: M.Part, +n: U64, +old: List<&2, M.CE>) -> String:
-  M.Pt{+ps, +ns, +ms, +ts, pts, asms} = p
+  M.Pt{+ps, +ns, +ms, +ts, pts, asms, tgs} = p
   +r = node_solid(M.ev_for(p, [n], old), "threads", n)
   Bool.pick(String, M.nr_ok(r), "threads node " ++ U64.show(n) ++ "
 " ++ KT.ths_of_node(ts, n, M.nr_body(r)) ++ KSD.taps_s(p, n, old), "error: node failed; nothing listed" ++ M.nr_err_why(r))
@@ -693,7 +788,7 @@ def wall_q(+p: M.Part, +id: U64, +old: List<&2, M.CE>) -> String:
   thr_wall(nr_hx(r), r, p, id, old)
 
 def mass_out(+p: M.Part, +n: U64, +arg: String, +old: List<&2, M.CE>) -> String:
-  M.Pt{+ps, +ns, +ms, +ts, pts, asms} = p
+  M.Pt{+ps, +ns, +ms, +ts, pts, asms, tgs} = p
   +cs = M.ev_for(p, [n], old)
   +mo = mom_r(node_res(cs, n))
   +lean = Bool.and(Bool.and(String.eq(arg, ""), bp_r(node_res(cs, n))), String.starts_with(mo, "moments volume="))
@@ -770,7 +865,7 @@ def sens_go_ok(eq1: Bool, +ba: M.Body, +bb: M.Body, +bc: M.Body, +h: F64) -> Str
 
 def sens_go(a: M.NR, b: M.NR, c: M.NR, +h: F64) -> String:
   match a:
-    case M.NR_err{k, d}: "error: the nominal design fails at this node"
+    case M.NR_err{+k, +d}: "error: the node does not evaluate at the nominal design" ++ M.nr_why(k, d)
     case M.NR_ok{+ba, fa}:
       match b:
         case M.NR_err{k, d}: "no derivative: the design fails within the step (h=" ++ S.f_show(h) ++ ")"
@@ -798,12 +893,12 @@ def sens_run(fin: Bool, +p: M.Part, +ps: List<&2, M.Param>, +ns: List<&2, M.Node
     case True{}:
       +h = F64.mul(F64.max(F64.abs(nom), 1.0f64), 9.5367431640625e-07f64)
       +c0 = M.ev_for(p, [id], [])
-      +cp = M.ev_for(M.Pt{pm_bump(ps, name, h), ns, ms, ts, pts, asms}, [id], c0)
-      +cm = M.ev_for(M.Pt{pm_bump(ps, name, F64.neg(h)), ns, ms, ts, pts, asms}, [id], c0)
+      +cp = M.ev_for(M.Pt{pm_bump(ps, name, h), ns, ms, ts, pts, asms, []}, [id], c0)
+      +cm = M.ev_for(M.Pt{pm_bump(ps, name, F64.neg(h)), ns, ms, ts, pts, asms, []}, [id], c0)
       sens_rep(sens_go(node_raw(c0, id), node_raw(cp, id), node_raw(cm, id), h), c0, cp)
 
 def sens(+p: M.Part, +name: String, +id: U64) -> String:
-  M.Pt{+ps, +ns, +ms, +ts, +pts, +asms} = p
+  M.Pt{+ps, +ns, +ms, +ts, +pts, +asms, +tgs} = p
   +nom = pm_nom(ps, name)
   sens_run(T.is_finite(nom), p, ps, ns, ms, ts, pts, asms, name, id, nom)
 
@@ -1041,9 +1136,25 @@ def ads_err(asms: List<&2, M.AsmDef>, +pts: List<&2, M.PartRef>, +cs: List<&2, M
     case []: ""
     case +h <> t: ad_err_ar(AS.asm_parse_p(pts, M.ad_body(h)), M.ad_name(h), cs) ++ ads_err(t, pts, cs)
 
+def tg_err_one(has: Bool, +t: M.Tag) -> String:
+  match has:
+    case True{}: ""
+    case False{}: "error invalid-input | tag " ++ M.tg_key(t) ++ " | why: unknown-node " ++ U64.show(M.tg_node(t)) ++ " | fix: name an existing node ID\n"
+
+def tgs_err(xs: List<&2, M.Tag>, +cs: List<&2, M.CE>) -> String:
+  match xs:
+    case []: ""
+    case +h <> t: tg_err_one(M.ce_has(cs, M.tg_node(h)), h) ++ tgs_err(t, cs)
+
+def pms_err(ps: List<&2, M.Param>) -> String:
+  match ps:
+    case []: ""
+    case M.Pm{id, +name, dim, cls} <> +t:
+      Bool.pick(String, pm_has(t, name), "error invalid-input | param " ++ name ++ " | why: param-name-duplicate | fix: use a name no other parameter has\n", "") ++ pms_err(t)
+
 def part_errs(+p: M.Part, +cs: List<&2, M.CE>) -> String:
-  M.Pt{+ps, +ns, +ms, +ts, +pts, +asms} = p
-  KM.mats_err(ms, cs) ++ KT.ths_err(ts, cs) ++ prs_err(pts, cs) ++ ads_err(asms, pts, cs)
+  M.Pt{+ps, +ns, +ms, +ts, +pts, +asms, +tgs} = p
+  KM.mats_err(ms, cs) ++ KT.ths_err(ts, cs) ++ prs_err(pts, cs) ++ ads_err(asms, pts, cs) ++ tgs_err(tgs, cs) ++ pms_err(ps)
 
 def commit_e(+path: String, +p: M.Part, +cs: List<&2, M.CE>, +errs: String) -> IO(String):
   +head = ces_s(cs) ++ errs
@@ -1056,7 +1167,7 @@ def commit(+path: String, +p: M.Part, +cs: List<&2, M.CE>) -> IO(String):
 
 def apply_go(ok: Bool, +path: String, +p: M.Part, +m: String) -> IO(String):
   match ok:
-    case False{}: IO.pure(String, Bool.pick(String, String.is_empty(m), "error invalid-input | apply | why: edits must be (param NAME NOM [LO HI | CLASS]) with finite numbers LO <= NOM <= HI and CLASS an ISO 286 tolerance class, (node ID OP INTENT), (delete ID), (material ...), (thread ...), (part NAME NODE), (delete-part NAME), (assembly NAME ...) or (delete-assembly NAME) | fix: correct the edit syntax",
+    case False{}: IO.pure(String, Bool.pick(String, String.is_empty(m), "error invalid-input | apply | why: edits must be (param NAME NOM [LO HI | CLASS]) with finite numbers LO <= NOM <= HI and CLASS an ISO 286 tolerance class, (node ID OP INTENT), (delete ID), (material ...), (delete-material ID), (thread ...), (part NAME NODE), (delete-part NAME), (assembly NAME ...), (delete-assembly NAME), (tag NODE KEY VALUE), (delete-tag NODE KEY), (rename-param OLD NEW) or (delete-param NAME) | fix: correct the edit syntax",
       "error invalid-input | edit | why: " ++ m ++ "\nrejected: the design was not changed"))
     case True{}: commit(path, p, M.ev_part(p, []))
 
@@ -1076,7 +1187,7 @@ def cmd_code(+c: String) -> U64:
   Bool.pick(U64, String.eq(c, "surf"), 25u64,
   Bool.pick(U64, String.eq(c, "blade"), 26u64, Bool.pick(U64, String.eq(c, "diag"), 27u64,
   Bool.pick(U64, String.eq(c, "threads"), 28u64, Bool.pick(U64, String.eq(c, "balance"), 29u64, Bool.pick(U64, String.eq(c, "rotor"), 30u64,
-  Bool.pick(U64, String.eq(c, "modes"), 31u64, Bool.pick(U64, String.eq(c, "spin"), 32u64, Bool.pick(U64, String.eq(c, "machine"), 33u64, Bool.pick(U64, String.eq(c, "batch"), 34u64, Bool.pick(U64, String.eq(c, "scene"), 35u64, Bool.pick(U64, String.eq(c, "std"), 36u64, Bool.pick(U64, String.eq(c, "drawing"), 37u64, Bool.pick(U64, String.eq(c, "make"), 38u64, Bool.pick(U64, String.eq(c, "fasten"), 39u64, Bool.pick(U64, String.eq(c, "iface"), 40u64, Bool.pick(U64, String.eq(c, "fan"), 41u64, Bool.pick(U64, String.eq(c, "seal"), 42u64, Bool.pick(U64, String.eq(c, "flange"), 43u64, Bool.pick(U64, String.eq(c, "forced"), 44u64, Bool.pick(U64, String.eq(c, "load"), 45u64, Bool.pick(U64, String.eq(c, "solve_sketch"), 46u64, Bool.pick(U64, String.eq(c, "edges"), 47u64, 0u64)))))))))))))))))))))))))))))))))))))))))))))))
+  Bool.pick(U64, String.eq(c, "modes"), 31u64, Bool.pick(U64, String.eq(c, "spin"), 32u64, Bool.pick(U64, String.eq(c, "machine"), 33u64, Bool.pick(U64, String.eq(c, "batch"), 34u64, Bool.pick(U64, String.eq(c, "scene"), 35u64, Bool.pick(U64, String.eq(c, "std"), 36u64, Bool.pick(U64, String.eq(c, "drawing"), 37u64, Bool.pick(U64, String.eq(c, "make"), 38u64, Bool.pick(U64, String.eq(c, "fasten"), 39u64, Bool.pick(U64, String.eq(c, "iface"), 40u64, Bool.pick(U64, String.eq(c, "fan"), 41u64, Bool.pick(U64, String.eq(c, "seal"), 42u64, Bool.pick(U64, String.eq(c, "flange"), 43u64, Bool.pick(U64, String.eq(c, "forced"), 44u64, Bool.pick(U64, String.eq(c, "load"), 45u64, Bool.pick(U64, String.eq(c, "solve_sketch"), 46u64, Bool.pick(U64, String.eq(c, "edges"), 47u64, Bool.pick(U64, String.eq(c, "field"), 48u64, 0u64))))))))))))))))))))))))))))))))))))))))))))))))
 
 def apply_parsed(r: S.PS, +path: String, +p: M.Part) -> IO(String):
   S.PS{+ok, +xs} = r
@@ -1239,7 +1350,7 @@ def bal_node(r: M.NR, +m: Maybe<&2, M.Grade>, +p: List<&2, I.I>, +d: List<&2, I.
       bal_grade(m, b, p, d, rpm, g))
 
 def bal_args(+ok: Bool, +p: M.Part, +n: U64, +pt: List<&2, I.I>, +dx: F64, +dy: F64, +dz: F64, +rpm: F64, +g: F64, +old: List<&2, M.CE>) -> String:
-  M.Pt{+ps, +ns, +ms, +ts, pts, asms} = p
+  M.Pt{+ps, +ns, +ms, +ts, pts, asms, tgs} = p
   +l = F64.sqrt(F64.add(F64.add(F64.mul(dx, dx), F64.mul(dy, dy)), F64.mul(dz, dz)))
   Bool.pick(String, Bool.and(ok, F64.is_lt(0.0f64, l)),
     bal_node(node_res(M.ev_for(p, [n], old), n), KM.mat_of(ms, ns, n), pt, [I.ipt(F64.div(dx, l)), I.ipt(F64.div(dy, l)), I.ipt(F64.div(dz, l))], rpm, g),
@@ -1276,7 +1387,7 @@ def mach_placed(+b: M.Body) -> Ty.Brep:
 def fe_run(kind: U64, +b: M.Body, +h: F64, +e: F64, +nu: F64, +rt: F64, +c: K3S.CL, +k: Nat, +w: F64, +ld: K3S.LD) -> String:
   match kind:
     case 3u64: K3S.load_s(SOL.fds_of(mach_placed(b)), h, e, nu, rt, c, ld)
-    case 1u64: K3S.modes_s(SOL.fds_of(mach_placed(b)), h, e, nu, rt, c, k, w)
+    case 1u64: K3S.modes_s(SOL.fds_of(mach_placed(b)), h, e, nu, rt, c, k, w, K3S.ld_fld(ld))
     case 2u64: K3S.forced_s(SOL.fds_of(mach_placed(b)), h, e, nu, rt, c, k, w)
     case _: K3S.spin_s(SOL.fds_of(mach_placed(b)), h, e, nu, rt, c, w, K3M.even(b, pt_iv(K3S.cl_p(c)), dr_iv(K3S.cl_d(c))))
 
@@ -1305,7 +1416,7 @@ def fe_node(r: M.NR, +m: Maybe<&2, M.Grade>, +kind: U64, +c: K3S.CL, +k: Nat, +h
 def fe_args(ok: Bool, +p: M.Part, +n: U64, +kind: U64, +c: K3S.CL, +k: Nat, +h: F64, +w: F64, +ld: K3S.LD, +verb: String, +use: String, +old: List<&2, M.CE>) -> String:
   match ok:
     case True{}:
-      M.Pt{ps, +ns, +ms, ts, pts, asms} = p
+      M.Pt{ps, +ns, +ms, ts, pts, asms, tgs} = p
       fe_node(node_res(M.ev_for(p, [n], old), n), KM.mat_of(ms, ns, n), kind, c, k, h, w, ld, verb)
     case False{}: "error invalid-input | " ++ verb ++ " | why: needs " ++ use ++ " | fix: correct the arguments"
 
@@ -1348,10 +1459,10 @@ def cl_valid(+xs: List<&2, String>, +i: Nat, +r0: Bool) -> Bool:
     Bool.and(F64.is_lt(0.0f64, F64.add(F64.add(F64.mul(dx, dx), F64.mul(dy, dy)), F64.mul(dz, dz))),
       Bool.or(F64.is_lt(0.0f64, f_arg(xs, Nat.add(i, 6n))), Bool.and(r0, F64.is_eq(f_arg(xs, Nat.add(i, 6n)), 0.0f64)))))
 
-def ld0() -> K3S.LD:
-  K3S.LD{V.Dr{0.0f64, 0.0f64, 0.0f64}, V.Pt{0.0f64, 0.0f64, 0.0f64}, V.Pt{0.0f64, 0.0f64, 0.0f64}}
+def ld0(+fld: Bool) -> K3S.LD:
+  K3S.LD{V.Dr{0.0f64, 0.0f64, 0.0f64}, V.Pt{0.0f64, 0.0f64, 0.0f64}, V.Pt{0.0f64, 0.0f64, 0.0f64}, fld}
 
-def load_out(+p: M.Part, +xs: List<&2, String>, +old: List<&2, M.CE>) -> String:
+def load_out(+p: M.Part, +xs: List<&2, String>, +old: List<&2, M.CE>, +fld: Bool) -> String:
   +na = List.length(&2, String, xs)
   +pl = String.eq(S.arg_at(xs, 11n), "plane")
   +re = String.eq(S.arg_at(xs, 11n), "region")
@@ -1363,10 +1474,10 @@ def load_out(+p: M.Part, +xs: List<&2, String>, +old: List<&2, M.CE>) -> String:
     Bool.pick(Bool, re, Bool.and(Bool.and(Nat.is_le(6n, List.length(&2, F64, ns)), Nat.is_eq(Nat.mod(List.length(&2, F64, ns), 2n), 0n)), Bool.and(fin_all(ns), cl_valid(xs, 12n, True{}))),
       Bool.and(Nat.is_eq(na, Bool.pick(Nat, pl, 19n, 18n)), cl_valid(xs, c0, False{}))))
   fe_args(ok, p, S.u64_of(S.Sx_a{S.arg_at(xs, 0n)}), 3u64, cl_of(True{}, xs, c0, pl, pts_of(ns, 0.0f64, False{})), 0n, h, 0.0f64,
-    K3S.LD{V.Dr{f_arg(xs, 2n), f_arg(xs, 3n), f_arg(xs, 4n)}, V.Pt{f_arg(xs, 5n), f_arg(xs, 6n), f_arg(xs, 7n)}, V.Pt{f_arg(xs, 8n), f_arg(xs, 9n), f_arg(xs, 10n)}},
+    K3S.LD{V.Dr{f_arg(xs, 2n), f_arg(xs, 3n), f_arg(xs, 4n)}, V.Pt{f_arg(xs, 5n), f_arg(xs, 6n), f_arg(xs, 7n)}, V.Pt{f_arg(xs, 8n), f_arg(xs, 9n), f_arg(xs, 10n)}, fld},
     "load", "NODE H FX FY FZ X0 Y0 Z0 X1 Y1 Z1 then a clamp: PX PY PZ DX DY DZ R (nodes within R of the axis), plane PX PY PZ NX NY NZ R (nodes within R of the plane) or region PX PY PZ DX DY DZ R0 A0 R1 A1 R2 A2 ... (nodes inside the polygon of radius from the axis and position along it); the force (FX, FY, FZ) in N is spread as a uniform traction over the boundary triangles whose centroid lies in the box, H > 0", old)
 
-def modes_out(+p: M.Part, +xs: List<&2, String>, +old: List<&2, M.CE>, +verb: String) -> String:
+def modes_out(+p: M.Part, +xs: List<&2, String>, +old: List<&2, M.CE>, +verb: String, +fld: Bool) -> String:
   +na = List.length(&2, String, xs)
   +pl = String.eq(S.arg_at(xs, 3n), "plane")
   +re = String.eq(S.arg_at(xs, 3n), "region")
@@ -1380,14 +1491,25 @@ def modes_out(+p: M.Part, +xs: List<&2, String>, +old: List<&2, M.CE>, +verb: St
     Bool.pick(Bool, re, rg_valid(ns, xs), Bool.and(Bool.or(Bool.not(on), cl_valid(xs, c0, False{})), Bool.or(Bool.or(pl, Nat.is_lt(na, 11n)), F64.is_lt(0.0f64, rpm)))))
   +shape = Bool.or(re, Bool.or(Nat.is_eq(na, 3n), Bool.or(Nat.is_eq(na, 10n), Nat.is_eq(na, 11n))))
   fe_args(Bool.and(ok, shape), p, S.u64_of(S.Sx_a{S.arg_at(xs, 0n)}), Bool.pick(U64, String.eq(verb, "forced"), 2u64, 1u64),
-    cl_of(on, xs, c0, pl, pts_of(ns, 0.0f64, False{})), k, h, F64.div(F64.mul(rpm, 6.283185307179586f64), 60.0f64), ld0(),
+    cl_of(on, xs, c0, pl, pts_of(ns, 0.0f64, False{})), k, h, F64.div(F64.mul(rpm, 6.283185307179586f64), 60.0f64), ld0(fld),
     verb, "NODE K H [PX PY PZ DX DY DZ R [RPM]] or NODE K H plane PX PY PZ NX NY NZ R or NODE K H region RPM PX PY PZ DX DY DZ R0 A0 R1 A1 R2 A2 ... (held inside the polygon of radius from the axis and axial position along it, at least three vertices, RPM 0 for a still part), with 1 <= K <= 40, H > 0, a non-zero axis or normal, R > 0 and RPM > 0", old)
+
+def rest_of(xs: List<&2, String>) -> List<&2, String>:
+  match xs:
+    case []: []
+    case x <> +t: t
+
+def field_out(+p: M.Part, +xs: List<&2, String>, +old: List<&2, M.CE>) -> String:
+  +of = S.arg_at(xs, 0n)
+  +t = rest_of(xs)
+  Bool.pick(String, String.eq(of, "load"), load_out(p, t, old, True{}), Bool.pick(String, String.eq(of, "modes"), modes_out(p, t, old, "modes", True{}),
+    "error invalid-input | field | why: needs load or modes and then the arguments of that command | fix: correct the arguments"))
 
 def spin_out(+p: M.Part, +xs: List<&2, String>, +old: List<&2, M.CE>) -> String:
   +rpm = f_arg(xs, 1n)
   +h = f_arg(xs, 2n)
   +ok = Bool.and(Nat.is_eq(List.length(&2, String, xs), 10n), Bool.and(Bool.and(F64.is_lt(0.0f64, rpm), F64.is_lt(0.0f64, h)), cl_valid(xs, 3n, True{})))
-  fe_args(ok, p, S.u64_of(S.Sx_a{S.arg_at(xs, 0n)}), 0u64, cl_of(F64.is_lt(0.0f64, f_arg(xs, 9n)), xs, 3n, False{}, []), 0n, h, F64.div(F64.mul(rpm, 6.283185307179586f64), 60.0f64), ld0(),
+  fe_args(ok, p, S.u64_of(S.Sx_a{S.arg_at(xs, 0n)}), 0u64, cl_of(F64.is_lt(0.0f64, f_arg(xs, 9n)), xs, 3n, False{}, []), 0n, h, F64.div(F64.mul(rpm, 6.283185307179586f64), 60.0f64), ld0(False{}),
     "spin", "NODE RPM H PX PY PZ DX DY DZ R with RPM > 0, H > 0, a non-zero axis and a clamp radius R > 0 about it (R = 0 spins a free, balanced part)", old)
 
 def mach_open(op: Bool, +b: M.Body, +t: K3X.TL, +five: Bool, +ns: Nat) -> String:
@@ -1617,28 +1739,41 @@ def draw_write(+w: Bool, +d: DW.Dw, +out: String, +id: U64) -> IO(String):
       do IO<String>:
         u : Unit <- write_file(out, DW.dw_s(d))
         IO.pure(String, "wrote " ++ out ++ " drawing node " ++ U64.show(id) ++ " views FRONT TOP LEFT (ISO first-angle) segments visible=" ++ Nat.show(DW.dw_nv(d)) ++
-          " hidden=" ++ Nat.show(DW.dw_nh(d)) ++ " threads=" ++ Nat.show(DW.dw_nt(d)) ++ " (ISO 6410-1 conventional) format DXF R12 layers VISIBLE HIDDEN THIN DIM TEXT sizes from the certified box; edges sampled and silhouettes taken from a closed mesh, both within chord 0.05 mm, hidden-line depth tolerance 0.1 mm")
+          " hidden=" ++ Nat.show(DW.dw_nh(d)) ++ " threads=" ++ Nat.show(DW.dw_nt(d)) ++ " (ISO 6410-1 conventional) format DXF R12 layers VISIBLE HIDDEN THIN DIM TEXT CENTER sizes from the certified box, holes, bores, shafts and threads tagged and listed from their exact faces; edges sampled and silhouettes taken from a closed mesh, both within chord 0.05 mm, hidden-line depth tolerance 0.1 mm")
     case False{}: IO.pure(String, "refused " ++ DW.dw_why(d) ++ " | drawing | fix: report the design; the mesh behind the views must close")
 
-def make_q(ok: Bool, +pr: String, +b: M.Body, +id: U64) -> String:
+def make_mw(m: Maybe<&2, M.Grade>) -> String:
+  match m:
+    case None{}: "this part has no material; bind one with (material NODE GRADE)"
+    case Some{+g}:
+      M.Gr{node, +gn, +rho, cte, e, nu} = g
+      Bool.pick(String, F64.is_lt(rho, 3000.0f64), "", "this part is " ++ gn)
+
+def make_q(ok: Bool, +pr: String, +b: M.Body, +id: U64, +mw: String) -> String:
   match ok:
-    case True{}: MK.make_body(b, id, pr)
+    case True{}: MK.make_body(b, id, pr, mw)
     case False{}: "error invalid-input | make @ node " ++ U64.show(id) ++ " | why: make-process-unknown: " ++ pr ++ " | fix: write make NODE mill, make NODE lathe, make NODE fdm or make NODE sla"
 
-def make_p(+pr: String, +b: M.Body, +id: U64) -> String:
-  make_q(Bool.or(Bool.or(String.eq(pr, "mill"), String.eq(pr, "lathe")), Bool.or(String.eq(pr, "fdm"), String.eq(pr, "sla"))), pr, b, id)
+def make_p(+pr: String, +b: M.Body, +id: U64, +mw: String) -> String:
+  make_q(Bool.or(Bool.or(String.eq(pr, "mill"), String.eq(pr, "lathe")), Bool.or(String.eq(pr, "fdm"), String.eq(pr, "sla"))), pr, b, id, mw)
 
-def make_out(r: M.NR, +pr: String, +id: U64) -> String:
+def make_out(r: M.NR, +pr: String, +id: U64, +mw: String) -> String:
   match r:
     case M.NR_err{k, d}: "error: node failed; nothing to check" ++ M.nr_why(k, d)
-    case M.NR_ok{+b, fx}: make_p(pr, b, id)
+    case M.NR_ok{+b, fx}: make_p(pr, b, id, mw)
 
-def draw_out(r: M.NR, +out: String, +id: U64) -> IO(String):
+def draw_out(r: M.NR, +out: String, +id: U64, +es: List<&2, KSD.Ent>) -> IO(String):
   match r:
     case M.NR_err{k, d}: IO.pure(String, "error: node failed; nothing drawn" ++ M.nr_why(k, d))
     case M.NR_ok{+b, fx}:
-      +d = DW.draw_body(b, id)
+      +d = HO.draw(b, id, es)
       draw_write(DW.dw_ok(d), d, out, id)
+
+def draw_ev(+p: M.Part, +id: U64, +out: String, +cs: List<&2, M.CE>) -> IO(String):
+  draw_out(node_solid(cs, "drawing", id), out, id, KSD.ents_of(p, id, cs))
+
+def draw_q(+p: M.Part, +id: U64, +out: String, +old: List<&2, M.CE>) -> IO(String):
+  draw_ev(p, id, out, M.ev_for(p, [id], old))
 
 def step_write_go(+w: Bool, +r: SW.WS, +out: String) -> IO(String):
   match w:
@@ -1676,7 +1811,7 @@ def is_some_g(m: Maybe<&2, M.Grade>) -> Bool:
 
 
 def has_k2(+p: M.Part, +n: U64) -> Bool:
-  M.Pt{+ps, +ns, +ms, +ts, pts, asms} = p
+  M.Pt{+ps, +ns, +ms, +ts, pts, asms, tgs} = p
   Bool.or(is_some_g(KM.mat_of(ms, ns, n)), KT.th_any(ts, n))
 
 
@@ -1893,11 +2028,11 @@ def imp_b1(+w: Bool, +p: BL.PR) -> M.NR:
   match w:
     case False{}: M.bad("import", "step data", BL.pr_why(p), "re-import the STEP file")
     case True{}:
-      +e = BL.brep_s(BL.pr_b(p))
+      +e = BL.brep_s(HL.heal(BL.pr_b(p)))
       imp_nr(BL.es_ok_of(e), e)
 
 def imp_step(+data: String) -> M.NR:
-  +p = SR.sr_file(data)
+  +p = SN.file(data)
   imp_b1(BL.pr_ok_of(p), p)
 
 def imp_apr_nr(+w: Bool, +e: BL.ES, +tol: Bool) -> M.NR:
@@ -2044,7 +2179,7 @@ def solve_sk_go(emp: Bool, +rest: List<&2, String>, +p: M.Part) -> String:
   match emp:
     case True{}: "error invalid-input | solve_sketch | why: missing-argument | fix: pass a sketch node ID or an inline (sketch ...) s-expression"
     case False{}:
-      M.Pt{+ps, +ns, ms, ts, pts, asms} = p
+      M.Pt{+ps, +ns, ms, ts, pts, asms, tgs} = p
       solve_sk_id(U64.read(S.arg_at(rest, 0n)), Nat.is_eq(List.length(&2, String, rest), 1n), rest, ps, ns, X.env_of(M.pvs_of(ps)))
 
 def solve_sk_out(+p: M.Part, +rest: List<&2, String>) -> String:
@@ -2100,7 +2235,7 @@ def pmi_k(fits: Bool, +p: M.Part, +ms: List<&2, M.Grade>, +rest: List<&2, String
     case False{}: pmi_vc_go(PM.verb_code(S.arg_at(rest, 0n)), p, rest)
 
 def pmi_run(+p: M.Part, +rest: List<&2, String>) -> IO(String):
-  M.Pt{+ps, +ns, +ms, +ts, pts, asms} = p
+  M.Pt{+ps, +ns, +ms, +ts, pts, asms, tgs} = p
   pmi_k(String.eq(S.arg_at(rest, 0n), "fits"), p, ms, rest)
 
 def flat_k(+g: SH.GR, +id: U64, +sc: SH.SC, +e: X.Env, +klo: F64, +khi: F64) -> String:
@@ -2140,7 +2275,7 @@ def flat_has(+has: Bool, +cs: List<&2, M.CE>, +ns: List<&2, M.Node>, +e: X.Env, 
     case True{}: flat_nr(M.nr_ok(node_res(cs, id)), M.sh_chain(ns, id), ns, e, id, klo, khi)
 
 def flat_go(+p: M.Part, +xs: List<&2, String>, +old: List<&2, M.CE>) -> String:
-  M.Pt{+ps, +ns, +ms, +ts, pts, asms} = p
+  M.Pt{+ps, +ns, +ms, +ts, pts, asms, tgs} = p
   +id = S.u64_of(S.Sx_a{S.arg_at(xs, 0n)})
   +klo = f_or_nan(S.dec(S.arg_at(xs, 1n)))
   +khi = f_or_nan(S.dec(S.arg_at(xs, 2n)))
@@ -2177,7 +2312,7 @@ def fd_txt(ok: Bool, +p: M.Part, +xs: List<&2, String>, +txt: String, +old: List
   match ok:
     case False{}: IO.pure(String, txt)
     case True{}:
-      M.Pt{+ps, +ns, +ms, +ts, pts, asms} = p
+      M.Pt{+ps, +ns, +ms, +ts, pts, asms, tgs} = p
       +id = S.u64_of(S.Sx_a{S.arg_at(xs, 0n)})
       +k = F64.mul(0.5f64, F64.add(f_or_nan(S.dec(S.arg_at(xs, 1n))), f_or_nan(S.dec(S.arg_at(xs, 2n)))))
       +sf = M.sf_find(ns, id)
@@ -2208,13 +2343,13 @@ def blade_has(+has: Bool, +cs: List<&2, M.CE>, +ns: List<&2, M.Node>, +e: X.Env,
     case True{}: blade_nr(M.nr_ok(node_res(cs, id)), M.bl_chain(ns, id), e, id)
 
 def blade_go(+p: M.Part, +xs: List<&2, String>, +old: List<&2, M.CE>) -> String:
-  M.Pt{+ps, +ns, +ms, +ts, pts, asms} = p
+  M.Pt{+ps, +ns, +ms, +ts, pts, asms, tgs} = p
   +id = S.u64_of(S.Sx_a{S.arg_at(xs, 0n)})
   +cs = M.ev_for(p, [id], old)
   blade_has(M.ce_has(cs, id), cs, ns, X.env_of(M.pvs_of(ps)), id)
 
 def surf_go(+p: M.Part, +xs: List<&2, String>, +old: List<&2, M.CE>) -> String:
-  M.Pt{+ps, +ns, +ms, +ts, pts, asms} = p
+  M.Pt{+ps, +ns, +ms, +ts, pts, asms, tgs} = p
   +id = S.u64_of(S.Sx_a{S.arg_at(xs, 0n)})
   +cs = M.ev_for(p, [id], old)
   surf_has(M.ce_has(cs, id), cs, ns, X.env_of(M.pvs_of(ps)), id)
@@ -2284,9 +2419,10 @@ def run_go(code: U64, +cmd: String, +path: String, +rest: List<&2, String>, +p: 
     case 28u64: IO.pure(String, threads_out(p, S.u64_of(S.Sx_a{S.arg_at(rest, 0n)}), old))
     case 29u64: IO.pure(String, bal_out(p, rest, old))
     case 30u64: IO.pure(String, K3B.rotor_s(S.arg_at(rest, 0n)))
-    case 31u64: IO.pure(String, modes_out(p, rest, old, "modes"))
-    case 44u64: IO.pure(String, modes_out(p, rest, old, "forced"))
-    case 45u64: IO.pure(String, load_out(p, rest, old))
+    case 31u64: IO.pure(String, modes_out(p, rest, old, "modes", False{}))
+    case 44u64: IO.pure(String, modes_out(p, rest, old, "forced", False{}))
+    case 45u64: IO.pure(String, load_out(p, rest, old, False{}))
+    case 48u64: IO.pure(String, field_out(p, rest, old))
     case 46u64: IO.pure(String, solve_sk_out(p, rest))
     case 47u64: IO.pure(String, edges_out(p, S.u64_of(S.Sx_a{S.arg_at(rest, 0n)}), old))
     case 32u64: IO.pure(String, spin_out(p, rest, old))
@@ -2298,9 +2434,9 @@ def run_go(code: U64, +cmd: String, +path: String, +rest: List<&2, String>, +p: 
     case 41u64: IO.pure(String, fan_go(p, rest, old))
     case 42u64: IO.pure(String, seal_cmd(p, rest, old))
     case 43u64: IO.pure(String, flange_cmd(p, rest, old))
-    case 37u64: draw_out(node_solid(M.ev_for(p, [S.u64_of(S.Sx_a{S.arg_at(rest, 0n)})], old), "drawing", S.u64_of(S.Sx_a{S.arg_at(rest, 0n)})), S.arg_at(rest, 1n), S.u64_of(S.Sx_a{S.arg_at(rest, 0n)}))
-    case 38u64: IO.pure(String, make_out(node_solid(M.ev_for(p, [S.u64_of(S.Sx_a{S.arg_at(rest, 0n)})], old), "make", S.u64_of(S.Sx_a{S.arg_at(rest, 0n)})), S.arg_at(rest, 1n), S.u64_of(S.Sx_a{S.arg_at(rest, 0n)})))
-    case _: IO.pure(String, "error unknown command " ++ cmd ++ " | use new, show, eval, apply, measure, faces, edges, sens, tess, zone, classify, check, dist, extrema, mass, section, interf, clearance, wall, step, archive, stl, 3mf, asm, pmi, flat, surf, blade, diag, threads, balance, rotor, modes, forced, load, solve_sketch, spin, machine, batch, scene, std, drawing, make, fasten, iface, fan, seal, flange")
+    case 37u64: draw_q(p, S.u64_of(S.Sx_a{S.arg_at(rest, 0n)}), S.arg_at(rest, 1n), old)
+    case 38u64: IO.pure(String, make_out(node_solid(M.ev_for(p, [S.u64_of(S.Sx_a{S.arg_at(rest, 0n)})], old), "make", S.u64_of(S.Sx_a{S.arg_at(rest, 0n)})), S.arg_at(rest, 1n), S.u64_of(S.Sx_a{S.arg_at(rest, 0n)}), make_mw(KM.mat_of(M.pt_ms(p), M.pt_ns(p), S.u64_of(S.Sx_a{S.arg_at(rest, 0n)})))))
+    case _: IO.pure(String, "error unknown command " ++ cmd ++ " | use new, show, eval, apply, measure, faces, edges, sens, tess, zone, classify, check, dist, extrema, mass, section, interf, clearance, wall, step, archive, stl, 3mf, asm, pmi, flat, surf, blade, diag, threads, balance, rotor, modes, forced, load, field, solve_sketch, spin, machine, batch, scene, std, drawing, make, fasten, iface, fan, seal, flange")
 
 def run_cancel_go(is_diag: Bool, +cmd: String, +path: String) -> IO(String):
   match is_diag:
@@ -2358,7 +2494,7 @@ def run_dec(d: R.Dec, +code: U64, +cmd: String, +path: String, +rest: List<&2, S
     case R.D_over{}: run_over_go(String.eq(cmd, "diag"), cmd, path)
 
 def run_part(+cmd: String, +path: String, +rest: List<&2, String>, +p: M.Part, +cap: U64, +cancel: Bool) -> IO(String):
-  M.Pt{+ps, +ns, +ms, +ts, pts, asms} = p
+  M.Pt{+ps, +ns, +ms, +ts, pts, asms, tgs} = p
   run_dec(R.dec_of(cancel, R.over_ids(M.nd_ids(ns), U64.to_nat(cap))), cmd_code(cmd), cmd, path, rest, p)
 
 def run_ok(ok: Bool, +xs: List<&2, S.Sx>, +cmd: String, +path: String, +rest: List<&2, String>, +cap: U64, +cancel: Bool) -> IO(String):
@@ -2512,6 +2648,7 @@ def verb_ids(code: U64, +p: M.Part, +rest: List<&2, String>) -> List<&2, U64>:
     case 47u64: [S.u64_of(S.Sx_a{S.arg_at(rest, 0n)})]
     case 44u64: [S.u64_of(S.Sx_a{S.arg_at(rest, 0n)})]
     case 45u64: [S.u64_of(S.Sx_a{S.arg_at(rest, 0n)})]
+    case 48u64: [S.u64_of(S.Sx_a{S.arg_at(rest, 1n)})]
     case _: []
 
 def batch_need_all_zz(cs: List<&2, List<&2, String>>, zz: Bool) -> Bool:
@@ -2611,7 +2748,7 @@ def srv_commit(s: Socket, +path: String, +p: M.Part, +cs: List<&2, M.CE>, +sc: L
 
 def srv_apply(ok: Bool, s: Socket, +path: String, +p: M.Part, +m: String, +old_cs: List<&2, M.CE>, +sc: List<&2, SE>) -> IO(List<&2, SE>):
   match ok:
-    case False{}: srv_answer(s, IO.pure(String, Bool.pick(String, String.is_empty(m), "error invalid-input | apply | why: edits must be (param NAME NOM [LO HI | CLASS]) with finite numbers LO <= NOM <= HI and CLASS an ISO 286 tolerance class, (node ID OP INTENT), (delete ID), (material ...), (thread ...), (part NAME NODE), (delete-part NAME), (assembly NAME ...) or (delete-assembly NAME) | fix: correct the edit syntax",
+    case False{}: srv_answer(s, IO.pure(String, Bool.pick(String, String.is_empty(m), "error invalid-input | apply | why: edits must be (param NAME NOM [LO HI | CLASS]) with finite numbers LO <= NOM <= HI and CLASS an ISO 286 tolerance class, (node ID OP INTENT), (delete ID), (material ...), (delete-material ID), (thread ...), (part NAME NODE), (delete-part NAME), (assembly NAME ...), (delete-assembly NAME), (tag NODE KEY VALUE), (delete-tag NODE KEY), (rename-param OLD NEW) or (delete-param NAME) | fix: correct the edit syntax",
       "error invalid-input | edit | why: " ++ m ++ "\nrejected: the design was not changed")), sc)
     case True{}: srv_commit(s, path, p, M.ev_part(p, old_cs), sc)
 

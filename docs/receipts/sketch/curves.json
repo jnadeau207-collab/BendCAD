@@ -1,0 +1,154 @@
+{
+ "binary": "/home/jesse/bc/bendcad-r209",
+ "passed": 17,
+ "total": 17,
+ "checks": [
+  {
+   "name": "a closed spline body matches the periodic cubic through its points",
+   "ok": true,
+   "got": [
+    4287.150282057234,
+    4287.1502821411905
+   ],
+   "want": 4287.127785616891,
+   "reply": "erial=create faces_created=96 faces_modified=0 solids=1 through_holes=0 | volume=[4287.150282057234, 4287.1502821411905] area=[2258.106747170101, 2258.106747205671] bbox=[-19.627374319175445, 20.000867212593445]x[-15.025644577721685, 15.326127867734717]x[-3.5528677267026525e-14, 5.000000000000037] vertices=196 edges=290 faces=96 solids=1 genus=0 linear_uncertainty=3.552867726702651e-14\n\ncommitted\n"
+  },
+  {
+   "name": "its solid passes the kernel check",
+   "ok": true,
+   "out": "ok: embedded, shells outward, cavities nested\n"
+  },
+  {
+   "name": "drawing it the other way round gives the same body",
+   "ok": true,
+   "a": [
+    4287.150282057234,
+    4287.1502821411905
+   ],
+   "b": [
+    4287.150282057232,
+    4287.150282141189
+   ]
+  },
+  {
+   "name": "far from the origin it gives the same body",
+   "ok": true,
+   "a": [
+    4287.150282057234,
+    4287.1502821411905
+   ],
+   "b": [
+    4287.150281547732,
+    4287.150282650796
+   ],
+   "reply": "2, 4287.150282650796] area=[2258.106746967061, 2258.106747408753] bbox=[2980.372625680818, 3020.0008672125996]x[-2015.0256445777275, -1984.6738721322595]x[-5.364599195467778e-12, 5.000000000005366] vertices=196 edges=290 faces=96 solids=1 genus=0 linear_uncertainty=5.3645991954677776e-12\n\ncommitted\n"
+  },
+  {
+   "name": "lines closed by a spline match the natural cubic",
+   "ok": true,
+   "got": [
+    2432.757179048772,
+    2432.7571791032983
+   ],
+   "want": 2432.7526793498105,
+   "reply": "72, 2432.7571791032983] area=[1424.9805827883397, 1424.9805828110111] bbox=[-15.00000000000003, 15.00000000000003]x[-8.00000000000003, 11.00504853588473]x[-2.6645352591003763e-14, 5.000000000000028] vertices=82 edges=121 faces=41 solids=1 genus=0 linear_uncertainty=2.6645352591003757e-14\n\ncommitted\n"
+  },
+  {
+   "name": "an ellipse can be a hole",
+   "ok": true,
+   "got": [
+    2150.003046024721,
+    2150.0030460835846
+   ],
+   "reply": "21, 2150.0030460835846] area=[1457.2071860969718, 1457.207186121926] bbox=[-15.00000000000003, 15.00000000000003]x[-8.00000000000003, 11.00504853588473]x[-2.6645352591003763e-14, 5.000000000000028] vertices=178 edges=265 faces=89 solids=1 genus=1 linear_uncertainty=2.6645352591003757e-14\n\ncommitted\n"
+  },
+  {
+   "name": "ellipse 24 by 9 turned 0 degrees has the right volume",
+   "ok": true,
+   "got": [
+    3392.9217724346845,
+    3392.9217725145986
+   ],
+   "want": 3392.9200658769764,
+   "reply": " 3392.9217725145986] area=[1902.6696196089256, 1902.6696196428952] bbox=[-21.000000000000064, 27.000000000000057]x[-5.000000000000053, 13.000000000000052]x[-4.7961634663806775e-14, 5.00000000000005] vertices=176 edges=264 faces=90 solids=1 genus=0 linear_uncertainty=4.796163466380676e-14\n\ncommitted\n"
+  },
+  {
+   "name": "ellipse 5 by 30 turned 33 degrees has the right volume",
+   "ok": true,
+   "got": [
+    2356.2393961190783,
+    2356.2393963602867
+   ],
+   "want": 2356.194490192345,
+   "reply": "2356.2393963602867] area=[1564.9954358848229, 1564.995435983615] bbox=[-13.86864560925376, 19.86864560925377]x[-21.306653005507926, 29.306653005507915]x[-5.2059073506263796e-14, 5.000000000000054] vertices=216 edges=320 faces=106 solids=1 genus=0 linear_uncertainty=5.2059073506263783e-14\n\ncommitted\n"
+  },
+  {
+   "name": "ellipse 100 by 2 turned 71 degrees has the right volume",
+   "ok": true,
+   "got": [
+    3141.7793946898682,
+    3141.7794162434616
+   ],
+   "want": 3141.5926535897934,
+   "reply": "82, 3141.7794162434616] area=[3258.631715021892, 3258.631723651193] bbox=[-29.611598722477947, 35.61159872247795]x[-90.55411481605772, 98.5541148160577]x[-1.7506727590454136e-13, 5.000000000000177] vertices=232 edges=344 faces=114 solids=1 genus=0 linear_uncertainty=1.750672759045413e-13\n\ncommitted\n"
+  },
+  {
+   "name": "ellipse 10 by 10 turned 10 degrees has the right volume",
+   "ok": true,
+   "got": [
+    1570.7963267876914,
+    1570.796326802102
+   ],
+   "want": 1570.7963267948967,
+   "reply": "14, 1570.796326802102] area=[942.4777960734735, 942.4777960804025] bbox=[-7.000000000000027, 13.000000000000032]x[-6.000000000000028, 14.000000000000027]x[-2.486899575160351e-14, 5.000000000000027] vertices=104 edges=152 faces=50 solids=1 genus=0 linear_uncertainty=2.4868995751603503e-14\n\ncommitted\n"
+  },
+  {
+   "name": "a spline profile revolves into a vase",
+   "ok": true,
+   "got": [
+    11945.17383088756,
+    11945.173860580515
+   ],
+   "want": 11945.16929753965,
+   "reply": "56, 11945.173860580515] area=[3020.875231992765, 3020.875232044158] bbox=[-14.04033957925102, 14.04033957925102]x[-5.3290705182007527e-14, 30.00000000000006]x[-14.04033957925102, 14.04033957925102] vertices=100 edges=194 faces=96 solids=1 genus=0 linear_uncertainty=5.3290705182007514e-14\n\ncommitted\n"
+  },
+  {
+   "name": "a hole can be cut through a spline body",
+   "ok": true,
+   "a": [
+    4287.150282057234,
+    4287.1502821411905
+   ],
+   "b": [
+    4035.8228527831966,
+    4035.82285279127
+   ],
+   "reply": "283.2394679891086] bbox=[-19.62737431917545, 20.000867212593448]x[-15.025644577721687, 15.32612786773472]x[-3.552867726702653e-14, 5.000000000000038] vertices=198 edges=292 faces=97 solids=1 genus=1 linear_uncertainty=5.2399629452797873e-14 | proof: k1-crossing-certified V198 E292 F97 S1\n\ncommitted\n"
+  },
+  {
+   "name": "refused with a reason: same",
+   "ok": true,
+   "reply": "node 1: error invalid-input | sketch @ node 1 | why: spline-points-coincide | fix: keep the points of a spline at least 0.001 mm apart\nnode 2: error invalid-input | prism @ node 2 | why: input-node-missing-or-failed | fix: fix the input node first\n\nrejected: the design was not changed\n"
+  },
+  {
+   "name": "refused with a reason: few",
+   "ok": true,
+   "reply": "node 1: error invalid-input | sketch @ node 1 | why: spline-needs-more-points | fix: a spline needs one point beyond its start, and a closed spline three different points\nnode 2: error invalid-input | prism @ node 2 | why: input-node-missing-or-failed | fix: fix the input node first\n\nrejected: the design was not changed\n"
+  },
+  {
+   "name": "refused with a reason: miss",
+   "ok": true,
+   "reply": "node 1: error invalid-input | sketch @ node 1 | why: sketch-unknown-pt: zz | fix: declare (pt zz ...) before referencing it in a spline\nnode 2: error invalid-input | prism @ node 2 | why: input-node-missing-or-failed | fix: fix the input node first\n\nrejected: the design was not changed\n"
+  },
+  {
+   "name": "refused with a reason: flat",
+   "ok": true,
+   "reply": "node 1: error invalid-input | sketch @ node 1 | why: ellipse-not-drawable:  | fix: declare the centre and one point on each axis, and keep them apart\nnode 2: error invalid-input | prism @ node 2 | why: input-node-missing-or-failed | fix: fix the input node first\n\nrejected: the design was not changed\n"
+  },
+  {
+   "name": "refused with a reason: cross",
+   "ok": true,
+   "reply": "node 1: error invalid-input | sketch @ node 1 | why: sketch-profile-repeated-point | fix: adjust sketch constraints or profile loop order so every region is simple, closed and positive-area\nnode 2: error invalid-input | prism @ node 2 | why: input-node-missing-or-failed | fix: fix the input node first\n\nrejected: the design was not changed\n"
+  }
+ ]
+}

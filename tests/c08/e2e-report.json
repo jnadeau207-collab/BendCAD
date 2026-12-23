@@ -1,6 +1,6 @@
 {
- "binary_sha256": "53671a0a630c373ab7b1748c9ff5fb30f1da931a6bb2e239a243de6eaf5a4223",
- "passed": 110,
+ "binary_sha256": "c5236b4709eb4bd9e15569d02cda15835272844fe8687d2d438dc0b6df2e1350",
+ "passed": 107,
  "total": 114,
  "results": [
   {
@@ -17,7 +17,7 @@
     1999.999999998157,
     2000.000000001843
    ],
-   "seconds": 0.02982354164123535
+   "seconds": 0.016903400421142578
   },
   {
    "name": "disjoint.diff",
@@ -103,7 +103,7 @@
    "euler": 4,
    "mesh_volume": 1999.9999999999993,
    "rel_err": 3.410605131648481e-16,
-   "sha256": "56557f3f0208cc5af9d35d7e912bf11edc346f0cdc33630516674cb572c169c4"
+   "sha256": "628117c1ef904a7243ee8bd53ca08b02f6bd0e050ebac73681532844e9f88c7d"
   },
   {
    "name": "disjoint.deleted_union_empty",
@@ -150,7 +150,7 @@
     7935.9999999925685,
     7936.0000000074315
    ],
-   "seconds": 0.09058642387390137
+   "seconds": 0.02119755744934082
   },
   {
    "name": "containment.inter",
@@ -216,7 +216,7 @@
    "euler": 4,
    "mesh_volume": 7935.999999999997,
    "rel_err": 3.43811001174242e-16,
-   "sha256": "7c2698645b97098ff9dd4f746decb2e22e4a430175256ec42e488a00fb45a1eb"
+   "sha256": "09d5cb23a59443026f99cb8ae758dac74536330caf2c631e8f800717dc22af1a"
   },
   {
    "name": "containment.volume_identity",
@@ -244,7 +244,7 @@
     7999.999999992629,
     8000.000000007371
    ],
-   "seconds": 0.05876326560974121
+   "seconds": 0.023746252059936523
   },
   {
    "name": "mirror.diff",
@@ -298,7 +298,7 @@
    "ok": false,
    "fx": null,
    "volume": null,
-   "seconds": 0.04567694664001465
+   "seconds": 0.02581334114074707
   },
   {
    "name": "kiss.inter",
@@ -340,7 +340,7 @@
   {
    "name": "kiss.diff_check",
    "ok": false,
-   "out": "error: node failed; nothing checked"
+   "out": "error: node failed; nothing checked | invalid-input node @ id 6 | why: missing-input-node: no node with this id in the design | fix: reference a node id that the design defines"
   },
   {
    "name": "contact.face",
@@ -356,7 +356,7 @@
     1999.9999999979993,
     2000.0000000020011
    ],
-   "seconds": 0.46521663665771484
+   "seconds": 0.050993919372558594
   },
   {
    "name": "contact.edge",
@@ -412,7 +412,7 @@
    "euler": 2,
    "mesh_volume": 2000.0,
    "rel_err": 0.0,
-   "sha256": "f0d0871e328ca1aae0dbaae6650c4f14510b15040e636309c939d9b993fcc6f1"
+   "sha256": "62a6699582fe4bbcdc81796caaa3661395c103eb3ac58874bc68f26f95be6acd"
   },
   {
    "name": "contact.inter_empty",
@@ -455,7 +455,7 @@
     999.9999999990786,
     1000.0000000009214
    ],
-   "seconds": 0.020055770874023438
+   "seconds": 0.018366098403930664
   },
   {
    "name": "identical.diff",
@@ -524,7 +524,7 @@
     999.9999999990786,
     1000.0000000009214
    ],
-   "seconds": 0.02259659767150879
+   "seconds": 0.018754243850708008
   },
   {
    "name": "empty.diff_empty_left",
@@ -641,7 +641,7 @@
     1509.424777959259,
     1509.42477796228
    ],
-   "seconds": 0.14015722274780273
+   "seconds": 0.03648829460144043
   },
   {
    "name": "slanted.union",
@@ -657,12 +657,12 @@
     999.9999999990735,
     1000.0000000009265
    ],
-   "seconds": 0.0209505558013916
+   "seconds": 0.017155885696411133
   },
   {
-   "name": "slanted.bicubic_wall_present",
+   "name": "slanted.wall_is_a_plane",
    "ok": true,
-   "faces": "n1.c0.top plane loops=1\nn1.c0.bottom plane loops=1\nn1.c0.wall.0.0 plane loops=1\nn1.c0.wall.1.0 planar-patch loops=1\nn1.c0.wall.2.0 plane loops=1"
+   "faces": "n1.c0.top plane loops=1\nn1.c0.bottom plane loops=1\nn1.c0.wall.0.0 plane loops=1\nn1.c0.wall.1.0 plane loops=1\nn1.c0.wall.2.0 plane loops=1"
   },
   {
    "name": "slanted.check",
@@ -677,7 +677,7 @@
    "euler": 4,
    "mesh_volume": 1000.0,
    "rel_err": 0.0,
-   "sha256": "2aff758ce1c681652154af6111c5df1d95e18294b4db834a65a7b027eedeb10e"
+   "sha256": "aba132ff88050a81f45475e092c5a42fa378640059e4e3de2e0ec95b1608d877"
   },
   {
    "name": "crossing.union",
@@ -693,7 +693,7 @@
     1499.999999998499,
     1500.000000001501
    ],
-   "seconds": 0.0762789249420166
+   "seconds": 0.037458181381225586
   },
   {
    "name": "crossing.diff",
@@ -761,7 +761,7 @@
     7967.999999992034,
     7968.000000007972
    ],
-   "seconds": 0.04383111000061035
+   "seconds": 0.022093534469604492
   },
   {
    "name": "intent.mismatch",
@@ -779,7 +779,7 @@
    "name": "sens.union",
    "ok": true,
    "d_volume": 100.0,
-   "seconds": 0.023247957229614258
+   "seconds": 0.019730806350708008
   },
   {
    "name": "rotated.union",
@@ -795,7 +795,7 @@
     1999.999999998157,
     2000.000000001843
    ],
-   "seconds": 0.037396907806396484
+   "seconds": 0.022162199020385742
   },
   {
    "name": "rotated.quarter_turn",
@@ -820,7 +820,7 @@
   {
    "name": "rotated.inexact_certified",
    "ok": true,
-   "line": "0787717e-13, 10.000000000000622] vertices=16 edges=24 faces=12 solids=2 genus=0 linear_uncertainty=5.864155379725051e-13"
+   "line": "9725053e-13, 10.000000000000622] vertices=16 edges=24 faces=12 solids=2 genus=0 linear_uncertainty=5.864155379725051e-13"
   },
   {
    "name": "moved.inter",
@@ -836,7 +836,7 @@
     63.999999999941046,
     64.00000000005902
    ],
-   "seconds": 0.16669678688049316
+   "seconds": 0.02813100814819336
   },
   {
    "name": "moved.diff_cavity",
@@ -902,7 +902,7 @@
     1039.999999998959,
     1040.000000001041
    ],
-   "seconds": 0.06587362289428711
+   "seconds": 0.028633594512939453
   },
   {
    "name": "pierce.diff",
@@ -950,8 +950,8 @@
    "name": "pierce.sphere_corner",
    "ok": true,
    "volume": [
-    1791.6813486993124,
-    1791.6813487099434
+    1791.6813486993126,
+    1791.6813487099437
    ]
   },
   {
@@ -968,7 +968,7 @@
     238.7610416726404,
     238.76104167300815
    ],
-   "seconds": 0.06122016906738281
+   "seconds": 0.02034735679626465
   },
   {
    "name": "curved.cavity",
@@ -1046,7 +1046,7 @@
     1523.598775596539,
     1523.5987756000584
    ],
-   "seconds": 0.08885908126831055
+   "seconds": 0.030551910400390625
   },
   {
    "name": "tangent.inter_empty",
@@ -1104,7 +1104,7 @@
     804.2477193189775,
     804.2477193189968
    ],
-   "seconds": 2.841732978820801
+   "seconds": 0.03603506088256836
   },
   {
    "name": "tangent_cyl.inter_empty",
@@ -1140,15 +1140,15 @@
   },
   {
    "name": "tangent_cyl.micro_union_refused",
-   "ok": true
+   "ok": false
   },
   {
    "name": "tangent_cyl.micro_diff_refused",
-   "ok": true
+   "ok": false
   },
   {
    "name": "tangent_cyl.micro_inter_refused",
-   "ok": true
+   "ok": false
   },
   {
    "name": "chained.union_then_diff",
@@ -1164,7 +1164,7 @@
     1935.9999999980976,
     1936.0000000019022
    ],
-   "seconds": 0.10463333129882812
+   "seconds": 0.0242769718170166
   },
   {
    "name": "chained.check",
@@ -1202,23 +1202,23 @@
   {
    "name": "sens.step",
    "ok": true,
-   "out": "estimated central difference h=0.0000286102294921875 d_volume=0 d_area=0 d_xmin=0 d_xmax=1 d_ymin=-8.881784197001252e-16",
-   "seconds": 0.02271556854248047
+   "out": "estimated central difference h=0.0000286102294921875 d_volume=0 d_area=0 d_xmin=0 d_xmax=1 d_ymin=-2.220446049250313e-16",
+   "seconds": 0.016342639923095703
   },
   {
    "name": "replay.lineage",
    "ok": true,
    "count": 12,
    "sample": [
-    "n1.c0.top plane loops=1",
-    "n1.c0.bottom plane loops=1"
+    "n1.c0.top plane loops=1 frame o=(0,0,10) x=(1,0,0) y=(0,1,0) n=(0,0,1)",
+    "n1.c0.bottom plane loops=1 frame o=(0,0,0) x=(1,0,0) y=(0,-1,0) n=(0,0,-1)"
    ]
   },
   {
    "name": "sens.flip_refused",
    "ok": true,
    "out": "no derivative: the design fails within the step (h=0.000009536747932434082)| reused 2 of 4 nodes per step",
-   "seconds": 0.022649288177490234
+   "seconds": 0.014327764511108398
   },
   {
    "name": "sens.flip_cache",

@@ -56,7 +56,7 @@ def h_of(n: Nat) -> F64:
     case _: 3.0f64
 
 def lvl(+fs: List<&2, SO.Fd>, +h: F64) -> String:
-  Q.modes_s(fs, h, 200000.0f64, 0.3f64, 7.85e-9f64, cfree(), 10n, 0.0f64)
+  Q.modes_s(fs, h, 200000.0f64, 0.3f64, 7.85e-9f64, cfree(), 10n, 0.0f64, False{})
 
 def run(+src: String, +which: Nat) -> String:
   +cs = M.ev_part(S2.part_of(S2.ps_xs(S2.parse(src))), [])

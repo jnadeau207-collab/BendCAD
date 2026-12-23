@@ -468,7 +468,7 @@ def cl_body(+b: M.Body, +g: String, +o: V.Point, +d: V.Dir, +t0: F64, +t1: F64, 
     cz_go(fas, False{}, pl, d, bore, cz_no()), o, d, t0, dt, sz, dk, dh)
 
 def cl_of(+t: It, +p: M.Part, +cs: List<&2, M.CE>, +o: V.Point, +d: V.Dir, +te: F64, +l: F64, +rs: F64, +sz: String, +dk: F64) -> List<&2, Ck>:
-  M.Pt{ps, +nds, +ms, ts, pts, asms} = p
+  M.Pt{ps, +nds, +ms, ts, pts, asms, tgs} = p
   Bool.pick(List<&2, Ck>, Bool.and(it_ok(t), F64.is_lt(rs, 1.0e299f64)),
     cl_body(M.nr_body(M.ce_r(M.ce_find(cs, it_nd(t)))), mat_g(KM.mat_of(ms, nds, it_nd(t))), o, d, F64.max(0.0f64, F64.sub(te, 1.0f64)), l,
       F64.mul(0.5f64, F64.add(rs, F64.mul(0.5f64, dk))), sz, dk, F64.mul(2.0f64, rs)), [])
@@ -488,12 +488,12 @@ def fz_it(ns: List<&2, U64>, +p: M.Part, +cs: List<&2, M.CE>, +o: V.Point, +d: V
   match ns:
     case []: acc
     case +n <> t:
-      M.Pt{ps, nds, ms, +ts, pts, asms} = p
+      M.Pt{ps, nds, ms, +ts, pts, asms, tgs} = p
       +b = M.nr_body(M.ce_r(M.ce_find(cs, n)))
       fz_it(t, p, cs, o, d, sz, l, ens_it(KSD.ents_of(p, n, cs), b, o, d, sz, l, n, ths_it(ts, n, b, o, d, sz, l, acc)))
 
 def fz_go(+p: M.Part, +cs: List<&2, M.CE>, +s: U64, +ns: List<&2, U64>, +sz: String, +l: F64) -> String:
-  M.Pt{ps, +nds, +ms, ts, pts, asms} = p
+  M.Pt{ps, +nds, +ms, ts, pts, asms, tgs} = p
   +f = SD.fa(sz)
   +dn = SD.fv(f, 0n)
   +dk = SD.fv(f, 6n)
@@ -539,7 +539,7 @@ def fz_sw(+w: Sw, +p: M.Part, +cs: List<&2, M.CE>, +s: U64, +ns: List<&2, U64>) 
   fz_sw2(sw_ok(w), w, p, cs, s, ns)
 
 def fasten_out(+p: M.Part, +args: List<&2, String>, +old: List<&2, M.CE>) -> String:
-  M.Pt{+ps, +ns, ms, ts, pts, asms} = p
+  M.Pt{+ps, +ns, ms, ts, pts, asms, tgs} = p
   +ids = ids_of(args)
   +s = S.u64_of(S.Sx_a{S.arg_at(args, 0n)})
   +rest = tl_u(ids)

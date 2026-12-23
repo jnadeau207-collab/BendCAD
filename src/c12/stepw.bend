@@ -10,6 +10,7 @@ import ../c06/tess.bend as TS
 import ./blob.bend as BL
 import ../k1/sf.bend as KS
 import ../c09/hx.bend as HX
+import ../c09/edge.bend as ED
 
 type WS is Data:
   WS{ ok: Bool, s: String, why: String, nent: Nat, nprod: Nat }
@@ -566,13 +567,18 @@ def sw_sh(+w: G.SpiralHelix, +lo: F64, +hi: F64, +pl: M.Pl, +ctr: Nat) -> ER2:
   +h = F64.div(F64.sub(hi, lo), nfl(n))
   Bool.pick(ER2, F64.is_lt(lo, hi), sw_bsc(hm_pts(w, n, lo, h), n, lo, h, pl, ctr), er2_fail("step-bspline-dom-invalid", ctr))
 
+def sw_bez(straight: Bool, +w: G.Bez3, +lo: F64, +hi: F64, +i0: Nat, +pl: M.Pl, +vbase: Nat, +ctr: Nat) -> ER2:
+  match straight:
+    case False{}: sw_bz(w, lo, hi, pl, ctr)
+    case True{}: sw_line(G.Ln{G.bz_p0(w), KS.psub(G.bz_p3(w), G.bz_p0(w))}, i0, pl, vbase, ctr)
+
 def sw_curve_cv(+curve: G.GVal, +lo: F64, +hi: F64, +i0: Nat, +i1: Nat, +pl: M.Pl, +vbase: Nat,
     +ctr: Nat) -> ER2:
   match curve:
     case G.GV_ln{w}: sw_line(w, i0, pl, vbase, ctr)
     case G.GV_cc{w}: sw_circ(w, lo, hi, i0, i1, pl, vbase, ctr)
     case G.GV_rq{w}: sw_rq(w, lo, hi, pl, ctr)
-    case G.GV_bz{w}: sw_bz(w, lo, hi, pl, ctr)
+    case G.GV_bz{+w}: sw_bez(ED.bz_is_line(w), w, lo, hi, i0, pl, vbase, ctr)
     case G.GV_sh{w}: sw_sh(w, lo, hi, pl, ctr)
     case _: er2_fail("step-curve-not-in-profile " ++ BL.gv_nm(curve), ctr)
 
@@ -927,6 +933,82 @@ def sw_surf_sp_fr(fr: SpFr, +mc: V.Point, +r: F64, +ctr: Nat) -> ER2:
   +fn = sw_f(r)
   sw_surf_sp_t(Bool.and(BL.es_ok_of(e), BL.ns_ok(fn)), e, fn, ctr)
 
+type Ga is Data:
+  Ga{ ok: Bool, n: V.Dir, a: V.Dir, b: V.Dir }
+
+def ga_rq(+w: G.RQBez, +pl: M.Pl, +mc: V.Point, +r: F64) -> Ga:
+  G.Rq{+p0, +p1, +p2, w0, w1, w2} = w
+  +q0 = TS.pl_pt(p0, pl)
+  +q1 = TS.pl_pt(p1, pl)
+  +q2 = TS.pl_pt(p2, pl)
+  +a = KS.psub(q0, mc)
+  +cr = KS.cross(KS.psub(q1, q0), KS.psub(q2, q1))
+  +n = KS.dunit(cr)
+  Ga{Bool.and(F64.is_lt(F64.mul(1.0e-12f64, F64.mul(r, r)), KS.dlen(cr)), F64.is_lt(F64.abs(KS.dot(a, n)), F64.mul(1.0e-9f64, r))),
+    n, KS.dunit(a), KS.dunit(KS.psub(q2, mc))}
+
+def ga_no() -> Ga:
+  Ga{False{}, V.Dr{0.0f64, 0.0f64, 1.0f64}, V.Dr{0.0f64, 0.0f64, 1.0f64}, V.Dr{0.0f64, 0.0f64, 1.0f64}}
+
+def ga_ek(k: Ty.EdgeKind, +pl: M.Pl, +mc: V.Point, +r: F64) -> Ga:
+  match k:
+    case Ty.EK_curve{G.GV_rq{+w}, d}: ga_rq(w, pl, mc, r)
+    case _: ga_no()
+
+def ga_ces(hs: List<&2, Ty.HCoedge>, +tc: B.Tb<&2, Ty.Coedge>, +te: B.Tb<&2, Ty.Edge>, +pl: M.Pl, +mc: V.Point, +r: F64) -> List<&2, Ga>:
+  match hs:
+    case []: []
+    case +h <> +t:
+      ga_ek(Ty.ed_kind(B.tb_get(Ty.Edge, te, U32.from_nat(Ty.he_idx(Ty.ce_edge(B.tb_get(Ty.Coedge, tc, U32.from_nat(Ty.hc_idx(h)))))))), pl, mc, r)
+        <> ga_ces(t, tc, te, pl, mc, r)
+
+def ga_lps(ls: List<&2, Ty.HLoop>, +tl: B.Tb<&2, Ty.Loop>, +tc: B.Tb<&2, Ty.Coedge>, +te: B.Tb<&2, Ty.Edge>, +pl: M.Pl, +mc: V.Point, +r: F64) -> List<&2, Ga>:
+  match ls:
+    case []: []
+    case +l <> +t:
+      List.append(&2, Ga, ga_ces(Ty.lp_ces(B.tb_get(Ty.Loop, tl, U32.from_nat(Ty.hlp_idx(l)))), tc, te, pl, mc, r), ga_lps(t, tl, tc, te, pl, mc, r))
+
+def ga_fit(gs: List<&2, Ga>, ok: Bool, +u: V.Dir) -> Bool:
+  match gs:
+    case []: ok
+    case Ga{+o, +n, a, b} <> +t:
+      match ok:
+        case False{}: False{}
+        case True{}:
+          +c = F64.abs(KS.dot(n, u))
+          ga_fit(t, Bool.and(o, Bool.or(F64.is_lt(c, 1.0e-9f64), F64.is_lt(0.999999999999f64, c))), u)
+
+def ga_mid(gs: List<&2, Ga>, +acc: V.Dir) -> V.Dir:
+  match gs:
+    case []: acc
+    case Ga{o, n, +a, +b} <> +t: ga_mid(t, sw_dadd3(acc, sw_dadd3(a, b)))
+
+def ga_fr(+u: V.Dir, +m: V.Dir) -> SpFr:
+  +k = F64.neg(KS.dot(m, u))
+  SpFr{u, sw_dneg(KS.dunit(sw_dadd3(m, KS.dscale(k, u))))}
+
+def ga_ends(gs: List<&2, Ga>) -> List<&2, V.Dir>:
+  match gs:
+    case []: []
+    case Ga{o, n, +a, +b} <> +t: a <> b <> ga_ends(t)
+
+def ga_pick(ds: List<&2, V.Dir>, done: Bool, +fr: SpFr, +all: List<&2, Ga>, +m: V.Dir) -> SpFr:
+  match ds:
+    case []: fr
+    case +a <> +t:
+      match done:
+        case True{}: fr
+        case False{}:
+          +hit = ga_fit(all, True{}, a)
+          ga_pick(t, hit, Bool.pick(SpFr, hit, ga_fr(a, m), fr), all, m)
+
+def sf_ax(f: SpFr) -> V.Dir:
+  SpFr{+ax, rf} = f
+  ax
+
+def ga_tri(+gs: List<&2, Ga>, +fr: SpFr) -> SpFr:
+  ga_pick(ga_ends(gs), Bool.or(Bool.not(Nat.is_eq(List.length(&2, Ga, gs), 3n)), ga_fit(gs, True{}, sf_ax(fr))), fr, gs, ga_mid(gs, V.Dr{0.0f64, 0.0f64, 0.0f64}))
+
 def sw_surf_sp(+w: G.Sphere, +f: Ty.Face, +br: Ty.Brep, +pl: M.Pl, +ctr: Nat) -> ER2:
   G.Sp{+c, +r} = w
   +mc = TS.pl_pt(c, pl)
@@ -937,7 +1019,7 @@ def sw_surf_sp(+w: G.Sphere, +f: Ty.Face, +br: Ty.Brep, +pl: M.Pl, +ctr: Nat) ->
   +tv = M.tv_of(br)
   +gc = sw_gc_lps(ls, tl, tc, te, tv, pl, mc, r,
     SpGc{False{}, V.Dr{0.0f64, 1.0f64, 0.0f64}, [], V.Dr{0.0f64, 0.0f64, 0.0f64}})
-  sw_surf_sp_fr(sw_sp_fr_of(gc, ls, tl, tc, te, tv, pl, mc, r), mc, r, ctr)
+  sw_surf_sp_fr(ga_tri(ga_lps(ls, tl, tc, te, pl, mc, r), sw_sp_fr_of(gc, ls, tl, tc, te, tv, pl, mc, r)), mc, r, ctr)
 
 def sw_surf_cy_t(+w: Bool, +e: BL.ES, +f: BL.NS, +ctr: Nat) -> ER2:
   match w:
@@ -1012,13 +1094,41 @@ def sw_surf_to_t(+w: Bool, +e: BL.ES, +f: BL.NS, +g: BL.NS, +ctr: Nat) -> ER2:
         3n)) ++ "," ++ BL.ns_s(f) ++ "," ++ BL.ns_s(g) ++ ")"),
         Nat.add(ctr, 5n), [Nat.add(ctr, 4n)])
 
+def sw_spin_t(+w: Bool, +e: BL.ES, +f: BL.NS, +lo: BL.NS, +hi: BL.NS, +p: BL.ES, +d: BL.ES, +ctr: Nat) -> ER2:
+  match w:
+    case False{}: er2_fail(sw_why_pick3(BL.es_ok_of(e), BL.ns_ok(f), sw_ns(e), f, f), Nat.add(ctr, 10n))
+    case True{}:
+      er2_ok(BL.es_s(e) ++ sw_ent(Nat.add(ctr, 4n), "CIRCLE(''," ++ sw_ref(Nat.add(ctr, 3n)) ++ "," ++ BL.ns_s(f) ++ ")") ++
+        sw_ent(Nat.add(ctr, 5n), "CARTESIAN_POINT(''," ++ BL.es_s(p) ++ ")") ++
+        sw_ent(Nat.add(ctr, 6n), "DIRECTION(''," ++ BL.es_s(d) ++ ")") ++
+        sw_ent(Nat.add(ctr, 7n), "AXIS1_PLACEMENT(''," ++ sw_ref(Nat.add(ctr, 5n)) ++ "," ++ sw_ref(Nat.add(ctr, 6n)) ++ ")") ++
+        sw_ent(Nat.add(ctr, 8n), "TRIMMED_CURVE(''," ++ sw_ref(Nat.add(ctr, 4n)) ++ ",(PARAMETER_VALUE(" ++ BL.ns_s(lo) ++ ")),(PARAMETER_VALUE(" ++ BL.ns_s(hi) ++ ")),.T.,.PARAMETER.)") ++
+        sw_ent(Nat.add(ctr, 9n), "SURFACE_OF_REVOLUTION(''," ++ sw_ref(Nat.add(ctr, 8n)) ++ "," ++ sw_ref(Nat.add(ctr, 7n)) ++ ")"),
+        Nat.add(ctr, 10n), [Nat.add(ctr, 9n)])
+
+def sw_spin(+o: V.Point, +a: V.Dir, +R: F64, +r: F64, +ctr: Nat) -> ER2:
+  +e = BL.perp_of(V.dr_x(a), V.dr_y(a), V.dr_z(a))
+  +x = sw_axis2(KS.padd(o, R, e), KS.cross(e, a), e, ctr)
+  +f = sw_f(r)
+  +w = KS.fatan2(F64.sqrt(F64.max(0.0f64, F64.mul(F64.sub(r, R), F64.add(r, R)))), F64.neg(R))
+  +lo = sw_f(F64.neg(w))
+  +hi = sw_f(w)
+  +p = sw_pt(o)
+  +d = sw_dir(a)
+  sw_spin_t(Bool.and(Bool.and(Bool.and(BL.es_ok_of(x), BL.ns_ok(f)), Bool.and(BL.ns_ok(lo), BL.ns_ok(hi))), Bool.and(BL.es_ok_of(p), BL.es_ok_of(d))), x, f, lo, hi, p, d, ctr)
+
+def sw_surf_to_k(past: Bool, +o: V.Point, +ma: V.Dir, +R: F64, +r: F64, +ctr: Nat) -> ER2:
+  match past:
+    case True{}: sw_spin(o, ma, R, r, ctr)
+    case False{}:
+      +e = sw_axis2(o, ma, BL.perp_of(V.dr_x(ma), V.dr_y(ma), V.dr_z(ma)), ctr)
+      +f = sw_f(R)
+      +g = sw_f(r)
+      sw_surf_to_t(Bool.and(BL.es_ok_of(e), Bool.and(BL.ns_ok(f), BL.ns_ok(g))), e, f, g, ctr)
+
 def sw_surf_to(+w: G.Torus, +pl: M.Pl, +ctr: Nat) -> ER2:
   G.To{+o, +a, +R, +r} = w
-  +ma = sw_norm(sw_dmap(a, pl))
-  +e = sw_axis2(TS.pl_pt(o, pl), ma, BL.perp_of(V.dr_x(ma), V.dr_y(ma), V.dr_z(ma)), ctr)
-  +f = sw_f(R)
-  +g = sw_f(r)
-  sw_surf_to_t(Bool.and(BL.es_ok_of(e), Bool.and(BL.ns_ok(f), BL.ns_ok(g))), e, f, g, ctr)
+  sw_surf_to_k(F64.is_lt(R, r), TS.pl_pt(o, pl), sw_norm(sw_dmap(a, pl)), R, r, ctr)
 
 def sw_bp_ok(+e00: BL.ES, +e01: BL.ES, +e02: BL.ES, +e03: BL.ES, +e10: BL.ES, +e11: BL.ES,
     +e12: BL.ES, +e13: BL.ES, +e20: BL.ES, +e21: BL.ES, +e22: BL.ES, +e23: BL.ES, +e30: BL.ES,

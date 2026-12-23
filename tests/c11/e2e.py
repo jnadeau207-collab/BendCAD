@@ -317,7 +317,7 @@ def interf_cases():
           f'(node 9 (move 8 10 0 0 0) {IS})')
     o, _ = cli('ri.bcd', 'interf', '1', '5')
     r = rel_line(o)
-    record('interf.disjoint', r == 'relation disjoint status=certified', line=r)
+    record('interf.disjoint', (r or '').startswith('relation disjoint status=certified'), line=r)
     o, _ = cli('ri.bcd', 'interf', '1', '7')
     r = rel_line(o)
     record('interf.overlap', r is not None and r.startswith('relation interference status=certified'), line=r)
@@ -463,7 +463,7 @@ def mcp_queries():
         extrema='status=certified' in body(4),
         mass='cells=8/0/56' in body(5),
         section='curves=2' in body(6) and 'unresolved=2' in body(6),
-        interference=body(7).strip() == 'relation disjoint status=certified',
+        interference=body(7).strip().startswith('relation disjoint status=certified'),
         clearance='lo=branch-and-bound' in body(8),
         min_wall='lo=branch-and-bound' in body(9) and 'faces=6' in body(9))
     record('mcp.queries', all(checks.values()), **checks)

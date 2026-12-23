@@ -368,11 +368,6 @@ def del_show(d: Del) -> String:
   Del{f, w} = d
   fn_show(f) ++ " " ++ del_why_s(w)
 
-def dels_show(ds: List<&2, Del>) -> String:
-  match ds:
-    case []: ""
-    case d <> t: del_show(d) ++ "\n" ++ dels_show(t)
-
 type Rs is Data:
   R_one{ i: Nat }
   R_set{ js: List<&2, Nat> }
@@ -458,14 +453,6 @@ def nth_sh(xs: List<&2, Ty.Shell>, +i: Nat) -> Ty.Shell:
       match i:
         case 0n: x
         case 1n+j: nth_sh(t, j)
-
-def nth_so(xs: List<&2, Ty.Solid>, +i: Nat) -> Ty.Solid:
-  match xs:
-    case []: Ty.So{0u64, Ty.HS{0n, 0u64}, []}
-    case x <> t:
-      match i:
-        case 0n: x
-        case 1n+j: nth_so(t, j)
 
 def nth_fn(xs: List<&2, BD.Fn>, +i: Nat) -> BD.Fn:
   match xs:
@@ -1469,9 +1456,6 @@ def vr_stage_z(+f10: U64, +cr: CR, +b: Ty.Brep, +fds: List<&2, SO.Fd>, +tg: List
 def vr_fi(+bad: Bool, +cr: CR, +b: Ty.Brep, +fds: List<&2, SO.Fd>, +tg: List<&2, U64>, +et: List<&2, U64>, +sk: List<&2, Bool>) -> VR:
   vr_fi_z(bad, cr, b, fds, tg, et, sk, [], [])
 
-def vr_stage(+f10: U64, +cr: CR, +b: Ty.Brep, +fds: List<&2, SO.Fd>, +tg: List<&2, U64>, +et: List<&2, U64>, +sk: List<&2, Bool>) -> VR:
-  vr_stage_z(f10, cr, b, fds, tg, et, sk, [], [])
-
 def VR_ok(v: VR) -> Bool:
   VR{ok, stage, nc, code, a, b} = v
   ok
@@ -1521,6 +1505,14 @@ def bool_mat(+op: U64, +outc: U64, +va: I.I, +vb: I.I, +tool: U64) -> U64:
       Bool.pick(U64, pos_vol(Bool.pick(I.I, U64.is_eq(tool, 0u64), va, vb)), 2u64, 4u64),
       Bool.pick(U64, Bool.or(Bool.or(U64.is_eq(outc, 0u64), U64.is_eq(outc, 1u64)), U64.is_eq(outc, 3u64)),
         3u64, 4u64)))
+
+def vol_same(+a: I.I, +b: I.I) -> Bool:
+  +w = F64.sub(F64.max(I.i_hi(a), I.i_hi(b)), F64.min(I.i_lo(a), I.i_lo(b)))
+  Bool.and(Bool.and(F64.is_le(I.i_lo(a), I.i_hi(b)), F64.is_le(I.i_lo(b), I.i_hi(a))), F64.is_le(w, F64.mul(1.0e-9f64, F64.abs(I.i_hi(a)))))
+
+def k1_mat(+op: U64, +sure: Bool, +was: U64, +v: I.I, +va: I.I, +vb: I.I) -> U64:
+  +idle = Bool.or(vol_same(v, va), Bool.and(U64.is_eq(op, tag_union()), vol_same(v, vb)))
+  Bool.pick(U64, Bool.and(Bool.not(U64.is_eq(op, tag_inter())), Bool.and(sure, idle)), 3u64, was)
 
 def bake_lin(+la: F64, +lb: F64, +bb: BX) -> F64:
   F64.add(F64.max(la, lb), F64.mul(F64.add(bx_diag(bb), 1.0f64), 2.220446049250313e-16f64))
@@ -1624,6 +1616,36 @@ def cav_fces(ls: List<&2, Ty.Loop>, +fl: List<&2, Nat>, +at: Nat) -> List<&2, Na
 def ce_flip(c: Ty.Coedge) -> Ty.Coedge:
   Ty.Ce{g, e, f, tr} = c
   Ty.Ce{g, e, Bool.not(f), tr}
+
+def ces_mir(xs: List<&2, Ty.Coedge>) -> List<&2, Ty.Coedge>:
+  match xs:
+    case []: []
+    case h <> t: ce_flip(h) <> ces_mir(t)
+
+def lps_mir(xs: List<&2, Ty.Loop>) -> List<&2, Ty.Loop>:
+  match xs:
+    case []: []
+    case Ty.Lp{g, ces, k} <> t: Ty.Lp{g, List.reverse(&2, Ty.HCoedge, ces), k} <> lps_mir(t)
+
+def mir_same(s: G.GVal, +same: Bool) -> Bool:
+  match s:
+    case G.GV_pl{w}: Bool.not(same)
+    case G.GV_bp{w}: Bool.not(same)
+    case _: same
+
+def fas_mir(xs: List<&2, Ty.Face>) -> List<&2, Ty.Face>:
+  match xs:
+    case []: []
+    case Ty.Fa{g, +s, ls, same, slv, sla} <> t: Ty.Fa{g, s, ls, mir_same(s, same), slv, sla} <> fas_mir(t)
+
+def mir_mat() -> V.Mat3:
+  V.M3{F64.neg(1.0f64), 0.0f64, 0.0f64, 0.0f64, 1.0f64, 0.0f64, 0.0f64, 0.0f64, 1.0f64}
+
+def mir_brep(+b: Ty.Brep) -> Ty.Brep:
+  +m = mir_mat()
+  Ty.Br{xf_vs(m, 0.0f64, 0.0f64, 0.0f64, Ty.brep_vs(b)), xf_es(m, 0.0f64, 0.0f64, 0.0f64, Ty.brep_es(b)), ces_mir(Ty.brep_ces(b)),
+    lps_mir(Ty.brep_lps(b)), fas_mir(xf_fas(m, 0.0f64, 0.0f64, 0.0f64, Ty.brep_fas(b))), Ty.brep_shs(b), Ty.brep_sos(b),
+    Ty.brep_top(b), Ty.brep_stamp(b)}
 
 def cav_flip_ces(xs: List<&2, Ty.Coedge>, +fc: List<&2, Nat>, +at: Nat) -> List<&2, Ty.Coedge>:
   match xs:
@@ -1831,18 +1853,6 @@ def CV_brep(c: CV) -> Ty.Brep:
 def CV_fns(c: CV) -> List<&2, BD.Fn>:
   CV{ok, brep, fns} = c
   fns
-
-def OW_ti(w: OW) -> Nat:
-  OW{ti, sh, out, hit} = w
-  ti
-
-def OW_sh(w: OW) -> Nat:
-  OW{ti, sh, out, hit} = w
-  sh
-
-def OW_out(w: OW) -> Bool:
-  OW{ti, sh, out, hit} = w
-  out
 
 def OW_hit(w: OW) -> Bool:
   OW{ti, sh, out, hit} = w
@@ -2075,11 +2085,6 @@ def Out_ho(o: Out) -> Nat:
     fc, fm, sh, ho, nct, proof, del, fk22} = o
   ho
 
-def Out_nct(o: Out) -> Nat:
-  Out{ok, kind, what, loc, why, fix, carry, brep, cells, fns, rv, nc, vol, area, bb, lin, hasm, mat,
-    fc, fm, sh, ho, nct, proof, del, fk23} = o
-  nct
-
 def Out_proof(o: Out) -> String:
   Out{ok, kind, what, loc, why, fix, carry, brep, cells, fns, rv, nc, vol, area, bb, lin, hasm, mat,
     fc, fm, sh, ho, nct, proof, del, fk24} = o
@@ -2243,11 +2248,11 @@ def intersect_fail(+nd: U64, +an: U64, +bn: U64, v: VR) -> Out:
   Bool.pick(Out, Bool.and(Bool.not(U64.is_eq(stage, 0u64)), Bool.not(U64.is_eq(stage, 10u64))),
     out_fail(fk_uncertain(), "intersect", "node " ++ U64.show(nd),
       "intersect-rejected: c04-" ++ stage_why(stage) ++ " on the combined boundary",
-      "report these operands"),
+      "the two bodies meet too closely to tell apart here; overlap them clearly or move them apart"),
     Bool.pick(Out, U64.is_eq(stage, 10u64),
       out_fail(fk_uncertain(), "intersect", "node " ++ U64.show(nd),
         "coincident-vertices " ++ Nat.show(a) ++ " " ++ Nat.show(b) ++ " within one operand after baking",
-        "report these operands"),
+        "the two bodies meet too closely to tell apart here; overlap them clearly or move them apart"),
       Bool.pick(Out, is_uncertain_code(code),
         out_fail(fk_uncertain(), "intersect", "node " ++ U64.show(nd),
           code ++ " " ++ Nat.show(a) ++ " " ++ Nat.show(b) ++ " between nodes " ++ U64.show(an) ++
@@ -2255,7 +2260,7 @@ def intersect_fail(+nd: U64, +an: U64, +bn: U64, v: VR) -> Out:
           "separate the operands or nest one inside the other"),
         Bool.pick(Out, is_unsupported_code(code),
           out_fail(fk_unsupported(), "intersect", "node " ++ U64.show(nd),
-            code ++ " " ++ Nat.show(a) ++ " " ++ Nat.show(b), "report these operands"),
+            code ++ " " ++ Nat.show(a) ++ " " ++ Nat.show(b), "the two bodies meet too closely to tell apart here; overlap them clearly or move them apart"),
           Bool.pick(Out, is_transverse_code(code),
             out_fail(fk_unsupported(), "intersect", "node " ++ U64.show(nd),
               "boundaries-cross-or-overlap: " ++ code ++ " " ++ Nat.show(a) ++ " " ++ Nat.show(b) ++
@@ -2264,7 +2269,7 @@ def intersect_fail(+nd: U64, +an: U64, +bn: U64, v: VR) -> Out:
             out_fail(fk_uncertain(), "intersect", "node " ++ U64.show(nd),
               "unknown-finding: " ++ code ++ " " ++ Nat.show(a) ++ " " ++ Nat.show(b) ++
                 " between nodes " ++ U64.show(an) ++ " and " ++ U64.show(bn),
-              "report these operands"))))))
+              "the two bodies meet too closely to tell apart here; overlap them clearly or move them apart"))))))
 
 def rel_has_zz(rs: List<&2, U64>, zz: Bool, +c: U64) -> Bool:
   match rs:
@@ -2475,9 +2480,6 @@ def k1_fns_f(+bc: Ty.Brep, +fdc: List<&2, SO.Fd>, +ba: Ty.Brep, +fda: List<&2, S
   +kfsb = kfsb0
   k1_fns_fk(bc, fdc, ba, fda, na, kfsa, bb, fdb, nb, kfsb, nd)
 
-def k1_fns(+bc: Ty.Brep, +ba: Ty.Brep, +na: List<&2, BD.Fn>, +bb: Ty.Brep, +nb: List<&2, BD.Fn>, +nd: U64) -> List<&2, BD.Fn>:
-  k1_fns_f(bc, SO.fds_of(bc), ba, SO.fds_of(ba), na, bb, SO.fds_of(bb), nb, nd)
-
 def k1_box(+op: U64, +wa: BX, +wb: BX) -> BX:
   Bool.pick(BX, U64.is_eq(op, tag_union()), bx_hull(wa, wb),
     Bool.pick(BX, U64.is_eq(op, tag_inter()), bx_meet(wa, wb), wa))
@@ -2497,7 +2499,7 @@ def k1_out_ok(+op: U64, a: In, b: In, +bc: Ty.Brep, +nd: U64, +nc: Nat, +wa: BX,
   Out{True{}, 0u64, "", "", "", "", 0u64, bc,
     List.append(&2, BD.Cl, cells, cells_shift(cells2, List.length(&2, BD.Cl, cells))), fn,
     [], 0n, tvol, tar, bbx,
-    bake_lin(lin, lin2, bbx), True{}, bool_mat(op, k1outc(op), vol, vol2, 1u64),
+    bake_lin(lin, lin2, bbx), True{}, k1_mat(op, tok, bool_mat(op, k1outc(op), vol, vol2, 1u64), tvol, vol, vol2),
     fn_created_here(fn, nd), 0n, nsolids(bc), genus_of(bc), nc, proof, [], SO.kfs_of(bc, fdc)}
 
 def k1_out_f_fail(is_vl: Bool, +nd: U64, +v: VR) -> Out:
@@ -2508,7 +2510,7 @@ def k1_out_f_fail(is_vl: Bool, +nd: U64, +v: VR) -> Out:
         "BendCAD solids are manifold; change a radius or offset an operand so the contact is not tangent")
     case False{}:
       out_fail(fk_uncertain(), "validate", "node " ++ U64.show(nd),
-        "validation-rejected: " ++ vcode(v), "report these operands")
+        "validation-rejected: " ++ vcode(v), "the two bodies meet too closely to tell apart here; overlap them clearly or move them apart")
 
 def k1_out_f_go(ok: Bool, +kr: K1.KR, +op: U64, +a: In, +b: In, +bc: Ty.Brep, +nd: U64, +v: VR,
     +wa: BX, +wb: BX, +ba: Ty.Brep, +bb: Ty.Brep, +fdc: List<&2, SO.Fd>, +fda: List<&2, SO.Fd>,
@@ -2647,7 +2649,7 @@ def append_valid_go(ok: Bool, +a: In, +b: In, +bc: Ty.Brep, +nd: U64, +wa: BX, +
     case True{}: append_out(tag_union(), a, b, bc, nd, VR_nc(v), wa, wb, proof, SO.kfs_of(bc, fdc))
     case False{}:
       out_fail(fk_uncertain(), "validate", "node " ++ U64.show(nd),
-        "validation-rejected: " ++ vcode(v), "report these operands")
+        "validation-rejected: " ++ vcode(v), "the two bodies meet too closely to tell apart here; overlap them clearly or move them apart")
 
 def append_valid(+a: In, +b: In, +bc: Ty.Brep, +ba: Ty.Brep, +bb: Ty.Brep, +nd: U64, +wa: BX, +wb: BX, +proof: String,
     +fdc: List<&2, SO.Fd>) -> Out:
@@ -2692,7 +2694,7 @@ def cavity_valid_go(ok: Bool, +op: U64, +cells: List<&2, BD.Cl>, +vol: I.I, +are
         genus_of(rb), VR_nc(v), "", [], SO.kfs_of(rb, fdc)}
     case False{}:
       out_fail(fk_uncertain(), "validate", "node " ++ U64.show(nd),
-        "validation-rejected: " ++ vcode(v), "report these operands")
+        "validation-rejected: " ++ vcode(v), "the two bodies meet too closely to tell apart here; overlap them clearly or move them apart")
 
 def cavity_valid(+op: U64, a: In, b: In, +ba: Ty.Brep, +cv: CV, +nd: U64, +wm: BX, +pool: B.Tb<&2, SO.KF>) -> Out:
   In{brep, cells, fns, m, tx, ty, tz, +rv, +vol, area, +bb, lin, bo, pxa, +fk40} = a

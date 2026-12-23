@@ -1,0 +1,138 @@
+{
+ "binary": "/home/jesse/bc/bendcad-r209",
+ "passed": 13,
+ "total": 13,
+ "cases": [
+  {
+   "name": "square_to_smaller_square",
+   "ok": true,
+   "bad": [],
+   "volume": [
+    3499.9999999894953,
+    3500.0000000104974
+   ],
+   "formula": 3500.0,
+   "seconds": 1.09
+  },
+  {
+   "name": "outlines_started_at_different_corners",
+   "ok": true,
+   "bad": [],
+   "volume": [
+    3499.9999999894953,
+    3500.0000000104974
+   ],
+   "formula": 3500.0,
+   "seconds": 1.04
+  },
+  {
+   "name": "outlines_drawn_in_opposite_directions",
+   "ok": true,
+   "bad": [],
+   "volume": [
+    3499.9999999894953,
+    3500.0000000104974
+   ],
+   "formula": 3500.0,
+   "seconds": 0.92
+  },
+  {
+   "name": "cone_frustum",
+   "ok": true,
+   "bad": [],
+   "volume": [
+    3665.193773425454,
+    3665.1937734474473
+   ],
+   "formula": 3665.191429188092,
+   "seconds": 4.18
+  },
+  {
+   "name": "square_to_circle",
+   "ok": true,
+   "bad": [],
+   "volume": [
+    9356.530042079154,
+    9356.530042135295
+   ],
+   "formula": 9356.520284789902,
+   "seconds": 4.9
+  },
+  {
+   "name": "circle_to_square",
+   "ok": true,
+   "bad": [],
+   "volume": [
+    9356.530042079185,
+    9356.530042135326
+   ],
+   "formula": 9356.520284789902,
+   "seconds": 4.6
+  },
+  {
+   "name": "rounded_rectangles",
+   "ok": true,
+   "bad": [],
+   "volume": [
+    9147.044777507997,
+    9147.04477756288
+   ],
+   "formula": 9147.039802850932,
+   "seconds": 4.51
+  },
+  {
+   "name": "tilted_plane",
+   "ok": true,
+   "bad": [],
+   "volume": [
+    5144.594938999796,
+    5144.594939030666
+   ],
+   "formula": null,
+   "seconds": 1.72
+  },
+  {
+   "name": "planes_facing_each_other",
+   "ok": true,
+   "bad": [],
+   "volume": [
+    3499.9999999894953,
+    3500.0000000104974
+   ],
+   "formula": 3500.0,
+   "seconds": 0.16
+  },
+  {
+   "name": "downwards",
+   "ok": true,
+   "bad": [],
+   "volume": [
+    3499.9999999894953,
+    3500.0000000104974
+   ],
+   "formula": 3500.0,
+   "seconds": 0.17
+  },
+  {
+   "name": "duct_on_a_flange",
+   "ok": true,
+   "bad": [],
+   "volume": [
+    9356.530042079154,
+    9356.530042135295
+   ],
+   "formula": 9356.520284789902,
+   "seconds": 1.61
+  },
+  {
+   "name": "refuses triangle to square",
+   "ok": true,
+   "out": "tainty=0 | proof: sketch dof=0 red=[] regions=1\nnode 50: error invalid-input | loft @ node 50 | why: loft-outlines-differ: the two outlines have different numbers of edges | fix: give both sketches the same number of lines and arcs, or make one of them a circle\n\nrejected: the design was not changed\n"
+  },
+  {
+   "name": "refuses an outline with a hole",
+   "ok": true,
+   "out": "olids=0 genus=0 linear_uncertainty=0 | proof: sketch dof=0 red=[] regions=1\nnode 50: error invalid-input | loft @ node 50 | why: loft-needs-one-outline: each sketch must hold exactly one closed outline without holes | fix: keep one closed outline in each sketch\n\nrejected: the design was not changed\n"
+  }
+ ]
+}

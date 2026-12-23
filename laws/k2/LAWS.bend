@@ -65,3 +65,13 @@ law mat_xthread_inherits_base:
   for sz: String
   for cls: String
   {KM.op_mat_mode(M.O_xthread{base, f, sz, cls}) == 1u64 : U64}
+
+def grades_off(ms: List<&2, M.Grade>, +n: U64) -> Bool:
+  match ms:
+    case []: True{}
+    case +h <> +t: Bool.and(Bool.not(U64.is_eq(KM.mt_node(h), n)), grades_off(t, n))
+
+law deleted_material_is_gone:
+  for ms: List<&2, M.Grade>
+  for +n: U64
+  {grades_off(KM.mat_del(ms, n), n) == True{} : Bool}

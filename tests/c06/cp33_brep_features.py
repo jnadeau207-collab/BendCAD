@@ -53,7 +53,7 @@ def parse_edges(out):
     res = []
     pat = re.compile(
         r'^e(\d+)\s+\(edge\s+(\d+)\s+(\S+)\s+(\S+)\)\s+(\S+)\s+len=([-0-9.eE+]+)\s+(\S+)'
-        r'(?:\s+deg=([-0-9.eE+]+))?\s+p0=\(([^)]+)\)\s+p1=\(([^)]+)\)$'
+        r'(?:\s+deg=([-0-9.eE+]+))?\s+p0=\(([^)]+)\)\s+p1=\(([^)]+)\)(?: dia=\S+)?$'
     )
     for ln in out.splitlines():
         m = pat.match(ln.strip())
@@ -218,7 +218,7 @@ def test_edges_and_obj_groups():
     to, _ = cli('edges.bcd', 'tess', '4', obj_path)
     record('edges.tess_wrote', 'wrote ' in to, detail=to)
     obj_txt, _ = wsl('cat', obj_path)
-    g_edges = set(re.findall(r'^g (e\d+ \S+ \S+)$', obj_txt, re.M))
+    g_edges = set(re.findall(r'^g (e\d+ \S+ \S+)(?: (?:smooth|tangent)(?: \d+ \d+)?)?$', obj_txt, re.M))
     exp_edges = {f"e{e['ei']} {e['fa']} {e['fb']}" for e in e4}
     record('edges.obj_groups_match', exp_edges.issubset(g_edges) and len(exp_edges) == len(e4),
            expected=len(exp_edges), matched=len(exp_edges & g_edges))
@@ -494,6 +494,12 @@ def test_draft_generalized():
         f'(node 12 (draft 1 (face 1 {bot_f}) 5 (face 1 {side_x}) (face 1 {side_y})) (intent remove any any 1 0))',
         f'(node 13 (draft 1 (plane 8) 5 (face 1 {side_x})) (intent remove any any 1 0))',
     )
+    for bx, by, bz, dg in ((30.1, 30, 20, 5), (29.7, 31.3, 20, 5), (33.3, 30, 21.7, 5), (30, 30, 20, 7.5), (100, 50, 25, 2), (12.7, 25.4, 9.525, 4), (41, 23, 57, 6)):
+        o_sz, _ = fresh('draft_size.bcd', f'(node 1 (box {bx} {by} {bz}) (intent create 6 0 1 0))',
+                        f'(node 2 (draft 1 (face 1 {bot_f}) {dg} (face 1 {side_x}) (face 1 {side_y})) (intent remove any any 1 0))')
+        tn = math.tan(math.radians(dg))
+        want = bx * by * bz - (bx + by) * tn * bz * bz / 2.0 + tn * tn * bz ** 3 / 3.0
+        record(f'draft.two_faces_{bx}x{by}x{bz}_{dg}deg', 'committed' in o_sz and contains(vol(o_sz, 2), want, 1e-6 * want), vol=vol(o_sz, 2), expected=round(want, 6), detail=o_sz)
     # Single face at 5 deg on 30x30x20 box removes wedge: 0.5 * (20*tan(5 deg)) * 20 * 30
     exp_1f = 18000.0 - 0.5 * (20.0 * math.tan(math.radians(5.0))) * 20.0 * 30.0
     # Two perpendicular faces at 5 deg remove two wedges minus corner pyramid:

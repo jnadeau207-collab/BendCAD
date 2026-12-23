@@ -25,7 +25,7 @@ await journey('gizmo', 8815, EDITS, async ({ page, chk, shot, rep, L, idle, unti
   const file0 = cat(design);
 
   await mode('face'); await pick([45, 30, 20]);
-  let g = await grab('box 1', 60, () => shot('gizmo-push', 'pushing the top face: the ghost and its value while the mouse is down'));
+  let g = await grab('Box 1', 60, () => shot('gizmo-push', 'pushing the top face: the ghost and its value while the mouse is down'));
   const H = num(g.text);
   chk('dragging the face arrow shows the new height on a ghost', g.ghost && H > 20 && near(Math.max(...zs(g.pos)), H, 1e-3), { text: g.text });
   chk('nothing is sent to the kernel while dragging', cat(design) === file0);
@@ -45,10 +45,10 @@ await journey('gizmo', 8815, EDITS, async ({ page, chk, shot, rep, L, idle, unti
   v = await vol();
   const inHole = [20 - 5 * Math.SQRT1_2, 20 + 5 * Math.SQRT1_2, H - 0.7];
   await pick(inHole);
-  g = await grab('holes 2', 25);
-  const R = num(g.text);
+  g = await grab('Hole 2', 25);
+  const R = num(g.text) / 2;
   await drop();
-  chk('the hole radius handle resizes the hole', R > 5 && near(v - await vol(), (hole(R) - hole(5)) * H), { text: g.text, dv: v - await vol() });
+  chk('the hole handle resizes the hole and shows its diameter', R > 5 && near(v - await vol(), (hole(R) - hole(5)) * H), { text: g.text, dv: v - await vol() });
 
   v = await vol();
   await mode('edge'); await pick([60, 30, H]);
@@ -63,7 +63,7 @@ await journey('gizmo', 8815, EDITS, async ({ page, chk, shot, rep, L, idle, unti
   v = await vol();
   const s = r * (1 - Math.SQRT1_2);
   await mode('face'); await pick([60 - s, 30, H - s]);
-  const nm = `fillet ${l.doc.parts[0]}`, h0 = (await I()).handles.find(x => x.label === nm);
+  const nm = `Fillet ${l.doc.parts[0]}`, h0 = (await I()).handles.find(x => x.label === nm);
   if (h0) { await page.mouse.click((h0.p[0] + h0.q[0]) / 2, (h0.p[1] + h0.q[1]) / 2); await page.fill('#skdim input', '3.25'); const rv = (await L()).doc.rev; await page.press('#skdim input', 'Enter'); await until(x => document.body.dataset.rev !== x && !window.bcv.live().busy, rv, 'typed'); }
   chk('clicking a handle takes an exact typed value', !!h0 && near(await vol() - v, (1 - Math.PI / 4) * (r * r - 3.25 ** 2) * L4, 1e-3), { have: (await I()).handles, dv: await vol() - v, out: (await L()).last.out.slice(-300) });
 
@@ -98,8 +98,9 @@ await journey('gizmo', 8815, EDITS, async ({ page, chk, shot, rep, L, idle, unti
 
   await mode('face'); await pick([c[0], c[1] + 20, H]);
   await page.locator('#props button', { hasText: 'Round boss' }).click();
-  await page.fill('#fform [data-f="Radius"]', '4');
-  const ghosted = (await I()).form, rv = (await L()).doc.rev; v = await vol();
+  await page.fill('#fform [data-f="Diameter"]', '8');
+  await page.waitForFunction(() => document.body.dataset.preview === '1');
+  const ghosted = await page.evaluate(() => window.bcv.preview() === 1), rv = (await L()).doc.rev; v = await vol();
   await page.click('#fform [data-do="ok"]'); await until(x => document.body.dataset.rev !== x && !window.bcv.live().busy, rv, 'boss');
-  chk('a form shows its ghost before it is applied', ghosted && near(await vol() - v, hole(4) * 5), { ghosted, dv: await vol() - v, out: (await L()).last.out.slice(-400) });
+  chk('a form shows the kernel result before it is applied', ghosted && near(await vol() - v, hole(4) * 5), { ghosted, dv: await vol() - v, out: (await L()).last.out.slice(-400) });
 });

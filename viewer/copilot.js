@@ -1,16 +1,16 @@
-const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+import { esc, post } from './api.js';
+import { plainWhy } from './dialog.js';
 const REF = /\[(?:(node|param|edge|corner) ([\w.-]+)|(n\d+\.[\w.]+))\]/g;
 
 export function copilot(ctx) {
   const { wb, live, st, scene, THREE, dirty } = ctx, $ = id => document.getElementById(id), el = $('acol');
   const A = { open: false, turns: [], agents: 0, lit: [] };
-  const post = async (u, b) => (await fetch(u, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(b) })).json();
   const facesOf = p => live.doc.faces[p.node] || [];
 
   A.context = () => {
     const sel = wb.ents.map(e => { const d = wb.describe(e), f = e.kind === 'face' ? facesOf(e.part)[e.id] : null; return { kind: e.kind, node: e.part.node, selector: e.kind === 'face' ? `(face ${e.part.node} ${f.name})` : e.kind === 'edge' ? `(edge ${e.part.node} ${d.a} ${d.b})` : undefined, ...d, ...(f ? { surface: f.kind, area_mm2: +e.part.info.farea[e.id].toFixed(3), local_bounds: bounds(e, f) } : {}) }; });
-    const m = st.meas && st.meas.length === 2 ? { points: st.meas.map(x => x.p.toArray()), distance_mm: st.meas[0].p.distanceTo(st.meas[1].p) } : null;
-    return { rev: live.doc.rev, rolled_back_to: live.roll ?? null, parts: live.doc.parts, params: live.doc.params.map(p => `${p.name}=${p.value}`), selected_parts: [...st.sel].map(p => p.node), selection: sel, clicked_at: sel.length ? wb.at : null, measurement: m, process: live.proc, checks: live.checks && live.checks.node === live.node ? live.checks : live.checks };
+    const m = st.meas && st.meas.length === 2 ? { points: st.meas.map(x => x.p.toArray()), distance_mm: st.meas[0].p.distanceTo(st.meas[1].p) } : wb.measured || null;
+    return { rev: live.doc.rev, rolled_back_to: live.roll ?? null, parts: live.doc.parts, names: Object.fromEntries(live.doc.parts.map(p => [p, wb.bodyName(p)])), params: live.doc.params.map(p => `${p.name}=${p.value}`), selected_parts: [...st.sel].map(p => p.node), selection: sel, clicked_at: sel.length ? wb.at : null, measurement: m, process: live.proc, checks: live.checks && live.checks.node === live.node ? live.checks : live.checks };
   };
   const bounds = (e, f) => {
     if (!f.frame) return undefined;
@@ -26,7 +26,7 @@ export function copilot(ctx) {
     clear(); A.pairs = pairs;
     A.on = pairs.map(([p, i]) => facesOf(p)[i] && facesOf(p)[i].name);
     for (const p of new Set(pairs.map(x => x[0]))) {
-      const ids = new Set(pairs.filter(x => x[0] === p).map(x => x[1])), g = p.mesh.geometry, id = g.index.array, fid = g.attributes.fid.array, idx = [];
+      const ids = new Set(pairs.filter(x => x[0] === p).map(x => wb.whole(p, x[1]))), g = p.mesh.geometry, id = g.index.array, fid = g.attributes.fid.array, idx = [];
       for (let t = 0; t < id.length; t += 3) if (ids.has(Math.round(fid[id[t]]))) idx.push(id[t], id[t + 1], id[t + 2]);
       const q = new THREE.BufferGeometry(); q.setAttribute('position', g.attributes.position.clone()); q.setIndex(idx);
       const m = new THREE.Mesh(q, new THREE.MeshBasicMaterial({ color: 0x46D88C, transparent: true, opacity: 0.5, side: THREE.DoubleSide, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
@@ -57,22 +57,35 @@ export function copilot(ctx) {
     for (const p of order) {
       const face = kind === 'face', i = face ? facesOf(p).findIndex(f => f.name === id) : (live.doc.edges[p.node] || []).findIndex(e => e.id === +id);
       if (i < 0) continue;
-      ctx.mode(face ? 'face' : 'edge'); wb.set([{ kind: face ? 'face' : 'edge', part: p, id: i }]); ctx.fit([p]); return true;
+      ctx.mode(face ? 'face' : 'edge'); wb.set([{ kind: face ? 'face' : 'edge', part: p, id: face ? wb.whole(p, i) : i }]); ctx.fit([p]); return true;
     }
     return false;
   };
-  const rich = t => esc(t).replace(REF, (m, k, a, f) => `<a class="ref" data-k="${k === 'corner' ? 'edge' : k || 'face'}" data-r="${esc(f || a)}">${esc(m.slice(1, -1))}</a>`).replace(/\n/g, '<br>');
+  const nodeAt = id => live.doc.nodes.find(n => n.id === +id);
+  const title = (k, a) => {
+    if (k === 'node') { const n = nodeAt(a); return n ? wb.nameOf(n) : `node ${a}`; }
+    if (k) return k === 'param' ? a : `${k} ${a}`;
+    const p = st.parts.find(x => facesOf(x).some(f => f.name === a)); return p ? wb.called(p, a) : a;
+  };
+  const rich = t => esc(t).replace(REF, (m, k, a, f) => `<a class="ref" title="${esc(m.slice(1, -1))}" data-k="${k === 'corner' ? 'edge' : k || 'face'}" data-r="${esc(f || a)}">${esc(title(k, f || a))}</a>`).replace(/\n/g, '<br>');
+  const VERB = { eval: 'Checked the design', faces: 'Looked at the faces', edges: 'Looked at the edges', mass: 'Worked out the mass', measure: 'Measured', make: 'Checked how it is made', check: 'Checked the design', std: 'Looked up a standard', load: 'Solved a load', modes: 'Solved the vibration modes', view: 'Looked at the model', tess: 'Looked at the model' };
+  const did = s => {
+    if (!s.ok) return `One try refused, nothing changed: ${plainWhy(s.text).text}`;
+    if (s.verb !== 'apply') return VERB[s.verb] || `Ran ${s.verb}`;
+    const ids = [...new Set([...s.text.matchAll(/\(node (\d+)/g)].map(m => +m[1]))].map(i => nodeAt(i) ? wb.nameOf(nodeAt(i)) : null).filter(Boolean), ps = [...s.text.matchAll(/\(param (\w+)/g)].map(m => m[1]);
+    return ids.length + ps.length ? `Wrote ${[...ids, ...ps].join(', ')}` : 'Changed the design';
+  };
   const later = t => { const h = live.doc.history.items || []; const i = h.findIndex(x => x.rev === t.rev1); return i < 0 ? 0 : live.doc.history.cur - i; };
   A.render = () => {
     el.hidden = !A.open; document.body.classList.toggle('aopen', A.open); $('b-ai').classList.toggle('on', A.open);
     if (!A.open) return;
     const typed = $('ai-in') ? $('ai-in').value : '', had = document.activeElement && document.activeElement.id === 'ai-in';
-    const sel = wb.ents.map(e => { const d = wb.describe(e); return d.name || (d.a ? `${d.a} | ${d.b}` : 'vertex'); }), chips = sel.length ? sel.slice(0, 3).map(s => `<span class="chip">${esc(s)}</span>`).join('') + (sel.length > 3 ? `<span class="chip">+${sel.length - 3}</span>` : '') : [...st.sel].slice(0, 2).map(p => `<span class="chip">node ${p.node}</span>`).join('') || '<span class="none">nothing selected</span>';
+    const sel = wb.ents.map(e => { const d = wb.describe(e); return e.kind === 'face' ? [wb.faceName(e), d.name] : d.a ? [`Edge of ${wb.called(e.part, d.a)}`, `${d.a} | ${d.b}`] : ['Point', '']; }), chips = sel.length ? sel.slice(0, 3).map(s => `<span class="chip" title="${esc(s[1])}">${esc(s[0])}</span>`).join('') + (sel.length > 3 ? `<span class="chip">+${sel.length - 3}</span>` : '') : [...st.sel].slice(0, 2).map(p => `<span class="chip">${esc(wb.bodyName(p.node))}</span>`).join('') || '<span class="none">nothing selected</span>';
     el.innerHTML = `<h3>Assistant<span class="ag ${A.agents ? 'ok' : ''}">${A.agents ? 'connected' : 'not connected'}</span></h3>
       <div class="log">${A.turns.map(t => `<div class="turn ${t.state}" data-t="${t.id}"><div class="you">${esc(t.prompt)}</div>
-        ${t.steps.length ? `<div class="steps">${t.steps.map(s => `<div class="${s.ok ? '' : 'bad'}" title="${esc(s.text)}"><b>${esc(s.verb)}</b> ${esc(s.text.slice(0, 80))}</div>`).join('')}</div>` : ''}
+        ${t.steps.length ? `<div class="steps">${t.steps.map(s => `<div class="${s.ok ? '' : 'bad'}" title="${esc(s.text)}">${esc(did(s))}</div>`).join('')}</div>` : ''}
         ${t.reply ? `<div class="say">${rich(t.reply)}</div>` : t.state === 'waiting' ? '<div class="none">waiting for the assistant</div>' : t.state === 'working' ? '<div class="none">working</div>' : ''}
-        ${t.rev1 && t.rev1 !== t.rev0 ? `<div class="acts">${t.reverted ? '<span class="none">reverted</span>' : `<button data-rv="${t.id}">Revert${later(t) > 0 ? ` (and ${later(t)} later)` : ''}</button>`}<button data-in="${t.id}">Inspect</button></div>` : ''}</div>`).join('') || `<div class="none">Ask for a change in plain words. The current selection goes with it.</div>`}</div>
+        ${t.rev1 && t.rev1 !== t.rev0 ? `<div class="acts">${t.reverted && live.doc.rev !== t.rev1 ? '<span class="none">reverted</span>' : `<button data-rv="${t.id}">Revert${later(t) > 0 ? ` (and ${later(t)} later)` : ''}</button>`}<button data-in="${t.id}">Inspect</button></div>` : ''}</div>`).join('') || `<div class="none">Ask for a change in plain words. The current selection goes with it.</div>`}</div>
       ${A.agents || !A.turns.some(t => t.state === 'waiting') ? '' : '<div class="none hint">To connect, tell a Claude session that has the bendcad MCP server: “be the co-pilot in my BendCAD viewer”.</div>'}
       <div class="ctx">${chips}</div><textarea id="ai-in" rows="3" placeholder="Add 4 M4 counterbored holes on this face" spellcheck="false"></textarea><div class="acts"><button id="ai-go">Send</button></div>`;
     const inp = $('ai-in'), log = el.querySelector('.log');

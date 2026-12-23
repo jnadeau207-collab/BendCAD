@@ -7,6 +7,8 @@ import ../../src/c06/xp.bend as X
 import ../../src/c06/prof.bend as F
 import ../../src/c06/sketch.bend as SK2
 import ../../src/c06/model.bend as M
+import ../../src/c06/loft.bend as LO
+import ../../src/c16/skin.bend as SK
 import ./LAWS.bend as Laws
 
 def ord_ids(ns: List<&2, M.Node>, +cs: List<&2, M.CE>) -> {Laws.ce_ids(M.ce_ord(ns, cs)) == M.nd_ids(ns) : List<&2, U64>}:
@@ -132,7 +134,7 @@ def Laws.sketch_refused_in_bools(x):
 def Laws.prism_sk_empty_refused(pl, sk, z0, z1, e, nd):
   {==}
 
-def Laws.rev_sk_empty_refused(pl, sk, e, nd):
+def Laws.rev_sk_empty_refused(pl, sk, deg, e, nd):
   {==}
 
 def Laws.lfillet_has_base(base, nd, n1, n2, r0, r1):
@@ -175,4 +177,77 @@ def Laws.screw_semk_nonroot_preserves_std(std, sz, l, thr):
   {==}
 
 def Laws.xthread_semk_root_tag(base, f, sz, cls):
+  {==}
+
+def off_push(b: Bool, +r: List<&2, M.Tag>, +h: M.Tag, +n: U64) -> {Laws.tags_off(Bool.pick(List<&2, M.Tag>, b, r, h <> r), n) == Bool.pick(Bool, b, Laws.tags_off(r, n), Bool.and(Bool.not(U64.is_eq(M.tg_node(h), n)), Laws.tags_off(r, n))) : Bool}:
+  match b:
+    case True{}: {==}
+    case False{}: {==}
+
+def off_step(b: Bool, +o: Bool, e: {o == True{} : Bool}) -> {Bool.pick(Bool, b, o, Bool.and(Bool.not(b), o)) == True{} : Bool}:
+  match b:
+    case True{}: e
+    case False{}: e
+
+def Laws.deleted_node_keeps_no_tag(xs, n):
+  match xs:
+    case []: {==}
+    case +h <> +t:
+      Equal.trans(Bool, Laws.tags_off(M.tg_drop(h <> t, n), n), Bool.pick(Bool, U64.is_eq(M.tg_node(h), n), Laws.tags_off(M.tg_drop(t, n), n), Bool.and(Bool.not(U64.is_eq(M.tg_node(h), n)), Laws.tags_off(M.tg_drop(t, n), n))), True{},
+        off_push(U64.is_eq(M.tg_node(h), n), M.tg_drop(t, n), h, n), off_step(U64.is_eq(M.tg_node(h), n), Laws.tags_off(M.tg_drop(t, n), n), Laws.deleted_node_keeps_no_tag(t, n)))
+
+def gone_push(b: Bool, +r: List<&2, M.Tag>, +h: M.Tag, +n: U64, +k: String) -> {Laws.tags_without(Bool.pick(List<&2, M.Tag>, b, r, h <> r), n, k) == Bool.pick(Bool, b, Laws.tags_without(r, n, k), Bool.and(Bool.not(M.tg_same(h, n, k)), Laws.tags_without(r, n, k))) : Bool}:
+  match b:
+    case True{}: {==}
+    case False{}: {==}
+
+def gone_step(b: Bool, +o: Bool, e: {o == True{} : Bool}) -> {Bool.pick(Bool, b, o, Bool.and(Bool.not(b), o)) == True{} : Bool}:
+  match b:
+    case True{}: e
+    case False{}: e
+
+def Laws.deleted_tag_is_gone(xs, n, k):
+  match xs:
+    case []: {==}
+    case +h <> +t:
+      Equal.trans(Bool, Laws.tags_without(M.tg_del(h <> t, n, k), n, k), Bool.pick(Bool, M.tg_same(h, n, k), Laws.tags_without(M.tg_del(t, n, k), n, k), Bool.and(Bool.not(M.tg_same(h, n, k)), Laws.tags_without(M.tg_del(t, n, k), n, k))), True{},
+        gone_push(M.tg_same(h, n, k), M.tg_del(t, n, k), h, n, k), gone_step(M.tg_same(h, n, k), Laws.tags_without(M.tg_del(t, n, k), n, k), Laws.deleted_tag_is_gone(t, n, k)))
+
+def Laws.blend_past_its_face_is_refused(r, far, lim, sb, nm, wh, nd):
+  {==}
+
+def Laws.blend_that_fits_is_unchanged(r, far, lim, sb, nm, wh, nd):
+  {==}
+
+def Laws.loft_of_two_outlines_in_one_sketch_is_refused(a, b, t):
+  {==}
+
+def Laws.loft_refuses_a_non_sketch(b, b2, e, nd):
+  {==}
+
+def Laws.loft_with_unmatched_edges_is_refused(cs, nd):
+  {==}
+
+def push_end(+u: LO.Ru, us: List<&2, LO.Ru>) -> {List.length(&2, LO.Ru, List.append(&2, LO.Ru, us, [u])) == 1n+List.length(&2, LO.Ru, us) : Nat}:
+  match us:
+    case []: {==}
+    case +h <> +t:
+      %push_end(u, t) : {1n+List.length(&2, LO.Ru, List.append(&2, LO.Ru, t, [u])) == 1n+_ : Nat}
+      {==}
+
+def Laws.turning_a_loft_outline_keeps_every_edge(us):
+  match us:
+    case []: {==}
+    case +h <> +t: push_end(h, t)
+
+def Laws.mirror_reads_the_body_it_mirrors(base, ax, f):
+  {==}
+
+def Laws.sweep_refuses_a_non_sketch(rs, b, path, e, nd):
+  {==}
+
+def Laws.sweep_needs_a_path_in_its_sketch(rs, e, nd):
+  {==}
+
+def Laws.sweep_section_is_one_outline(rs, sr, e, nd):
   {==}

@@ -58,7 +58,7 @@ await journey('sketch', 8814, EDITS, async ({ page, chk, shot, rep, L, idle, unt
   await tool('Circle'); await click([b.x0 + 5.4, b.y0 + 7]); await click([b.x0 + 5.4, b.y0 + 9]);
   await tool('Dimension'); i = await I();
   const r = i.m.crv[4];
-  await click([pt(i, r.o)[0], pt(i, r.o)[1] + i.m.vars[r.r]]); await type('2.5');
+  await click([pt(i, r.o)[0], pt(i, r.o)[1] + i.m.vars[r.r]]); await type('5');
   await tool('Select'); i = await I();
   await click(pt(i, corner)); await page.keyboard.down('Control'); await click(pt(i, r.o)); await page.keyboard.up('Control');
   await tool('Dimension'); await click(pt(i, corner)); await click(pt(i, r.o)); await page.click('#skdim [data-k="hdist"]'); await type('5');
@@ -70,6 +70,7 @@ await journey('sketch', 8814, EDITS, async ({ page, chk, shot, rep, L, idle, unt
   b = box({ m: { pts: Object.fromEntries(Object.entries(i.m.pts).filter(([k]) => k !== r.o)) } });
   await click([(b.x0 + b.x1) / 2, b.y1]); await type('30');
   i = await I();
+  await page.waitForFunction(() => document.querySelectorAll('#over .skc.bad').length > 1, null, { timeout: 3000 }).catch(() => {});
   const red = await page.locator('#skp .con.bad').count(), hot = await page.locator('#over .skc.bad').count();
   chk('a contradicting dimension is shown in red with everything it fights', i.bad.length >= 2 && red === i.bad.length && hot >= 2 && await page.locator('#sk-ok').isDisabled(), { bad: i.bad, red, hot, msg: i.msg });
   await shot('sketch-conflict', 'the top cannot be 30 when the bottom is 10: the contradicting rules are red and Finish is off');
@@ -97,7 +98,7 @@ await journey('sketch', 8814, EDITS, async ({ page, chk, shot, rep, L, idle, unt
   await rev(() => page.click('#sk-ok'));
   chk('changing its width rebuilds the extrusion', near(await vol(pad.id) - v0, (area - 40) * 6, 1e-4), { dv: await vol(pad.id) - v0 });
 
-  await page.click('#b-add'); await page.click('[data-sk="xz"]'); await quiet(); await still();
+  await page.keyboard.press('Escape'); await page.click('[data-cmd="sketch"]'); await page.locator('#ctx button', { hasText: 'XZ' }).click(); await quiet(); await still();
   await tool('Line'); await click([30, -24]); await click([46, -23.9]); await click([45.9, -15]);
   await page.keyboard.press('Enter');
   await tool('Arc'); await click([46, -15]); await click([30, -14.5]);

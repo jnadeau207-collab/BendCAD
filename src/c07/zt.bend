@@ -165,6 +165,7 @@ def close(r: Ac, +x0: X.Xp, +y0: X.Xp, +z: Zb) -> Lz:
 def loop_z(l: F.Loop, +z: Zb) -> Lz:
   match l:
     case F.L_path{+x, +y, segs}: close(segs_go(segs, Ac{[], True{}, Pt{x, y}}, z), x, y, z)
+    case F.L_open{x, y, segs}: Lz{[], False{}}
     case F.L_circ{+cx, +cy, +r}:
       +ri = xi(r, z)
       Lz{[Pc{p2(cx, cy, z), ri, cx, r}], pos(ri)}
@@ -633,6 +634,7 @@ def last_pt(ss: List<&2, F.Seg>, +p: Pt) -> Pt:
 
 def dloop(l: F.Loop, +z: Zd) -> Dm:
   match l:
+    case F.L_open{x, y, segs}: dm_zero(zd_n(z))
     case F.L_path{+x, +y, +segs}: dm_add(dsegs(segs, Pt{x, y}, z, dm_zero(zd_n(z))), dclose(last_pt(segs, Pt{x, y}), x, y, z))
     case F.L_circ{cx, cy, r}:
       +c = dp(cx, cy, z)

@@ -6,6 +6,7 @@ import ../c05/solve.bend as S
 import ./xp.bend as X
 import ./iv.bend as I
 import ./prof.bend as F
+import ./spl.bend as SP
 
 type SkPt is Data:
   SkPt{ name: String, x: X.Xp, y: X.Xp, fixed: Bool }
@@ -41,10 +42,13 @@ type SkCn is Data:
 type SkSeg is Data:
   SG_line{ to: String }
   SG_arc{ c: String, r: String, rx: X.Xp, use_var: Bool, to: String, ccw: Bool }
+  SG_spl{ via: List<&2, String> }
 
 type SkLp is Data:
   SL_path{ start: String, segs: List<&2, SkSeg> }
   SL_circ{ c: String, r: String, rx: X.Xp, use_var: Bool }
+  SL_open{ start: String, segs: List<&2, SkSeg> }
+  SL_ell{ c: String, a: String, b: String }
 
 type SkRg is Data:
   SRg{ outer: SkLp, holes: List<&2, SkLp> }
@@ -134,6 +138,11 @@ def chars_w(cs: List<&2, Char>, +acc: List<&2, U64>) -> List<&2, U64>:
 def str_w(+s: String, +acc: List<&2, U64>) -> List<&2, U64>:
   U64.from_nat(String.length(s)) <> chars_w(String.to_list(s), acc)
 
+def strs_w(ss: List<&2, String>, +acc: List<&2, U64>) -> List<&2, U64>:
+  match ss:
+    case []: 848u64 <> acc
+    case +s <> t: str_w(s, strs_w(t, acc))
+
 def b_w(b: Bool) -> U64:
   match b:
     case True{}: 1u64
@@ -187,6 +196,7 @@ def skseg_w(s: SkSeg, +e: X.Env, +acc: List<&2, U64>) -> List<&2, U64>:
     case SG_line{to}: 840u64 <> str_w(to, acc)
     case SG_arc{c, r, rx, uv, to, ccw}:
       841u64 <> b_w(uv) <> b_w(ccw) <> str_w(c, str_w(r, str_w(to, X.xp_w(rx, e, acc))))
+    case SG_spl{via}: 849u64 <> strs_w(via, acc)
 
 def sksegs_w(ss: List<&2, SkSeg>, +e: X.Env, +acc: List<&2, U64>) -> List<&2, U64>:
   match ss:
@@ -196,7 +206,9 @@ def sksegs_w(ss: List<&2, SkSeg>, +e: X.Env, +acc: List<&2, U64>) -> List<&2, U6
 def sklp_w(l: SkLp, +e: X.Env, +acc: List<&2, U64>) -> List<&2, U64>:
   match l:
     case SL_path{st, ss}: 843u64 <> str_w(st, sksegs_w(ss, e, acc))
+    case SL_open{st, ss}: 845u64 <> str_w(st, sksegs_w(ss, e, acc))
     case SL_circ{c, r, rx, uv}: 844u64 <> b_w(uv) <> str_w(c, str_w(r, X.xp_w(rx, e, acc)))
+    case SL_ell{c, a, b}: 850u64 <> str_w(c, str_w(a, str_w(b, acc)))
 
 def sklps_w(ls: List<&2, SkLp>, +e: X.Env, +acc: List<&2, U64>) -> List<&2, U64>:
   match ls:
@@ -243,6 +255,7 @@ def cns_miss(cs: List<&2, SkCn>, +e: X.Env) -> U64:
 def seg_miss1(s: SkSeg, +e: X.Env) -> U64:
   match s:
     case SG_line{to}: 0u64
+    case SG_spl{via}: 0u64
     case SG_arc{c, r, rx, uv, to, ccw}:
       match uv:
         case True{}: 0u64
@@ -256,6 +269,8 @@ def segs_miss(ss: List<&2, SkSeg>, +e: X.Env) -> U64:
 def lp_miss1(l: SkLp, +e: X.Env) -> U64:
   match l:
     case SL_path{st, ss}: segs_miss(ss, e)
+    case SL_open{st, ss}: segs_miss(ss, e)
+    case SL_ell{c, a, b}: 0u64
     case SL_circ{c, r, rx, uv}:
       match uv:
         case True{}: 0u64
@@ -715,17 +730,25 @@ def snap_arc_uv(uv: Bool, +c: String, +r: String, +rx: X.Xp, +prev: String, +to:
     case True{}: snap_arc_v(bi_find(bs, r, False{}), c, prev, to, bs, tb)
     case False{}: snap_arc_r(bi_find(bs, c, True{}), X.xp_ev(rx, e), prev, to, bs, tb)
 
+def last_nm(ss: List<&2, String>, +z: String) -> String:
+  match ss:
+    case []: z
+    case +s <> t: last_nm(t, s)
+
 def snap_segs(ss: List<&2, SkSeg>, +prev: String, +bs: List<&2, BI>, +e: X.Env, +tb: B.Tb<&2, F64>) -> B.Tb<&2, F64>:
   match ss:
     case []: tb
     case SG_line{+to} <> t: snap_segs(t, to, bs, e, tb)
+    case SG_spl{+via} <> t: snap_segs(t, last_nm(via, prev), bs, e, tb)
     case SG_arc{+c, +r, +rx, uv, +to, ccw} <> t:
       snap_segs(t, to, bs, e, snap_arc_uv(uv, c, r, rx, prev, to, bs, e, tb))
 
 def snap_lp(l: SkLp, +bs: List<&2, BI>, +e: X.Env, +tb: B.Tb<&2, F64>) -> B.Tb<&2, F64>:
   match l:
     case SL_path{st, ss}: snap_segs(ss, st, bs, e, tb)
+    case SL_open{st, ss}: snap_segs(ss, st, bs, e, tb)
     case SL_circ{c, r, rx, uv}: tb
+    case SL_ell{c, a, b}: tb
 
 def snap_lps(ls: List<&2, SkLp>, +bs: List<&2, BI>, +e: X.Env, +tb: B.Tb<&2, F64>) -> B.Tb<&2, F64>:
   match ls:
@@ -770,12 +793,47 @@ def mat_arc_uv(uv: Bool, +c: String, +r: String, +rx: X.Xp, +to: String, +ccw: B
     case True{}: mat_arc_v(bi_find(bs, r, False{}), r, c, to, ccw, bs, tb, rest)
     case False{}: mat_arc_to(bi_find(bs, c, True{}), c, X.xp_ev(rx, e), to, ccw, bs, tb, rest)
 
-def mat_segs(ss: List<&2, SkSeg>, +bs: List<&2, BI>, +e: X.Env, +tb: B.Tb<&2, F64>) -> MS:
+type VP is Data:
+  VP{ ok: Bool, nm: String, ps: List<&2, SP.P> }
+
+def via_at(m: Maybe<&2, Nat>, +nm: String, +tb: B.Tb<&2, F64>, r: VP) -> VP:
+  match m:
+    case None{}: VP{False{}, nm, []}
+    case Some{+i}:
+      VP{+ok, +w, +ps} = r
+      VP{ok, w, SP.P{f_at(tb, i), f_at(tb, Nat.add(i, 1n))} <> ps}
+
+def via_pts(ns: List<&2, String>, +bs: List<&2, BI>, +tb: B.Tb<&2, F64>) -> VP:
+  match ns:
+    case []: VP{True{}, "", []}
+    case +n <> t: via_at(bi_find(bs, n, True{}), n, tb, via_pts(t, bs, tb))
+
+def mat_spl_go(code: U64, +shut: Bool, +nm: String, +ps: List<&2, SP.P>, rest: MS) -> MS:
+  match code:
+    case 0u64:
+      match rest:
+        case MS_err{w, f}: MS_err{w, f}
+        case MS_ok{+ss}: MS_ok{SP.through(shut, ps, ss)}
+    case 1u64: MS_err{"sketch-unknown-pt: " ++ nm, "declare (pt " ++ nm ++ " ...) before referencing it in a spline"}
+    case 2u64: MS_err{"spline-points-coincide", "keep the points of a spline at least 0.001 mm apart"}
+    case _: MS_err{"spline-needs-more-points", "a spline needs one point beyond its start, and a closed spline three different points"}
+
+def mat_spl(vp: VP, +shut: Bool, rest: MS) -> MS:
+  VP{+ok, +nm, +ps} = vp
+  +n = List.length(&2, SP.P, ps)
+  +code = Bool.pick(U64, Bool.not(ok), 1u64, Bool.pick(U64, Nat.is_lt(n, Bool.pick(Nat, shut, 4n, 2n)), 3u64,
+    Bool.pick(U64, SP.bunched(SP.tl(ps), False{}, SP.hd(ps, SP.zero())), 2u64, 0u64)))
+  mat_spl_go(code, shut, nm, ps, rest)
+
+def mat_segs(ss: List<&2, SkSeg>, +prev: String, +bs: List<&2, BI>, +e: X.Env, +tb: B.Tb<&2, F64>) -> MS:
   match ss:
     case []: MS_ok{[]}
-    case SG_line{+to} <> t: mat_seg_ln(bi_find(bs, to, True{}), to, tb, mat_segs(t, bs, e, tb))
+    case SG_line{+to} <> t: mat_seg_ln(bi_find(bs, to, True{}), to, tb, mat_segs(t, to, bs, e, tb))
+    case SG_spl{+via} <> t:
+      +fin = last_nm(via, prev)
+      mat_spl(via_pts(prev <> via, bs, tb), String.eq(fin, prev), mat_segs(t, fin, bs, e, tb))
     case SG_arc{+c, +r, +rx, uv, +to, ccw} <> t:
-      mat_arc_uv(uv, c, r, rx, to, ccw, bs, e, tb, mat_segs(t, bs, e, tb))
+      mat_arc_uv(uv, c, r, rx, to, ccw, bs, e, tb, mat_segs(t, to, bs, e, tb))
 
 def mat_path_st(m: Maybe<&2, Nat>, +nm: String, +ms: MS, +tb: B.Tb<&2, F64>) -> ML:
   match m:
@@ -795,13 +853,39 @@ def mat_circ_v(mv: Maybe<&2, Nat>, +rnm: String, +c: String, +bs: List<&2, BI>, 
     case None{}: ML_err{"sketch-unknown-var: " ++ rnm, "declare (var " ++ rnm ++ " ...) or pass a numeric radius"}
     case Some{+ri}: mat_circ_r(bi_find(bs, c, True{}), c, f_at(tb, ri), tb)
 
+def mat_ell_go(ok: Bool, +nm: String, +c: SP.P, +a: SP.P, +r: F64) -> ML:
+  match ok:
+    case True{}: ML_ok{F.L_path{X.X_k{SP.px(a)}, X.X_k{SP.py(a)}, SP.ellipse(c, a, r)}}
+    case False{}: ML_err{"ellipse-not-drawable: " ++ nm, "declare the centre and one point on each axis, and keep them apart"}
+
+def mat_ell(vp: VP) -> ML:
+  VP{+ok, +nm, +ps} = vp
+  +c = SP.hd(ps, SP.zero())
+  +a = SP.nth1(ps, SP.zero())
+  +d = SP.psub(a, c)
+  +r = F64.div(F64.abs(SP.dot(SP.turn(1.0f64, d), SP.psub(SP.last(ps, SP.zero()), c))), SP.len(d))
+  mat_ell_go(Bool.and(ok, Bool.and(F64.is_lt(1.0e-3f64, r), F64.is_lt(1.0e-3f64, SP.len(d)))), nm, c, a, r)
+
+def lp_open(l: F.Loop) -> F.Loop:
+  match l:
+    case F.L_path{x, y, segs}: F.L_open{x, y, segs}
+    case F.L_circ{x, y, r}: F.L_circ{x, y, r}
+    case F.L_open{x, y, segs}: F.L_open{x, y, segs}
+
+def ml_open(m: ML) -> ML:
+  match m:
+    case ML_err{w, f}: ML_err{w, f}
+    case ML_ok{lp}: ML_ok{lp_open(lp)}
+
 def mat_lp(l: SkLp, +bs: List<&2, BI>, +e: X.Env, +tb: B.Tb<&2, F64>) -> ML:
   match l:
-    case SL_path{+st, ss}: mat_path_st(bi_find(bs, st, True{}), st, mat_segs(ss, bs, e, tb), tb)
+    case SL_path{+st, ss}: mat_path_st(bi_find(bs, st, True{}), st, mat_segs(ss, st, bs, e, tb), tb)
+    case SL_open{+st, ss}: ml_open(mat_path_st(bi_find(bs, st, True{}), st, mat_segs(ss, st, bs, e, tb), tb))
     case SL_circ{+c, +r, +rx, uv}:
       match uv:
         case True{}: mat_circ_v(bi_find(bs, r, False{}), r, c, bs, tb)
         case False{}: mat_circ_r(bi_find(bs, c, True{}), c, X.xp_ev(rx, e), tb)
+    case SL_ell{+c, +a, +b}: mat_ell(via_pts([c, a, b], bs, tb))
 
 def mat_lps_cons(a: ML, b: MLs) -> MLs:
   match a:
@@ -871,6 +955,19 @@ def check_rgs_ck(ck: F.CK, +ok_res: SkRes) -> SkRes:
       SK_err{T.F_invalid{}, "sketch-profile-" ++ pe_name(F.er_code(er)),
         "adjust sketch constraints or profile loop order so every region is simple, closed and positive-area"}
 
+def rg_open(r: F.Region) -> Bool:
+  F.Rg{o, hs} = r
+  match o:
+    case F.L_open{x, y, segs}: True{}
+    case _: False{}
+
+def shut_rgs(rs: List<&2, F.Region>) -> List<&2, F.Region>:
+  match rs:
+    case []: []
+    case +r <> t:
+      +u = shut_rgs(t)
+      Bool.pick(List<&2, F.Region>, rg_open(r), u, r <> u)
+
 def check_rgs(empty: Bool, +rgs: List<&2, F.Region>, +e: X.Env, +ok_res: SkRes) -> SkRes:
   match empty:
     case True{}: ok_res
@@ -882,7 +979,8 @@ def finish_mr(mr: MR, +sol_ps: List<&2, F64>, +dof: Nat, +red: List<&2, U64>, +p
     case MR_ok{+rgs}:
       +np = Nat.mul(List.length(&2, SkPt, pts), 2n)
       +ok_res = {SK_ok{sol_ps, dof, red, rgs, sol_pts_of(pts, 0n, tb), sol_vars_of(vars, np, tb)} : SkRes}
-      check_rgs(Nat.is_eq(List.length(&2, F.Region, rgs), 0n), rgs, e, ok_res)
+      +shut = shut_rgs(rgs)
+      check_rgs(Nat.is_eq(List.length(&2, F.Region, shut), 0n), shut, e, ok_res)
 
 def finish_sol(sol: S.Sol, +full: Bool, +pts: List<&2, SkPt>, +vars: List<&2, SkVar>, +rgs: List<&2, SkRg>, +bs: List<&2, BI>, +e: X.Env) -> SkRes:
   match sol:

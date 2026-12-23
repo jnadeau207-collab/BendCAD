@@ -3,10 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>BendCAD Viewer</title>
+<title>BendCAD</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="viewer.css">
+<link rel="stylesheet" href="shell.css">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M8 1l6 3.5v7L8 15l-6-3.5v-7z%22 fill=%22%236EE7FF%22/%3E%3C/svg%3E">
 <script type="importmap">
 { "imports": { "three": "./vendor/three/build/three.module.js", "three/addons/": "./vendor/three/examples/jsm/" } }
@@ -15,9 +16,8 @@
 <body data-theme="night">
 <canvas id="gl"></canvas>
 <header id="bar">
-  <div class="brand"><span class="mark">BendCAD</span><span class="doc" id="name">Viewer</span><span class="kst" id="kstat"></span></div>
+  <div class="brand"><a class="mark" href="/" title="All designs">BendCAD</a><button class="doc" id="name" title="File">Viewer</button><span class="kst" id="kstat"></span></div>
   <nav class="tools">
-    <div class="grp"><button id="b-ai" hidden title="Assistant">Assistant</button></div>
     <div class="grp" id="hist" hidden>
       <button id="b-undo" disabled><svg viewBox="0 0 20 20"><path d="M7 4L3 8l4 4M3 8h9a5 5 0 0 1 0 10h-2"/></svg><span>Undo</span></button>
       <button id="b-redo" disabled><svg viewBox="0 0 20 20"><path d="M13 4l4 4-4 4M17 8H8a5 5 0 0 0 0 10h2"/></svg><span>Redo</span></button>
@@ -49,7 +49,7 @@
       <button data-mode="edges" class="on" title="Shaded with edges">Edges</button>
       <button data-mode="xray" title="X-ray">X-ray</button>
     </div>
-    <div class="grp">
+    <div class="grp" id="g-mesh">
       <button data-act="measure" id="b-meas" title="Measure distance (M)"><svg viewBox="0 0 20 20"><path d="M3 14L14 3l3 3L6 17z"/><path d="M6 11l1.5 1.5M8.5 8.5l1.5 1.5M11 6l1.5 1.5"/></svg><span>Measure</span></button>
       <button data-act="section" id="b-sec" title="Section (S)"><svg viewBox="0 0 20 20"><path d="M10 2v16"/><path d="M10 4a6 6 0 0 0 0 12" class="fill"/><path d="M10 4a6 6 0 0 1 0 12"/></svg><span>Section</span></button>
       <button data-act="explode" id="b-exp" title="Exploded view (E)"><svg viewBox="0 0 20 20"><rect x="7" y="2" width="6" height="4" rx="1"/><rect x="7" y="8" width="6" height="4" rx="1"/><rect x="7" y="14" width="6" height="4" rx="1"/></svg><span>Explode</span></button>
@@ -58,13 +58,19 @@
     <div class="grp">
       <button data-act="shot" title="4K snapshot"><svg viewBox="0 0 20 20"><rect x="2" y="5" width="16" height="12" rx="2"/><circle cx="10" cy="11" r="3.2"/><path d="M7 5l1.5-2h3L13 5"/></svg><span>4K</span></button>
       <button data-act="rec" id="b-rec" title="Record 6 s video"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="5" class="fill"/></svg><span>Rec</span></button>
-      <button data-act="theme" title="Light / dark studio"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="6"/><path d="M10 4a6 6 0 0 1 0 12z" class="fill"/></svg></button>
+      <button data-act="theme" title="Light or dark"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="6"/><path d="M10 4a6 6 0 0 1 0 12z" class="fill"/></svg></button>
+    </div>
+    <div class="grp" id="g-live" hidden>
+      <button id="b-find" title="Search every command (Ctrl+K)"><svg viewBox="0 0 20 20"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M12.5 12.5L17 17"/></svg><span>Search</span></button>
+      <button id="b-ai" hidden title="Assistant">Assistant</button>
+      <button id="b-help" title="Keyboard and mouse (?)"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="7.5"/><path d="M7.800 7.800c0-1.300 1-2.100 2.300-2.100s2.300.8 2.300 2c0 1.600-2.300 1.700-2.300 3.500M10 14.200v.1"/></svg></button>
     </div>
   </nav>
 </header>
-<aside id="lcol"><div id="live" hidden></div><div id="tree"></div></aside>
+<div id="ribbon" hidden></div>
+<aside id="lcol"><div id="tree"></div><div id="live" hidden></div></aside>
 <aside id="acol" hidden></aside>
-<aside id="rcol"><div id="skp" hidden></div><div id="props" hidden></div><div id="checks" hidden></div></aside>
+<aside id="rcol"><div id="dlg" hidden></div><div id="skp" hidden></div><div id="props" hidden></div><div id="checks" hidden></div></aside>
 <div id="dock">
   <div class="ctl" id="c-exp" hidden>
     <label>Explode</label><input id="s-exp" type="range" min="0" max="1" step="0.001" value="0"><output id="o-exp">0%</output>
@@ -90,6 +96,8 @@
 <div id="tip" hidden></div>
 <div id="hint">Left drag orbit &middot; Right or middle drag pan &middot; Wheel zoom to cursor &middot; Click select &middot; Double-click focus &middot; F fit &middot; Esc clear</div>
 <div id="status"></div>
+<div id="empty" hidden></div>
+<div id="ctx" hidden></div><div id="palette" hidden></div><div id="modal" hidden></div><div id="toasts" role="status" aria-live="polite"></div>
 <div id="load"><div class="lt" id="load-t">Loading</div><div class="lb"><i id="load-b"></i></div></div>
 <script type="module" src="app.js"></script>
 </body>

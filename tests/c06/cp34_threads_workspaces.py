@@ -80,7 +80,7 @@ out = dict(
 )
 print(json.dumps(out))
 """
-    out, _ = wsl('/home/jesse/cad-venv/bin/python', '-c', code)
+    out, _ = wsl('python3', '-c', code)
     for ln in reversed(out.strip().splitlines()):
         if ln.startswith('{'):
             return json.loads(ln)

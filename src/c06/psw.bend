@@ -293,7 +293,7 @@ def rq(+a: V.Point, +p: V.Point, +b: V.Point, +w: F64) -> G.GVal:
 
 def ctl(+s: SN, +u: F64, +v: F64) -> V.Point:
   SN{turn, +cx, +cy, +rho, nx, ny, +sg, +px, +py, w, ax, ay} = s
-  +k = F64.div(F64.add(rho, F64.mul(sg, u)), rho)
+  +k = Bool.pick(F64, F64.is_eq(rho, 0.0f64), u, F64.div(F64.add(rho, F64.mul(sg, u)), rho))
   V.Pt{F64.add(cx, F64.mul(k, F64.sub(px, cx))), F64.add(cy, F64.mul(k, F64.sub(py, cy))), v}
 
 def sn_w(+s: SN) -> F64:
@@ -551,6 +551,11 @@ def build_w(wall: Bool, +sns: List<&2, SN>, +all: List<&2, PP>, +nd: U64) -> RV.
 
 def build(+pr: PR, +prof: F.Lp, +wall: Bool, +nd: U64) -> RV.RR:
   build_w(wall, pr_sns(pr), pps_of(RV.lp_sgs(RV.as_path(prof))), nd)
+
+def all_ccw(ps: List<&2, RP>, ok: Bool) -> Bool:
+  match ps:
+    case []: ok
+    case +p <> t: all_ccw(t, Bool.and(ok, rp_ccw(p)))
 
 def sweep(+pr: PR, +prof: F.Lp, +wall: Bool, +nd: U64) -> RV.RR:
   Bool.pick(RV.RR, U64.is_eq(pr_code(pr), 0u64), build(pr, prof, wall, nd), RV.sec_bad(pr_code(pr)))

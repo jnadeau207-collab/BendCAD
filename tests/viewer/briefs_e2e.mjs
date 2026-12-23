@@ -20,7 +20,7 @@ const b = await browser();
 let port = PORT;
 for (const id of IDS) {
   const design = `${WORK}/${id}.bcd`;
-  wsl('cp', `${SRC}/${id}/design.bcd`, design);
+  if (wsl('cp', `${SRC}/${id}/design.bcd`, design).status) { console.error(`no design for ${id} in ${SRC}: run tests/briefs/run.py ${id} first`); process.exit(2); }
   const row = { brief: id, checks: [] };
   const chk = (name, ok, extra = {}) => { row.checks.push({ name, ok: !!ok, ...extra }); };
   const live = await startLive(design, BIN, port++, 'mill');

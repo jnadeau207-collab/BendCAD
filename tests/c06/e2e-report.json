@@ -1,5 +1,5 @@
 {
- "binary_sha256": "69644457f92028734a2c90cf23aa1dbaf9ed97a5934f43d18abe05d7016007cf",
+ "binary_sha256": "b889713633aa8fc5bb987139da13b923a91ea0f644a8ce8b23e3c5429ccb7f7e",
  "passed": 66,
  "total": 66,
  "results": [
@@ -11,7 +11,7 @@
     83301.23811436284
    ],
    "exact": 83301.23811428528,
-   "seconds": 0.11394596099853516
+   "seconds": 0.021160364151000977
   },
   {
    "name": "bracket.reopen",
@@ -55,9 +55,9 @@
    "triangles": 1040,
    "watertight": true,
    "euler": -8,
-   "mesh_volume": 96050.52002099366,
-   "rel_err": 0.0005277569185040954,
-   "sha256": "98701850a21033208f26a30439efb4ade0360e0e67196cfe75eeedaed882d5b3"
+   "mesh_volume": 96050.52002099439,
+   "rel_err": 0.0005277569184965242,
+   "sha256": "046e2a9995232d7ebaf30de536f0a2a049b026a1f395ff2c611fd6d70c113533"
   },
   {
    "name": "bracket.delete",
@@ -76,7 +76,7 @@
     6000.000000005582
    ],
    "exact": 6000.0,
-   "seconds": 0.0930330753326416
+   "seconds": 0.02781963348388672
   },
   {
    "name": "primitive.box.mesh",
@@ -86,7 +86,7 @@
    "euler": 2,
    "mesh_volume": 6000.0,
    "rel_err": 0.0,
-   "sha256": "efb29e6ce77ab2a6841241e54ed9c5c5e7529e9718989e5f868bf2f616157a60"
+   "sha256": "71d2ec35653624c5f315f597ef33a68e0077ff21a13d30240fce50aa44d2540b"
   },
   {
    "name": "primitive.cylinder",
@@ -96,7 +96,7 @@
     942.4777960769503
    ],
    "exact": 942.4777960769379,
-   "seconds": 0.09152936935424805
+   "seconds": 0.009409904479980469
   },
   {
    "name": "primitive.cylinder.mesh",
@@ -104,9 +104,9 @@
    "triangles": 124,
    "watertight": true,
    "euler": 2,
-   "mesh_volume": 936.4335456774162,
-   "rel_err": 0.006413148855793644,
-   "sha256": "4fa4a4004e36fd24284e89d3e2506553e776c01b81838e69222433ba6e9ddc6b"
+   "mesh_volume": 936.4335456773914,
+   "rel_err": 0.00641314885581994,
+   "sha256": "a6d1c90ad29827f3731621404199901bb367a95f91d77a1f582df84650cb7dae"
   },
   {
    "name": "primitive.cone",
@@ -116,7 +116,7 @@
     2094.395102393236
    ],
    "exact": 2094.3951023931954,
-   "seconds": 0.09640002250671387
+   "seconds": 0.00981283187866211
   },
   {
    "name": "primitive.cone.mesh",
@@ -124,9 +124,9 @@
    "triangles": 64,
    "watertight": true,
    "euler": 2,
-   "mesh_volume": 2080.9634348387012,
-   "rel_err": 0.006413148855794343,
-   "sha256": "8ef2d1dbcd5e29796b9ce52367de589b06c231f148eabacef008146ce270d9d7"
+   "mesh_volume": 2080.963434838606,
+   "rel_err": 0.0064131488558397225,
+   "sha256": "67b5526c913b9a85f477b716c3be437c723320c436b1c54fde96e9e982b1b7d8"
   },
   {
    "name": "primitive.sphere",
@@ -136,7 +136,7 @@
     4188.790204793095
    ],
    "exact": 4188.790204786391,
-   "seconds": 0.09609508514404297
+   "seconds": 0.009690284729003906
   },
   {
    "name": "primitive.sphere.mesh",
@@ -144,9 +144,9 @@
    "triangles": 1856,
    "watertight": true,
    "euler": 2,
-   "mesh_volume": 4150.353492335909,
-   "rel_err": 0.009176089174043901,
-   "sha256": "7950f892bd443ab24e2e5f7bbb5fe33e008646a0cbf5f2b38b61e5337d45f33b"
+   "mesh_volume": 4150.353492335962,
+   "rel_err": 0.009176089174031309,
+   "sha256": "1a9826c52646324ca640129606f2f68e8576aa0b2053c9cf17afef985393583b"
   },
   {
    "name": "primitive.torus",
@@ -156,7 +156,7 @@
     59217.62640661919
    ],
    "exact": 59217.62640653615,
-   "seconds": 0.08969449996948242
+   "seconds": 0.009846687316894531
   },
   {
    "name": "primitive.torus.mesh",
@@ -164,9 +164,9 @@
    "triangles": 3840,
    "watertight": true,
    "euler": 0,
-   "mesh_volume": 58729.68259263877,
-   "rel_err": 0.008239840795839826,
-   "sha256": "835debcb251f3a53d906b63b05f18a5743fcefef824db38d824c85769d0a6c18"
+   "mesh_volume": 58729.68259263909,
+   "rel_err": 0.00823984079583442,
+   "sha256": "6d30ec7f7e4c53857c6e0ae1add42fc641af38207015760b7aeb945b5458b44f"
   },
   {
    "name": "revolve.cavity",
@@ -181,7 +181,7 @@
    "name": "revolve.cavity.mesh",
    "ok": true,
    "euler": 2,
-   "mesh_volume": 140041.08687627772
+   "mesh_volume": 140041.08687628
   },
   {
    "name": "feature.counterbore",
@@ -198,9 +198,9 @@
    "triangles": 272,
    "watertight": true,
    "euler": 0,
-   "mesh_volume": 22901.25130640517,
-   "rel_err": 0.00030976985654841086,
-   "sha256": "ebf8a26d4b8b633204a2f0aab3a9a742010686228976b44085ebac33703d00b6"
+   "mesh_volume": 22901.251306405204,
+   "rel_err": 0.00030976985654984103,
+   "sha256": "22240b0fb4fa2f633f04b98bac1da70d8e3f95c1d78bb9b3941adadaddd695b6"
   },
   {
    "name": "feature.island",
@@ -217,9 +217,9 @@
    "triangles": 268,
    "watertight": true,
    "euler": 2,
-   "mesh_volume": 9378.554847741949,
-   "rel_err": 0.002152877149493784,
-   "sha256": "afbd3d2939c2a6dd7bffc3f8ad0801f6260855f2368ae306df9d32e065c059f2"
+   "mesh_volume": 9378.554847742087,
+   "rel_err": 0.0021528771495085562,
+   "sha256": "7ec771255352b987d5e4b8da73f32fc6660735e80a1ce116b6dbe19cfbc754e8"
   },
   {
    "name": "move.rotate_translate",
@@ -227,9 +227,9 @@
    "bbox": [
     79.99999999999993,
     100.00000000000007,
-    -5.3290705182007527e-14,
+    -5.329070518200752e-14,
     10.000000000000057,
-    -5.3290705182007527e-14,
+    -5.329070518200752e-14,
     30.00000000000006
    ]
   },
@@ -395,9 +395,9 @@
    "exact": [
     -5,
     5,
-    -12.020815280171309,
+    -12.020815280171307,
     3.5355339059327378,
-    -3.5355339059327378,
+    -3.5355339059327373,
     12.020815280171309
    ]
   },
@@ -474,22 +474,22 @@
    ],
    "mesh_bbox": [
     [
-     -10.000000000000004,
+     -10.0,
      0.0,
      0.0
     ],
     [
-     8.660254037844386,
-     22.32050807568877,
+     8.660254037844,
+     22.320508075689,
      30.0
     ]
    ],
    "triangles": 144,
    "watertight": true,
    "euler": 0,
-   "mesh_volume": 5625.426581729035,
-   "rel_err": 0.0004299655594951324,
-   "sha256": "80cab2f76dccf3ff58f2b1ea58f14607573d77ef79e23fe742a0a3675a4a219e"
+   "mesh_volume": 5625.426581728878,
+   "rel_err": 0.0004299655594671505,
+   "sha256": "05c117906aa373302c986a3ba2971395cfe940ef596a5b1ec4f1b8827ff7a031"
   },
   {
    "name": "rotate.arc_bbox_encloses",
@@ -504,13 +504,13 @@
    ],
    "mesh_bbox": [
     [
-     -36.33895116079611,
-     3.6610488392039042,
+     -36.338951160796,
+     3.661048839204,
      0.0
     ],
     [
-     100.26199961492873,
-     125.62098346355123,
+     100.261999614929,
+     125.620983463551,
      8.0
     ]
    ]
@@ -608,8 +608,8 @@
   {
    "name": "perf.holes100",
    "ok": true,
-   "build_s": 0.111,
-   "tess_s": 0.65,
+   "build_s": 0.054,
+   "tess_s": 0.131,
    "budget": [
     1.0,
     5.0
@@ -621,14 +621,14 @@
    "triangles": 13212,
    "watertight": true,
    "euler": -198,
-   "mesh_volume": 92725.5949037421,
-   "rel_err": 0.001566873780629942
+   "mesh_volume": 92725.59490373803,
+   "rel_err": 0.0015668737805860885
   },
   {
    "name": "perf.holes400",
    "ok": true,
-   "build_s": 0.253,
-   "tess_s": 2.447,
+   "build_s": 0.147,
+   "tess_s": 0.579,
    "budget": [
     2.0,
     20.0
@@ -640,15 +640,15 @@
    "triangles": 52812,
    "watertight": true,
    "euler": -798,
-   "mesh_volume": 297302.3796149543,
-   "rel_err": 0.0019555266580797027
+   "mesh_volume": 297302.3796149327,
+   "rel_err": 0.0019555266580069237
   },
   {
    "name": "sweep.wall_fillet_over_cap_rotated",
    "ok": true,
-   "seconds": 0.5231113433837891,
-   "out": "53246] area=[25675.061988726535, 25675.061988779853] bbox=[-115.40827724624339, -26.619591769786034]x[71.763223807191, 223.41368504936685]x[-1.0000000000003972, 55.00000000000041] vertices=64 edges=120 faces=58 solids=1 genus=0 linear_uncertainty=3.968624274530555e-13 | proof: wall-sweep\n\ncommitted\n",
-   "check": "edge-face-uncertain 67 4\nedge-face-uncertain 67 53\nedge-face-uncertain 116 53\nedge-face-uncertain 88 18\nedge-face-uncert",
+   "seconds": 0.22928237915039062,
+   "out": "6] area=[25675.061988726535, 25675.061988779853] bbox=[-115.40827724624502, -26.619591769785657]x[71.76322380718997, 223.41368504937003]x[-1.0000000000004114, 55.000000000001194] vertices=64 edges=120 faces=58 solids=1 genus=0 linear_uncertainty=3.9686242745306113e-13 | proof: wall-sweep\n\ncommitted\n",
+   "check": "ok: embedded, shells outward, cavities nested\n",
    "defects": []
   },
   {
@@ -659,7 +659,7 @@
     164123.53108648836
    ],
    "exact": 164123.53108579112,
-   "out": "09388, 164123.53108648836] area=[116079.94788614624, 116079.94788702867] bbox=[-200.0000000000004, 200.0000000000004]x[-200.0000000000004, 200.0000000000004]x[-3.552713678800502e-13, 3.000000000000356] vertices=12 edges=14 faces=6 solids=1 genus=2 linear_uncertainty=3.552713678800501e-13\n\ncommitted\n"
+   "out": "9388, 164123.53108648836] area=[116079.94788614624, 116079.94788702867] bbox=[-200.0000000000004, 200.0000000000004]x[-200.0000000000004, 200.0000000000004]x[-3.5527136788005014e-13, 3.000000000000356] vertices=12 edges=14 faces=6 solids=1 genus=2 linear_uncertainty=3.552713678800501e-13\n\ncommitted\n"
   },
   {
    "name": "profile.hole_in_arc_bulge",
@@ -669,7 +669,7 @@
     1911.897318650593
    ],
    "exact": 1911.8973186483947,
-   "out": ", 1911.897318650593] area=[2182.2689940866617, 2182.2689940909504] bbox=[-8.881784197001255e-14, 50.0000000000001]x[-10.000000000000092, 10.000000000000092]x[-8.881784197001255e-14, 2.0000000000000897] vertices=12 edges=16 faces=7 solids=1 genus=1 linear_uncertainty=8.881784197001252e-14\n\ncommitted\n"
+   "out": ", 1911.897318650593] area=[2182.2689940866617, 2182.2689940909504] bbox=[-8.881784197001254e-14, 50.0000000000001]x[-10.000000000000092, 10.000000000000092]x[-8.881784197001254e-14, 2.0000000000000897] vertices=12 edges=16 faces=7 solids=1 genus=1 linear_uncertainty=8.881784197001252e-14\n\ncommitted\n"
   }
  ]
 }

@@ -49,7 +49,7 @@ try {
     { params: L.doc.params, parts: L.doc.parts });
   chk('every part is shown', parts.length === 3 && parts.every(p => p.tris > 0), { parts: parts.map(p => p.node) });
   const labels = await page.evaluate(() => window.bcv.st.parts.map(p => p.label));
-  chk('a placed part is named by the feature it places, not by the move', labels.join('|') === 'Holes · node 2|Cylinder · node 4|Box · node 6', { labels });
+  chk('a placed part is named by the feature it places, not by the move', labels.join('|') === 'Box 1|Cylinder 3|Box 5', { labels });
   const pin0 = parts.find(p => p.node === 4), plate0 = parts.find(p => p.node === 2);
   chk('pin diameter is D - 0.2 = 9.8 from its mesh box', near(size(pin0)[0], 9.8, 0.06), { size: size(pin0) });
   chk('the feature tree lists every node with its op and status', await page.locator('#live .feat').count() === 6 && await page.locator('#live .feat.part').count() === 3);
@@ -66,7 +66,7 @@ try {
   chk('the plate mass comes from its declared 6061-T6 (2700 kg/m3), certified', m0.material && m0.material.grade === '6061-T6' && m0.material.status === 'certified' && Math.abs((m0.material.mass[0] + m0.material.mass[1]) / 2 - PLATE(10) * 2.7e-6) < 1e-9 && m0.cstatus === 'certified',
     { material: m0.material, centroid: m0.centroid });
   const pr0 = await page.locator('#props').innerText();
-  chk('the properties panel shows kernel values with their provenance, not mesh guesses', /6061-T6/.test(pr0) && /Volume\s+8[,.]?972 cm³\s+certified/i.test(pr0) && /Mass\s+24\.22 g\s+certified/i.test(pr0) && /Centroid\s+20\.00, 15\.00, 4\.00\s+certified/i.test(pr0) && !/titanium/i.test(pr0),
+  chk('the properties panel shows kernel values with their provenance, not mesh guesses', /6061-T6/.test(pr0) && /Volume\s+8,971\.68 mm³\s+certified/i.test(pr0) && /Mass\s+24\.22 g\s+certified/i.test(pr0) && /Centroid\s+20, 15, 4\s+certified/i.test(pr0) && !/titanium/i.test(pr0),
     { panel: pr0.replace(/\s+/g, ' ').slice(0, 400) });
   await shot('live-open', 'design opened in the viewer: parameters, feature tree, parts and checks');
   rep.coverage_open = await coverage(page);
@@ -100,7 +100,7 @@ try {
   const commit = async (fn, arg) => { const r = (await page.evaluate(() => window.bcv.live())).doc.rev; await page.evaluate(fn, arg); await page.waitForFunction(x => document.body.dataset.rev !== x && !window.bcv.live().busy, r, { timeout: 120000 }); return page.evaluate(() => window.bcv.live()); };
   L = await commit(e => window.bcv.liveApply(e), '(param D 12 H7)');
   const liveText = async () => (await page.locator('#live').innerText()).replace(/\s+/g, ' ');
-  chk('an agent gives D the ISO 286 class H7: the kernel sets the zone for 12 mm (10 to 18 band, IT7 = 18 um) and the viewer shows the class', L.doc.params[0].cls === 'H7' && L.doc.params[0].lo === '12' && L.doc.params[0].hi === '12.018' && /H7 \(ISO 286\) zone 12 – 12\.018/.test(await liveText()), { param: L.doc.params[0] });
+  chk('an agent gives D the ISO 286 class H7: the kernel sets the zone for 12 mm (10 to 18 band, IT7 = 18 um) and the viewer shows the class', L.doc.params[0].cls === 'H7' && L.doc.params[0].lo === '12' && L.doc.params[0].hi === '12.018' && /H7, 12 to 12\.018/.test(await liveText()), { param: L.doc.params[0] });
   const r20 = L.doc.rev;
   await page.fill('#live input[data-p="D"]', '20');
   await page.press('#live input[data-p="D"]', 'Enter');
@@ -138,9 +138,12 @@ try {
   await page.press('#live input[data-p="D"]', 'Enter');
   await page.waitForFunction(() => window.bcv.live().last && window.bcv.live().last.ok === false && !window.bcv.live().busy, null, { timeout: 120000 });
   L = await page.evaluate(() => window.bcv.live());
+  const plain = await page.locator('#live .kmsg.bad p').first().innerText();
+  await page.click('#live .kmsg.bad summary');
   const kmsg = await page.locator('#live .kmsg.bad ul').innerText().catch(() => '');
-  chk('a refused edit shows the kernel reason and fix and leaves the design as it was', L.doc.rev === rev1 && /node 2 · holes footprint @ loop 0 segment 0\s+nonpositive-radius\s+fix: use a positive radius/.test(kmsg) && /rejected: the design was not changed/.test(kmsg) && !/volume=/.test(kmsg),
+  chk('a refused edit shows the kernel reason and fix and leaves the design as it was', L.doc.rev === rev1 && /node 2 · holes footprint @ loop 0 segment 0\s+nonpositive-radius\s+fix: use a positive radius/.test(kmsg) && /nothing changed/.test(await page.locator('#live .kmsg.bad > b').innerText()) && !/volume=/.test(kmsg),
     { why: L.last.why, shown: kmsg });
+  chk('the refusal is said in plain words first', plain.length > 10 && !/node \d|nonpositive|loop \d/.test(plain), { plain });
   chk('the input shows the committed value again', await page.inputValue('#live input[data-p="D"]') === '12');
   await shot('live-refused', 'D = -4 refused by the kernel; the design is unchanged');
 
@@ -149,7 +152,8 @@ try {
   await page.waitForFunction(() => window.bcv.live().checks && window.bcv.live().checks.node === 4 && !window.bcv.live().busy, null, { timeout: 120000 });
   L = await page.evaluate(() => window.bcv.live());
   chk('clicking the pin in the 3D view selects it and the checks follow', L.checks.node === 4 && L.checks.check.status === 'pass' && (await page.evaluate(() => [...window.bcv.st.sel].map(p => p.node))).join() === '4');
-  chk('a part with no declared material says so instead of guessing one', L.checks.mass.material === null && /none on node 4/.test(await page.locator('#props').innerText()));
+  chk('a part with no declared material says so instead of guessing one', L.checks.mass.material === null && /Choose/.test(await page.locator('#props').innerText()));
+  await page.click('#ribbon .tabs button:text-is("Inspect")'); await page.click('[data-cmd="checks"]');
   await page.click('#checks [data-proc="lathe"]');
   await page.waitForFunction(() => window.bcv.live().checks && window.bcv.live().checks.proc === 'lathe', null, { timeout: 120000 });
   L = await page.evaluate(() => window.bcv.live());

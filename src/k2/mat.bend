@@ -41,6 +41,7 @@ def op_mat_mode(o: M.Op) -> U64:
     case M.O_xthread{base, f, sz, cls}: 1u64
     case M.O_move{base, tx, ty, tz, q}: 1u64
     case M.O_rot{base, ax, deg}: 1u64
+    case M.O_mirror{base, ax, f}: 1u64
     case M.O_difference{a, b}: 1u64
     case M.O_union{a, b}: 2u64
     case M.O_intersection{a, b}: 2u64
@@ -50,6 +51,7 @@ def op_mat_mode(o: M.Op) -> U64:
     case M.O_fillet{base, r}: 1u64
     case M.O_fillet_e{base, n, r0, r1}: 1u64
     case M.O_lfillet{base, nd, n1, n2, r0, r1}: 1u64
+    case M.O_rim{base, nd, n1, n2, r, fl}: 1u64
     case M.O_draft{base, inset}: 1u64
     case M.O_draft_f{base, ref, deg, fs}: 1u64
     case M.O_offset{base, d}: 1u64
@@ -160,6 +162,13 @@ def mat_set_zz(ms: List<&2, M.Grade>, done: Bool, +res: List<&2, M.Grade>, +pre:
 
 def mat_set(ms: List<&2, M.Grade>, +m: M.Grade) -> List<&2, M.Grade>:
   mat_set_zz(ms, False{}, [], [], m)
+
+def mat_del(ms: List<&2, M.Grade>, +n: U64) -> List<&2, M.Grade>:
+  match ms:
+    case []: []
+    case +h <> +t:
+      +rest = mat_del(t, n)
+      Bool.pick(List<&2, M.Grade>, U64.is_eq(mt_node(h), n), rest, h <> rest)
 
 def ce_is_nd(c: M.CE, +n: U64) -> Bool:
   M.CE{+id, +k, +r} = c

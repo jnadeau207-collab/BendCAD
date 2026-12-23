@@ -53,7 +53,7 @@ def ek_tag(+k: Ty.EdgeKind) -> U64:
       match c:
         case G.GV_ln{w}: 1u64
         case G.GV_cc{w}: 2u64
-        case G.GV_rq{w}: 3u64
+        case G.GV_rq{+w}: Bool.pick(U64, EF.rq_round(w), 3u64, 6u64)
         case G.GV_bz{w}: 4u64
         case G.GV_sh{w}: 5u64
         case _: 9u64
@@ -290,6 +290,37 @@ def pl_sh_g(g: G.GVal, +s: S.SF, +c: V.Point, +lo: F64, +hi: F64, +fw: Bool) -> 
 def pl_sh(+s: S.SF, +c: V.Point, +k: Ty.EdgeKind, +fw: Bool) -> VA:
   pl_sh_g(EF.ek_curve(k), s, c, EF.ek_lo(k), EF.ek_hi(k), fw)
 
+def cn_q(qs: List<&2, GQ>, +w: F64, +m: F64, +hw: F64, +acc: F64) -> F64:
+  match qs:
+    case []: acc
+    case GQ{+x, +g} <> +t:
+      +u = F64.add(m, F64.mul(hw, x))
+      +s = F64.sub(1.0f64, u)
+      +d = F64.add(F64.add(F64.mul(s, s), F64.mul(u, u)), F64.mul(F64.mul(2.0f64, w), F64.mul(u, s)))
+      cn_q(t, w, m, hw, F64.add(acc, F64.mul(F64.mul(g, hw), F64.div(F64.mul(F64.mul(2.0f64, w), F64.mul(u, u)), F64.mul(d, d)))))
+
+def cn_part(n: Nat, +w: F64, +acc: F64) -> F64:
+  match n:
+    case 0n: acc
+    case 1n+(+m): cn_part(m, w, cn_q(gl8(), w, F64.mul(0.0625f64, F64.add(U64.to_f64(U64.from_nat(m)), 0.5f64)), 0.03125f64, acc))
+
+def cn_fill(+w: G.RQBez) -> F64:
+  cn_part(16n, EF.rq_nw(w), 0.0f64)
+
+def pl_cn(+s: S.SF, +w: G.RQBez, +fw: Bool) -> VA:
+  +a = uv_pl(s, G.rq_p0(w))
+  +b = uv_pl(s, G.rq_p1(w))
+  +c = uv_pl(s, G.rq_p2(w))
+  +k = F64.mul(F64.mul(0.5f64, cn_fill(w)), F64.sub(F64.mul(F64.sub(V.v2_x(b), V.v2_x(a)), F64.sub(V.v2_y(c), V.v2_y(a))),
+    F64.mul(F64.sub(V.v2_y(b), V.v2_y(a)), F64.sub(V.v2_x(c), V.v2_x(a)))))
+  +i = F64.add(k, F64.mul(F64.mul(0.5f64, F64.add(V.v2_x(a), V.v2_x(c))), F64.sub(V.v2_y(c), V.v2_y(a))))
+  +j = Bool.pick(F64, fw, i, F64.neg(i))
+  VA{j, j, 0.0f64, 0.0f64, True{}}
+
+def cn_j(+w: G.RQBez) -> V.Dir:
+  +a = G.rq_p0(w)
+  S.dadd(S.cross(S.psub(a, S.pt(0.0f64, 0.0f64, 0.0f64)), S.psub(G.rq_p2(w), S.pt(0.0f64, 0.0f64, 0.0f64))), cn_fill(w), S.cross(S.psub(G.rq_p1(w), a), S.psub(G.rq_p2(w), a)))
+
 def cyl_node(+s: S.SF, +c1: F64, +c2: F64, +g: G.GVal, +t: F64) -> VA:
   +r = S.sf_r(s)
   +d = S.psub(EF.ev(g, t), S.sf_o(s))
@@ -348,6 +379,7 @@ def coedge_disp(+code: U64, +s: S.SF, +c: V.Point, +ks: List<&2, Ty.EdgeKind>, +
     case 4u64: pl_bz(s, ek1(ks), fw)
     case 5u64: cyl_bz(s, c, ek1(ks), fw)
     case 6u64: pl_sh(s, c, ek1(ks), fw)
+    case 7u64: pl_cn(s, rq_of(EF.ek_curve(ek1(ks))), fw)
     case _: cyl_curve(s, c, ek1(ks), fw)
 
 def cva_code(+tag: U64, +isp: Bool) -> U64:
@@ -356,7 +388,7 @@ def cva_code(+tag: U64, +isp: Bool) -> U64:
     Bool.pick(U64, isp,
       Bool.pick(U64, U64.is_eq(tag, 1u64), 1u64,
         Bool.pick(U64, U64.is_eq(tag, 4u64), 4u64,
-          Bool.pick(U64, U64.is_eq(tag, 5u64), 6u64, 2u64))),
+          Bool.pick(U64, U64.is_eq(tag, 5u64), 6u64, Bool.pick(U64, U64.is_eq(tag, 6u64), 7u64, 2u64)))),
       Bool.pick(U64, Bool.or(U64.is_eq(tag, 4u64), U64.is_eq(tag, 5u64)), 5u64, 3u64)))
 
 def coedge_va(+s: S.SF, +c: V.Point, +ks: List<&2, Ty.EdgeKind>, +fw: Bool, +pp: List<&2, V.Point>) -> VA:
@@ -475,7 +507,7 @@ def bz_j(+g: G.GVal, +lo: F64, +hi: F64) -> V.Dir:
     gl3(lo, hi, S.py(p0), S.py(p1), S.py(p2), S.py(p3), S.px(p0), S.px(p1), S.px(p2), S.px(p3)))
   S.dr(x, y, z)
 
-def edge_j(+k: Ty.EdgeKind) -> V.Dir:
+def edge_j_c(+k: Ty.EdgeKind) -> V.Dir:
   +tag = ek_tag(k)
   +g = EF.ek_curve(k)
   +lo = EF.ek_lo(k)
@@ -490,6 +522,14 @@ def edge_j(+k: Ty.EdgeKind) -> V.Dir:
   +full = Bool.and(U64.is_eq(tag, 2u64), F64.is_eq(F64.sub(hi, lo), 2.0f64))
   Bool.pick(V.Dir, U64.is_eq(tag, 1u64), S.cross(pv(q0), pv(q1)),
     Bool.pick(V.Dir, U64.is_eq(tag, 4u64), bz_j(g, lo, hi), arc_j(ctr, q0, m, q1, q3, q4, full)))
+
+def edge_j_of(cn: Bool, +k: Ty.EdgeKind) -> V.Dir:
+  match cn:
+    case True{}: cn_j(rq_of(EF.ek_curve(k)))
+    case False{}: edge_j_c(k)
+
+def edge_j(+k: Ty.EdgeKind) -> V.Dir:
+  edge_j_of(U64.is_eq(ek_tag(k), 6u64), k)
 
 def ces_j(cs: List<&2, FB.CE>, +b: FB.KB, +acc: V.Dir) -> V.Dir:
   match cs:

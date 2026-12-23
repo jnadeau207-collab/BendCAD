@@ -17,6 +17,11 @@ RECT = '(region (path 10 5 (line 30 5) (line 30 25) (line 10 25)))'
 RRECT = ('(region (path 13 5 (line 27 5) (arc 27 8 3 30 8 ccw) (line 30 22) (arc 27 22 3 27 25 ccw) (line 13 25) '
          '(arc 13 22 3 10 22 ccw) (line 10 8) (arc 13 8 3 13 5 ccw)))')
 PASS = r'status=pass'
+def HOLLOW(x, y, z):
+    return ['(node 1 (box 60 40 30) (intent create any any any any))', f'(node 2 (box {x} {y} {z}) (intent create any any any any))',
+            f'(node 3 (move 2 {30 - x / 2} {20 - y / 2} 10) (intent same any any any any))', '(node 4 (difference 1 3) (intent remove any any any any))']
+
+
 CASES = [
     dict(name='mill_plate_holes', process='mill', node=2, verdict='makeable', why='drilled holes, a counterbore and an open top are all reachable with held tools', edits=[
         '(node 1 (box 60 40 8) (intent create any 0 1 0))',
@@ -65,9 +70,15 @@ CASES = [
          edits=['(node 1 (box 40 40 20) (intent create any 0 1 0))', '(node 2 (revolve (region (path 0 10 (line 8 10) (line 4 20.5) (line 0 20.5)))) (intent create any 0 1 0))',
                 '(node 3 (move 2 20 20 0 0) (intent same any any 1 0))', '(node 4 (difference 1 3) (intent remove any any 1 0))'],
          expect=[(r'make face \S+ unreachable from every setup \(material covers part of the face from all six directions\) status=fail', 4)]),
-    dict(name='mill_modelled_thread', process='mill', node=1001, verdict='not-analyzed', why='a full-length M3 thread through 10 mm is deeper than the held taps are rated (3xD = 9)',
+    dict(name='mill_modelled_thread', process='mill', node=1001, verdict='not-analyzed', why='M3 through 10 mm needs the extra-long tap, which cuts non-ferrous metals only, and the part has no material',
          edits=[HEX, '(node 1001 (holes 1000 (face 1000 0 top) through (tapped M3 0 0 modelled)) (intent remove any any 1 1))'],
-         expect=[(r'helicoid thread M3 through length=10 setup=[+-]z why=deeper than the held taps\' rated 3xD = 9; shorten the thread or tap it from both ends status=not-analyzed', 4)]),
+         expect=[(r'helicoid thread M3 through length=10 setup=[+-]z tool="tap M3 extra long rated 4xD through \(GARANT 131115, aluminium and non-ferrous N only\)" why=this tool is for non-ferrous metals only and this part has no material; bind one with \(material NODE GRADE\) status=not-analyzed', 4)]),
+    dict(name='mill_modelled_thread_aluminium', process='mill', node=1001, verdict='makeable', why='the same thread in an aluminium grade is tapped with the extra-long tap',
+         edits=[HEX, '(node 1001 (holes 1000 (face 1000 0 top) through (tapped M3 0 0 modelled)) (intent remove any any 1 1))', '(material 1001 AL2618-T61)'],
+         expect=[(r'helicoid thread M3 through length=10 setup=[+-]z tool="tap M3 extra long rated 4xD through \(GARANT 131115, aluminium and non-ferrous N only\)" status=pass', 4)]),
+    dict(name='mill_modelled_thread_steel', process='mill', node=1001, verdict='not-analyzed', why='the same thread in stainless steel has no held tap',
+         edits=[HEX, '(node 1001 (holes 1000 (face 1000 0 top) through (tapped M3 0 0 modelled)) (intent remove any any 1 1))', '(material 1001 17-4PH-H1075)'],
+         expect=[(r'helicoid thread M3 through length=10 setup=[+-]z tool="tap M3 extra long rated 4xD through \(GARANT 131115, aluminium and non-ferrous N only\)" why=this tool is for non-ferrous metals only and this part is 17-4PH-H1075 status=not-analyzed', 4)]),
     dict(name='lathe_stud', process='lathe', node=2, verdict='makeable', why='an M8 6g stud: faced ends, threads cut with a 1.25 insert',
          edits=['(node 1 (cylinder 3.975 16) (intent create any 0 1 0))', '(node 2 (xthread 1 (face 1 n1.c0.wall.0.0) M8 6g) (intent remove any any 1 0))'],
          expect=[(r'helicoid external-thread d=7\.95 pitch=1\.25 single-point threading tool="16ER 1\.25 ISO insert" status=pass', 4), (r'plane faced on the turning axis', 2)]),
@@ -139,6 +150,15 @@ CASES = [
     dict(name='sla_thin_wall', process='sla', node=1, verdict='makeable', why='the same sheet clears the 0.5 mm SLA wall',
          edits=['(node 1 (box 20 20 0.6) (intent create any 0 1 0))'],
          expect=[(r'make wall min-wall \[0\.59\d*, 0\.6\d*\] certified limit=0\.5 status=pass', 1)]),
+    dict(name='sla_sealed', process='sla', node=4, verdict='not-makeable', why='a sealed cavity traps liquid resin',
+         edits=HOLLOW(30, 20, 10), expect=[(r'make cavity sealed=1 why=trapped-resin.* status=fail', 1)]),
+    dict(name='fdm_sealed', process='fdm', node=4, verdict='not-analyzed', why='a sealed cavity wide enough to need support cannot be cleared',
+         edits=HOLLOW(30, 20, 10), expect=[(r'make cavity sealed=1 why=trapped-support.* status=not-analyzed', 1)]),
+    dict(name='fdm_sealed_small', process='fdm', node=4, verdict='makeable', why='a sealed cavity narrow enough to bridge prints without support',
+         edits=HOLLOW(4, 4, 4), expect=[(r'make cavity sealed=1 status=pass', 1)]),
+    dict(name='sla_drained', process='sla', node=7, verdict='makeable', why='the same cavity with a drain hole is open, so nothing is trapped',
+         edits=HOLLOW(30, 20, 10) + ['(node 5 (cylinder 2 20) (intent create any any any any))', '(node 6 (move 5 30 20 -5) (intent same any any any any))', '(node 7 (difference 4 6) (intent remove any any any any))'],
+         expect=[(r'make cavity', 0)]),
 ]
 
 

@@ -678,14 +678,14 @@ def foil_sec(r, z_le, runs):
 
 NGV_N = 27
 TUR_N = 23
-NGV_REF_N, NGV_REF_EXIT_DEG, NGV_TE, NGV_RM = 19, 65.0, 0.3, 27.25
+NGV_REF_N, NGV_REF_EXIT_DEG, NGV_TE, NGV_RM = 19, 57.0, 0.3, 27.25
 NGV_TC = 0.20
 
 
 def ngv_exit_deg(n=None):
     n = NGV_N if n is None else n
     w = 2.0 * math.pi * NGV_RM * math.cos(math.radians(NGV_REF_EXIT_DEG)) - NGV_REF_N * NGV_TE
-    return 65.0 if n == NGV_REF_N else math.degrees(math.acos((w + n * NGV_TE) / (2.0 * math.pi * NGV_RM)))
+    return NGV_REF_EXIT_DEG if n == NGV_REF_N else math.degrees(math.acos((w + n * NGV_TE) / (2.0 * math.pi * NGV_RM)))
 
 
 def ngv_zweifel(n=None, chord=7.0):
@@ -719,14 +719,18 @@ TUR_ROOT_MIN = 0.5
 TUR_HUB, TUR_ZLE, TUR_ROOT_R, TUR_ROOT_A, TUR_ROOT_STEP, TUR_STOCK = 21.5, 163.25, 1.1 * TUR_ROOT_MIN, math.radians(12.0), 0.055, 0.5
 
 
+TUR_HUB_IN, TUR_HUB_OUT, TUR_TIP_IN, TUR_TIP_OUT = 26.0, 42.0, -25.0, 54.0
+
+
 def tur_foils(n=14):
-    return airfoil(7.5, 0.16, math.tan(math.radians(38.0)), -math.tan(math.radians(62.0)), 0.4, n)[0], airfoil(7.5, 0.10, math.tan(math.radians(20.0)), -math.tan(math.radians(66.0)), 0.3, n)[0]
+    t = lambda d: math.tan(math.radians(d))
+    return airfoil(7.5, 0.16, t(TUR_HUB_IN), -t(TUR_HUB_OUT), 0.4, n), airfoil(7.5, 0.10, t(TUR_TIP_IN), -t(TUR_TIP_OUT), 0.3, n)
 
 
 def tur_root_secs():
     n = 14
-    s0, tip = tur_foils(n)[0], airfoil(7.5, 0.10, math.tan(math.radians(20.0)), -math.tan(math.radians(66.0)), 0.3, n)
-    s1, lo_r, hi_r = tip[0], 20.9, 32.2
+    root, tip = tur_foils(n)
+    s0, s1, lo_r, hi_r = root[0], tip[0], 20.9, 32.2
     k = (TUR_HUB - lo_r) / (hi_r - lo_r)
     ys = [a[1] + k * (b[1] - a[1]) for a, b in zip(s0, s1)]
     mid, half = 0.5 * (min(ys) + max(ys)), 0.5 * (max(ys) - min(ys))

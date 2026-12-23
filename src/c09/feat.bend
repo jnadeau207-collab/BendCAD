@@ -74,13 +74,6 @@ def sw_k(deg: U64) -> F64:
     case 270u64: F64.div(3.0f64, 4.0f64)
     case _: 1.0f64
 
-def sw_quads(deg: U64) -> Nat:
-  match deg:
-    case 90u64: 1n
-    case 180u64: 2n
-    case 270u64: 3n
-    case _: 4n
-
 def vol_chamfer_box(+x: F64, +y: F64, +z: F64, +d: F64) -> F64:
   F64.sub(F64.mul(F64.mul(x, y), z), F64.mul(F64.mul(2.0f64, F64.mul(d, d)), z))
 

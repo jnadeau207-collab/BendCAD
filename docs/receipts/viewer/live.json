@@ -1,6 +1,6 @@
 {
- "binary": "/home/jesse/bc/bendcad",
- "sha256": "61d299c428a23b615d53e5a6ea35ad48ddd435ff8aaaa0ed4281eac1966e3eb7",
+ "binary": "/home/jesse/bc/bendcad-r180",
+ "sha256": "4f5a07bd907fa3352495e582ad4e3f7894ff395c0c9470c350734eb56ed9a086",
  "design": [
   "(param D 10 10 10.015)",
   "(param C 0.1)",
@@ -58,9 +58,9 @@
    "name": "a placed part is named by the feature it places, not by the move",
    "ok": true,
    "labels": [
-    "Holes · node 2",
-    "Cylinder · node 4",
-    "Box · node 6"
+    "Box 1",
+    "Cylinder 3",
+    "Box 5"
    ]
   },
   {
@@ -82,7 +82,7 @@
    "pin": {
     "node": 4,
     "op": "move",
-    "ms": 26,
+    "ms": 23,
     "kind": "clearance",
     "lo": 0.09999999944968604,
     "hi": 0.10000000000001966,
@@ -153,12 +153,12 @@
   {
    "name": "the properties panel shows kernel values with their provenance, not mesh guesses",
    "ok": true,
-   "panel": "Holes · node 2 kernel node 2 · holes Material 6061-T6 DECLARED Density 2,700 kg/m³ DECLARED Volume 8.972 cm³ CERTIFIED Mass 24.22 g CERTIFIED Surface 36.14 cm² CERTIFIED Size 40.00 × 30.00 × 8.00 mm ENCLOSING Centroid 20.00, 15.00, 4.00 CERTIFIED Mesh 520 tris · 7 faces DISPLAY Isolate Hide Focus"
+   "panel": "Box 1 Hole 2 is its last feature Material 6061-T6 Mass 24.22 g CERTIFIED Volume 8,971.68 mm³ CERTIFIED Surface 3,614.25 mm² CERTIFIED Size 40 × 30 × 8 mm ENCLOSING Centroid 20, 15, 4 CERTIFIED Appearance Default Material Appearance"
   },
   {
    "name": "the part is drawn (canvas coverage)",
    "ok": true,
-   "coverage": 0.20201388888888888
+   "coverage": 0.21590277777777778
   },
   {
    "name": "a person changes a dimension in the viewer and the kernel commits it",
@@ -212,7 +212,7 @@
   {
    "name": "edit to re-checked view within the 5 s budget",
    "ok": true,
-   "ms": 96
+   "ms": 106
   },
   {
    "name": "the neighbour check re-runs: the pin follows D and keeps its certified 0.1 mm clearance",
@@ -220,7 +220,7 @@
    "pin": {
     "node": 4,
     "op": "move",
-    "ms": 25,
+    "ms": 23,
     "kind": "clearance",
     "lo": 0.09999999950653479,
     "hi": 0.10000000000002018,
@@ -311,7 +311,7 @@
   {
    "name": "edit to neighbour verdict within the 5 s budget",
    "ok": true,
-   "ms": 105,
+   "ms": 104,
    "clearance_ms": 18
   },
   {
@@ -324,10 +324,14 @@
    "why": [
     "node 2: error invalid-input | holes footprint @ loop 0 segment 0 | why: nonpositive-radius | fix: use a positive radius",
     "node 3: error invalid-input | prism profile @ loop 0 segment 0 | why: nonpositive-radius | fix: use a positive radius",
-    "node 4: error invalid-input | move @ node 4 | why: input-node-missing-or-failed | fix: fix the input node first",
-    "rejected: the design was not changed"
+    "node 4: error invalid-input | move @ node 4 | why: input-node-missing-or-failed | fix: fix the input node first"
    ],
-   "shown": "node 2 · holes footprint @ loop 0 segment 0\nnonpositive-radius\nfix: use a positive radius\nnode 3 · prism profile @ loop 0 segment 0\nnonpositive-radius\nfix: use a positive radius\nnode 4 · move @ node 4\ninput-node-missing-or-failed\nfix: fix the input node first\nrejected: the design was not changed"
+   "shown": "node 2 · holes footprint @ loop 0 segment 0\nnonpositive-radius\nfix: use a positive radius\nnode 3 · prism profile @ loop 0 segment 0\nnonpositive-radius\nfix: use a positive radius\nnode 4 · move @ node 4\ninput-node-missing-or-failed\nfix: fix the input node first"
+  },
+  {
+   "name": "the refusal is said in plain words first",
+   "ok": true,
+   "plain": "A radius must be more than zero\nUse a positive radius"
   },
   {
    "name": "the input shows the committed value again",
@@ -353,8 +357,8 @@
   {
    "name": "the front inspection view is a true orthographic projection: plate to far block measures 70 mm in the image",
    "ok": true,
-   "measured_mm": 70.11411695336149,
-   "mm_per_px": 0.08764264619170185
+   "measured_mm": 70.03920870875318,
+   "mm_per_px": 0.09948751237038804
   },
   {
    "name": "inspection views render to fixed-size image files for the agent, scene only",
@@ -363,42 +367,42 @@
     {
      "view": "iso",
      "file": "docs/receipts/viewer/inspect/fit-iso.png",
-     "mm_per_px": 0.08764264619170187,
+     "mm_per_px": 0.09948751237038805,
      "mid_row": [
-      280,
-      1248
+      341,
+      1195
      ],
-     "coverage": 0.1646875
+     "coverage": 0.1903125
     },
     {
      "view": "front",
      "file": "docs/receipts/viewer/inspect/fit-front.png",
-     "mm_per_px": 0.08764264619170185,
+     "mm_per_px": 0.09948751237038804,
      "mid_row": [
-      400,
-      1199
+      448,
+      1151
      ],
-     "coverage": 0.0855625
+     "coverage": 0.0728125
     },
     {
      "view": "top",
      "file": "docs/receipts/viewer/inspect/fit-top.png",
-     "mm_per_px": 0.08764264619170187,
+     "mm_per_px": 0.09948751237038804,
      "mid_row": [
-      233,
-      1365
+      300,
+      1298
      ],
-     "coverage": 0.112875
+     "coverage": 0.1339375
     },
     {
      "view": "right",
      "file": "docs/receipts/viewer/inspect/fit-right.png",
-     "mm_per_px": 0.08764264619170187,
+     "mm_per_px": 0.09948751237038804,
      "mid_row": [
-      628,
-      971
+      649,
+      950
      ],
-     "coverage": 0.0705625
+     "coverage": 0.0628125
     }
    ]
   },
@@ -439,54 +443,54 @@
   }
  ],
  "timings": {
-  "open_ms": 1844,
-  "edit_to_checked_ms": 96,
-  "edit_to_neighbours_ms": 105,
-  "inspect_ms": 3939
+  "open_ms": 1957,
+  "edit_to_checked_ms": 106,
+  "edit_to_neighbours_ms": 104,
+  "inspect_ms": 3907
  },
- "coverage_open": 0.20201388888888888,
+ "coverage_open": 0.21590277777777778,
  "inspect": [
   {
    "view": "iso",
    "file": "docs/receipts/viewer/inspect/fit-iso.png",
-   "mm_per_px": 0.08764264619170187,
+   "mm_per_px": 0.09948751237038805,
    "mid_row": [
-    280,
-    1248
+    341,
+    1195
    ],
-   "coverage": 0.1646875
+   "coverage": 0.1903125
   },
   {
    "view": "front",
    "file": "docs/receipts/viewer/inspect/fit-front.png",
-   "mm_per_px": 0.08764264619170185,
+   "mm_per_px": 0.09948751237038804,
    "mid_row": [
-    400,
-    1199
+    448,
+    1151
    ],
-   "coverage": 0.0855625
+   "coverage": 0.0728125
   },
   {
    "view": "top",
    "file": "docs/receipts/viewer/inspect/fit-top.png",
-   "mm_per_px": 0.08764264619170187,
+   "mm_per_px": 0.09948751237038804,
    "mid_row": [
-    233,
-    1365
+    300,
+    1298
    ],
-   "coverage": 0.112875
+   "coverage": 0.1339375
   },
   {
    "view": "right",
    "file": "docs/receipts/viewer/inspect/fit-right.png",
-   "mm_per_px": 0.08764264619170187,
+   "mm_per_px": 0.09948751237038804,
    "mid_row": [
-    628,
-    971
+    649,
+    950
    ],
-   "coverage": 0.0705625
+   "coverage": 0.0628125
   }
  ],
- "passed": 40,
- "total": 40
+ "passed": 41,
+ "total": 41
 }

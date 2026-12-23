@@ -1,0 +1,48 @@
+import path from 'node:path';
+import { journey, ROOT } from './lib.mjs';
+
+const FILES = path.join(ROOT, 'tests', 'step', 'files');
+await journey('import', 8847, [], async ({ page, chk, shot, L, live }) => {
+  const mid = v => (v[0] + v[1]) / 2, near = (a, b, t = 1e-6) => Math.abs(a - b) < t * Math.abs(b);
+  const idle = () => page.waitForFunction(() => window.bcv && window.bcv.live().doc && !window.bcv.live().busy && document.body.dataset.rev, null, { timeout: 60000 });
+  const top = async () => { const d = (await L()).doc; return d.nodes.find(n => n.id === d.parts[0]); };
+  const at = async p => (await page.evaluate(q => window.bcv.screenOf([q]), p))[0];
+  const rev = async f => { const r = (await L()).doc.rev; await f(); await page.waitForFunction(x => document.body.dataset.rev !== x && !window.bcv.live().busy, r, { timeout: 60000 }); };
+  const open = async name => {
+    await page.goto(live.url);
+    const [c] = await Promise.all([page.waitForEvent('filechooser'), page.click('#h-in')]);
+    const t = Date.now();
+    await c.setFiles(path.join(FILES, name));
+    await page.waitForURL(/\?d=/, { timeout: 60000 });
+    await idle();
+    return Date.now() - t;
+  };
+  const ms = await open('countersunk-inch.step');
+  const v0 = mid((await top()).volume);
+  chk('a STEP file in inches from another CAD system opens at its true size', near(v0, 11044.955833308702, 1e-7), { v0, ms });
+  await shot('import-plate', 'a countersunk plate written in inches by OpenCascade');
+  await page.click('[data-sm="edge"]');
+  await page.mouse.click(...await at([20, 0, 10]));
+  await page.click('[data-cmd="form:Chamfer"]');
+  await page.fill('#dlg [data-f="Setback"]', '2');
+  await page.waitForFunction(() => document.querySelector('#dlg .fnote.ok') && document.body.dataset.preview === '1');
+  await rev(() => page.click('#dlg [data-do="ok"]'));
+  const v1 = mid((await top()).volume);
+  chk('an edge of the imported part takes a chamfer', near(v0 - v1, 80, 1e-6), { cut: v0 - v1 });
+  await page.keyboard.press('Escape');
+  await page.mouse.click(...await at([20, 23, 10]));
+  const said0 = (await page.locator('#props').innerText()).replace(/\s+/g, ' ');
+  chk('an imported arc shows its true radius and length', /Radius 8\b/.test(said0) && /Length 12\.566/.test(said0), { said0 });
+  await page.click('[data-cmd="form:Fillet"]');
+  await page.fill('#dlg [data-f="Radius"]', '1');
+  await page.waitForFunction(() => /ok|bad/.test(document.querySelector('#dlg .fnote').className));
+  const said = await page.locator('#dlg .fnote').innerText();
+  await rev(() => page.click('#dlg [data-do="ok"]'));
+  const v2 = mid((await top()).volume), t = Math.tan(Math.PI / 8), h = Math.PI / 8, q = Math.SQRT1_2 * t, bend = t / 2 * (2 * t + t - q) / 3 - h * (t - 2 * Math.sin(h) ** 2 / (3 * h)), want = 2 * Math.PI * (8 * (t - h) + bend);
+  await shot('import-edited', 'the imported plate with a chamfer and a rounded countersink');
+  chk('the mouth of an imported countersink takes a fillet all round', near(v1 - v2, want, 1e-5), { cut: v1 - v2, want, said });
+  await page.keyboard.press('Escape');
+  const ms2 = await open('crossed-cylinders.step');
+  chk('a part whose edges are B-splines opens exactly, and soon', ms2 < 6000 && near(mid((await top()).volume), 9992.233079864205, 1e-6), { ms: ms2 });
+  await shot('import-crossed', 'two crossed cylinders joined in OpenCascade');
+}, true);

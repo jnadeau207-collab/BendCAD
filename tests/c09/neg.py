@@ -1,3 +1,4 @@
+import math
 import json
 import os
 import re
@@ -69,6 +70,14 @@ def reject(prefix, bad, n, kind, why):
     return (k == kind and w == why and before == after, (k, w, before == after))
 
 
+def accept(prefix, edit, n, want):
+    fresh('n.bcd', *prefix)
+    out, _ = cli('n.bcd', 'apply', edit)
+    m = re.search(rf'node {n}: ok .*?volume=\[([^,]+), ([^\]]+)\]', out)
+    ok = 'committed' in out and m is not None and abs(float(m[1]) - want) < 1e-6 * want and abs(float(m[2]) - want) < 1e-6 * want
+    return (ok, (m and m.groups(), want))
+
+
 @case('sweep.angle')
 def c_angle():
     return reject([], f'(node 1 (sweep (arc 45) {RECT}) {IC})', 1,
@@ -118,11 +127,10 @@ def c_self():
                   'invalid-input', 'loft-self-intersection')
 
 
-@case('chamfer.moved')
+@case('ok.chamfer_moved')
 def c_ch_mv():
-    return reject([BOX, '(node 2 (move 1 1 0 0 0) (intent same any any any any))'],
-                  f'(node 3 (chamfer 2 1) {IR})', 3,
-                  'unsupported-op', 'chamfer-base-not-admitted')
+    return accept([BOX, '(node 2 (move 1 1 0 0 0) (intent same any any any any))'],
+                  f'(node 3 (chamfer 2 1) {IR})', 3, 980.0)
 
 
 @case('chamfer.consumes')
@@ -131,11 +139,10 @@ def c_ch_eat():
                   'invalid-input', 'chamfer-consumes-face')
 
 
-@case('fillet.moved')
+@case('ok.fillet_moved')
 def c_fi_mv():
-    return reject([BOX, '(node 2 (move 1 1 0 0 0) (intent same any any any any))'],
-                  f'(node 3 (fillet 2 1) {IR})', 3,
-                  'unsupported-op', 'fillet-base-not-admitted')
+    return accept([BOX, '(node 2 (move 1 1 0 0 0) (intent same any any any any))'],
+                  f'(node 3 (fillet 2 1) {IR})', 3, 512 + 6 * 64 + 24 * math.pi + 4 / 3 * math.pi)
 
 
 @case('fillet.consumes')
@@ -156,10 +163,10 @@ def c_edge():
                   'unsupported-op', 'fillet-edge-not-admitted')
 
 
-@case('fillet.cone')
+@case('ok.fillet_cone')
 def c_cone():
-    return reject([BOX], f'(node 2 (fillet 1 (edge 0) 1 2) {IR})', 2,
-                  'unsupported-op', 'fillet-cone-not-certified')
+    return accept([BOX], f'(node 2 (fillet 1 (edge 0) 1 2) {IR})', 2,
+                  1000 - (1 - math.pi / 4) * 10 * (1 + 2 + 4) / 3)
 
 
 @case('draft.consumes')
@@ -169,10 +176,9 @@ def c_dr():
                   'invalid-input', 'draft-consumes-face')
 
 
-@case('draft.base')
+@case('ok.draft_cylinder')
 def c_drb():
-    return reject([CYL], f'(node 2 (draft 1 1) {IR})', 2,
-                  'unsupported-op', 'draft-base-not-admitted')
+    return accept([CYL], f'(node 2 (draft 1 1) {IR})', 2, math.pi * 10 * (25 + 20 + 16) / 3)
 
 
 @case('offset.self')
@@ -181,11 +187,10 @@ def c_off():
                   'invalid-input', 'offset-self-intersection')
 
 
-@case('offset.base')
+@case('ok.offset_sphere')
 def c_offb():
-    return reject(['(node 1 (sphere 5) (intent create any any any any))'],
-                  f'(node 2 (offset 1 1) {IA})', 2,
-                  'unsupported-op', 'offset-base-not-admitted')
+    return accept(['(node 1 (sphere 5) (intent create any any any any))'],
+                  f'(node 2 (offset 1 1) {IA})', 2, 4 / 3 * math.pi * 216)
 
 
 @case('shell.consumes')
@@ -194,10 +199,9 @@ def c_sh():
                   'invalid-input', 'shell-consumes-solid')
 
 
-@case('shell.open_cyl')
+@case('ok.shell_open_cylinder')
 def c_sho():
-    return reject([CYL], f'(node 2 (shell 1 1 open) {IR})', 2,
-                  'unsupported-op', 'shell-base-not-admitted')
+    return accept([CYL], f'(node 2 (shell 1 1 open) {IR})', 2, math.pi * (250 - 16 * 9))
 
 
 @case('pattern.overlap')
@@ -206,10 +210,9 @@ def c_ov():
                   'unsupported-op', 'pattern-copies-overlap')
 
 
-@case('pattern.angle')
+@case('ok.pattern_any_angle')
 def c_ang():
-    return reject([BOX], f'(node 2 (pattern 1 (circular 3 20)) {IA})', 2,
-                  'unsupported-op', 'pattern-angle-not-certified')
+    return accept([BOX], f'(node 2 (pattern 1 (circular 3 20)) {IA})', 2, 3000.0)
 
 
 @case('pattern.count')

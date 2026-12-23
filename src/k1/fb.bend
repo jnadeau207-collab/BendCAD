@@ -401,6 +401,17 @@ def arc_dist(+c0: V.Point, +n: V.Dir, +r: F64, +pa: V.Point, +pb: V.Point, +pm: 
   +inside = Bool.pick(Bool, F64.is_le(tm, tb), F64.is_le(td, tb), F64.is_le(tb, td))
   Bool.pick(F64, inside, circ_dist(c0, n, r, p), F64.min(S.dist(p, pa), S.dist(p, pb)))
 
+def rq_dist(round: Bool, w: G.RQBez, +p: V.Point) -> F64:
+  match round:
+    case False{}: EF.cn_dist(w, p)
+    case True{}:
+      G.Rq{+p0, +p1, +p2, +w0, +w1, +w2} = w
+      +m = S.padd(p0, 0.5f64, S.psub(p2, p0))
+      +kk = F64.div(F64.mul(w1, w1), F64.sub(1.0f64, F64.mul(w1, w1)))
+      +c0 = S.padd(m, kk, S.psub(m, p1))
+      +n = S.dunit(S.cross(S.psub(p0, c0), S.psub(p1, c0)))
+      arc_dist(c0, n, S.dist(p0, c0), p0, p2, S.padd(c0, S.dist(p0, c0), S.dunit(S.psub(p1, c0))), p)
+
 def sh_dist_go(n: Nat, +w: G.SpiralHelix, +t0: F64, +dt: F64, +k: F64, +prev: V.Point, +p: V.Point, +best: F64) -> F64:
   match n:
     case 0n: best
@@ -422,13 +433,7 @@ def curve_dist(+c: G.GVal, +lo: F64, +hi: F64, +p: V.Point) -> F64:
       Bool.pick(F64, full, circ_dist(c0, S.dunit(S.cross(u, v)), r, p),
         arc_dist(c0, S.dunit(S.cross(u, v)), r, EF.ev(G.GV_cc{G.Cc{c0, u, v, r}}, lo), EF.ev(G.GV_cc{G.Cc{c0, u, v, r}}, hi),
           EF.ev(G.GV_cc{G.Cc{c0, u, v, r}}, F64.mul(0.5f64, F64.add(lo, hi))), p))
-    case G.GV_rq{w}:
-      G.Rq{+p0, +p1, +p2, +w0, +w1, +w2} = w
-      +m = S.padd(p0, 0.5f64, S.psub(p2, p0))
-      +kk = F64.div(F64.mul(w1, w1), F64.sub(1.0f64, F64.mul(w1, w1)))
-      +c0 = S.padd(m, kk, S.psub(m, p1))
-      +n = S.dunit(S.cross(S.psub(p0, c0), S.psub(p1, c0)))
-      arc_dist(c0, n, S.dist(p0, c0), p0, p2, S.padd(c0, S.dist(p0, c0), S.dunit(S.psub(p1, c0))), p)
+    case G.GV_rq{+w}: rq_dist(EF.rq_round(w), w, p)
     case G.GV_bz{w}:
       G.Bz{+p0, +p1, +p2, +p3} = w
       seg3_dist(p0, p3, p)
